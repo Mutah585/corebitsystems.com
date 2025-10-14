@@ -4,7 +4,7 @@ import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 
-// Подключение шрифтов
+// Подключение шрифтов Google
 const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
-// SEO metadata
+// SEO metadata + favicon + PWA manifest
 export const metadata: Metadata = {
   title: 'Corebit Systems — IT-экосистема от VIP Transfer',
   description:
@@ -36,14 +36,26 @@ export const metadata: Metadata = {
       'Corebit Systems — часть VIP Transfer. IT-экосистема с инфраструктурой в Болгарии и Черногории. SaaS, юридическая безопасность, экспорт.',
   },
   metadataBase: new URL('https://corebitsystems.com'),
+
+  // 🔹 Добавляем ссылку на PWA-манифест
+  manifest: '/site.webmanifest',
+
+  // 🔹 Можно сразу указать theme-color для мобильных браузеров
+  themeColor: '#ffffff',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru">
+      {/* <head> руками не нужен — Next сам соберёт его из metadata */}
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-gray-900`}>
+        {/* Общий хедер сайта */}
         <Header />
+
+        {/* Основной контент */}
         <main>{children}</main>
+
+        {/* Футер сайта */}
         <Footer />
       </body>
     </html>
