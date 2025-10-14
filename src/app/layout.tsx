@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/Header'
+import Footer from '@/components/Footer'
 
 // Подключение шрифтов
 const geistSans = Geist({
@@ -16,13 +17,13 @@ const geistMono = Geist_Mono({
 
 // SEO metadata
 export const metadata: Metadata = {
-  title: 'Corebit Systems — Международная IT-инфраструктура',
+  title: 'Corebit Systems — IT-экосистема от VIP Transfer',
   description:
-    'Corebit Systems — международная структура, объединяющая IT-экспертизу, юридическую прозрачность и современные SaaS-решения.',
+    'Corebit Systems — часть VIP Transfer. Международная IT-структура с инфраструктурой в Болгарии и Черногории, объединяющая техническую экспертизу, юридическую прозрачность и SaaS-направления.',
   openGraph: {
-    title: 'Corebit Systems — Международная IT-инфраструктура',
+    title: 'Corebit Systems — IT-экосистема от VIP Transfer',
     description:
-      'IT-экосистема с инфраструктурой в Болгарии и Черногории. SaaS, юридическая безопасность, экспорт.',
+      'Corebit Systems — часть VIP Transfer. IT-экосистема с инфраструктурой в Болгарии и Черногории. SaaS, юридическая безопасность, экспорт.',
     url: 'https://corebitsystems.com',
     siteName: 'Corebit Systems',
     locale: 'ru_RU',
@@ -30,9 +31,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Corebit Systems — Международная IT-инфраструктура',
+    title: 'Corebit Systems — IT-экосистема от VIP Transfer',
     description:
-      'IT-экосистема с инфраструктурой в Болгарии и Черногории. SaaS, юридическая безопасность, экспорт.',
+      'Corebit Systems — часть VIP Transfer. IT-экосистема с инфраструктурой в Болгарии и Черногории. SaaS, юридическая безопасность, экспорт.',
   },
   metadataBase: new URL('https://corebitsystems.com'),
 }
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-gray-900`}>
         <Header />
         <main>{children}</main>
+        <Footer />
       </body>
     </html>
   )
