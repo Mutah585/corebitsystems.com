@@ -1,4 +1,9 @@
+# *
 User-agent: *
 Allow: /
 
+# Host
+Host: https://corebitsystems.com
+
+# Sitemaps
 Sitemap: https://corebitsystems.com/sitemap.xml
