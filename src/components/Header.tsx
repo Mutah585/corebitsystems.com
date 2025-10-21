@@ -1,11 +1,9 @@
 'use client'
-
 import Link from 'next/link'
 import { useState } from 'react'
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
-
   return (
     <header className="bg-corebit-dark text-corebit-light sticky top-0 z-50 border-b border-corebit-muted">
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
@@ -13,24 +11,26 @@ export default function Header() {
         <Link href="/" className="text-2xl font-bold text-corebit-accent">
           Corebit Systems
         </Link>
-
-        {/* Бургер-кнопка */}
-        <button
-  className="block md:hidden text-corebit-light text-2xl"
-  onClick={() => setMenuOpen(!menuOpen)}
-  aria-label="Открыть меню"
->
-  ☰
-</button>
-
         {/* Навигация — десктоп */}
         <nav className="space-x-6 text-sm font-medium hidden md:flex">
           <Link href="/" className="hover:text-corebit-accent transition">Главная</Link>
           <Link href="/services" className="hover:text-corebit-accent transition">Услуги</Link>
           <Link href="/contact" className="hover:text-corebit-accent transition">Контакты</Link>
         </nav>
+        <div className="bg-corebit-dark text-corebit-light p-4">
+  Tailwind работает!
+</div>
+        {/* Бургер-кнопка — только на мобильных */}
+        <div className="md:hidden">
+          <button
+            className="text-corebit-light text-2xl"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+          >
+            {menuOpen ? "×" : "☰"}
+          </button>
+        </div>
       </div>
-
       {/* Навигация — мобильная */}
       {menuOpen && (
         <nav className="md:hidden px-6 pb-4 space-y-2 text-sm font-medium">
