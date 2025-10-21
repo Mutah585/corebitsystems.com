@@ -1,9 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-/* Дополнительные стили Corebit */
-:root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+body {
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
 }

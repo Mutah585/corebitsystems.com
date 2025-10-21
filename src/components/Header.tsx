@@ -17,10 +17,7 @@ export default function Header() {
           <Link href="/services" className="hover:text-corebit-accent transition">Услуги</Link>
           <Link href="/contact" className="hover:text-corebit-accent transition">Контакты</Link>
         </nav>
-        <div className="bg-corebit-dark text-corebit-light p-4">
-  Tailwind работает!
-</div>
-        {/* Бургер-кнопка — только на мобильных */}
+         {/* Бургер-кнопка — только на мобильных */}
         <div className="md:hidden">
           <button
             className="text-corebit-light text-2xl"
