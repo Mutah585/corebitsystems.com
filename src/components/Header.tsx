@@ -16,12 +16,12 @@ export default function Header() {
 
         {/* Бургер-кнопка */}
         <button
-          className="md:hidden text-corebit-light text-2xl"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Открыть меню"
-        >
-          ☰
-        </button>
+  className="block md:hidden text-corebit-light text-2xl"
+  onClick={() => setMenuOpen(!menuOpen)}
+  aria-label="Открыть меню"
+>
+  ☰
+</button>
 
         {/* Навигация — десктоп */}
         <nav className="space-x-6 text-sm font-medium hidden md:flex">
