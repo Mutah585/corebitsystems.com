@@ -1,34 +1,44 @@
 // src/components/Hero.tsx
 export default function Hero() {
   return (
-    <section className="relative h-screen flex items-center justify-center overflow-hidden">
-      {/* Фон изображение */}
+    <section className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
+      {/* Фон картинка */}
       <div 
         className="absolute inset-0 z-0"
         style={{
-          backgroundImage: 'url(/hero-bg.jpg)',  // положи изображение в /public/hero-bg.jpg (космос как в шаблоне)
+          backgroundImage: 'url(/hero-bg.jpg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       />
-      {/* Оверлей для затемнения */}
-      <div className="absolute inset-0 bg-[#0a0a0a]/80 z-10" />
+      {/* Оверлей */}
+      <div className="absolute inset-0 bg-[#0a0a0a]/70 z-10" />
 
-      <div className="relative z-20 max-w-6xl mx-auto px-6 text-center">
-        <h1 className="text-5xl md:text-7xl font-bold text-[#ededed] mb-4 uppercase tracking-wider">
-          Elevate your vision. Ignite tomorrow&apos;s innovation.
+      <div className="relative z-20 max-w-5xl mx-auto px-6 text-center">
+        {/* Главный заголовок с градиентом прозрачности */}
+        <h1 className="text-[4.5rem] md:text-[5rem] lg:text-[6rem] font-black mb-6 uppercase tracking-wider leading-tight">
+          <span className="bg-gradient-to-r from-[#ededed] to-[#ededed]/40 bg-clip-text text-transparent">
+            We build what your clients use
+          </span>
         </h1>
-        <p className="text-xl text-[#cccccc] mb-12 max-w-2xl mx-auto">
-          Crafting Digital Excellence for a Future Beyond Imagination.
+
+        {/* Подзаголовок с градиентом */}
+        <p className="text-2xl md:text-3xl mb-12 max-w-3xl mx-auto leading-snug">
+          <span className="bg-gradient-to-r from-[#cccccc] to-[#cccccc]/40 bg-clip-text text-transparent">
+            Websites and mobile apps for real businesses.
+          </span>
         </p>
-        <button className="bg-[#00C2C2] text-[#0a0a0a] font-semibold px-8 py-4 rounded-md hover:bg-[#00C2C2]/80 transition uppercase tracking-wide">
+
+        {/* Кнопка */}
+        <button className="bg-[#00C2C2] text-[#0a0a0a] font-bold px-10 py-4 rounded-md hover:bg-[#00C2C2]/80 transition uppercase tracking-wide text-sm">
           Get a Free Quote
         </button>
       </div>
 
-      {/* Скролл вниз */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 animate-bounce">
-        <span className="text-[#ededed] text-sm">Scroll</span>
+      {/* Scroll индикатор: только X */}
+      <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+        <div className="text-[#00C2C2] text-3xl font-bold">X</div>
+        <span className="text-[#cccccc] text-xs mt-4 animate-pulse">Scroll</span>
       </div>
     </section>
   )
