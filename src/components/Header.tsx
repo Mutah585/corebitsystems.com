@@ -1,24 +1,48 @@
+'use client'
+
 import Link from 'next/link'
+import { useState } from 'react'
 
 export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
-    <header className="bg-white shadow-sm sticky top-0 z-50">
+    <header className="bg-corebit-dark text-corebit-light sticky top-0 z-50 border-b border-corebit-muted">
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        {/* Логотип / Название */}
-        <Link href="/" className="text-2xl font-bold text-gray-900">
+        {/* Логотип */}
+        <Link href="/" className="text-2xl font-bold text-corebit-accent">
           Corebit Systems
         </Link>
 
-        {/* Навигация */}
-        <nav className="space-x-6 text-gray-700 font-medium">
-          <Link href="/">Главная</Link>
-          <Link href="/services">Услуги</Link>
-          <Link href="/contact">Контакты</Link>
+        {/* Бургер-кнопка */}
+        <button
+          className="md:hidden text-corebit-light text-2xl"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Открыть меню"
+        >
+          ☰
+        </button>
+
+        {/* Навигация — десктоп */}
+        <nav className="space-x-6 text-sm font-medium hidden md:flex">
+          <Link href="/" className="hover:text-corebit-accent transition">Главная</Link>
+          <Link href="/services" className="hover:text-corebit-accent transition">Услуги</Link>
+          <Link href="/contact" className="hover:text-corebit-accent transition">Контакты</Link>
         </nav>
       </div>
+
+      {/* Навигация — мобильная */}
+      {menuOpen && (
+        <nav className="md:hidden px-6 pb-4 space-y-2 text-sm font-medium">
+          <Link href="/" className="block hover:text-corebit-accent transition">Главная</Link>
+          <Link href="/services" className="block hover:text-corebit-accent transition">Услуги</Link>
+          <Link href="/contact" className="block hover:text-corebit-accent transition">Контакты</Link>
+        </nav>
+      )}
     </header>
   )
 }
+
 export const metadata = {
   title: 'Corebit Systems — Международная IT-инфраструктура',
   description: 'Corebit Systems — международная структура, объединяющая IT-экспертизу, юридическую прозрачность и современные SaaS-решения.',
