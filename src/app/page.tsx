@@ -2,6 +2,7 @@ import Hero from '@/components/Hero'
 import About from '@/components/About'
 import Services from '@/components/Services'
 import Contact from '@/components/Contact'
+import Stats from '@/components/Stats'
 
 export const metadata = {
   title: 'Corebit Systems — IT-экосистема от VIP Transfer',
@@ -29,6 +30,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-white text-gray-900">
       <Hero />
+      <Stats />
       <About />
       <Services />
       <Contact />
