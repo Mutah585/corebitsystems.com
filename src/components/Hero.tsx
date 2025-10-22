@@ -29,10 +29,7 @@ export default function Hero() {
           </span>
         </p>
 
-        {/* Кнопка */}
-        <button className="bg-[#00C2C2] text-[#0a0a0a] font-bold px-10 py-4 rounded-md hover:bg-[#00C2C2]/80 transition uppercase tracking-wide text-sm">
-          Get a Free Quote
-        </button>
+        
       </div>
 
       {/* Scroll индикатор: только X */}
