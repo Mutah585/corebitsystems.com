@@ -1,8 +1,8 @@
 // src/components/Contact.tsx
 export default function Contact() {
   return (
-    <section className="bg-[#0a0a0a] text-[#ededed] py-20 px-6 min-h-screen">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-12 h-full">
+    <section className="bg-[#0a0a0a] text-[#ededed] pt-10 pb-6 px-6 min-h-[500px]">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-12">
         {/* Contact information */}
         <div className="md:w-1/2 flex flex-col justify-center">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-6">
@@ -14,7 +14,6 @@ export default function Contact() {
           <div className="space-y-4">
             <p className="text-sm">Email: info@corebitsystems.com</p>
             <p className="text-sm">Phone: +359 2 123 4567</p>
-            <p className="text-sm">Address: Sofia, Bulgaria</p>
           </div>
         </div>
         {/* Form */}
