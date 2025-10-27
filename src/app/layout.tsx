@@ -4,6 +4,7 @@ import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import StaticBackground from '@/components/StaticBackground'
+import GDPRBanner from '@/components/GDPRBanner'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -37,6 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-grow">{children}</main>
           <Footer />
         </div>
+
+        {/* GDPR баннер - будет поверх всего контента */}
+        <GDPRBanner />
       </body>
     </html>
   )
