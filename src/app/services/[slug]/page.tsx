@@ -24,7 +24,63 @@ interface PageProps {
 }
 
 const servicesData: Record<string, ServiceData> = {
-  // ... твои данные остаются теми же
+  'web-development': {
+    title: 'Web Development',
+    description: 'We create custom, responsive websites tailored to your business needs. From design to launch, we handle it all.',
+    pricing: [
+      { category: 'Web Development', items: [
+        { name: 'Landing (1 page)', price: 'from 500 €' },
+        { name: 'Corporate Site (up to 5 pages)', price: 'from 1200 €' },
+        { name: 'Online Store', price: 'from 2000 €' },
+      ]},
+    ],
+  },
+  'it-integrations': {
+    title: 'IT Integrations',
+    description: 'Seamless integration solutions to boost your business efficiency.',
+    pricing: [
+      { category: 'IT Integrations', items: [
+        { name: 'CRM Integration', price: 'from 600 €' },
+        { name: 'API Integration', price: 'from 400 €' },
+        { name: 'Process Automation', price: 'from 800 €' },
+      ]},
+    ],
+  },
+  'support-maintenance': {
+    title: 'Support & Maintenance',
+    description: 'Keep your website running smoothly with our ongoing care services.',
+    pricing: [
+      { category: 'Support & Maintenance', items: [
+        { name: 'Site Technical Support', price: 'from 100 €/month' },
+        { name: 'Hosting + Administration', price: 'from 50 €/month' },
+        { name: 'SLA Support (Priority)', price: 'from 200 €/month' },
+      ]},
+    ],
+  },
+  'mobile-apps': {
+    title: 'Mobile Apps',
+    description: 'Develop high-quality apps for iOS, Android, and beyond with custom features.',
+    pricing: [
+      { category: 'Mobile Applications', items: [
+        { name: 'MVP (Simple App)', price: 'from 6000 €' },
+        { name: 'Corporate App', price: 'from 12 000 €' },
+        { name: 'E-commerce/Service App', price: 'from 18 000 €' },
+        { name: 'Custom Solution', price: 'from 25 000 €' },
+      ]},
+    ],
+  },
+  'packages': {
+    title: 'Packages',
+    description: 'All-in-one solutions to kickstart or scale your digital presence.',
+    pricing: [
+      { category: 'Packages', items: [
+        { name: 'START', price: 'from 600 €', details: ['Landing', 'Basic Hosting', 'Email (1 account)'] },
+        { name: 'BUSINESS', price: 'from 1500 €', details: ['Corporate Site', 'CRM Integration', 'Support (100 €/month)'] },
+        { name: 'ENTERPRISE', price: 'from 2500 €', details: ['Online Store', 'API Integrations', 'SLA Support'] },
+        { name: 'MOBILE', price: 'from 6000 €', details: ['MVP App', 'Basic Backend', 'Store Publication'] },
+      ]},
+    ],
+  },
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -52,8 +108,11 @@ export default async function ServicePage({ params }: PageProps) {
   }
 
   return (
-    <main className="bg-gradient-to-b from-[#0a0a0a] to-[#1a1a1a] text-[#ededed] min-h-screen pt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <main className="text-[#ededed] min-h-screen pt-16 relative">
+      {/* Полупрозрачный оверлей поверх глобального фона */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/70 to-[#1a1a1a]/70 -z-10"></div>
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Hero Section */}
         <section className="max-w-2xl mx-auto text-center">
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl animate-fade-in">

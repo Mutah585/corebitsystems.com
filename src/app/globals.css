@@ -1,16 +1,32 @@
 @import "tailwindcss";
 
+/* КРИТИЧЕСКИ ВАЖНЫЕ СТИЛИ ДЛЯ ФОНА */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background: transparent !important; /* Убираем старый фон */
+}
+
+/* Гарантируем что body не имеет фона */
 body {
   font-family: 'Inter', Arial, Helvetica, sans-serif;
+  background: transparent !important;
+  min-height: 100vh;
+}
+
+/* Сбрасываем возможные фоны у корневых элементов */
+#__next, #root {
+  background: transparent !important;
 }
 
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); } /* уменьшил высоту прыжка */
+  50% { transform: translateY(-8px); }
 }
 
 .animate-bounce {
-  animation: bounce 1.5s ease-in-out infinite; /* снизил до 1.5s и добавил ease */
+  animation: bounce 1.5s ease-in-out infinite;
 }
 
 @keyframes fadeIn {
@@ -29,4 +45,9 @@ body {
 
 .animate-slide-up {
   animation: slideUp 0.8s ease-out;
+}
+
+.content-overlay {
+  position: relative;
+  z-index: 10;
 }
