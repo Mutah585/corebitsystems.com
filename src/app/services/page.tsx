@@ -1,3 +1,4 @@
+// src/app/services/page.tsx
 import Services from '@/components/Services'
 
 export const metadata = {
@@ -24,7 +25,7 @@ export const metadata = {
 
 export default function ServicesPage() {
   return (
-    <main className="min-h-screen bg-white text-gray-900">
+    <main className="min-h-screen bg-[#0a0a0a] text-[#ededed]">
       <Services />
     </main>
   )
