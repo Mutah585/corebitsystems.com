@@ -1,64 +1,69 @@
-'use client'
-import { useEffect, useRef, useState } from 'react'
+'use client';
+
+import { useRef, useEffect, useState } from 'react';
 
 export default function StaticBackground() {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const [isMobile, setIsMobile] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const checkMobile = () => {
-      const mobile = window.innerWidth < 768
-      setIsMobile(mobile)
-    }
+      setIsMobile(window.innerWidth < 768);
+    };
 
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
 
-    const playVideo = async () => {
-      if (videoRef.current && !isMobile) {
-        try {
-          await videoRef.current.play()
-        } catch (error) {
-          setTimeout(() => {
-            videoRef.current?.play().catch(e => console.log('Video play failed:', e))
-          }, 1000)
-        }
+    let attemptCount = 0;
+    const maxAttempts = 3;
+
+    const tryPlay = async () => {
+      if (!videoRef.current || isMobile || attemptCount >= maxAttempts) return;
+
+      try {
+        await videoRef.current.play();
+      } catch {
+        attemptCount++;
+        timeoutRef.current = setTimeout(tryPlay, 1000);
       }
-    }
+    };
 
-    playVideo()
+    if (!isMobile) {
+      tryPlay();
+    }
 
     return () => {
-      window.removeEventListener('resize', checkMobile)
-    }
-  }, [isMobile])
+      window.removeEventListener('resize', checkMobile);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [isMobile]);
 
   return (
-    <div className="fixed inset-0 -z-10" style={{ zIndex: -1 }}>
-      {/* Видео БЕЗ параллакса */}
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="w-full h-full object-cover hidden md:block"
-      >
-        <source src="/videos/background.mp4" type="video/mp4" />
-      </video>
-      
-      {/* Изображение для мобильных БЕЗ параллакса */}
-      <div 
-        className="block md:hidden fixed inset-0 w-full h-full bg-cover bg-center"
-        style={{
-          backgroundImage: "url('/hero-bg.jpg')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/40"></div>
-      </div>
-      
-      <div className="fixed inset-0 bg-black/40 md:bg-black/50"></div>
+    <div className="fixed inset-0 z-[-1] pointer-events-none overflow-hidden">
+      {!isMobile ? (
+        <video
+          ref={videoRef}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="absolute inset-0 w-full h-full object-cover z-[-2]"
+        >
+          <source src="/videos/background.mp4" type="video/mp4" />
+        </video>
+      ) : (
+        <div
+          className="absolute inset-0 bg-cover bg-center z-[-2]"
+          style={{ backgroundImage: "url('/hero-bg.jpg')" }}
+        />
+      )}
+
+      {/* Гарантированно работающий overlay */}
+      <div
+        className="absolute inset-0 z-[-1] pointer-events-none"
+        style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+      />
     </div>
-  )
+  );
 }

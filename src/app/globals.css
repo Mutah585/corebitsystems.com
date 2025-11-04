@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
-/* КРИТИЧЕСКИ ВАЖНЫЕ СТИЛИ ДЛЯ ФОНА */
+/* Базовые сбросы */
 html, body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  background: transparent !important; /* Убираем старый фон */
+  background-color: #0a0a0a; /* вместо transparent */
 }
 
-/* Гарантируем что body не имеет фона */
+/* Гарантируем единый фон */
 body {
   font-family: 'Inter', Arial, Helvetica, sans-serif;
-  background: transparent !important;
+  background-color: #0a0a0a;
   min-height: 100vh;
 }
 
-/* Сбрасываем возможные фоны у корневых элементов */
+/* Сбрасываем фон у корневых контейнеров */
 #__next, #root {
-  background: transparent !important;
+  background-color: #0a0a0a;
 }
 
+/* Анимации */
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
@@ -47,6 +48,7 @@ body {
   animation: slideUp 0.8s ease-out;
 }
 
+/* Контент поверх фона */
 .content-overlay {
   position: relative;
   z-index: 10;
