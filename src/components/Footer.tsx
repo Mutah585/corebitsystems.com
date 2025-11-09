@@ -2,6 +2,12 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
+import EmailIcon from '@/components/icons/EmailIcon'
+import PhoneIcon from '@/components/icons/PhoneIcon'
+import TwitterIcon from '@/components/icons/TwitterIcon'
+import InstagramIcon from '@/components/icons/InstagramIcon'
+import FacebookIcon from '@/components/icons/FacebookIcon'
+import LinkedInIcon from '@/components/icons/LinkedInIcon'
 
 export default function Footer() {
   const [currentYear] = useState(new Date().getFullYear())
@@ -31,31 +37,43 @@ export default function Footer() {
               We combine technical expertise, legal transparency and SaaS solutions.
             </p>
             <div className="flex space-x-3">
-              {/* Social media icons with animations */}
+              {/* Social media icons with SVG */}
               {[
                 { 
                   href: "mailto:info@corebitsystems.com", 
-                  icon: "✉️",
+                  Icon: EmailIcon,
                   label: "Email",
                   bg: "hover:bg-blue-500/20"
                 },
                 { 
+                  href: "tel:+359882905657", 
+                  Icon: PhoneIcon,
+                  label: "Phone", 
+                  bg: "hover:bg-green-500/20"
+                },
+                { 
                   href: "https://twitter.com/corebitsystems", 
-                  icon: "🐦",
+                  Icon: TwitterIcon,
                   label: "Twitter", 
                   bg: "hover:bg-sky-500/20"
                 },
                 { 
-                  href: "https://linkedin.com/company/corebitsystems", 
-                  icon: "💼",
-                  label: "LinkedIn",
+                  href: "https://instagram.com/corebitsystems", 
+                  Icon: InstagramIcon,
+                  label: "Instagram", 
+                  bg: "hover:bg-pink-500/20"
+                },
+                { 
+                  href: "https://facebook.com/corebitsystems", 
+                  Icon: FacebookIcon,
+                  label: "Facebook", 
                   bg: "hover:bg-blue-600/20"
                 },
                 { 
-                  href: "https://github.com/corebitsystems", 
-                  icon: "💻",
-                  label: "GitHub",
-                  bg: "hover:bg-purple-500/20"
+                  href: "https://linkedin.com/company/corebitsystems", 
+                  Icon: LinkedInIcon,
+                  label: "LinkedIn",
+                  bg: "hover:bg-blue-700/20"
                 }
               ].map((social) => (
                 <Link
@@ -63,7 +81,7 @@ export default function Footer() {
                   href={social.href}
                   className={`
                     w-10 h-10 rounded-lg bg-white/5 border border-white/10 
-                    flex items-center justify-center text-lg transition-all duration-300 
+                    flex items-center justify-center transition-all duration-300 
                     transform hover:scale-110 hover:border-[#00C2C2]/50 hover:text-[#00C2C2]
                     ${social.bg}
                   `}
@@ -71,7 +89,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {social.icon}
+                  <social.Icon className="w-5 h-5" />
                 </Link>
               ))}
             </div>
@@ -132,14 +150,21 @@ export default function Footer() {
             <h4 className="font-semibold text-white text-lg">Contact</h4>
             <div className="space-y-3 text-sm text-[#cccccc]">
               <div className="flex items-start space-x-3 group hover:text-[#00C2C2] transition-colors duration-300">
-                <span className="text-[#00C2C2] mt-0.5">📧</span>
+                <EmailIcon className="w-5 h-5 text-[#00C2C2] mt-0.5" />
                 <a href="mailto:info@corebitsystems.com" className="hover:underline">
                   info@corebitsystems.com
                 </a>
               </div>
               <div className="flex items-start space-x-3 group hover:text-[#00C2C2] transition-colors duration-300">
-                <span className="text-[#00C2C2] mt-0.5">🌐</span>
-                <span>Bulgaria / Montenegro</span>
+                <PhoneIcon className="w-5 h-5 text-[#00C2C2] mt-0.5" />
+                <span>+359 88 290 5657</span>
+              </div>
+              <div className="flex items-start space-x-3 group hover:text-[#00C2C2] transition-colors duration-300">
+                <svg className="w-5 h-5 text-[#00C2C2] mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Bulgaria, Burgas</span>
               </div>
               <div className="pt-4">
                 <Link 

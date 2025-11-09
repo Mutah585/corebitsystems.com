@@ -9,7 +9,7 @@ export const metadataEn: Metadata = {
   openGraph: {
     title: 'Corebit Systems — IT ecosystem by VIP Transfer',
     description:
-      'International IT structure with infrastructure in Bulgaria and Montenegro, combining technical expertise, legal transparency, and SaaS directions.',
+      'International IT structure with infrastructure in Bulgaria, combining technical expertise, legal transparency, and SaaS directions.',
     url: 'https://corebitsystems.com',
     siteName: 'Corebit Systems',
     locale: 'en_US',
@@ -21,7 +21,7 @@ export const metadataEn: Metadata = {
 export const metadataBg: Metadata = {
   title: 'Corebit Systems — IT екосистема от VIP Transfer',
   description:
-    'Corebit Systems е част от VIP Transfer. Международна IT структура с инфраструктура в България и Черна гора, обединяваща техническа експертиза, правна прозрачност и SaaS направления.',
+    'Corebit Systems е част от VIP Transfer. Международна IT структура с инфраструктура в България, обединяваща техническа експертиза, правна прозрачност и SaaS направления.',
   openGraph: {
     title: 'Corebit Systems — IT екосистема от VIP Transfer',
     description:
@@ -37,7 +37,7 @@ export const metadataBg: Metadata = {
 export const metadataRu: Metadata = {
   title: 'Corebit Systems — IT-экосистема от VIP Transfer',
   description:
-    'Corebit Systems — часть VIP Transfer. Международная IT-структура с инфраструктурой в Болгарии и Черногории, объединяющая техническую экспертизу, юридическую прозрачность и SaaS-направления.',
+    'Corebit Systems — часть VIP Transfer. Международная IT-структура с инфраструктурой в Болгарии, объединяющая техническую экспертизу, юридическую прозрачность и SaaS-направления.',
   openGraph: {
     title: 'Corebit Systems — IT-экосистема от VIP Transfer',
     description:
