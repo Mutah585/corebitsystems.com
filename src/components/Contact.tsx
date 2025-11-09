@@ -1,3 +1,4 @@
+// src/components/Contact.tsx
 'use client'
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
@@ -29,7 +30,7 @@ export default function Contact() {
       <motion.div
         ref={contactRef}
         style={{ y, opacity }}
-        className="max-w-7xl mx-auto flex flex-col md:flex-row gap-12"
+        className="max-w-7xl mx-auto min-h-screen flex flex-col md:flex-row items-center justify-center gap-12"
       >
         {/* Левая колонка: контактная информация с анимацией */}
         <motion.div
