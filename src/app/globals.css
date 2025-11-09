@@ -48,6 +48,15 @@ body {
   animation: slideUp 0.8s ease-out;
 }
 
+.animate-scroll-dot {
+  animation: scrollDot 2s ease-in-out infinite;
+}
+
+@keyframes scrollDot {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(8px); opacity: 0.5; }
+}
+
 /* Контент поверх фона */
 .content-overlay {
   position: relative;
