@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { metadataEn, metadataBg, metadataRu } from '@/lib/seo';
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/Header'
@@ -16,11 +17,7 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
-export const metadata: Metadata = {
-  title: 'Corebit Systems — IT-экосистема от VIP Transfer',
-  description: 'Corebit Systems — часть VIP Transfer. Международная IT-структура с инфраструктурой в Болгарии и Черногонии, объединяющая техническую экспертизу, юридическую прозрачность и SaaS-направления.',
-  // ... остальная metadata
-}
+export const metadata = metadataRu; // 🇷🇺 можно заменить на metadataEn или metadataBg
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
