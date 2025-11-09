@@ -78,11 +78,11 @@ export default function Services() {
         >
           <h2
             id="services-heading"
-            className="text-4xl sm:text-5xl md:text-6xl font-light text-white mb-4 tracking-tight"
+            className="text-4xl sm:text-5xl md:text-6xl font-light text-[#00C2C2] mb-4 tracking-tight"
           >
             Services
           </h2>
-          <p className="text-[#cccccc] text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="text-[#00C2C2] text-lg max-w-2xl mx-auto leading-relaxed">
             Comprehensive digital solutions tailored to your business needs
           </p>
 
@@ -90,7 +90,7 @@ export default function Services() {
           {visitedServices.length > 0 && (
             <div className="mt-4 inline-flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full px-4 py-2 border border-white/20">
               <span className="text-sm text-[#00C2C2]">
-                ✨ Welcome back! You've visited {visitedServices.length} service{visitedServices.length > 1 ? 's' : ''}
+                ✨ Welcome back! You&apos;ve visited {visitedServices.length} service{visitedServices.length > 1 ? 's' : ''}
               </span>
             </div>
           )}
@@ -132,7 +132,7 @@ export default function Services() {
                     </div>
 
                     {/* Заголовок */}
-                    <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
+                    <h3 className="text-xl font-semibold text-[#00C2C2] mb-3 tracking-tight">
                       {category.title}
                     </h3>
 
@@ -172,7 +172,7 @@ export default function Services() {
                 </h3>
 
                 <p className="text-[#999999] text-sm leading-relaxed mb-4 flex-grow">
-                  Ready to start your project? Let's discuss your needs
+                  Ready to start your project? Let&apos;s discuss your needs
                 </p>
 
                 <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all duration-300">

@@ -84,7 +84,7 @@ export default function Hero() {
         }`}
       >
         <div className="flex flex-col items-center cursor-pointer group">
-          <span className="text-[#cccccc] text-xs tracking-widest mb-3 group-hover:text-[#00C2C2] transition-colors">
+          <span className="text-[#00C2C2] text-xs tracking-widest mb-3 group-hover:text-[#00C2C2] transition-colors">
             SCROLL
           </span>
           <div className="w-6 h-10 border-2 border-[#00C2C2] rounded-full flex justify-center">

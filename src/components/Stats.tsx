@@ -6,10 +6,10 @@ import SectionWrapper from '@/components/layout/SectionWrapper'
 export default function Stats() {
   // Массив статистических показателей
   const stats = [
-    { label: 'Projects Completed', value: '400+', itemProp: 'numberOfProjects' },
-    { label: 'Successful Years', value: '15+', itemProp: 'foundingDate' },
+    { label: 'Projects Completed', value: '50+', itemProp: 'numberOfProjects' },
+    { label: 'Successful Years', value: '5+', itemProp: 'foundingDate' },
     { label: 'Client Retention', value: '98%', itemProp: 'retentionRate' },
-    { label: 'Countries', value: '30+', itemProp: 'areaServed' },
+    { label: 'Countries', value: '10+', itemProp: 'areaServed' },
   ]
 
   // Реф для отслеживания прокрутки этой секции
