@@ -87,7 +87,7 @@ export default function Services() {
           )}
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr items-stretch px-4 sm:px-6 lg:px-8">
           {categories.map((category, index) => {
             const isVisited = visitedServices.includes(category.slug)
 

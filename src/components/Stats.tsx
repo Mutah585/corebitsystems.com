@@ -34,14 +34,15 @@ export default function Stats() {
     <SectionWrapper
       parallax
       overlayOpacity={0.8} // затемнение поверх видеофона
-      className="text-[#ededed] px-6 py-12"
+      className="text-[#ededed] px-4 py-6 sm:py-8"
     >
       {/* Семантический блок Schema.org */}
       <meta itemProp="name" content="Corebit Systems" />
       <motion.div
         ref={statsRef}
         style={{ y, opacity, scale }}
-        className="max-w-7xl mx-auto flex flex-col md:flex-row text-center"
+        className="max-w-7xl mx-auto flex flex-col md:flex-row text-center items-center justify-center"
+
         itemScope
         itemType="https://schema.org/Organization"
       >
@@ -53,7 +54,7 @@ export default function Stats() {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.2, duration: 0.6 }}
             viewport={{ once: true }}
-            className={`flex-1 py-8 px-4 flex flex-col items-center justify-center ${
+            className={`flex-1 py-4 px-4 flex flex-col items-center justify-center ${
               index < stats.length - 1 ? 'border-b md:border-b-0 md:border-r' : ''
             } border-[#333333]`}
           >

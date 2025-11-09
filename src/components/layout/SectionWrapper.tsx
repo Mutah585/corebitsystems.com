@@ -31,7 +31,8 @@ export default function SectionWrapper({
     <motion.section
       ref={ref}
       style={style}
-      className={`relative min-h-screen py-20 px-6 overflow-hidden -mt-[1px] ${className}`}
+      className={`py-8 sm:py-12 ${className}`}
+
     >
       {/* Оверлей перекрывает шов между секциями */}
       

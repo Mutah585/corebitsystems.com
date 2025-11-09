@@ -28,10 +28,10 @@ export default function Contact() {
     >
       {/* Контент секции с параллаксом */}
       <motion.div
-        ref={contactRef}
-        style={{ y, opacity }}
-        className="max-w-7xl mx-auto min-h-screen flex flex-col md:flex-row items-center justify-center gap-12"
-      >
+  ref={contactRef}
+  style={{ y, opacity }}
+  className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col md:flex-row items-center justify-center gap-12"
+>
         {/* Левая колонка: контактная информация с анимацией */}
         <motion.div
           className="md:w-1/2 flex flex-col justify-center"

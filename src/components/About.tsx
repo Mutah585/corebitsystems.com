@@ -5,48 +5,40 @@ import { useRef } from 'react'
 import SectionWrapper from '@/components/layout/SectionWrapper'
 
 export default function About() {
-  // Реф для отслеживания прокрутки этой секции
   const aboutRef = useRef(null)
 
-  // Прогресс прокрутки относительно этой секции
   const { scrollYProgress } = useScroll({
     target: aboutRef,
-    offset: ['start end', 'end start'], // когда секция входит и выходит из экрана
+    offset: ['start end', 'end start'],
   })
 
-  // Параллакс: вертикальное смещение
-  const y = useTransform(scrollYProgress, [0, 1], [100, -50])
-
-  // Параллакс: прозрачность
+  const y = useTransform(scrollYProgress, [0, 1], [80, -30])
   const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0])
-
-  // Параллакс: масштаб
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1, 0.9])
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.95, 1, 0.95])
 
   return (
     <SectionWrapper
       parallax
-      overlayOpacity={0.7} // затемнение поверх видеофона
-      className="text-[#ededed]"
+      overlayOpacity={0.6}
+      className="text-[#ededed] py-8 sm:py-12"
     >
-      {/* Контент секции с параллаксом */}
       <motion.div
         ref={aboutRef}
         style={{ y, opacity, scale }}
-        className="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12 h-full"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col md:flex-row items-center justify-center gap-8"
         itemScope
         itemType="https://schema.org/Organization"
       >
-        {/* Левая колонка: текст с анимацией появления */}
+        {/* Текст */}
         <motion.div
           className="md:w-1/2"
-          initial={{ opacity: 0, x: -50 }}
+          initial={{ opacity: 0, x: -40 }}
           whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-6"
+            className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-4"
             itemProp="name"
           >
             WHO WE ARE
@@ -63,12 +55,12 @@ export default function About() {
           </p>
         </motion.div>
 
-        {/* Правая колонка: фото команды с анимацией появления */}
+        {/* Фото */}
         <motion.div
           className="md:w-1/2"
-          initial={{ opacity: 0, x: 50 }}
+          initial={{ opacity: 0, x: 40 }}
           whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
           viewport={{ once: true }}
         >
           <Image
@@ -76,7 +68,7 @@ export default function About() {
             alt="Corebit Systems Team"
             width={800}
             height={600}
-            className="w-full h-64 md:h-full object-cover rounded-lg shadow-2xl"
+            className="w-full h-64 md:h-80 object-cover rounded-xl shadow-xl"
             itemProp="image"
           />
         </motion.div>

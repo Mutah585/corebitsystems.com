@@ -143,7 +143,7 @@ export default function ServicePage({ params }: PageProps) {
         </SectionWrapper>
 
         {/* Pricing Section */}
-        <SectionWrapper className="mt-16" parallax>
+        <SectionWrapper className="mt-4" parallax>
           <h2 className="text-2xl font-semibold text-center text-white mb-8">
             Pricing & Packages
           </h2>
