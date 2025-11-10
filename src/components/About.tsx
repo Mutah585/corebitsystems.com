@@ -44,15 +44,17 @@ export default function About() {
             WHO WE ARE
           </h2>
           <p
-            className="text-[#cccccc] text-base sm:text-lg leading-relaxed"
-            itemProp="description"
-          >
-            Corebit Systems is an international IT company specializing in building, supporting,
-            and administering websites and applications. We ensure stability, security, and
-            continuous growth of digital solutions for businesses worldwide. Our mission is to
-            be a trusted technology partner, helping companies expand, scale, and succeed in
-            global markets.
-          </p>
+  className="text-[#cccccc] text-base sm:text-lg leading-relaxed"
+  itemProp="description"
+>
+  Corebit Systems is an international IT company that delivers fast, reliable, and
+  tailor‑made digital solutions. We specialize in building and managing websites and
+  applications with a strong focus on performance, security, and scalability. Our
+  international expertise allows us to support businesses across different markets,
+  helping them expand and succeed globally. With a transparent workflow and a
+  client‑oriented approach, Corebit Systems ensures that every project is not only
+  technically flawless but also strategically aligned with your business goals.
+</p>
         </motion.div>
 
         {/* Фото */}
