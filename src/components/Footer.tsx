@@ -49,31 +49,31 @@ export default function Footer() {
                   href: "tel:+359882905657", 
                   Icon: PhoneIcon,
                   label: "Phone", 
-                  bg: "hover:bg-green-500/20"
+                  bg: "hover:bg-blue-500/20"
                 },
                 { 
                   href: "https://twitter.com/corebitsystems", 
                   Icon: TwitterIcon,
                   label: "Twitter", 
-                  bg: "hover:bg-sky-500/20"
+                  bg: "hover:bg-blue-500/20"
                 },
                 { 
                   href: "https://instagram.com/corebitsystems", 
                   Icon: InstagramIcon,
                   label: "Instagram", 
-                  bg: "hover:bg-pink-500/20"
+                  bg: "hhover:bg-blue-500/20"
                 },
                 { 
                   href: "https://facebook.com/corebitsystems", 
                   Icon: FacebookIcon,
                   label: "Facebook", 
-                  bg: "hover:bg-blue-600/20"
+                  bg: "hover:bg-blue-500/20"
                 },
                 { 
                   href: "https://linkedin.com/company/corebitsystems", 
                   Icon: LinkedInIcon,
                   label: "LinkedIn",
-                  bg: "hover:bg-blue-700/20"
+                  bg: "hover:bg-blue-500/20"
                 }
               ].map((social) => (
                 <Link
