@@ -1,148 +1,79 @@
 // app/services/[slug]/page.tsx
-import { notFound } from 'next/navigation'
-import type { Metadata } from 'next'
-import SectionWrapper from '@/components/layout/SectionWrapper'
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import Link from "next/link";
+import SectionWrapper from "@/components/layout/SectionWrapper";
+import {
+  slugifyItem,
+  getServiceItemsMap,
+  ServiceSlug,
+  servicesData,
+} from "@/lib/services";
 
 interface ServiceItem {
-  name: string
-  price: string
-  details?: string[]
+  name: string;
+  price: string;
+  details?: string[];
 }
 
 interface PricingCategory {
-  category: string
-  items: ServiceItem[]
+  category: string;
+  items: ServiceItem[];
 }
 
 interface ServiceData {
-  title: string
-  description: string
-  pricing: PricingCategory[]
+  title: string;
+  description: string;
+  pricing: PricingCategory[];
 }
 
 interface PageProps {
-  params: { slug: string }
+  params: { slug: string };
 }
 
-// --- ПОЛНЫЕ ДАННЫЕ ---
-const servicesData: Record<string, ServiceData> = {
-  'web-development': {
-    title: 'Web Development',
-    description: 'We create custom, responsive websites tailored to your business needs. From design to launch, we handle it all.',
-    pricing: [
-      {
-        category: 'Web Development',
-        items: [
-          { name: 'Landing (1 page)', price: 'from 500 €' },
-          { name: 'Corporate Site (up to 5 pages)', price: 'from 1200 €' },
-          { name: 'Online Store', price: 'from 2000 €' },
-        ],
-      },
-    ],
-  },
-  'it-integrations': {
-    title: 'IT Integrations',
-    description: 'Seamless integration solutions to boost your business efficiency.',
-    pricing: [
-      {
-        category: 'IT Integrations',
-        items: [
-          { name: 'CRM Integration', price: 'from 600 €' },
-          { name: 'API Integration', price: 'from 400 €' },
-          { name: 'Process Automation', price: 'from 800 €' },
-        ],
-      },
-    ],
-  },
-  'support-maintenance': {
-    title: 'Support & Maintenance',
-    description: 'Keep your website running smoothly with our ongoing care services.',
-    pricing: [
-      {
-        category: 'Support & Maintenance',
-        items: [
-          { name: 'Site Technical Support', price: 'from 100 €/month' },
-          { name: 'Hosting + Administration', price: 'from 50 €/month' },
-          { name: 'SLA Support (Priority)', price: 'from 200 €/month' },
-        ],
-      },
-    ],
-  },
-  'mobile-apps': {
-    title: 'Mobile Apps',
-    description: 'Develop high-quality apps for iOS, Android, and beyond with custom features.',
-    pricing: [
-      {
-        category: 'Mobile Applications',
-        items: [
-          { name: 'MVP (Simple App)', price: 'from 6000 €' },
-          { name: 'Corporate App', price: 'from 12 000 €' },
-          { name: 'E-commerce/Service App', price: 'from 18 000 €' },
-          { name: 'Custom Solution', price: 'from 25 000 €' },
-        ],
-      },
-    ],
-  },
-  packages: {
-    title: 'Packages',
-    description: 'All-in-one solutions to kickstart or scale your digital presence.',
-    pricing: [
-      {
-        category: 'Packages',
-        items: [
-          { name: 'START', price: 'from 600 €', details: ['Landing', 'Basic Hosting', 'Email (1 account)'] },
-          { name: 'BUSINESS', price: 'from 1500 €', details: ['Corporate Site', 'CRM Integration', 'Support (100 €/month)'] },
-          { name: 'ENTERPRISE', price: 'from 2500 €', details: ['Online Store', 'API Integrations', 'SLA Support'] },
-          { name: 'MOBILE', price: 'from 6000 €', details: ['MVP App', 'Basic Backend', 'Store Publication'] },
-        ],
-      },
-    ],
-  },
+/* ---------- generateStaticParams ---------- */
+export async function generateStaticParams() {
+  return Object.keys(servicesData).map((slug) => ({
+    slug,
+  }));
 }
 
-// --- МЕТАДАТА ---
+/* ---------- metadata ---------- */
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = params
-  const service = servicesData[slug]
-
+  const slug = params.slug as ServiceSlug;
+  const service = servicesData[slug];
   if (!service) {
-    return {
-      title: 'Service Not Found - Corebit Systems',
-    }
+    return { title: "Service Not Found - Corebit Systems" };
   }
-
-  return {
-    title: `${service.title} - Corebit Systems`,
-    description: service.description,
-  }
+  return { title: `${service.title} - Corebit Systems`, description: service.description };
 }
 
-// --- СТРАНИЦА ---
+/* ---------- page component ---------- */
 export default function ServicePage({ params }: PageProps) {
-  const { slug } = params
-  const service = servicesData[slug]
+  const slug = params.slug as ServiceSlug;
+  const service = servicesData[slug];
 
   if (!service) {
-    notFound()
+    notFound();
+  }
+
+  const itemsMap = getServiceItemsMap(slug);
+  if (!itemsMap) {
+    notFound();
   }
 
   return (
     <main className="text-[#ededed] min-h-screen pt-16 relative">
-      {/* Полупрозрачный оверлей */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/70 to-[#1a1a1a]/70 -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Hero Section */}
         <SectionWrapper className="max-w-2xl mx-auto text-center" parallax>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl text-white">
             {service.title}
           </h1>
-          <p className="mt-4 text-xl text-[#cccccc]">
-            {service.description}
-          </p>
+          <p className="mt-4 text-xl text-[#cccccc]">{service.description}</p>
         </SectionWrapper>
 
-        {/* Pricing Section */}
         <SectionWrapper className="mt-4" parallax>
           <h2 className="text-2xl font-semibold text-center text-white mb-8">
             Pricing & Packages
@@ -150,43 +81,46 @@ export default function ServicePage({ params }: PageProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {service.pricing.map((category) =>
-              category.items.map((item) => (
-                <div
-                  key={item.name}
-                  className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 
-                             transition-all duration-300 hover:bg-white/10 hover:border-[#00C2C2]/30 
-                             hover:scale-105 group flex flex-col h-full"
-                >
-                  <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
-                    {item.name}
-                  </h3>
+              category.items.map((item) => {
+                const itemSlug = slugifyItem(item.name);
+                const href = `/services/${slug}/${itemSlug}`;
 
-                  <p className="text-2xl font-bold text-[#00C2C2] mb-4 group-hover:text-white">
-                    {item.price}
-                  </p>
-
-                  {item.details ? (
-                    <ul className="text-sm text-[#999999] space-y-1 flex-grow">
-                      {item.details.map((d, i) => (
-                        <li key={i}>• {d}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div className="flex-grow" />
-                  )}
-
-                  <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all duration-300 mt-4">
-                    Learn more
-                    <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </div>
-              ))
+                return (
+                  <Link
+                    key={item.name}
+                    href={href}
+                    className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 
+                               transition-all duration-300 hover:bg-white/10 hover:border-[#00C2C2]/30 
+                               hover:scale-105 group flex flex-col h-full"
+                  >
+                    <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
+                      {item.name}
+                    </h3>
+                    <p className="text-2xl font-bold text-[#00C2C2] mb-4 group-hover:text-white">
+                      {item.price}
+                    </p>
+                    {item.details ? (
+                      <ul className="text-sm text-[#999999] space-y-1 flex-grow">
+                        {item.details.map((d, i) => (
+                          <li key={i}>• {d}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="flex-grow" />
+                    )}
+                    <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all duration-300 mt-4">
+                      Learn more
+                      <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  </Link>
+                );
+              })
             )}
           </div>
         </SectionWrapper>
       </div>
     </main>
-  )
+  );
 }
