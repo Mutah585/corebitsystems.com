@@ -37,44 +37,13 @@ export default function Footer() {
               We combine technical expertise, legal transparency and SaaS solutions.
             </p>
             <div className="flex space-x-3">
-              {/* Social media icons with SVG */}
               {[
-                { 
-                  href: "mailto:info@corebitsystems.com", 
-                  Icon: EmailIcon,
-                  label: "Email",
-                  bg: "hover:bg-blue-500/20"
-                },
-                { 
-                  href: "tel:+359882905657", 
-                  Icon: PhoneIcon,
-                  label: "Phone", 
-                  bg: "hover:bg-blue-500/20"
-                },
-                { 
-                  href: "https://twitter.com/corebitsystems", 
-                  Icon: TwitterIcon,
-                  label: "Twitter", 
-                  bg: "hover:bg-blue-500/20"
-                },
-                { 
-                  href: "https://instagram.com/corebitsystems", 
-                  Icon: InstagramIcon,
-                  label: "Instagram", 
-                  bg: "hhover:bg-blue-500/20"
-                },
-                { 
-                  href: "https://facebook.com/corebitsystems", 
-                  Icon: FacebookIcon,
-                  label: "Facebook", 
-                  bg: "hover:bg-blue-500/20"
-                },
-                { 
-                  href: "https://linkedin.com/company/corebitsystems", 
-                  Icon: LinkedInIcon,
-                  label: "LinkedIn",
-                  bg: "hover:bg-blue-500/20"
-                }
+                { href: "mailto:info@corebitsystems.com", Icon: EmailIcon, label: "Email", bg: "hover:bg-blue-500/20" },
+                { href: "tel:+359882905657", Icon: PhoneIcon, label: "Phone", bg: "hover:bg-blue-500/20" },
+                { href: "https://twitter.com/corebitsystems", Icon: TwitterIcon, label: "Twitter", bg: "hover:bg-blue-500/20" },
+                { href: "https://instagram.com/corebitsystems", Icon: InstagramIcon, label: "Instagram", bg: "hover:bg-blue-500/20" },
+                { href: "https://facebook.com/corebitsystems", Icon: FacebookIcon, label: "Facebook", bg: "hover:bg-blue-500/20" },
+                { href: "https://linkedin.com/company/corebitsystems", Icon: LinkedInIcon, label: "LinkedIn", bg: "hover:bg-blue-500/20" }
               ].map((social) => (
                 <Link
                   key={social.label}
@@ -181,13 +150,13 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
+        {/* Bottom bar — ДОБАВЛЕНА COOKIE POLICY */}
         <div className="border-t border-[#333333]/50 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
           <div className="text-sm text-[#999999]">
             <p>© {currentYear} Corebit Systems. All rights reserved.</p>
           </div>
           
-          <div className="flex space-x-6 text-sm">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
             <Link 
               href="/privacy" 
               className="text-[#999999] hover:text-[#00C2C2] transition-colors duration-300 hover:underline"
@@ -199,6 +168,12 @@ export default function Footer() {
               className="text-[#999999] hover:text-[#00C2C2] transition-colors duration-300 hover:underline"
             >
               Terms of Service
+            </Link>
+            <Link 
+              href="/cookie-policy" 
+              className="text-[#999999] hover:text-[#00C2C2] transition-colors duration-300 hover:underline"
+            >
+              Cookie Policy
             </Link>
             <Link 
               href="/sitemap" 

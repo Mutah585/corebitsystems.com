@@ -1,0 +1,8 @@
+{
+  "home": { "title": "Corebit Systems へようこそ", "description": "ブルガリアとモンテネグロからの国際 IT ソリューション。" },
+  "privacy": { "title": "プライバシーポリシー", "description": "お客様のデータを保護する方法。", "lastUpdated": "最終更新" },
+  "cookie": { "title": "Cookie ポリシー", "description": "より良い体験のために Cookie を使用します。", "lastUpdated": "最終更新" },
+  "sitemap": { "title": "サイトマップ", "description": "すべてのページとサービス。", "xml": "XML サイトマップ" },
+  "terms": { "title": "利用規約", "description": "当社の法的条件。" },
+  "contact": { "title": "お問い合わせ", "description": "当社のチームにご連絡ください。" }
+}

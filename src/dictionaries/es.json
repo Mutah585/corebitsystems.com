@@ -1,0 +1,8 @@
+{
+  "home": { "title": "Bienvenido a Corebit Systems", "description": "Soluciones IT internacionales desde Bulgaria y Montenegro." },
+  "privacy": { "title": "Política de Privacidad", "description": "Cómo protegemos tus datos.", "lastUpdated": "Última actualización" },
+  "cookie": { "title": "Política de Cookies", "description": "Usamos cookies para mejorar tu experiencia.", "lastUpdated": "Última actualización" },
+  "sitemap": { "title": "Mapa del sitio", "description": "Todas las páginas y servicios.", "xml": "Mapa XML" },
+  "terms": { "title": "Términos de Servicio", "description": "Nuestros términos legales." },
+  "contact": { "title": "Contáctanos", "description": "Ponte en contacto con nuestro equipo." }
+}

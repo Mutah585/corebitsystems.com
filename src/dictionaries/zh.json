@@ -1,0 +1,8 @@
+{
+  "home": { "title": "欢迎来到 Corebit Systems", "description": "来自保加利亚和黑山的国际 IT 解决方案。" },
+  "privacy": { "title": "隐私政策", "description": "我们如何保护您的数据。", "lastUpdated": "最后更新" },
+  "cookie": { "title": "Cookie 政策", "description": "我们使用 Cookie 来改善您的体验。", "lastUpdated": "最后更新" },
+  "sitemap": { "title": "站点地图", "description": "所有页面和服务。", "xml": "XML 站点地图" },
+  "terms": { "title": "服务条款", "description": "我们的法律条款。" },
+  "contact": { "title": "联系我们", "description": "联系我们的团队。" }
+}

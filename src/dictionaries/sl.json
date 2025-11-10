@@ -1,0 +1,8 @@
+{
+  "home": { "title": "Dobrodošli v Corebit Systems", "description": "Mednarodne IT rešitve iz Bolgarije in Črne gore." },
+  "privacy": { "title": "Politika zasebnosti", "description": "Kako varujemo vaše podatke.", "lastUpdated": "Zadnja posodobitev" },
+  "cookie": { "title": "Politika piškotkov", "description": "Uporabljamo piškotke za boljšo izkušnjo.", "lastUpdated": "Zadnja posodobitev" },
+  "sitemap": { "title": "Zemljevid strani", "description": "Vse strani in storitve.", "xml": "XML zemljevid" },
+  "terms": { "title": "Pogoji uporabe", "description": "Naši pravni pogoji." },
+  "contact": { "title": "Kontaktirajte nas", "description": "Stopite v stik z našo ekipo." }
+}

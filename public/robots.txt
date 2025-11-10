@@ -1,6 +1,17 @@
-# public/robots.txt
+# Corebit Systems — robots.txt
+# Разрешить индексацию всего сайта
 User-agent: *
 Allow: /
 
-# Sitemap
+# Запретить служебные и технические директории
+Disallow: /admin/
+Disallow: /api/
+Disallow: /drafts/
+Disallow: /private/
+Disallow: /tmp/
+
+# Sitemap для поисковых систем
 Sitemap: https://corebitsystems.com/sitemap.xml
+
+# Основной хост (для Яндекса)
+Host: corebitsystems.com

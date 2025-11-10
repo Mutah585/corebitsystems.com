@@ -1,0 +1,8 @@
+{
+  "home": { "title": "مرحباً بكم في Corebit Systems", "description": "حلول تكنولوجيا المعلومات الدولية من بلغاريا والجبل الأسود." },
+  "privacy": { "title": "سياسة الخصوصية", "description": "كيف نحمي بياناتك.", "lastUpdated": "آخر تحديث" },
+  "cookie": { "title": "سياسة ملفات تعريف الارتباط", "description": "نستخدم الكوكيز لتحسين تجربتك.", "lastUpdated": "آخر تحديث" },
+  "sitemap": { "title": "خريطة الموقع", "description": "جميع الصفحات والخدمات.", "xml": "خريطة XML" },
+  "terms": { "title": "شروط الخدمة", "description": "شروطنا القانونية." },
+  "contact": { "title": "تواصل معنا", "description": "تواصل مع فريقنا." }
+}

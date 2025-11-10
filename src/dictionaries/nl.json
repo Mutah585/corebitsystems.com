@@ -1,0 +1,8 @@
+{
+  "home": { "title": "Welkom bij Corebit Systems", "description": "Internationale IT-oplossingen uit Bulgarije en Montenegro." },
+  "privacy": { "title": "Privacybeleid", "description": "Hoe wij uw gegevens beschermen.", "lastUpdated": "Laatst bijgewerkt" },
+  "cookie": { "title": "Cookiebeleid", "description": "Wij gebruiken cookies om uw ervaring te verbeteren.", "lastUpdated": "Laatst bijgewerkt" },
+  "sitemap": { "title": "Sitemap", "description": "Alle pagina's en diensten.", "xml": "XML sitemap" },
+  "terms": { "title": "Gebruiksvoorwaarden", "description": "Onze juridische voorwaarden." },
+  "contact": { "title": "Neem contact op", "description": "Neem contact op met ons team." }
+}

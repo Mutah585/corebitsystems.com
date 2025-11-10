@@ -1,0 +1,8 @@
+{
+  "home": { "title": "Corebit Systems에 오신 것을 환영합니다", "description": "불가리아와 몬테네그로의 국제 IT 솔루션." },
+  "privacy": { "title": "개인정보 보호정책", "description": "귀하의 데이터를 보호하는 방법.", "lastUpdated": "최종 업데이트" },
+  "cookie": { "title": "쿠키 정책", "description": "더 나은 경험을 위해 쿠키를 사용합니다.", "lastUpdated": "최종 업데이트" },
+  "sitemap": { "title": "사이트맵", "description": "모든 페이지와 서비스.", "xml": "XML 사이트맵" },
+  "terms": { "title": "이용 약관", "description": "당사의 법적 조건." },
+  "contact": { "title": "문의하기", "description": "저희 팀에 문의하세요." }
+}

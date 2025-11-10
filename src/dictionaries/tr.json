@@ -1,0 +1,8 @@
+{
+  "home": { "title": "Corebit Systems'e Hoş Geldiniz", "description": "Bulgaristan ve Karadağ'dan uluslararası BT çözümleri." },
+  "privacy": { "title": "Gizlilik Politikası", "description": "Verilerinizi nasıl koruyoruz.", "lastUpdated": "Son güncelleme" },
+  "cookie": { "title": "Çerez Politikası", "description": "Deneyiminizi geliştirmek için çerez kullanıyoruz.", "lastUpdated": "Son güncelleme" },
+  "sitemap": { "title": "Site Haritası", "description": "Tüm sayfalar ve hizmetler.", "xml": "XML site haritası" },
+  "terms": { "title": "Kullanım Koşulları", "description": "Yasal şartlarımız." },
+  "contact": { "title": "Bize Ulaşın", "description": "Ekibimizle iletişime geçin." }
+}
