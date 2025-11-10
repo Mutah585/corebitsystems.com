@@ -28,7 +28,7 @@ function isServiceItemKey(v: string): v is ServiceItemKey {
     "process-automation",
     "site-technical-support",
     "hosting-administration",
-    "sla-support-priority",  // ← вместо "sla-support"
+    "sla-support-priority",
     "mvp-app",
     "corporate-app",
     "ecommerce-service-app",

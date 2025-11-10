@@ -82,7 +82,7 @@ export default function ServicePage({ params }: PageProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {service.pricing.map((category) =>
               category.items.map((item) => {
-                const itemSlug = slugifyItem(item.name);
+                const itemSlug = slugifyItem(item.name); // ← ВСЕГДА ИСПОЛЬЗУЕТСЯ
                 const href = `/services/${slug}/${itemSlug}`;
 
                 return (
