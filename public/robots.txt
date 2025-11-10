@@ -1,9 +1,6 @@
-# *
+# public/robots.txt
 User-agent: *
 Allow: /
 
-# Host
-Host: https://corebitsystems.com
-
-# Sitemaps
+# Sitemap
 Sitemap: https://corebitsystems.com/sitemap.xml

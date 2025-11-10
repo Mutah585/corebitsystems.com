@@ -28,7 +28,7 @@ interface ServiceData {
 }
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>; // ← Promise!
 }
 
 /* ---------- generateStaticParams ---------- */
@@ -40,24 +40,31 @@ export async function generateStaticParams() {
 
 /* ---------- metadata ---------- */
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const slug = params.slug as ServiceSlug;
-  const service = servicesData[slug];
+  const { slug } = await params; // ← AWAIT!
+  const typedSlug = slug as ServiceSlug;
+  const service = servicesData[typedSlug];
+
   if (!service) {
     return { title: "Service Not Found - Corebit Systems" };
   }
-  return { title: `${service.title} - Corebit Systems`, description: service.description };
+
+  return {
+    title: `${service.title} - Corebit Systems`,
+    description: service.description,
+  };
 }
 
 /* ---------- page component ---------- */
-export default function ServicePage({ params }: PageProps) {
-  const slug = params.slug as ServiceSlug;
-  const service = servicesData[slug];
+export default async function ServicePage({ params }: PageProps) {
+  const { slug } = await params; // ← AWAIT!
+  const typedSlug = slug as ServiceSlug;
+  const service = servicesData[typedSlug];
 
   if (!service) {
     notFound();
   }
 
-  const itemsMap = getServiceItemsMap(slug);
+  const itemsMap = getServiceItemsMap(typedSlug);
   if (!itemsMap) {
     notFound();
   }
@@ -82,8 +89,8 @@ export default function ServicePage({ params }: PageProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {service.pricing.map((category) =>
               category.items.map((item) => {
-                const itemSlug = slugifyItem(item.name); // ← ВСЕГДА ИСПОЛЬЗУЕТСЯ
-                const href = `/services/${slug}/${itemSlug}`;
+                const itemSlug = slugifyItem(item.name);
+                const href = `/services/${typedSlug}/${itemSlug}`;
 
                 return (
                   <Link

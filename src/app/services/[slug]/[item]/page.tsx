@@ -10,7 +10,7 @@ import {
 } from "@/lib/services";
 
 interface PageProps {
-  params: { slug: string; item: string };
+  params: Promise<{ slug: string; item: string }>; // ← Promise!
 }
 
 /* ---------- type guards ---------- */
@@ -55,14 +55,17 @@ export async function generateStaticParams() {
 
 /* ---------- metadata ---------- */
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug, item } = params;
+  const { slug, item } = await params; // ← AWAIT!
+
   if (!isServiceSlug(slug) || !isServiceItemKey(item)) {
     return { title: "Service Not Found - Corebit Systems" };
   }
+
   const data = getServiceItem(slug, item);
   if (!data) {
     return { title: "Service Not Found - Corebit Systems" };
   }
+
   return {
     title: `${data.title} - Corebit Systems`,
     description: data.description,
@@ -70,8 +73,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /* ---------- page component ---------- */
-export default function ServiceItemPage({ params }: PageProps) {
-  const { slug, item } = params;
+export default async function ServiceItemPage({ params }: PageProps) {
+  const { slug, item } = await params; // ← AWAIT!
 
   if (!isServiceSlug(slug) || !isServiceItemKey(item)) {
     notFound();
