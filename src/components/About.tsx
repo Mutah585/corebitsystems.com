@@ -3,8 +3,18 @@ import Image from 'next/image'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import SectionWrapper from '@/components/layout/SectionWrapper'
+import type { Locale } from '@/lib/i18n'
 
-export default function About() {
+// Типы пропсов
+interface AboutProps {
+  t: {
+    title: string
+    text: string
+  }
+  lang: Locale
+}
+
+export default function About({ t, lang }: AboutProps) {
   const aboutRef = useRef(null)
 
   const { scrollYProgress } = useScroll({
@@ -41,20 +51,14 @@ export default function About() {
             className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-4"
             itemProp="name"
           >
-            WHO WE ARE
+            {t.title}
           </h2>
           <p
-  className="text-[#cccccc] text-base sm:text-lg leading-relaxed"
-  itemProp="description"
->
-  Corebit Systems is an international IT company that delivers fast, reliable, and
-  tailor‑made digital solutions. We specialize in building and managing websites and
-  applications with a strong focus on performance, security, and scalability. Our
-  international expertise allows us to support businesses across different markets,
-  helping them expand and succeed globally. With a transparent workflow and a
-  client‑oriented approach, Corebit Systems ensures that every project is not only
-  technically flawless but also strategically aligned with your business goals.
-</p>
+            className="text-[#cccccc] text-base sm:text-lg leading-relaxed"
+            itemProp="description"
+          >
+            {t.text}
+          </p>
         </motion.div>
 
         {/* Фото */}

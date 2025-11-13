@@ -4,14 +4,25 @@ import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import SectionWrapper from '@/components/layout/SectionWrapper'
 
-export default function Contact() {
+interface ContactProps {
+  t: {
+    title: string
+    subtitle: string
+    name: string
+    email: string
+    message: string
+    send: string
+  }
+}
+
+export default function Contact({ t }: ContactProps) {
   // Реф для отслеживания прокрутки этой секции
   const contactRef = useRef(null)
 
   // Прогресс прокрутки относительно этой секции
   const { scrollYProgress } = useScroll({
     target: contactRef,
-    offset: ['start end', 'end start'], // когда секция входит и выходит из экрана
+    offset: ['start end', 'end start'],
   })
 
   // Параллакс: вертикальное смещение
@@ -23,15 +34,14 @@ export default function Contact() {
   return (
     <SectionWrapper
       parallax
-      overlayOpacity={0.6} // затемнение поверх видеофона
+      overlayOpacity={0.6}
       className="text-[#ededed] pt-10 pb-6"
     >
-      {/* Контент секции с параллаксом */}
       <motion.div
-  ref={contactRef}
-  style={{ y, opacity }}
-  className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col md:flex-row items-center justify-center gap-12"
->
+        ref={contactRef}
+        style={{ y, opacity }}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col md:flex-row items-center justify-center gap-12"
+      >
         {/* Левая колонка: контактная информация с анимацией */}
         <motion.div
           className="md:w-1/2 flex flex-col justify-center"
@@ -47,7 +57,7 @@ export default function Contact() {
             transition={{ duration: 0.5 }}
             viewport={{ once: false }}
           >
-            Contact Us
+            {t.title}
           </motion.h2>
 
           <motion.p
@@ -57,7 +67,7 @@ export default function Contact() {
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: false }}
           >
-            Ready to collaborate? Write to us, and we will get back to you soon.
+            {t.subtitle}
           </motion.p>
 
           <motion.div
@@ -95,7 +105,7 @@ export default function Contact() {
             >
               <input
                 type="text"
-                placeholder="Your name"
+                placeholder={t.name}
                 className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
               />
             </motion.div>
@@ -110,7 +120,7 @@ export default function Contact() {
             >
               <input
                 type="email"
-                placeholder="Your email"
+                placeholder={t.email}
                 className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
               />
             </motion.div>
@@ -124,7 +134,7 @@ export default function Contact() {
               viewport={{ once: false }}
             >
               <textarea
-                placeholder="Your message"
+                placeholder={t.message}
                 className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32 focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300 resize-none"
               />
             </motion.div>
@@ -139,7 +149,7 @@ export default function Contact() {
               }}
               whileTap={{ scale: 0.98 }}
             >
-              Send
+              {t.send}
             </motion.button>
           </motion.form>
         </motion.div>

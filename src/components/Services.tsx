@@ -21,13 +21,29 @@ interface ServiceCategory {
   slug: string
 }
 
-export default function Services() {
+interface ServicesProps {
+  t: {
+    title: string
+    subtitle: string
+    web: string
+    mobile: string
+    saas: string
+    learnMore: string
+    welcomeBack: string
+    servicesVisited: string
+    getInTouch: string
+    contactUs: string
+    readyToStart: string
+  }
+}
+
+export default function Services({ t }: ServicesProps) {
   const categories: ServiceCategory[] = [
-    { title: 'Web Development',      desc: 'Custom websites and online stores.',      icon: WebDevIcon,      slug: 'web-development' },
-    { title: 'Mobile Apps',          desc: 'Innovative apps for all platforms.',     icon: MobileIcon,      slug: 'mobile-apps' },
-    { title: 'Support & Maintenance',desc: 'Reliable site and hosting care.',        icon: SupportIcon,     slug: 'support-maintenance' },
-    { title: 'IT Integrations',      desc: 'Seamless CRM and API solutions.',        icon: IntegrationIcon, slug: 'it-integrations' },
-    { title: 'Packages',             desc: 'All‑in‑one bundled solutions.',          icon: PackageIcon,     slug: 'packages' },
+    { title: t.web,   desc: 'Custom websites and online stores.',      icon: WebDevIcon,      slug: 'web-development' },
+    { title: t.mobile, desc: 'Innovative apps for all platforms.',     icon: MobileIcon,      slug: 'mobile-apps' },
+    { title: 'Support & Maintenance', desc: 'Reliable site and hosting care.', icon: SupportIcon, slug: 'support-maintenance' },
+    { title: 'IT Integrations', desc: 'Seamless CRM and API solutions.', icon: IntegrationIcon, slug: 'it-integrations' },
+    { title: t.saas,  desc: 'All‑in‑one bundled solutions.',          icon: PackageIcon,     slug: 'packages' },
   ]
 
   const servicesRef = useRef(null)
@@ -72,16 +88,16 @@ export default function Services() {
           className="text-center mb-16"
         >
           <h2 id="services-heading" className="text-4xl sm:text-5xl md:text-6xl font-light text-[#00C2C2] mb-4 tracking-tight">
-            Services
+            {t.title}
           </h2>
           <p className="text-[#ededed] text-lg max-w-2xl mx-auto leading-relaxed">
-            Comprehensive digital solutions tailored to your business needs
+            {t.subtitle}
           </p>
 
           {visitedServices.length > 0 && (
             <div className="mt-4 inline-flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full px-4 py-2 border border-white/20">
               <span className="text-sm text-[#00C2C2]">
-                ✨ Welcome back! You&apos;ve visited {visitedServices.length} service{visitedServices.length > 1 ? 's' : ''}
+                ✨ {t.welcomeBack} {visitedServices.length} {t.servicesVisited}
               </span>
             </div>
           )}
@@ -130,7 +146,7 @@ export default function Services() {
                     </p>
 
                     <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all duration-300">
-                      Learn more
+                      {t.learnMore}
                       <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                       </svg>
@@ -155,15 +171,15 @@ export default function Services() {
                 </div>
 
                 <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
-                  Get in touch
+                  {t.getInTouch}
                 </h3>
 
                 <p className="text-[#999999] text-sm leading-relaxed mb-4 flex-grow">
-                  Ready to start your project? Let&apos;s discuss your needs
+                  {t.readyToStart}
                 </p>
 
                 <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all duration-300">
-                  Contact us
+                  {t.contactUs}
                   <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>

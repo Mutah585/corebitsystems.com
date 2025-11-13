@@ -1,3 +1,4 @@
+// src/components/StaticBackground.tsx
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
@@ -13,8 +14,16 @@ export default function StaticBackground() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // ВКЛЮЧАЕМ ВИДЕО НА ДЕСКТОПЕ
+  useEffect(() => {
+    if (!isMobile && videoRef.current) {
+      videoRef.current.play().catch(() => {});
+    }
+  }, [isMobile]);
+
   return (
-    <div className="fixed inset-0 -z-20 overflow-hidden">
+    <div className="fixed inset-0 -z-50 overflow-hidden">
+      {/* ВИДЕО ИЛИ КАРТИНКА */}
       {!isMobile ? (
         <video
           ref={videoRef}
@@ -23,19 +32,20 @@ export default function StaticBackground() {
           loop
           playsInline
           preload="auto"
+          poster="/hero-bg.jpg"
           className="absolute inset-0 w-full h-full object-cover"
         >
           <source src="/videos/background.mp4" type="video/mp4" />
         </video>
       ) : (
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: "url('/hero-bg.jpg')" }}
         />
       )}
 
-      {/* Overlay затемняет фон */}
-      <div className="absolute inset-0 bg-black/50 -z-10" />
+      {/* ТЁМНЫЙ ОВЕРЛЕЙ — ПОВЕРХ ВИДЕО! */}
+      <div className="absolute inset-0 bg-black/60 pointer-events-none" />
     </div>
   );
 }

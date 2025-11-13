@@ -1,8 +1,9 @@
-// src/app/services/page.tsx
+// src/app/[lang]/services/page.tsx
 import Services from '@/components/Services'
 import Script from 'next/script'
-import { headers } from 'next/headers'
 import type { Metadata } from 'next'
+import { getDictionary } from '@/lib/dictionary'
+import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n'
 
 // Мультиязычные метаданные
 const metadataLocales = {
@@ -68,22 +69,19 @@ const metadataLocales = {
   },
 } as const
 
-type Locale = keyof typeof metadataLocales
+type MetadataLocale = keyof typeof metadataLocales
 
-// Автоопределение языка
-async function getLocaleFromHeaders(): Promise<Locale> {
-  const headersList = await headers()
-  const acceptLanguage = headersList.get('accept-language')
-  return acceptLanguage
-    ? (acceptLanguage.split(',')[0].split('-')[0].toLowerCase() as Locale)
-    : 'en'
+// Получаем lang из параметров URL (а не из headers!)
+async function getLocale(params: Promise<{ lang: string }>): Promise<AppLocale> {
+  const { lang } = await params
+  return locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
 }
 
-// Динамические метаданные
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocaleFromHeaders()
+// Динамические метаданные - исправляем чтобы брали из параметров
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const locale = await getLocale(params)
   return {
-    ...metadataLocales[locale],
+    ...metadataLocales[locale as MetadataLocale],
     metadataBase: new URL('https://corebitsystems.com'),
   }
 }
@@ -107,8 +105,10 @@ const servicesData = {
   ],
 } as const
 
-export default async function ServicesPage() {
-  const lang = await getLocaleFromHeaders()
+// Исправляем компонент - добавляем params
+export default async function ServicesPage({ params }: { params: Promise<{ lang: string }> }) {
+  const lang = await getLocale(params) // ← Используем параметры URL, а не headers!
+  const dict = await getDictionary(lang)
 
   return (
     <main className="min-h-screen text-[#ededed]">
@@ -120,10 +120,10 @@ export default async function ServicesPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: metadataLocales[lang].title,
-            url: 'https://corebitsystems.com/services',
+            name: metadataLocales[lang as MetadataLocale].title,
+            url: `https://corebitsystems.com/${lang}/services`, // ← исправляем URL
             inLanguage: lang,
-            mainEntity: servicesData[lang].map((service) => ({
+            mainEntity: servicesData[lang as MetadataLocale].map((service) => ({
               '@type': 'Service',
               name: service.name,
               description: service.description,
@@ -136,7 +136,8 @@ export default async function ServicesPage() {
         }}
       />
 
-      <Services />
+      {/* Передаем словарь в Services компонент */}
+      <Services t={dict.services} />
     </main>
   )
 }

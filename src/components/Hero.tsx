@@ -1,53 +1,69 @@
 'use client'
+
 import { useEffect, useState } from 'react'
 import { useScroll, useTransform, motion } from 'framer-motion'
 import SectionWrapper from '@/components/layout/SectionWrapper'
+import type { Locale } from '@/lib/i18n'
 
-export default function Hero() {
+// Явно описываем типы пропсов
+interface HeroProps {
+  t: {
+    title: string
+    subtitle: string
+    cta?: string
+  }
+  lang: Locale
+}
+
+export default function Hero({ t, lang }: HeroProps) {
   const [displayedTitle, setDisplayedTitle] = useState('')
   const [displayedSubtitle, setDisplayedSubtitle] = useState('')
   const [titleComplete, setTitleComplete] = useState(false)
 
-  const fullTitle = 'We build what your clients use'
-  const fullSubtitle = 'Websites and mobile apps for real businesses.'
+  const fullTitle = t.title
+  const fullSubtitle = t.subtitle
 
   const { scrollY } = useScroll()
   const y = useTransform(scrollY, [0, 500], [0, 50])
   const opacity = useTransform(scrollY, [0, 300], [1, 0])
 
+  // key={lang} + useEffect с lang → перезапуск анимации при смене языка
   useEffect(() => {
-    let currentIndex = 0
-    const titleTimer = setInterval(() => {
-      if (currentIndex <= fullTitle.length) {
-        setDisplayedTitle(fullTitle.slice(0, currentIndex))
-        currentIndex++
+    setDisplayedTitle('')
+    setDisplayedSubtitle('')
+    setTitleComplete(false)
+
+    let i = 0
+    const titleInterval = setInterval(() => {
+      if (i <= fullTitle.length) {
+        setDisplayedTitle(fullTitle.slice(0, i))
+        i++
       } else {
-        clearInterval(titleTimer)
+        clearInterval(titleInterval)
         setTitleComplete(true)
 
-        let subtitleIndex = 0
-        const subtitleTimer = setInterval(() => {
-          if (subtitleIndex <= fullSubtitle.length) {
-            setDisplayedSubtitle(fullSubtitle.slice(0, subtitleIndex))
-            subtitleIndex++
+        let j = 0
+        const subtitleInterval = setInterval(() => {
+          if (j <= fullSubtitle.length) {
+            setDisplayedSubtitle(fullSubtitle.slice(0, j))
+            j++
           } else {
-            clearInterval(subtitleTimer)
+            clearInterval(subtitleInterval)
           }
         }, 30)
       }
     }, 70)
 
-    return () => clearInterval(titleTimer)
-  }, [])
+    return () => clearInterval(titleInterval)
+  }, [lang, fullTitle, fullSubtitle])
 
   return (
-    <div className="relative h-screen overflow-hidden"> {/* Обертка на весь экран */}
+    <div key={lang} className="relative h-screen overflow-hidden">
       <SectionWrapper
         parallax
         overlayOpacity={0.5}
         className="h-full flex flex-col justify-center relative"
       >
-        {/* Текст по центру */}
         <motion.div
           style={{ opacity, y }}
           className="relative z-20 max-w-5xl mx-auto px-6 text-center"
@@ -59,9 +75,9 @@ export default function Hero() {
                 className={`inline-block w-2 h-8 ml-1 bg-[#00C2C2] ${
                   titleComplete ? 'opacity-0' : 'animate-pulse'
                 }`}
-              ></span>
+              />
             </span>
-            </h1>
+          </h1>
 
           <p className="text-base sm:text-lg md:text-2xl lg:text-3xl mb-12 max-w-3xl mx-auto leading-snug">
             <span className="bg-gradient-to-r from-[#cccccc] to-[#cccccc]/40 bg-clip-text text-transparent">
@@ -70,13 +86,14 @@ export default function Hero() {
                 className={`inline-block w-1 h-6 ml-1 bg-[#00C2C2] ${
                   displayedSubtitle === fullSubtitle ? 'animate-pulse' : 'opacity-0'
                 }`}
-              ></span>
+              />
             </span>
           </p>
+
+          
         </motion.div>
       </SectionWrapper>
 
-      {/* Стрелка — внизу экрана, вне SectionWrapper */}
       <motion.div
         style={{ opacity }}
         className={`absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center transition-opacity duration-500 ${
@@ -88,7 +105,7 @@ export default function Hero() {
             SCROLL
           </span>
           <div className="w-6 h-10 border-2 border-[#00C2C2] rounded-full flex justify-center">
-            <div className="w-1 h-3 bg-[#00C2C2] rounded-full mt-2 animate-scroll-dot"></div>
+            <div className="w-1 h-3 bg-[#00C2C2] rounded-full mt-2 animate-scroll-dot" />
           </div>
         </div>
       </motion.div>

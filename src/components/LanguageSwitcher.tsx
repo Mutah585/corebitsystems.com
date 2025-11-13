@@ -1,18 +1,18 @@
-// src/components/LanguageSwitcher.tsx
+/// src/components/LanguageSwitcher.tsx
 'use client';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation'; // Убрали useRouter
 import { languages, Locale } from '@/lib/i18n';
 import { useState } from 'react';
 
 export default function LanguageSwitcher({ currentLang }: { currentLang: Locale }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname(); // Оставляем только usePathname
   const [isOpen, setIsOpen] = useState(false);
 
   const changeLanguage = (lang: Locale) => {
     document.cookie = `NEXT_LOCALE=${lang}; path=/; max-age=31536000`;
     const newPath = pathname.replace(`/${currentLang}`, `/${lang}`);
-    router.push(newPath);
+    // Используем window.location.href вместо router.push
+    window.location.href = newPath;
     setIsOpen(false);
   };
 

@@ -3,6 +3,8 @@ import Contact from '@/components/Contact'
 import Script from 'next/script'
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
+import { getDictionary } from '@/lib/dictionary'
+import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n' // переименовали
 
 // Мультиязычные метаданные
 const metadataLocales = {
@@ -59,28 +61,29 @@ const metadataLocales = {
   },
 } as const
 
-type Locale = keyof typeof metadataLocales
+// Используем переименованный тип
+type MetadataLocale = keyof typeof metadataLocales
 
 // Автоопределение языка
-async function getLocaleFromHeaders(): Promise<Locale> {
+async function getLocaleFromHeaders(): Promise<AppLocale> { // используем AppLocale
   const headersList = await headers()
   const acceptLanguage = headersList.get('accept-language')
-  return acceptLanguage
-    ? (acceptLanguage.split(',')[0].split('-')[0].toLowerCase() as Locale)
-    : 'en'
+  const primaryLang = acceptLanguage?.split(',')[0].split('-')[0].toLowerCase()
+  return locales.includes(primaryLang as AppLocale) ? (primaryLang as AppLocale) : defaultLocale
 }
 
 // Динамические метаданные
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocaleFromHeaders()
   return {
-    ...metadataLocales[locale],
+    ...metadataLocales[locale as MetadataLocale], // приводим тип
     metadataBase: new URL('https://corebitsystems.com'),
   }
 }
 
 export default async function ContactPage() {
   const lang = await getLocaleFromHeaders()
+  const dict = await getDictionary(lang)
 
   return (
     <main className="min-h-screen text-[#ededed]">
@@ -92,7 +95,7 @@ export default async function ContactPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'ContactPage',
-            name: metadataLocales[lang].title,
+            name: metadataLocales[lang as MetadataLocale].title,
             url: 'https://corebitsystems.com/contact',
             inLanguage: lang,
             mainEntity: {
@@ -105,7 +108,8 @@ export default async function ContactPage() {
         }}
       />
 
-      <Contact />
+      {/* Передаем словарь в Contact компонент */}
+      <Contact t={dict.contact} />
     </main>
   )
 }

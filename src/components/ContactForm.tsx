@@ -1,7 +1,19 @@
 'use client'
 import { useState } from 'react'
 
-export default function ContactForm() {
+interface ContactFormProps {
+  t: {
+    name: string
+    email: string
+    message: string
+    send: string
+    sending: string
+    sent: string
+    error: string
+  }
+}
+
+export default function ContactForm({ t }: ContactFormProps) {
   // Состояние формы: поля name, email, message
   const [form, setForm] = useState({
     name: '',
@@ -59,45 +71,49 @@ export default function ContactForm() {
       {/* Поле: имя */}
       <input
         name="name"
-        placeholder="Ваше имя"
+        placeholder={t.name}
         onChange={handleChange}
         value={form.name}
         required
-        className="input"
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
       />
 
       {/* Поле: email */}
       <input
         name="email"
         type="email"
-        placeholder="Email"
+        placeholder={t.email}
         onChange={handleChange}
         value={form.email}
         required
-        className="input"
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
       />
 
       {/* Поле: сообщение */}
       <textarea
         name="message"
-        placeholder="Сообщение"
+        placeholder={t.message}
         onChange={handleChange}
         value={form.message}
         required
-        className="textarea"
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32 focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300 resize-none"
       />
 
       {/* Кнопка отправки */}
-      <button type="submit" className="btn" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Отправка...' : 'Отправить'}
+      <button 
+        type="submit" 
+        className="w-full bg-[#00C2C2] text-[#0a0a0a] p-3 rounded-md hover:bg-[#00a0a0] transition-colors duration-300 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+        disabled={status === 'sending'}
+      >
+        {status === 'sending' ? t.sending : t.send}
       </button>
 
       {/* Статусы отправки */}
       {status === 'sent' && (
-        <p className="text-green-600">✅ Сообщение отправлено!</p>
+        <p className="text-green-400 text-center">✅ {t.sent}</p>
       )}
       {status === 'error' && (
-        <p className="text-red-600">❌ Ошибка отправки. Проверь консоль.</p>
+        <p className="text-red-400 text-center">❌ {t.error}</p>
       )}
     </form>
   )

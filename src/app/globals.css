@@ -1,26 +1,39 @@
+/* src/app/globals.css */
 @import "tailwindcss";
 
-/* Базовые сбросы */
-html, body {
+/* БАЗОВЫЕ СБРОСЫ — БЕЗ ФОНА! */
+html,
+body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
-  background-color: #0a0a0a; /* вместо transparent */
+  min-height: 100vh;
+  height: 100%;
+  /* УБРАЛИ overflow-x: hidden — ВСЁ КОНТЕНТ ВИДЕН! */
 }
 
-/* Гарантируем единый фон */
+/* BODY — ПОЛНОСТЬЮ ПРОЗРАЧНЫЙ */
 body {
   font-family: 'Inter', Arial, Helvetica, sans-serif;
-  background-color: #0a0a0a;
+  background: transparent !important;
   min-height: 100vh;
+  position: relative;
 }
 
-/* Сбрасываем фон у корневых контейнеров */
-#__next, #root {
-  background-color: #0a0a0a;
+/* УБИРАЕМ ФОН У ВСЕХ КОРНЕВЫХ ЭЛЕМЕНТОВ NEXT.JS */
+#__next,
+#root,
+html,
+body {
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
-/* Анимации */
+/* Делаем скролл плавным */
+html {
+  scroll-behavior: smooth;
+}
+
+/* АНИМАЦИИ — ИСПРАВЛЕНО! */
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
@@ -35,13 +48,13 @@ body {
   to { opacity: 1; }
 }
 
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out;
+}
+
 @keyframes slideUp {
   from { transform: translateY(30px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.8s ease-out;
 }
 
 .animate-slide-up {

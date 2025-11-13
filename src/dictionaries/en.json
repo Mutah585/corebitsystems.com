@@ -1,30 +1,101 @@
-
 {
   "home": {
     "title": "Welcome to Corebit Systems",
-    "description": "International IT solutions from Bulgaria and Montenegro."
+    "subtitle": "International IT solutions from Bulgaria and Europe.",
+    "cta": "Get Started"
   },
-  "privacy": {
-    "title": "Privacy Policy",
-    "description": "How we protect your data.",
-    "lastUpdated": "Last updated"
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "about": "About Us",
+    "contact": "Contact"
   },
-  "cookie": {
-    "title": "Cookie Policy",
-    "description": "We use cookies to improve your experience.",
-    "lastUpdated": "Last updated"
+  "stats": {
+    "projects": "Completed projects",
+    "clients": "Satisfied clients",
+    "years": "Years of experience",
+    "countries": "Countries"
   },
-  "sitemap": {
-    "title": "Sitemap",
-    "description": "All pages and services.",
-    "xml": "XML sitemap"
+  "about": {
+    "title": "About Corebit Systems",
+    "text": "Corebit Systems is an international IT company that delivers fast, reliable, and tailor‑made digital solutions. We specialize in building and managing websites and applications with a strong focus on performance, security, and scalability. Our international expertise allows us to support businesses across different markets, helping them expand and succeed globally. With a transparent workflow and a client‑oriented approach, Corebit Systems ensures that every project is not only technically flawless but also strategically aligned with your business goals."
   },
-  "terms": {
-    "title": "Terms of Service",
-    "description": "Our legal terms."
+  "services": {
+    "title": "Our Services",
+    "subtitle": "Comprehensive digital solutions tailored to your business needs",
+    "pricingTitle": "Pricing & Packages",
+    "learnMore": "Learn more",
+    "welcomeBack": "Welcome back! You've visited",
+    "servicesVisited": "service",
+    "getInTouch": "Get in touch",
+    "contactUs": "Contact us",
+    "readyToStart": "Ready to start your project? Let's discuss your needs",
+    "web": "Web Development",
+    "mobile": "Mobile Applications",
+    "saas": "SaaS Solutions",
+    "serviceTitles": {
+      "web-development": "Web Development",
+      "mobile-apps": "Mobile Applications",
+      "support-maintenance": "Support & Maintenance",
+      "it-integrations": "IT Integrations",
+      "packages": "Packages"
+    },
+    "serviceDescriptions": {
+      "web-development": "Custom websites and online stores development with focus on performance and user experience.",
+      "mobile-apps": "Innovative apps for all platforms with modern design and high functionality.",
+      "support-maintenance": "Reliable site and hosting care with fast response and professional approach.",
+      "it-integrations": "Seamless CRM and API solutions for business process optimization.",
+      "packages": "Comprehensive package solutions including everything for your digital success."
+    },
+    "serviceItems": {
+      "Basic Website": "Basic Website",
+      "E-commerce Store": "E-commerce Store",
+      "Simple App": "Simple App",
+      "Advanced App": "Advanced App",
+      "Website Support": "Website Support",
+      "Hosting Maintenance": "Hosting Maintenance",
+      "CRM Integration": "CRM Integration",
+      "API Development": "API Development",
+      "Starter Package": "Starter Package",
+      "Business Package": "Business Package",
+      "Enterprise Package": "Enterprise Package"
+    }
   },
   "contact": {
     "title": "Contact Us",
-    "description": "Get in touch with our team."
+    "subtitle": "Ready to collaborate? Write to us, and we will get back to you soon.",
+    "name": "Your name",
+    "email": "Your email",
+    "message": "Your message",
+    "send": "Send",
+    "sending": "Sending...",
+    "sent": "Message sent successfully!",
+    "error": "Sending error. Please try again."
+  },
+   "footer": {
+    "rights": "© 2025 Corebit Systems. All rights reserved.",
+    "companyDescription": "International IT structure with infrastructure in Bulgaria and Montenegro. We combine technical expertise, legal transparency and SaaS solutions.",
+    "services": "Services",
+    "navigation": "Navigation", 
+    "contact": "Contact",
+    "contactUs": "Contact Us",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "cookiePolicy": "Cookie Policy",
+    "sitemap": "Sitemap",
+    "servicesList": {
+      "web": "Web Development",
+      "mobile": "Mobile Apps",
+      "support": "Support & Maintenance",
+      "integrations": "IT Integrations", 
+      "packages": "Packages"
+    },
+    "navList": {
+      "home": "Home",
+      "about": "About",
+      "services": "Services",
+      "projects": "Projects",
+      "contact": "Contact"
+    }
   }
 }

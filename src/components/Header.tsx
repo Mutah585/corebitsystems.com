@@ -1,3 +1,4 @@
+// components/Header.tsx
 'use client';
 
 import Link from 'next/link';
@@ -5,7 +6,23 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
-export default function Header() {
+// Правильные типы для пропсов
+interface HeaderProps {
+  dict: {
+    nav: {
+      home: string;
+      services: string;
+      about: string;
+      contact: string;
+    };
+    home: {
+      cta: string;
+    };
+  };
+  lang: string;
+}
+
+export default function Header({ dict, lang }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -61,20 +78,27 @@ export default function Header() {
     if (contactSection) {
       contactSection.scrollIntoView({ behavior: 'smooth' });
     } else {
-      window.location.href = '/contact';
+      window.location.href = `/${lang}/contact`;
     }
     setMenuOpen(false);
   };
 
   const closeMenu = () => setMenuOpen(false);
 
+  // Используем переводы из словаря
   const navItems = [
-    { name: 'Home', path: '/' },
-    { name: 'Services', path: '/services' },
-    { name: 'Contact', path: '/contact' },
+    { name: dict.nav.home, path: '/' },
+    { name: dict.nav.services, path: '/services' },
+    { name: dict.nav.about, path: '/about' },
+    { name: dict.nav.contact, path: '/contact' },
   ];
 
-  const isActive = (path: string) => path === '/' ? pathname === '/' : pathname.startsWith(path);
+  const isActive = (path: string) => {
+    if (path === '/') {
+      return pathname === `/${lang}` || pathname === `/${lang}/`;
+    }
+    return pathname.startsWith(`/${lang}${path}`);
+  };
 
   return (
     <>
@@ -95,7 +119,7 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
           {/* ЛОГОТИП — ПУЛЬСАЦИЯ */}
-          <Link href="/" className="flex items-center group relative" onClick={closeMenu}>
+          <Link href={`/${lang}`} className="flex items-center group relative" onClick={closeMenu}>
             <div className="relative">
               <div className="absolute inset-0 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-30 blur-xl animate-pulse transition-opacity duration-700" />
               <div className="absolute inset-0 bg-gradient-to-r from-[#00C2C2] to-[#00a8a8] rounded-full scale-110 opacity-0 group-hover:opacity-100 transition-all duration-500" />
@@ -125,8 +149,8 @@ export default function Header() {
             <nav className="flex space-x-10 text-sm font-medium">
               {navItems.map((item) => (
                 <Link
-                  key={item.name}
-                  href={item.path}
+                  key={item.path}
+                  href={`/${lang}${item.path}`}
                   className={`relative group transition-all duration-300 transform hover:scale-105 ${
                     isActive(item.path) ? 'text-white' : 'text-[#cccccc] hover:text-white'
                   }`}
@@ -147,7 +171,7 @@ export default function Header() {
             >
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 z-0" />
               <span className="relative z-10 flex items-center">
-                Get a Free Quote
+                {dict.home.cta}
                 <svg className="w-4 h-4 ml-2 transform group-hover:translate-x-2 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
@@ -214,14 +238,14 @@ export default function Header() {
             <nav className="space-y-8">
               {navItems.map((item, index) => (
                 <Link
-                  key={item.name}
-                  href={item.path}
+                  key={item.path}
+                  href={`/${lang}${item.path}`}
                   className={`block text-lg font-medium transition-all duration-700 ease-out transform ${
                     menuOpen ? 'translate-x-0 opacity-100' : '-translate-x-8 opacity-0'
                   } ${isActive(item.path) ? 'text-white' : 'text-[#cccccc] hover:text-white'}`}
                   onClick={() => {
                     closeMenu();
-                    if (item.name === 'Contact') handleGetQuote();
+                    if (item.path === '/contact') handleGetQuote();
                   }}
                   style={{ transitionDelay: menuOpen ? `${index * 100 + 300}ms` : '0ms' }}
                 >
@@ -245,7 +269,7 @@ export default function Header() {
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 z-0" />
                 <span className="relative z-10 flex items-center justify-center">
-                  Get a Free Quote
+                  {dict.home.cta}
                   <svg className="w-4 h-4 ml-2 transform group-hover:translate-x-2 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>

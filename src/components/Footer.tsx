@@ -9,7 +9,37 @@ import InstagramIcon from '@/components/icons/InstagramIcon'
 import FacebookIcon from '@/components/icons/FacebookIcon'
 import LinkedInIcon from '@/components/icons/LinkedInIcon'
 
-export default function Footer() {
+interface FooterProps {
+  dict: {
+    rights: string
+    companyDescription: string
+    services: string
+    navigation: string
+    contact: string
+    contactUs: string
+    privacyPolicy: string
+    termsOfService: string
+    cookiePolicy: string
+    sitemap: string
+    servicesList: {
+      web: string
+      mobile: string
+      support: string
+      integrations: string
+      packages: string
+    }
+    navList: {
+      home: string
+      about: string
+      services: string
+      projects: string
+      contact: string
+    }
+  }
+  lang: string
+}
+
+export default function Footer({ dict, lang }: FooterProps) {
   const [currentYear] = useState(new Date().getFullYear())
 
   return (
@@ -33,8 +63,7 @@ export default function Footer() {
               Corebit Systems
             </h3>
             <p className="text-sm text-[#cccccc] leading-relaxed max-w-xs">
-              International IT structure with infrastructure in Bulgaria and Montenegro. 
-              We combine technical expertise, legal transparency and SaaS solutions.
+              {dict.companyDescription}
             </p>
             <div className="flex space-x-3">
               {[
@@ -66,18 +95,18 @@ export default function Footer() {
 
           {/* Services */}
           <div className="space-y-4">
-            <h4 className="font-semibold text-white text-lg">Services</h4>
+            <h4 className="font-semibold text-white text-lg">{dict.services}</h4>
             <div className="space-y-3 text-sm">
               {[
-                'Web Development',
-                'Mobile Apps', 
-                'Support & Maintenance',
-                'IT Integrations',
-                'Packages'
+                dict.servicesList.web,
+                dict.servicesList.mobile,
+                dict.servicesList.support,
+                dict.servicesList.integrations,
+                dict.servicesList.packages
               ].map((service) => (
                 <Link
                   key={service}
-                  href={`/services/${service.toLowerCase().replace(/\s+/g, '-')}`}
+                  href={`/${lang}/services/${service.toLowerCase().replace(/\s+/g, '-')}`}
                   className="block text-[#cccccc] hover:text-[#00C2C2] transition-all duration-300 transform hover:translate-x-2 group"
                 >
                   <span className="flex items-center">
@@ -91,18 +120,18 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <h4 className="font-semibold text-white text-lg">Navigation</h4>
+            <h4 className="font-semibold text-white text-lg">{dict.navigation}</h4>
             <div className="space-y-3 text-sm">
               {[
-                { name: 'Home', href: '/' },
-                { name: 'About', href: '/about' },
-                { name: 'Services', href: '/services' },
-                { name: 'Projects', href: '/projects' },
-                { name: 'Contact', href: '/contact' }
+                { name: dict.navList.home, href: '/' },
+                { name: dict.navList.about, href: '/about' },
+                { name: dict.navList.services, href: '/services' },
+                { name: dict.navList.projects, href: '/projects' },
+                { name: dict.navList.contact, href: '/contact' }
               ].map((link) => (
                 <Link
                   key={link.name}
-                  href={link.href}
+                  href={`/${lang}${link.href}`}
                   className="block text-[#cccccc] hover:text-[#00C2C2] transition-all duration-300 transform hover:translate-x-2 group"
                 >
                   <span className="flex items-center">
@@ -116,7 +145,7 @@ export default function Footer() {
 
           {/* Contact Info */}
           <div className="space-y-4">
-            <h4 className="font-semibold text-white text-lg">Contact</h4>
+            <h4 className="font-semibold text-white text-lg">{dict.contact}</h4>
             <div className="space-y-3 text-sm text-[#cccccc]">
               <div className="flex items-start space-x-3 group hover:text-[#00C2C2] transition-colors duration-300">
                 <EmailIcon className="w-5 h-5 text-[#00C2C2] mt-0.5" />
@@ -137,10 +166,10 @@ export default function Footer() {
               </div>
               <div className="pt-4">
                 <Link 
-                  href="/contact"
+                  href={`/${lang}/contact`}
                   className="inline-flex items-center bg-gradient-to-r from-[#00C2C2] to-[#00a8a8] text-[#0a0a0a] font-bold px-6 py-3 rounded-lg hover:shadow-2xl hover:shadow-[#00C2C2]/30 transition-all duration-300 transform hover:scale-105 uppercase tracking-wide text-xs group"
                 >
-                  Contact Us
+                  {dict.contactUs}
                   <svg className="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                   </svg>
@@ -150,36 +179,36 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar — ДОБАВЛЕНА COOKIE POLICY */}
+        {/* Bottom bar */}
         <div className="border-t border-[#333333]/50 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
           <div className="text-sm text-[#999999]">
-            <p>© {currentYear} Corebit Systems. All rights reserved.</p>
+            <p>{dict.rights}</p>
           </div>
           
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
             <Link 
-              href="/privacy" 
+              href={`/${lang}/privacy`}
               className="text-[#999999] hover:text-[#00C2C2] transition-colors duration-300 hover:underline"
             >
-              Privacy Policy
+              {dict.privacyPolicy}
             </Link>
             <Link 
-              href="/terms" 
+              href={`/${lang}/terms`}
               className="text-[#999999] hover:text-[#00C2C2] transition-colors duration-300 hover:underline"
             >
-              Terms of Service
+              {dict.termsOfService}
             </Link>
             <Link 
-              href="/cookie-policy" 
+              href={`/${lang}/cookie-policy`}
               className="text-[#999999] hover:text-[#00C2C2] transition-colors duration-300 hover:underline"
             >
-              Cookie Policy
+              {dict.cookiePolicy}
             </Link>
             <Link 
-              href="/sitemap" 
+              href={`/${lang}/sitemap`}
               className="text-[#999999] hover:text-[#00C2C2] transition-colors duration-300 hover:underline"
             >
-              Sitemap
+              {dict.sitemap}
             </Link>
           </div>
         </div>
