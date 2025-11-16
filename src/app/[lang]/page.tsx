@@ -4,6 +4,7 @@ import Stats from '@/components/Stats'
 import About from '@/components/About'
 import Services from '@/components/Services'
 import Contact from '@/components/Contact'
+import GDPRBanner from '@/components/GDPRBanner' // ← НОВЫЙ БАННЕР
 import Script from 'next/script'
 import type { Metadata } from 'next'
 import { getDictionary } from '@/lib/dictionary'
@@ -16,12 +17,12 @@ const metadataLocales = {
   bg: { title: 'Corebit Systems — IT екосистема от VIP Transfer', locale: 'bg_BG' },
 } as const
 
-// Type guard для проверки Locale
+// Type guard
 function isValidLocale(lang: string): lang is Locale {
   return locales.includes(lang as Locale)
 }
 
-// Получаем lang из параметров
+// Получаем lang из params
 async function getLocale(params: Promise<{ lang: string }>): Promise<Locale> {
   const { lang } = await params
   return isValidLocale(lang) ? lang : defaultLocale
@@ -54,7 +55,7 @@ const orgDescriptions = {
   bg: 'Corebit Systems — международна IT компания, част от VIP Transfer.',
 } as const
 
-// === СТРАНИЦА ===
+// === ГЛАВНАЯ СТРАНИЦА ===
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = await getLocale(params)
   const t = await getDictionary(lang)
@@ -66,7 +67,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   }
 
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light">
+    <main className="min-h-screen bg-corebit-dark text-corebit-light relative">
+      {/* JSON-LD */}
       <Script
         id="jsonld-org"
         type="application/ld+json"
@@ -84,11 +86,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         }}
       />
 
+      {/* КОНТЕНТ */}
       <Hero t={heroT} lang={lang} />
       <Stats t={t.stats} lang={lang} />
-      <About t={t.about} />
+      <About t={t.about} lang={lang} />
       <Services t={t.services} />
       <Contact t={t.contact} />
+
+      {/* GDPR BANNER — ПОД КОНТЕНТОМ, НО ПОВЕРХ ВСЕГО */}
+      <GDPRBanner t={t.gdpr} lang={lang}/>
     </main>
   )
 }

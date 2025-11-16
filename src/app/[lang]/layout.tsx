@@ -19,21 +19,20 @@ export default async function LocaleLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  
+
   // Проверяем и валидируем язык
   const validatedLang = isValidLocale(lang) ? lang : defaultLocale;
-  
+
+  // Загружаем словарь для выбранного языка
   const dict = await getDictionary(validatedLang);
 
   return (
     <div className="relative z-10 flex flex-col min-h-screen">
       <Header dict={dict} lang={validatedLang} />
-      <main className="flex-1">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
       <Footer dict={dict.footer} lang={validatedLang} />
       <LanguageSwitcher currentLang={validatedLang} />
-      <GDPRBanner />
+      <GDPRBanner t={dict.gdpr} lang={validatedLang} />
     </div>
   );
 }

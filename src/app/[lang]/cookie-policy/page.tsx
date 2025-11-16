@@ -1,50 +1,29 @@
-// src/app/cookie-policy/page.tsx
+// src/app/[lang]/cookie-policy/page.tsx
 import Link from 'next/link';
 import Script from 'next/script';
-import { headers } from 'next/headers';
 import type { Metadata } from 'next';
+import { getDictionary } from '@/lib/dictionary';
+import { locales, defaultLocale, type Locale } from '@/lib/i18n';
 
-// Мультиязычные метаданные
-const metadataLocales = {
-  en: {
-    title: 'Cookie Policy — Corebit Systems',
-    description: 'Corebit Systems Cookie Policy: how we use cookies to improve user experience and site functionality.',
-  },
-  ru: {
-    title: 'Политика использования Cookie — Corebit Systems',
-    description: 'Политика использования Cookie Corebit Systems: как мы используем файлы cookie для улучшения опыта и функциональности сайта.',
-  },
-  bg: {
-    title: 'Политика за бисквитките — Corebit Systems',
-    description: 'Политика за бисквитките на Corebit Systems: как използваме бисквитки за подобряване на потребителското изживяване и функционалността.',
-  },
-} as const;
-
-type Locale = keyof typeof metadataLocales;
-
-// Автоопределение языка
-async function getLocaleFromHeaders(): Promise<Locale> {
-  const headersList = await headers();
-  const acceptLanguage = headersList.get('accept-language');
-
-  if (!acceptLanguage) return 'en';
-
-  const lang = acceptLanguage.split(',')[0].split('-')[0].toLowerCase();
-  return lang in metadataLocales ? (lang as Locale) : 'en';
+interface PageProps {
+  params: { lang: string };
 }
 
 // Динамические метаданные
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocaleFromHeaders();
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const lang = locales.includes(params.lang as Locale) ? (params.lang as Locale) : defaultLocale;
+  const dict = await getDictionary(lang);
+
   return {
-    ...metadataLocales[locale],
+    title: dict.cookiePolicy.title,
+    description: dict.cookiePolicy.sections.whatAreCookies.text,
     metadataBase: new URL('https://corebitsystems.com'),
   };
 }
 
-// Страница
-export default async function CookiePolicyPage() {
-  const lang = await getLocaleFromHeaders();
+export default async function CookiePolicyPage({ params }: PageProps) {
+  const lang = locales.includes(params.lang as Locale) ? (params.lang as Locale) : defaultLocale;
+  const dict = await getDictionary(lang);
 
   // Форматируем дату под язык
   const localeForDate = lang === 'bg' ? 'bg-BG' : lang === 'ru' ? 'ru-RU' : 'en-GB';
@@ -64,13 +43,13 @@ export default async function CookiePolicyPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: metadataLocales[lang].title,
+            name: dict.cookiePolicy.title,
             url: 'https://corebitsystems.com/cookie-policy',
             inLanguage: lang,
             mainEntity: {
               '@type': 'CreativeWork',
-              name: metadataLocales[lang].title,
-              description: metadataLocales[lang].description,
+              name: dict.cookiePolicy.title,
+              description: dict.cookiePolicy.sections.whatAreCookies.text,
               dateModified: new Date().toISOString(),
               publisher: {
                 '@type': 'Organization',
@@ -85,79 +64,54 @@ export default async function CookiePolicyPage() {
 
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
-          {metadataLocales[lang].title}
+          {dict.cookiePolicy.title}
         </h1>
 
         <div className="prose prose-invert max-w-none text-base sm:text-lg leading-relaxed text-[#cccccc] space-y-8">
+          {/* Что такое Cookie */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {lang === 'en' ? 'What are Cookies?' : lang === 'ru' ? 'Что такое Cookie?' : 'Какво са бисквитките?'}
+              {dict.cookiePolicy.sections.whatAreCookies.title}
             </h2>
-            <p>
-              {lang === 'en'
-                ? 'Cookies are small text files stored on your device when you visit websites. They help sites remember your preferences and improve user experience.'
-                : lang === 'ru'
-                ? 'Cookie — это небольшие текстовые файлы, которые сохраняются на вашем устройстве при посещении веб-сайтов. Они помогают сайтам запоминать ваши предпочтения и улучшать пользовательский опыт.'
-                : 'Бисквитките са малки текстови файлове, които се запазват на вашето устройство при посещение на уебсайтове. Те помагат на сайтовете да запомнят предпочитанията ви и подобряват потребителското изживяване.'}
-            </p>
+            <p>{dict.cookiePolicy.sections.whatAreCookies.text}</p>
           </section>
 
+          {/* Типы Cookie */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {lang === 'en' ? 'Types of Cookies We Use' : lang === 'ru' ? 'Типы используемых Cookie' : 'Видове бисквитки, които използваме'}
+              {dict.cookiePolicy.sections.types.title}
             </h2>
             <div className="space-y-4">
               <div className="p-4 bg-white/5 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
-                  {lang === 'en' ? 'Essential' : lang === 'ru' ? 'Обязательные' : 'Задължителни'}
+                  {dict.cookiePolicy.sections.types.essentialTitle}
                 </h3>
-                <p className="text-[#cccccc]">
-                  {lang === 'en'
-                    ? 'Necessary for the core functionality of the site.'
-                    : lang === 'ru'
-                    ? 'Необходимы для работы основных функций сайта.'
-                    : 'Необходими за основните функции на сайта.'}
-                </p>
+                <p className="text-[#cccccc]">{dict.cookiePolicy.sections.types.essential}</p>
               </div>
 
               <div className="p-4 bg-white/5 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
-                  {lang === 'en' ? 'Analytical' : lang === 'ru' ? 'Аналитические' : 'Аналитични'}
+                  {dict.cookiePolicy.sections.types.analyticalTitle}
                 </h3>
-                <p className="text-[#cccccc]">
-                  {lang === 'en'
-                    ? 'Help us understand how visitors interact with the site.'
-                    : lang === 'ru'
-                    ? 'Помогают нам понимать, как посетители взаимодействуют с сайтом.'
-                    : 'Помагат ни да разберем как посетителите взаимодействат със сайта.'}
-                </p>
+                <p className="text-[#cccccc]">{dict.cookiePolicy.sections.types.analytical}</p>
               </div>
 
               <div className="p-4 bg-white/5 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
-                  {lang === 'en' ? 'Functional' : lang === 'ru' ? 'Функциональные' : 'Функционални'}
+                  {dict.cookiePolicy.sections.types.functionalTitle}
                 </h3>
-                <p className="text-[#cccccc]">
-                  {lang === 'en'
-                    ? 'Remember your preferences and settings.'
-                    : lang === 'ru'
-                    ? 'Запоминают ваши предпочтения и настройки.'
-                    : 'Запомнят вашите предпочитания и настройки.'}
-                </p>
+                <p className="text-[#cccccc]">{dict.cookiePolicy.sections.types.functional}</p>
               </div>
             </div>
           </section>
 
+          {/* Управление Cookie */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {lang === 'en' ? 'How to Manage Cookies' : lang === 'ru' ? 'Как управлять Cookie' : 'Как да управлявате бисквитките'}
+              {dict.cookiePolicy.sections.manage.title}
             </h2>
             <p>
-              {lang === 'en'
-                ? 'You can control and delete cookies through your browser settings. Learn more at '
-                : lang === 'ru'
-                ? 'Вы можете управлять и удалять cookie через настройки браузера. Подробнее на '
-                : 'Можете да контролирате и изтривате бисквитките чрез настройките на браузъра. Повече на '}
+              {dict.cookiePolicy.sections.manage.text}{' '}
               <Link
                 href="https://www.aboutcookies.org"
                 className="text-[#00C2C2] underline"
@@ -170,42 +124,31 @@ export default async function CookiePolicyPage() {
             </p>
           </section>
 
+          {/* Контакты */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {lang === 'en' ? 'Contact Us' : lang === 'ru' ? 'Свяжитесь с нами' : 'Свържете се с нас'}
+              {dict.cookiePolicy.sections.contact.title}
             </h2>
             <p>
-              {lang === 'en'
-                ? 'If you have questions about our Cookie Policy, contact us at '
-                : lang === 'ru'
-                ? 'Если у вас есть вопросы по политике Cookie, свяжитесь с нами по адресу '
-                : 'Ако имате въпроси относно политиката за бисквитки, свържете се с нас на '}
-              <Link
-                href="mailto:info@corebitsystems.com"
-                className="text-[#00C2C2] underline"
-              >
+              {dict.cookiePolicy.sections.contact.text}{' '}
+              <Link href="mailto:info@corebitsystems.com" className="text-[#00C2C2] underline">
                 info@corebitsystems.com
               </Link>
               .
             </p>
           </section>
 
+          {/* Обновления */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {lang === 'en' ? 'Updates' : lang === 'ru' ? 'Обновления' : 'Актуализации'}
+              {dict.cookiePolicy.sections.updates.title}
             </h2>
-            <p>
-              {lang === 'en'
-                ? 'We may update this policy from time to time. Changes will be posted on this page.'
-                : lang === 'ru'
-                ? 'Мы можем обновлять эту политику время от времени. Изменения будут опубликованы на этой странице.'
-                : 'Можем да актуализираме тази политика от време на време. Промените ще бъдат публикувани на тази страница.'}
-            </p>
+            <p>{dict.cookiePolicy.sections.updates.text}</p>
           </section>
         </div>
 
         <p className="text-sm text-[#999999] mt-12 text-center">
-          {lang === 'en' ? 'Last updated' : lang === 'ru' ? 'Последнее обновление' : 'Последна актуализация'}: {lastUpdated}
+          {dict.cookiePolicy.sections.lastUpdated}: {lastUpdated}
         </p>
       </div>
     </main>
