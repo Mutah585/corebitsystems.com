@@ -9,85 +9,76 @@ import {
   ServiceSlug,
   servicesData,
 } from "@/lib/services";
-import { getDictionary } from '@/lib/dictionary';
-import { locales, defaultLocale, type Locale } from '@/lib/i18n';
+import { getDictionary } from "@/lib/dictionary";
+import { locales, defaultLocale, type Locale } from "@/lib/i18n";
+import type { Dictionary, ServicesSection } from "@/types/i18n";
 
-interface ServiceItem {
-  name: string;
-  price: string;
-  details?: string[];
-}
-
-interface PricingCategory {
-  category: string;
-  items: ServiceItem[];
-}
-
-interface ServiceData {
-  title: string;
-  description: string;
-  pricing: PricingCategory[];
-}
-
-interface PageProps {
-  params: Promise<{ slug: string; lang: string }>;
-}
-
+/* ---------- type guards ---------- */
 function isValidLocale(lang: string): lang is Locale {
   return locales.includes(lang as Locale);
 }
 
-// Вспомогательные функции для безопасного доступа к переводам
-const getServiceTitle = (dict: any, slug: ServiceSlug, fallback: string): string => {
-  return dict.services?.serviceTitles?.[slug] || fallback;
-};
+/* ---------- helpers ---------- */
+const getServiceTitle = (
+  dict: Dictionary,
+  slug: ServiceSlug,
+  fallback: string
+): string => dict.services?.serviceTitles?.[slug] ?? fallback;
 
-const getServiceDescription = (dict: any, slug: ServiceSlug, fallback: string): string => {
-  return dict.services?.serviceDescriptions?.[slug] || fallback;
-};
+const getServiceDescription = (
+  dict: Dictionary,
+  slug: ServiceSlug,
+  fallback: string
+): string => dict.services?.serviceDescriptions?.[slug] ?? fallback;
 
-const getServiceItemName = (dict: any, itemName: string, fallback: string): string => {
-  const serviceItems = dict.services?.serviceItems;
-  if (!serviceItems || typeof serviceItems !== 'object') return fallback;
-  
-  // Безопасный доступ через type assertion
-  return (serviceItems as Record<string, string>)[itemName] || fallback;
-};
+const getServiceItemName = (
+  dict: Dictionary,
+  itemKey: string,
+  fallback: string
+): string => dict.services?.serviceItems?.[itemKey] ?? fallback;
 
-const getTranslation = (dict: any, key: string, fallback: string): string => {
-  return dict.services?.[key] || fallback;
+const getTranslation = (
+  dict: Dictionary,
+  key: keyof ServicesSection,
+  fallback: string
+): string => {
+  const value = dict.services?.[key];
+  return typeof value === "string" ? value : fallback;
 };
 
 /* ---------- generateStaticParams ---------- */
 export async function generateStaticParams() {
   const paths = [];
-  
   for (const lang of locales) {
     for (const slug of Object.keys(servicesData)) {
-      paths.push({
-        lang,
-        slug,
-      });
+      paths.push({ lang, slug });
     }
   }
-  
   return paths;
 }
 
 /* ---------- metadata ---------- */
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug, lang } = await params;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; lang: string }>;
+}): Promise<Metadata> {
+  const { slug, lang } = await params; // ✅ await params
   const typedSlug = slug as ServiceSlug;
   const service = servicesData[typedSlug];
   const validatedLang = isValidLocale(lang) ? lang : defaultLocale;
-  const dict = await getDictionary(validatedLang);
+  const dict = (await getDictionary(validatedLang)) as Dictionary;
 
   if (!service) {
     return { title: "Service Not Found - Corebit Systems" };
   }
 
   const serviceTitle = getServiceTitle(dict, typedSlug, service.title);
-  const serviceDescription = getServiceDescription(dict, typedSlug, service.description);
+  const serviceDescription = getServiceDescription(
+    dict,
+    typedSlug,
+    service.description
+  );
 
   return {
     title: `${serviceTitle} - Corebit Systems`,
@@ -96,12 +87,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /* ---------- page component ---------- */
-export default async function ServicePage({ params }: PageProps) {
-  const { slug, lang } = await params;
+export default async function ServicePage({
+  params,
+}: {
+  params: Promise<{ slug: string; lang: string }>;
+}) {
+  const { slug, lang } = await params; // ✅ await params
   const typedSlug = slug as ServiceSlug;
   const service = servicesData[typedSlug];
   const validatedLang = isValidLocale(lang) ? lang : defaultLocale;
-  const dict = await getDictionary(validatedLang);
+  const dict = (await getDictionary(validatedLang)) as Dictionary;
 
   if (!service) {
     notFound();
@@ -112,11 +107,14 @@ export default async function ServicePage({ params }: PageProps) {
     notFound();
   }
 
-  // Используем безопасные функции для получения переводов
   const serviceTitle = getServiceTitle(dict, typedSlug, service.title);
-  const serviceDescription = getServiceDescription(dict, typedSlug, service.description);
-  const pricingTitle = getTranslation(dict, 'pricingTitle', 'Pricing & Packages');
-  const learnMoreText = getTranslation(dict, 'learnMore', 'Learn more');
+  const serviceDescription = getServiceDescription(
+    dict,
+    typedSlug,
+    service.description
+  );
+  const pricingTitle = getTranslation(dict, "pricingTitle", "Pricing & Packages");
+  const learnMoreText = getTranslation(dict, "learnMore", "Learn more");
 
   return (
     <main className="text-[#ededed] min-h-screen pt-16 relative">
@@ -127,9 +125,7 @@ export default async function ServicePage({ params }: PageProps) {
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl text-white">
             {serviceTitle}
           </h1>
-          <p className="mt-4 text-xl text-[#cccccc]">
-            {serviceDescription}
-          </p>
+          <p className="mt-4 text-xl text-[#cccccc]">{serviceDescription}</p>
         </SectionWrapper>
 
         <SectionWrapper className="mt-4" parallax>
@@ -140,15 +136,13 @@ export default async function ServicePage({ params }: PageProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {service.pricing.map((category) =>
               category.items.map((item) => {
-                const itemSlug = slugifyItem(item.name);
-                const href = `/${validatedLang}/services/${typedSlug}/${itemSlug}`;
-
-                // Безопасное получение переведенного названия
-                const itemName = getServiceItemName(dict, item.name, item.name);
+                const itemKey = slugifyItem(item.name); // ✅ ключ
+                const href = `/${validatedLang}/services/${typedSlug}/${itemKey}`;
+                const itemName = getServiceItemName(dict, itemKey, item.name);
 
                 return (
                   <Link
-                    key={item.name}
+                    key={itemKey}
                     href={href}
                     className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 
                                transition-all duration-300 hover:bg-white/10 hover:border-[#00C2C2]/30 
@@ -171,8 +165,18 @@ export default async function ServicePage({ params }: PageProps) {
                     )}
                     <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all duration-300 mt-4">
                       {learnMoreText}
-                      <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      <svg
+                        className="w-4 h-4 ml-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
                       </svg>
                     </div>
                   </Link>

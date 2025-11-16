@@ -1,13 +1,13 @@
 {
   "home": {
-    "title": "Welcome to Corebit Systems",
-    "subtitle": "International IT solutions from Bulgaria and Europe.",
+    "title": "WE BUILD WHAT YOUR CLIENTS USE",
+    "subtitle": "websites and mobile apps for real businesses",
     "cta": "Get Started"
   },
   "nav": {
     "home": "Home",
     "services": "Services",
-    "about": "About Us",
+    "about": "About",
     "contact": "Contact"
   },
   "stats": {
@@ -18,65 +18,98 @@
   },
   "about": {
     "title": "About Corebit Systems",
-    "text": "Corebit Systems is an international IT company that delivers fast, reliable, and tailor‑made digital solutions. We specialize in building and managing websites and applications with a strong focus on performance, security, and scalability. Our international expertise allows us to support businesses across different markets, helping them expand and succeed globally. With a transparent workflow and a client‑oriented approach, Corebit Systems ensures that every project is not only technically flawless but also strategically aligned with your business goals."
+    "text": "Corebit Systems is an international IT company providing fast, reliable and tailored digital solutions. We specialize in building and managing websites and apps with a focus on performance, security and scalability. Our global experience helps businesses grow across markets, while our transparent workflows and client-first approach ensure every project is both technically sound and strategically aligned."
   },
   "services": {
     "title": "Our Services",
     "subtitle": "Comprehensive digital solutions tailored to your business needs",
-    "pricingTitle": "Pricing & Packages",
-    "learnMore": "Learn more",
-    "welcomeBack": "Welcome back! You've visited",
-    "servicesVisited": "service",
-    "getInTouch": "Get in touch",
-    "contactUs": "Contact us",
+    "pricingTitle": "Pricing and Packages",
+    "learnMore": "Learn More",
+    "welcomeBack": "Welcome back! You visited",
+    "servicesVisited": "services",
+    "getInTouch": "Get in Touch",
+    "contactUs": "Contact Us",
     "readyToStart": "Ready to start your project? Let's discuss your needs",
     "web": "Web Development",
-    "mobile": "Mobile Applications",
+    "mobile": "Mobile Apps",
     "saas": "SaaS Solutions",
     "serviceTitles": {
       "web-development": "Web Development",
-      "mobile-apps": "Mobile Applications",
+      "mobile-apps": "Mobile Apps",
       "support-maintenance": "Support & Maintenance",
       "it-integrations": "IT Integrations",
-      "packages": "Packages"
+      "packages": "Service Packages"
     },
     "serviceDescriptions": {
-      "web-development": "Custom websites and online stores development with focus on performance and user experience.",
-      "mobile-apps": "Innovative apps for all platforms with modern design and high functionality.",
-      "support-maintenance": "Reliable site and hosting care with fast response and professional approach.",
-      "it-integrations": "Seamless CRM and API solutions for business process optimization.",
-      "packages": "Comprehensive package solutions including everything for your digital success."
+      "web-development": "Building websites and online stores with a focus on performance and usability.",
+      "mobile-apps": "Modern mobile applications for iOS and Android.",
+      "support-maintenance": "Reliable support for websites, apps, and hosting.",
+      "it-integrations": "CRM and API integrations for business automation.",
+      "packages": "Ready-made package solutions for your success."
     },
     "serviceItems": {
-      "Basic Website": "Basic Website",
-      "E-commerce Store": "E-commerce Store",
-      "Simple App": "Simple App",
-      "Advanced App": "Advanced App",
-      "Website Support": "Website Support",
-      "Hosting Maintenance": "Hosting Maintenance",
-      "CRM Integration": "CRM Integration",
-      "API Development": "API Development",
-      "Starter Package": "Starter Package",
-      "Business Package": "Business Package",
-      "Enterprise Package": "Enterprise Package"
+      "landing-1-page": "Landing Page (1 page)",
+      "corporate-site-up-to-5-pages": "Corporate Website (up to 5 pages)",
+      "online-store": "Online Store",
+      "crm-integration": "CRM Integration",
+      "api-integration": "API Integration",
+      "process-automation": "Process Automation",
+      "site-technical-support": "Website Technical Support",
+      "hosting-administration": "Hosting Administration",
+      "sla-support-priority": "SLA + Priority Support",
+      "mvp-app": "MVP (Simple App)",
+      "corporate-app": "Corporate Application",
+      "ecommerce-service-app": "Service or E-commerce App",
+      "custom-solution": "Custom Solution",
+      "start": "Start",
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "mobile": "Mobile Package"
+    },
+    "serviceDetails": {
+      "landing-1-page": {
+        "description": "Fast one-page site to present a product or campaign.",
+        "benefits": ["Quick launch", "Conversion-focused", "Easy maintenance"],
+        "deliverables": ["UI/UX and layout", "Content blocks", "Basic SEO optimization"]
+      },
+      "corporate-site-up-to-5-pages": {
+        "description": "Corporate website up to 5 pages to present your company and services.",
+        "benefits": ["Brand presentation", "SEO optimization", "Responsive design"],
+        "deliverables": ["UI/UX design", "Content pages", "Basic SEO setup"]
+      },
+      "corporate-app": {
+        "description": "Application for internal processes and employees.",
+        "benefits": ["Roles and access", "Reports and analytics", "Integrations"],
+        "deliverables": ["Permissions and rights", "Dashboards", "Integration with corporate systems"]
+      }
+    },
+    "servicePrices": {
+      "landing-1-page": "from 1,500 €",
+      "corporate-site-up-to-5-pages": "from 3,500 €",
+      "corporate-app": "from 12,000 €"
+    },
+    "labels": {
+      "price": "Price",
+    "whyItMatters": "Why it matters",
+    "whatYouGet": "What you get"
     }
   },
   "contact": {
     "title": "Contact Us",
-    "subtitle": "Ready to collaborate? Write to us, and we will get back to you soon.",
-    "name": "Your name",
-    "email": "Your email",
-    "message": "Your message",
+    "subtitle": "Ready to collaborate? Write to us and we will get back to you soon.",
+    "name": "Your Name",
+    "email": "Your Email",
+    "message": "Your Message",
     "send": "Send",
     "sending": "Sending...",
     "sent": "Message sent successfully!",
     "error": "Sending error. Please try again."
   },
-   "footer": {
+  "footer": {
     "rights": "© 2025 Corebit Systems. All rights reserved.",
-    "companyDescription": "International IT structure with infrastructure in Bulgaria and Montenegro. We combine technical expertise, legal transparency and SaaS solutions.",
+    "companyDescription": "International IT structure with infrastructure in Bulgaria and Montenegro. We combine technical expertise, legal transparency, and SaaS solutions.",
     "services": "Services",
-    "navigation": "Navigation", 
+    "navigation": "Navigation",
     "contact": "Contact",
     "contactUs": "Contact Us",
     "privacyPolicy": "Privacy Policy",
@@ -87,8 +120,8 @@
       "web": "Web Development",
       "mobile": "Mobile Apps",
       "support": "Support & Maintenance",
-      "integrations": "IT Integrations", 
-      "packages": "Packages"
+      "integrations": "IT Integrations",
+      "packages": "Service Packages"
     },
     "navList": {
       "home": "Home",

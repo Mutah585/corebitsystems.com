@@ -5,7 +5,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { gdprCookieManager } from '@/lib/gdpr-cookies'
 import SectionWrapper from '@/components/layout/SectionWrapper'
 
-// ── SVG‑иконки ─────────────────────────────────────────────────────
+// ── SVG‑иконки ────────────────────────────────────────────────
 import WebDevIcon      from '@/components/icons/WebDevIcon'
 import MobileIcon      from '@/components/icons/MobileIcon'
 import SupportIcon     from '@/components/icons/SupportIcon'
@@ -34,16 +34,18 @@ interface ServicesProps {
     getInTouch: string
     contactUs: string
     readyToStart: string
+    serviceTitles: Record<string, string>
+    serviceDescriptions: Record<string, string>
   }
 }
 
 export default function Services({ t }: ServicesProps) {
   const categories: ServiceCategory[] = [
-    { title: t.web,   desc: 'Custom websites and online stores.',      icon: WebDevIcon,      slug: 'web-development' },
-    { title: t.mobile, desc: 'Innovative apps for all platforms.',     icon: MobileIcon,      slug: 'mobile-apps' },
-    { title: 'Support & Maintenance', desc: 'Reliable site and hosting care.', icon: SupportIcon, slug: 'support-maintenance' },
-    { title: 'IT Integrations', desc: 'Seamless CRM and API solutions.', icon: IntegrationIcon, slug: 'it-integrations' },
-    { title: t.saas,  desc: 'All‑in‑one bundled solutions.',          icon: PackageIcon,     slug: 'packages' },
+    { title: t.web, desc: t.serviceDescriptions['web-development'], icon: WebDevIcon, slug: 'web-development' },
+    { title: t.mobile, desc: t.serviceDescriptions['mobile-apps'], icon: MobileIcon, slug: 'mobile-apps' },
+    { title: t.serviceTitles['support-maintenance'], desc: t.serviceDescriptions['support-maintenance'], icon: SupportIcon, slug: 'support-maintenance' },
+    { title: t.serviceTitles['it-integrations'], desc: t.serviceDescriptions['it-integrations'], icon: IntegrationIcon, slug: 'it-integrations' },
+    { title: t.saas, desc: t.serviceDescriptions['packages'], icon: PackageIcon, slug: 'packages' },
   ]
 
   const servicesRef = useRef(null)
