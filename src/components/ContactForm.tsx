@@ -14,28 +14,22 @@ interface ContactFormProps {
 }
 
 export default function ContactForm({ t }: ContactFormProps) {
-  // Состояние формы: поля name, email, message
+  // Состояние формы
   const [form, setForm] = useState({
     name: '',
     email: '',
     message: '',
   })
 
-  // Статус отправки: idle | sending | sent | error
+  // idle | sending | sent | error
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
 
-  /**
-   * Обработчик изменения полей формы
-   * Обновляет соответствующее поле в состоянии
-   */
+  // Обработчик изменения полей
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
+    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
-  /**
-   * Обработчик отправки формы
-   * Отправляет данные в Strapi API и обновляет статус
-   */
+  // Обработчик отправки формы
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('sending')
@@ -47,18 +41,18 @@ export default function ContactForm({ t }: ContactFormProps) {
         body: JSON.stringify({
           data: {
             ...form,
-            source: 'Contact page', // можно использовать для фильтрации в админке
+            source: 'Contact page', // метка для админки Strapi
           },
         }),
       })
 
       if (res.ok) {
         setStatus('sent')
-        setForm({ name: '', email: '', message: '' }) // ✅ очистка формы после успешной отправки
+        setForm({ name: '', email: '', message: '' }) // ✅ очистка формы
       } else {
         const errorText = await res.text()
         console.error('Ошибка ответа от сервера:', errorText)
-        throw new Error('Failed')
+        setStatus('error')
       }
     } catch (err) {
       console.error('Ошибка запроса:', err)
@@ -68,17 +62,19 @@ export default function ContactForm({ t }: ContactFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Поле: имя */}
+      {/* Имя */}
       <input
         name="name"
         placeholder={t.name}
         onChange={handleChange}
         value={form.name}
         required
-        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md 
+                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2] 
+                   border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
       />
 
-      {/* Поле: email */}
+      {/* Email */}
       <input
         name="email"
         type="email"
@@ -86,29 +82,35 @@ export default function ContactForm({ t }: ContactFormProps) {
         onChange={handleChange}
         value={form.email}
         required
-        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md 
+                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2] 
+                   border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
       />
 
-      {/* Поле: сообщение */}
+      {/* Сообщение */}
       <textarea
         name="message"
         placeholder={t.message}
         onChange={handleChange}
         value={form.message}
         required
-        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32 focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300 resize-none"
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32 
+                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2] 
+                   border border-[#333333]/50 backdrop-blur-sm transition-all duration-300 resize-none"
       />
 
-      {/* Кнопка отправки */}
-      <button 
-        type="submit" 
-        className="w-full bg-[#00C2C2] text-[#0a0a0a] p-3 rounded-md hover:bg-[#00a0a0] transition-colors duration-300 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+      {/* Кнопка */}
+      <button
+        type="submit"
+        className="w-full bg-[#00C2C2] text-[#0a0a0a] p-3 rounded-md 
+                   hover:bg-[#00a0a0] transition-colors duration-300 font-semibold 
+                   disabled:opacity-50 disabled:cursor-not-allowed"
         disabled={status === 'sending'}
       >
         {status === 'sending' ? t.sending : t.send}
       </button>
 
-      {/* Статусы отправки */}
+      {/* Статусы */}
       {status === 'sent' && (
         <p className="text-green-400 text-center">✅ {t.sent}</p>
       )}

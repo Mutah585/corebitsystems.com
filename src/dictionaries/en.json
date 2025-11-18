@@ -137,7 +137,6 @@
     "description": "The page you're looking for doesn't exist or has been moved. Let's get you back on track.",
     "button": "Back to Home"
   },
-
   "gdpr": {
     "banner": {
       "title": "Your privacy matters to us",
@@ -176,74 +175,73 @@
     }
   },
   "cookiePolicy": {
-  "title": "Cookie Policy — Corebit Systems",
-  "sections": {
-    "whatAreCookies": {
-      "title": "What are Cookies?",
-      "text": "Cookies are small text files stored on your device when you visit websites. They help sites remember your preferences and improve user experience."
-    },
-    "types": {
-      "title": "Types of Cookies We Use",
-      "essentialTitle": "Essential",
-      "essential": "Necessary for the core functionality of the site.",
-      "analyticalTitle": "Analytical",
-      "analytical": "Help us understand how visitors interact with the site.",
-      "functionalTitle": "Functional",
-      "functional": "Remember your preferences and settings."
-    },
-    "manage": {
-      "title": "How to Manage Cookies",
-      "text": "You can control and delete cookies through your browser settings. Learn more at"
-    },
-    "contact": {
-      "title": "Contact Us",
-      "text": "If you have questions about our Cookie Policy, contact us at"
-    },
-    "updates": {
-      "title": "Updates",
-      "text": "We may update this policy from time to time. Changes will be posted on this page."
-    },
-    "lastUpdated": "Last updated"
-  }
-},
-"privacyPolicy": {
-  "title": "Privacy Policy — Corebit Systems",
-  "sections": {
-    "introduction": {
-      "title": "1. Introduction",
-      "text": "Corebit Systems is committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal information."
-    },
-    "dataCollected": {
-      "title": "2. Data We Collect",
-      "items": [
-        "Name and contact details (email, phone)",
-        "Business information provided via forms",
-        "Technical data (IP address, browser type)",
-        "Usage data (pages visited, interactions)"
-      ]
-    },
-    "dataUsage": {
-      "title": "3. How We Use Your Data",
-      "items": [
-        "To respond to inquiries and provide services",
-        "To improve our website and user experience",
-        "To comply with legal obligations"
-      ]
-    },
-    "dataProtection": {
-      "title": "4. Data Protection",
-      "text": "We use secure servers, encrypted connections, and access controls to protect your data. We do not sell or share your personal information with third parties."
-    },
-    "rights": {
-      "title": "5. Your Rights",
-      "text": "You have the right to access, correct, or delete your personal data. To exercise these rights, contact us at"
-    },
-    "updates": {
-      "title": "6. Updates",
-      "text": "We may update this policy from time to time. Changes will be posted on this page with the updated date."
-    },
-    "lastUpdated": "Last updated"
+    "title": "Cookie Policy — Corebit Systems",
+    "sections": {
+      "whatAreCookies": {
+        "title": "What are Cookies?",
+        "text": "Cookies are small text files stored on your device when you visit websites. They help sites remember your preferences and improve user experience."
+      },
+      "types": {
+        "title": "Types of Cookies We Use",
+        "essentialTitle": "Essential",
+        "essential": "Necessary for the core functionality of the site.",
+        "analyticalTitle": "Analytical",
+        "analytical": "Help us understand how visitors interact with the site.",
+        "functionalTitle": "Functional",
+        "functional": "Remember your preferences and settings."
+      },
+      "manage": {
+        "title": "How to Manage Cookies",
+        "text": "You can control and delete cookies through your browser settings. Learn more at"
+      },
+      "contact": {
+        "title": "Contact Us",
+        "text": "If you have questions about our Cookie Policy, contact us at"
+      },
+      "updates": {
+        "title": "Updates",
+        "text": "We may update this policy from time to time. Changes will be posted on this page."
+      },
+      "lastUpdated": "Last updated"
+    }
+  },
+  "privacyPolicy": {
+    "title": "Privacy Policy — Corebit Systems",
+    "sections": {
+      "introduction": {
+        "title": "1. Introduction",
+        "text": "Corebit Systems is committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal information."
+      },
+      "dataCollected": {
+        "title": "2. Data We Collect",
+        "items": [
+          "Name and contact details (email, phone)",
+          "Business information provided via forms",
+          "Technical data (IP address, browser type)",
+          "Usage data (pages visited, interactions)"
+        ]
+      },
+      "dataUsage": {
+        "title": "3. How We Use Your Data",
+        "items": [
+          "To respond to inquiries and provide services",
+          "To improve our website and user experience",
+          "To comply with legal obligations"
+        ]
+      },
+      "dataProtection": {
+        "title": "4. Data Protection",
+        "text": "We use secure servers, encrypted connections, and access controls to protect your data. We do not sell or share your personal information with third parties."
+      },
+      "rights": {
+        "title": "5. Your Rights",
+        "text": "You have the right to access, correct, or delete your personal data. To exercise these rights, contact us at"
+      },
+      "updates": {
+        "title": "6. Updates",
+        "text": "We may update this policy from time to time. Changes will be posted on this page with the updated date."
+      },
+      "lastUpdated": "Last updated"
+    }
   }
 }
-}
-

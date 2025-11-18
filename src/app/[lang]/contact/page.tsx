@@ -1,12 +1,10 @@
-// src/app/contact/page.tsx
+// src/app/[lang]/contact/page.tsx
 import Contact from '@/components/Contact'
 import Script from 'next/script'
-import { headers } from 'next/headers'
 import type { Metadata } from 'next'
 import { getDictionary } from '@/lib/dictionary'
-import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n' // переименовали
+import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n'
 
-// Мультиязычные метаданные
 const metadataLocales = {
   en: {
     title: 'Contact Us - Corebit Systems',
@@ -14,7 +12,7 @@ const metadataLocales = {
     openGraph: {
       title: 'Contact Us - Corebit Systems',
       description: 'Get in touch with Corebit Systems for collaboration and support.',
-      url: 'https://corebitsystems.com/contact',
+      url: 'https://corebitsystems.com/en/contact',
       siteName: 'Corebit Systems',
       locale: 'en_US',
       type: 'website',
@@ -31,7 +29,7 @@ const metadataLocales = {
     openGraph: {
       title: 'Контакты — Corebit Systems',
       description: 'Свяжитесь с Corebit Systems для сотрудничества и поддержки.',
-      url: 'https://corebitsystems.com/contact',
+      url: 'https://corebitsystems.com/ru/contact',
       siteName: 'Corebit Systems',
       locale: 'ru_RU',
       type: 'website',
@@ -48,7 +46,7 @@ const metadataLocales = {
     openGraph: {
       title: 'Контакти — Corebit Systems',
       description: 'Свържете се с Corebit Systems за сътрудничество и поддръжка.',
-      url: 'https://corebitsystems.com/contact',
+      url: 'https://corebitsystems.com/bg/contact',
       siteName: 'Corebit Systems',
       locale: 'bg_BG',
       type: 'website',
@@ -61,33 +59,30 @@ const metadataLocales = {
   },
 } as const
 
-// Используем переименованный тип
 type MetadataLocale = keyof typeof metadataLocales
 
-// Автоопределение языка
-async function getLocaleFromHeaders(): Promise<AppLocale> { // используем AppLocale
-  const headersList = await headers()
-  const acceptLanguage = headersList.get('accept-language')
-  const primaryLang = acceptLanguage?.split(',')[0].split('-')[0].toLowerCase()
-  return locales.includes(primaryLang as AppLocale) ? (primaryLang as AppLocale) : defaultLocale
+interface PageProps {
+  params: Promise<{ lang: string }>
 }
 
-// Динамические метаданные
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocaleFromHeaders()
+// ✅ Динамические метаданные по URL
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { lang } = await params
+  const validatedLang = locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
   return {
-    ...metadataLocales[locale as MetadataLocale], // приводим тип
+    ...metadataLocales[validatedLang as MetadataLocale],
     metadataBase: new URL('https://corebitsystems.com'),
   }
 }
 
-export default async function ContactPage() {
-  const lang = await getLocaleFromHeaders()
-  const dict = await getDictionary(lang)
+export default async function ContactPage({ params }: PageProps) {
+  const { lang } = await params
+  const validatedLang = locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
+  const dict = await getDictionary(validatedLang)
 
   return (
     <main className="min-h-screen text-[#ededed]">
-      {/* ✅ JSON-LD для ContactPoint */}
+      {/* ✅ JSON-LD для ContactPage */}
       <Script
         id="jsonld-contact"
         type="application/ld+json"
@@ -95,9 +90,9 @@ export default async function ContactPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'ContactPage',
-            name: metadataLocales[lang as MetadataLocale].title,
-            url: 'https://corebitsystems.com/contact',
-            inLanguage: lang,
+            name: metadataLocales[validatedLang as MetadataLocale].title,
+            url: `https://corebitsystems.com/${validatedLang}/contact`,
+            inLanguage: validatedLang,
             mainEntity: {
               '@type': 'ContactPoint',
               contactType: 'customer support',
@@ -108,7 +103,7 @@ export default async function ContactPage() {
         }}
       />
 
-      {/* Передаем словарь в Contact компонент */}
+      {/* ✅ Секция Contact получает переводы */}
       <Contact t={dict.contact} />
     </main>
   )
