@@ -15,7 +15,7 @@ const metadataLocales = {
       title: 'Услуги Corebit Systems — часть VIP Transfer',
       description:
         'IT-инфраструктура, юридическая безопасность и SaaS-направления от Corebit Systems — международной структуры VIP Transfer.',
-      url: 'https://corebitsystems.com/services',
+      url: 'https://corebitsystems.com/ru/services',
       siteName: 'Corebit Systems',
       locale: 'ru_RU',
       type: 'website',
@@ -35,7 +35,7 @@ const metadataLocales = {
       title: 'Corebit Systems Services — part of VIP Transfer',
       description:
         'IT infrastructure, legal security, and SaaS directions from Corebit Systems — an international structure of VIP Transfer.',
-      url: 'https://corebitsystems.com/services',
+      url: 'https://corebitsystems.com/en/services',
       siteName: 'Corebit Systems',
       locale: 'en_US',
       type: 'website',
@@ -55,7 +55,7 @@ const metadataLocales = {
       title: 'Услуги Corebit Systems — част от VIP Transfer',
       description:
         'IT инфраструктура, юридическа сигурност и SaaS направления от Corebit Systems — международна структура на VIP Transfer.',
-      url: 'https://corebitsystems.com/services',
+      url: 'https://corebitsystems.com/bg/services',
       siteName: 'Corebit Systems',
       locale: 'bg_BG',
       type: 'website',
@@ -71,14 +71,19 @@ const metadataLocales = {
 
 type MetadataLocale = keyof typeof metadataLocales
 
-// ── Определение языка из params ──────────────────────────────────────────
+// ── Определение языка ──────────────────────────────────────────
 function getLocale(lang: string): AppLocale {
   return locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
 }
 
 // ── Динамические метаданные ──────────────────────────────────────────────
-export async function generateMetadata({ params }: { params: { lang: string } }): Promise<Metadata> {
-  const locale = getLocale(params.lang)
+interface PageProps {
+  params: Promise<{ lang: string }>
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { lang } = await params // ✅ обязательно await
+  const locale = getLocale(lang)
   return {
     ...metadataLocales[locale as MetadataLocale],
     metadataBase: new URL('https://corebitsystems.com'),
@@ -105,9 +110,10 @@ const servicesData = {
 } as const
 
 // ── Страница Services ───────────────────────────────────────────────────
-export default async function ServicesPage({ params }: { params: { lang: string } }) {
-  const lang = getLocale(params.lang)
-  const dict = await getDictionary(lang)
+export default async function ServicesPage({ params }: PageProps) {
+  const { lang } = await params // ✅ обязательно await
+  const validatedLang = getLocale(lang)
+  const dict = await getDictionary(validatedLang)
 
   return (
     <main className="min-h-screen text-[#ededed]">
@@ -119,10 +125,10 @@ export default async function ServicesPage({ params }: { params: { lang: string 
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: metadataLocales[lang as MetadataLocale].title,
-            url: `https://corebitsystems.com/${lang}/services`,
-            inLanguage: lang,
-            mainEntity: servicesData[lang as MetadataLocale].map((service) => ({
+            name: metadataLocales[validatedLang as MetadataLocale].title,
+            url: `https://corebitsystems.com/${validatedLang}/services`,
+            inLanguage: validatedLang,
+            mainEntity: servicesData[validatedLang as MetadataLocale].map((service) => ({
               '@type': 'Service',
               name: service.name,
               description: service.description,
