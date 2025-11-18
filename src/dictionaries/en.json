@@ -282,5 +282,40 @@
         "description": "React Native + Firebase app for secure communication."
       }
     }
+  },
+  "terms": {
+    "title": "Terms of Service — Corebit Systems",
+    "description": "Corebit Systems Terms of Service: rules, responsibilities, rights and limitations.",
+    "sections": {
+      "acceptance": {
+        "title": "1. Acceptance of Terms",
+        "text": "By accessing or using Corebit Systems, you agree to be bound by these Terms of Service and all applicable laws and regulations."
+      },
+      "services": {
+        "title": "2. Services Provided",
+        "text": "Corebit Systems offers digital services including web development, mobile apps, integrations, and support. Details are available on our Services page."
+      },
+      "responsibilities": {
+        "title": "3. User Responsibilities",
+        "list": [
+          "Provide accurate information when contacting us",
+          "Respect intellectual property and usage limits",
+          "Do not misuse or attempt to disrupt our services"
+        ]
+      },
+      "ip": {
+        "title": "4. Intellectual Property",
+        "text": "All content, code, and designs provided by Corebit Systems remain our intellectual property unless otherwise agreed in writing."
+      },
+      "liability": {
+        "title": "5. Limitation of Liability",
+        "text": "Corebit Systems is not liable for any indirect or consequential damages arising from the use of our services."
+      },
+      "changes": {
+        "title": "6. Changes to Terms",
+        "text": "We may update these terms periodically. Continued use of our services implies acceptance of the updated terms."
+      }
+    },
+    "lastUpdated": "Last updated"
   }
 }
