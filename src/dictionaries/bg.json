@@ -243,5 +243,44 @@
       },
       "lastUpdated": "Последна актуализация"
     }
+  },
+  "sitemap": {
+  "title": "Карта на сайта",
+  "home": "Начало",
+  "about": "За нас",
+  "projects": "Проекти",
+  "contact": "Контакти",
+  "privacy": "Политика за поверителност",
+  "terms": "Условия за ползване",
+  "cookie": "Политика за бисквитките",
+  "sitemap": "Карта на сайта",
+  "xml": "XML карта на сайта",
+  "services": "Услуги"
+},
+"projects": {
+    "title": "Нашите проекти",
+    "subtitle": "Примери на решения, които създаваме за бизнеса",
+    "demoCases": {
+      "corporateSite": {
+        "title": "Корпоративен сайт",
+        "description": "Многостраничен сайт със SEO оптимизация и фирмен дизайн."
+      },
+      "mobileApp": {
+        "title": "Мобилно приложение за e‑commerce",
+        "description": "Каталог, количка и плащания в едно приложение."
+      },
+      "crmIntegration": {
+        "title": "CRM интеграция",
+        "description": "Автоматизация на процеси и отчети."
+      },
+      "corebitSite": {
+        "title": "Сайт на Corebit Systems",
+        "description": "Наш собствен многоезичен сайт с Next.js и Tailwind."
+      },
+      "messenger": {
+        "title": "Приватен месинджър MVP",
+        "description": "React Native + Firebase приложение за сигурна комуникация."
+      }
+    }
   }
 }

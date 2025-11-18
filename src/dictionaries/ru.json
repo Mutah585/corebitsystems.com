@@ -243,5 +243,44 @@
       },
       "lastUpdated": "Последнее обновление"
     }
+  },
+  "sitemap": {
+  "title": "Карта сайта",
+  "home": "Главная",
+  "about": "О нас",
+  "projects": "Проекты",
+  "contact": "Контакты",
+  "privacy": "Политика конфиденциальности",
+  "terms": "Условия использования",
+  "cookie": "Политика Cookie",
+  "sitemap": "Карта сайта",
+  "xml": "XML-карта сайта",
+  "services": "Услуги"
+},
+"projects": {
+    "title": "Наши проекты",
+    "subtitle": "Примеры решений, которые мы создаём для бизнеса",
+    "demoCases": {
+      "corporateSite": {
+        "title": "Корпоративный сайт",
+        "description": "Многостраничный сайт с SEO и фирменным дизайном."
+      },
+      "mobileApp": {
+        "title": "Мобильное приложение для e‑commerce",
+        "description": "Каталог, корзина и оплаты в одном приложении."
+      },
+      "crmIntegration": {
+        "title": "CRM‑интеграция",
+        "description": "Автоматизация процессов и отчётность."
+      },
+      "corebitSite": {
+        "title": "Сайт Corebit Systems",
+        "description": "Наш собственный мультиязычный сайт на Next.js и Tailwind."
+      },
+      "messenger": {
+        "title": "Приватный мессенджер MVP",
+        "description": "React Native + Firebase для безопасной коммуникации."
+      }
+    }
   }
 }

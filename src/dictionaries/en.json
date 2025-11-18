@@ -243,5 +243,44 @@
       },
       "lastUpdated": "Last updated"
     }
+  },
+  "sitemap": {
+  "title": "Sitemap",
+  "home": "Home",
+  "about": "About",
+  "projects": "Projects",
+  "contact": "Contact",
+  "privacy": "Privacy Policy",
+  "terms": "Terms of Service",
+  "cookie": "Cookie Policy",
+  "sitemap": "Sitemap",
+  "xml": "XML sitemap",
+  "services": "Services"
+},
+"projects": {
+    "title": "Our Projects",
+    "subtitle": "Examples of solutions we build for businesses",
+    "demoCases": {
+      "corporateSite": {
+        "title": "Corporate Website",
+        "description": "Multi‑page site with SEO optimization and brand design."
+      },
+      "mobileApp": {
+        "title": "E‑commerce Mobile App",
+        "description": "Catalog, orders, payments — all in one app."
+      },
+      "crmIntegration": {
+        "title": "CRM Integration",
+        "description": "Automated pipeline and reporting."
+      },
+      "corebitSite": {
+        "title": "Corebit Systems Website",
+        "description": "Our own multilingual site built with Next.js and Tailwind."
+      },
+      "messenger": {
+        "title": "Private Messenger MVP",
+        "description": "React Native + Firebase app for secure communication."
+      }
+    }
   }
 }

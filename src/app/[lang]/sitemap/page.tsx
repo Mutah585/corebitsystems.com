@@ -1,83 +1,84 @@
-// src/app/sitemap/page.tsx
-import Link from 'next/link';
-import Script from 'next/script';
-import { headers } from 'next/headers';
-import type { Metadata } from 'next';
-import { servicesData, slugifyItem } from '@/lib/services';
+import Link from 'next/link'
+import Script from 'next/script'
+import type { Metadata } from 'next'
+import { getDictionary } from '@/lib/dictionary'
+import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n'
+import { servicesData, slugifyItem, type ServiceItemKey, type ServiceSlug } from '@/lib/services'
+import type { SitemapDict } from '@/lib/dictionary/type'
 
-// Мультиязычные метаданные
-const metadataLocales = {
-  en: {
-    title: 'Sitemap — Corebit Systems',
-    description: 'Site structure of Corebit Systems: all pages and services.',
-  },
-  ru: {
-    title: 'Карта сайта — Corebit Systems',
-    description: 'Структура сайта Corebit Systems: все страницы и услуги.',
-  },
-  bg: {
-    title: 'Карта на сайта — Corebit Systems',
-    description: 'Структура на сайта Corebit Systems: всички страници и услуги.',
-  },
-} as const;
-
-type Locale = keyof typeof metadataLocales;
-
-// Автоопределение языка
-async function getLocaleFromHeaders(): Promise<Locale> {
-  const headersList = await headers();
-  const acceptLanguage = headersList.get('accept-language');
-  if (!acceptLanguage) return 'en';
-  const lang = acceptLanguage.split(',')[0].split('-')[0].toLowerCase();
-  return lang in metadataLocales ? (lang as Locale) : 'en';
+function getLocale(lang: string): AppLocale {
+  return locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
 }
 
-// Динамические метаданные
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocaleFromHeaders();
+interface PageProps {
+  params: Promise<{ lang: string }>
+}
+
+// ── Метаданные ─────────────────────────────
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { lang } = await params
+  const validatedLang = getLocale(lang)
+  const dict = await getDictionary(validatedLang)
+
   return {
-    ...metadataLocales[locale],
+    title: dict.sitemap.title + ' — Corebit Systems',
+    description: dict.sitemap.title + ': ' + dict.sitemap.services,
     metadataBase: new URL('https://corebitsystems.com'),
-  };
+  }
 }
 
-export default async function SitemapPage() {
-  const lang = await getLocaleFromHeaders();
+// ── Утилиты ─────────────────────────────
+function getServiceLabel(dict: SitemapDict, key: ServiceItemKey, fallback: string): string {
+  return dict.services.serviceItems[key] ?? fallback
+}
 
-  // Список основных страниц
+function getServiceTitle(dict: SitemapDict, slug: ServiceSlug, fallback: string): string {
+  return dict.services.serviceTitles[slug] ?? fallback
+}
+
+// ── Страница Sitemap ─────────────────────
+export default async function SitemapPage({ params }: PageProps) {
+  const { lang } = await params
+  const validatedLang = getLocale(lang)
+  const dict = await getDictionary(validatedLang)
+
   const staticPages = [
-    { name: lang === 'en' ? 'Home' : lang === 'ru' ? 'Главная' : 'Начало', url: 'https://corebitsystems.com/' },
-    { name: lang === 'en' ? 'About' : lang === 'ru' ? 'О нас' : 'За нас', url: 'https://corebitsystems.com/about' },
-    { name: lang === 'en' ? 'Projects' : lang === 'ru' ? 'Проекты' : 'Проекти', url: 'https://corebitsystems.com/projects' },
-    { name: lang === 'en' ? 'Contact' : lang === 'ru' ? 'Контакты' : 'Контакти', url: 'https://corebitsystems.com/contact' },
-    { name: lang === 'en' ? 'Privacy Policy' : lang === 'ru' ? 'Политика конфиденциальности' : 'Политика за поверителност', url: 'https://corebitsystems.com/privacy' },
-    { name: lang === 'en' ? 'Terms of Service' : lang === 'ru' ? 'Условия использования' : 'Условия за ползване', url: 'https://corebitsystems.com/terms' },
-    { name: lang === 'en' ? 'Cookie Policy' : lang === 'ru' ? 'Политика Cookie' : 'Политика за бисквитките', url: 'https://corebitsystems.com/cookie-policy' },
-    { name: lang === 'en' ? 'Sitemap' : lang === 'ru' ? 'Карта сайта' : 'Карта на сайта', url: 'https://corebitsystems.com/sitemap' },
-  ];
+    { name: dict.sitemap.home, url: `/${validatedLang}` },
+    { name: dict.sitemap.about, url: `/${validatedLang}/about` },
+    { name: dict.footer.navList.projects, url: `/${validatedLang}/projects` },
+    { name: dict.sitemap.contact, url: `/${validatedLang}/contact` },
+    { name: dict.sitemap.privacy, url: `/${validatedLang}/privacy` },
+    { name: dict.sitemap.terms, url: `/${validatedLang}/terms` },
+    { name: dict.sitemap.cookie, url: `/${validatedLang}/cookie-policy` },
+    { name: dict.sitemap.sitemap, url: `/${validatedLang}/sitemap` },
+  ]
 
-  // Услуги и вложенные элементы
   const servicesPages = Object.entries(servicesData).flatMap(([slug, service]) => {
-    const baseUrl = `https://corebitsystems.com/services/${slug}`;
+    const typedSlug = slug as ServiceSlug
+    const baseUrl = `/${validatedLang}/services/${typedSlug}`
     const items = service.pricing.flatMap((cat) =>
       cat.items.map((item) => ({
-        name: item.name,
+        name: getServiceLabel(dict, item.name as ServiceItemKey, item.name),
         url: `${baseUrl}/${slugifyItem(item.name)}`,
       }))
-    );
-    return [{ name: service.title, url: baseUrl }, ...items];
-  });
+    )
+    return [
+      {
+        name: getServiceTitle(dict, typedSlug, service.title),
+        url: baseUrl,
+      },
+      ...items,
+    ]
+  })
 
-  // JSON-LD массив навигации
   const navigationEntities = [...staticPages, ...servicesPages].map((page) => ({
     '@type': 'SiteNavigationElement',
     name: page.name,
-    url: page.url,
-  }));
+    url: `https://corebitsystems.com${page.url}`,
+  }))
 
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12">
-      {/* ✅ JSON-LD для Sitemap */}
+    <main className="min-h-screen bg-corebit-dark text-[#ededed] px-4 sm:px-6 lg:px-8 pt-24 pb-12">
       <Script
         id="jsonld-sitemap"
         type="application/ld+json"
@@ -85,9 +86,9 @@ export default async function SitemapPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: metadataLocales[lang].title,
-            url: 'https://corebitsystems.com/sitemap',
-            inLanguage: lang,
+            name: dict.sitemap.title + ' — Corebit Systems',
+            url: `https://corebitsystems.com/${validatedLang}/sitemap`,
+            inLanguage: validatedLang,
             dateModified: new Date().toISOString(),
             mainEntity: navigationEntities,
             publisher: {
@@ -101,13 +102,13 @@ export default async function SitemapPage() {
 
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
-          {lang === 'en' ? 'Sitemap' : lang === 'ru' ? 'Карта сайта' : 'Карта на сайта'}
+          {dict.sitemap.title}
         </h1>
 
         <ul className="space-y-6 text-lg">
           {staticPages.map((item) => (
             <li key={item.url}>
-              <Link href={item.url.replace('https://corebitsystems.com', '')} className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors">
+              <Link href={item.url} className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors">
                 <div className="w-2 h-2 bg-[#00C2C2] rounded-full"></div>
                 {item.name}
               </Link>
@@ -115,46 +116,50 @@ export default async function SitemapPage() {
           ))}
 
           <li>
-            <Link href="/services" className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors">
+            <Link href={`/${validatedLang}/services`} className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors">
               <div className="w-2 h-2 bg-[#00C2C2] rounded-full"></div>
-              {lang === 'en' ? 'Services' : lang === 'ru' ? 'Услуги' : 'Услуги'}
+              {dict.sitemap.services}
             </Link>
 
             <ul className="ml-6 mt-2 space-y-3 text-sm text-[#cccccc]">
-              {Object.entries(servicesData).map(([slug, service]) => (
-                <li key={slug}>
-                  <Link href={`/services/${slug}`} className="flex items-center gap-2 hover:text-[#00C2C2] transition-colors">
-                    <div className="w-1.5 h-1.5 bg-[#00C2C2] rounded-full"></div>
-                    {service.title}
-                  </Link>
+              {Object.entries(servicesData).map(([slug, service]) => {
+                const typedSlug = slug as ServiceSlug
+                return (
+                  <li key={typedSlug}>
+                    <Link href={`/${validatedLang}/services/${typedSlug}`} className="flex items-center gap-2 hover:text-[#00C2C2] transition-colors">
+                      <div className="w-1.5 h-1.5 bg-[#00C2C2] rounded-full"></div>
+                      {getServiceTitle(dict, typedSlug, service.title)}
+                    </Link>
 
-                  <ul className="ml-6 mt-1 space-y-1 text-xs text-[#999999]">
-                    {service.pricing.flatMap((cat) =>
-                      cat.items.map((item) => {
-                        const itemSlug = slugifyItem(item.name);
-                        return (
-                          <li key={item.name}>
-                            <Link href={`/services/${slug}/${itemSlug}`} className="hover:text-[#00C2C2] transition-colors">
-                              {item.name}
-                            </Link>
-                          </li>
-                        );
-                      })
-                    )}
-                  </ul>
-                </li>
-              ))}
+                    <ul className="ml-6 mt-1 space-y-1 text-xs text-[#999999]">
+                      {service.pricing.flatMap((cat) =>
+                        cat.items.map((item) => {
+                          const itemSlug = slugifyItem(item.name)
+                          const label = getServiceLabel(dict, item.name as ServiceItemKey, item.name)
+                          return (
+                            <li key={item.name}>
+                              <Link href={`/${validatedLang}/services/${typedSlug}/${itemSlug}`} className="hover:text-[#00C2C2] transition-colors">
+                                {label}
+                              </Link>
+                            </li>
+                          )
+                        })
+                      )}
+                    </ul>
+                  </li>
+                )
+              })}
             </ul>
           </li>
         </ul>
 
-        <p className="mt-12 text-sm text-[#666666] text-center">
-          {lang === 'en' ? 'XML sitemap' : lang === 'ru' ? 'XML-карта сайта' : 'XML карта на сайта'}:{' '}
+        <p className="mt-12 text-sm text-[#cccccc] text-center">
+          {dict.sitemap.xml}:{' '}
           <a href="/sitemap.xml" className="text-[#00C2C2] underline" target="_blank" rel="noopener">
             /sitemap.xml
           </a>
         </p>
       </div>
     </main>
-  );
+  )
 }
