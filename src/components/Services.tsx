@@ -1,19 +1,20 @@
+// app/components/Services.tsx
 'use client'
+
 import Link from 'next/link'
 import { useRef, useEffect, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { gdprCookieManager } from '@/lib/gdpr-cookies'
 import SectionWrapper from '@/components/layout/SectionWrapper'
 
-// ── SVG‑иконки ────────────────────────────────────────────────
-import WebDevIcon      from '@/components/icons/WebDevIcon'
-import MobileIcon      from '@/components/icons/MobileIcon'
-import SupportIcon     from '@/components/icons/SupportIcon'
+// Icons
+import WebDevIcon from '@/components/icons/WebDevIcon'
+import MobileIcon from '@/components/icons/MobileIcon'
+import SupportIcon from '@/components/icons/SupportIcon'
 import IntegrationIcon from '@/components/icons/IntegrationIcon'
-import PackageIcon     from '@/components/icons/PackageIcon'
-import ContactIcon     from '@/components/icons/ContactIcon'
+import PackageIcon from '@/components/icons/PackageIcon'
+import ContactIcon from '@/components/icons/ContactIcon'
 
-// Типизация
 interface ServiceCategory {
   title: string
   desc: string
@@ -37,9 +38,10 @@ interface ServicesProps {
     serviceTitles: Record<string, string>
     serviceDescriptions: Record<string, string>
   }
+  lang: string
 }
 
-export default function Services({ t }: ServicesProps) {
+export default function Services({ t, lang }: ServicesProps) {
   const categories: ServiceCategory[] = [
     { title: t.web, desc: t.serviceDescriptions['web-development'], icon: WebDevIcon, slug: 'web-development' },
     { title: t.mobile, desc: t.serviceDescriptions['mobile-apps'], icon: MobileIcon, slug: 'mobile-apps' },
@@ -53,6 +55,7 @@ export default function Services({ t }: ServicesProps) {
     target: servicesRef,
     offset: ['start end', 'end start'],
   })
+
   const y = useTransform(scrollYProgress, [0, 1], [80, -30])
   const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0])
 
@@ -83,15 +86,20 @@ export default function Services({ t }: ServicesProps) {
         className="max-w-7xl mx-auto flex flex-col h-full justify-center"
         aria-labelledby="services-heading"
       >
+        {/* Заголовок */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <h2 id="services-heading" className="text-4xl sm:text-5xl md:text-6xl font-light text-[#00C2C2] mb-4 tracking-tight">
+          <h2
+            id="services-heading"
+            className="text-4xl sm:text-5xl md:text-6xl font-light text-[#00C2C2] mb-4 tracking-tight"
+          >
             {t.title}
           </h2>
+
           <p className="text-[#ededed] text-lg max-w-2xl mx-auto leading-relaxed">
             {t.subtitle}
           </p>
@@ -105,6 +113,7 @@ export default function Services({ t }: ServicesProps) {
           )}
         </motion.div>
 
+        {/* Карточки */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr items-stretch px-4 sm:px-6 lg:px-8">
           {categories.map((category, index) => {
             const isVisited = visitedServices.includes(category.slug)
@@ -118,7 +127,7 @@ export default function Services({ t }: ServicesProps) {
                 className="flex"
               >
                 <Link
-                  href={`/services/${category.slug}`}
+                  href={`/${lang}/services/${category.slug}`}
                   aria-label={`Learn more about ${category.title}`}
                   className="block group w-full"
                   onClick={() => handleServiceClick(category.slug)}
@@ -126,8 +135,8 @@ export default function Services({ t }: ServicesProps) {
                   <div
                     className={`
                       bg-white/5 backdrop-blur-md border rounded-2xl p-8 h-full transition-all duration-300 
-                      hover:bg-white/10 hover:border-white/20 hover:scale-105 flex flex-col
-                      relative overflow-hidden
+                      hover:bg-white/10 hover:border-[#00C2C2]/50 hover:shadow-[0_0_25px_#00C2C280] 
+                      hover:scale-[1.03] flex flex-col relative overflow-hidden
                       ${isVisited ? 'border-[#00C2C2]/30' : 'border-white/10'}
                     `}
                   >
@@ -166,8 +175,8 @@ export default function Services({ t }: ServicesProps) {
             transition={{ delay: 0.6, duration: 0.5 }}
             className="flex"
           >
-            <Link href="/contact" className="block group w-full">
-              <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 h-full transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-105 flex flex-col">
+            <Link href={`/${lang}/contact`} className="block group w-full">
+              <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 h-full transition-all duration-300 hover:bg-white/10 hover:border-[#00C2C2]/50 hover:shadow-[0_0_25px_#00C2C280] hover:scale-[1.03] flex flex-col">
                 <div className="text-[#00C2C2] transform group-hover:scale-110 transition-transform duration-300 mb-6">
                   <ContactIcon className="w-12 h-12" />
                 </div>

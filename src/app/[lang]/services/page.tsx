@@ -1,148 +1,142 @@
 // src/app/[lang]/services/page.tsx
 import Services from '@/components/Services'
 import Script from 'next/script'
-import type { Metadata } from 'next'
+import Breadcrumbs from '@/components/Breadcrumbs'
 import { getDictionary } from '@/lib/dictionary'
-import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n'
+import { locales, defaultLocale, type Locale } from '@/lib/i18n'
+import type { Metadata } from 'next'
 
-// ── Мультиязычные метаданные ─────────────────────────────────────────────
+function getLocale(lang: string): Locale {
+  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale
+}
+
 const metadataLocales = {
-  ru: {
-    title: 'Услуги Corebit Systems — часть VIP Transfer',
-    description:
-      'IT-инфраструктура, юридическая безопасность и SaaS-направления от Corebit Systems — международной структуры VIP Transfer.',
-    openGraph: {
-      title: 'Услуги Corebit Systems — часть VIP Transfer',
-      description:
-        'IT-инфраструктура, юридическая безопасность и SaaS-направления от Corebit Systems — международной структуры VIP Transfer.',
-      url: 'https://corebitsystems.com/ru/services',
-      siteName: 'Corebit Systems',
-      locale: 'ru_RU',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Услуги Corebit Systems — часть VIP Transfer',
-      description:
-        'IT-инфраструктура, юридическая безопасность и SaaS-направления от Corebit Systems — международной структуры VIP Transfer.',
-    },
-  },
   en: {
-    title: 'Corebit Systems Services — part of VIP Transfer',
-    description:
-      'IT infrastructure, legal security, and SaaS directions from Corebit Systems — an international structure of VIP Transfer.',
-    openGraph: {
-      title: 'Corebit Systems Services — part of VIP Transfer',
-      description:
-        'IT infrastructure, legal security, and SaaS directions from Corebit Systems — an international structure of VIP Transfer.',
-      url: 'https://corebitsystems.com/en/services',
-      siteName: 'Corebit Systems',
-      locale: 'en_US',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Corebit Systems Services — part of VIP Transfer',
-      description:
-        'IT infrastructure, legal security, and SaaS directions from Corebit Systems — an international structure of VIP Transfer.',
-    },
+    title: 'Our Services — Corebit Systems',
+    description: 'Comprehensive digital solutions tailored to your business needs.',
+  },
+  ru: {
+    title: 'Наши услуги — Corebit Systems',
+    description: 'Комплексные цифровые решения под задачи вашего бизнеса.',
   },
   bg: {
-    title: 'Услуги Corebit Systems — част от VIP Transfer',
-    description:
-      'IT инфраструктура, юридическа сигурност и SaaS направления от Corebit Systems — международна структура на VIP Transfer.',
-    openGraph: {
-      title: 'Услуги Corebit Systems — част от VIP Transfer',
-      description:
-        'IT инфраструктура, юридическа сигурност и SaaS направления от Corebit Systems — международна структура на VIP Transfer.',
-      url: 'https://corebitsystems.com/bg/services',
-      siteName: 'Corebit Systems',
-      locale: 'bg_BG',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Услуги Corebit Systems — част от VIP Transfer',
-      description:
-        'IT инфраструктура, юридическа сигурност и SaaS направления от Corebit Systems — международна структура на VIP Transfer.',
-    },
+    title: 'Нашите услуги — Corebit Systems',
+    description: 'Цялостни дигитални решения според нуждите на вашия бизнес.',
   },
 } as const
 
-type MetadataLocale = keyof typeof metadataLocales
+type MetaLocale = keyof typeof metadataLocales
 
-// ── Определение языка ──────────────────────────────────────────
-function getLocale(lang: string): AppLocale {
-  return locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
-}
-
-// ── Динамические метаданные ──────────────────────────────────────────────
-interface PageProps {
+export async function generateMetadata({
+  params,
+}: {
   params: Promise<{ lang: string }>
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { lang } = await params // ✅ обязательно await
+}): Promise<Metadata> {
+  const { lang } = await params
   const locale = getLocale(lang)
+
   return {
-    ...metadataLocales[locale as MetadataLocale],
+    ...metadataLocales[locale as MetaLocale],
     metadataBase: new URL('https://corebitsystems.com'),
   }
 }
 
-// ── JSON-LD описания услуг ──────────────────────────────────────────────
-const servicesData = {
-  ru: [
-    { name: 'Frontend-разработка', description: 'Создание UI/UX решений на Next.js, React, Tailwind.' },
-    { name: 'CMS и Backend', description: 'Интеграция Strapi и PostgreSQL для масштабируемых проектов.' },
-    { name: 'SEO и автоматизация', description: 'Мультиязычные архитектуры, автоматизация SEO и workflow.' },
-  ],
+const servicesList = {
   en: [
-    { name: 'Frontend Development', description: 'Building UI/UX solutions with Next.js, React, Tailwind.' },
-    { name: 'CMS and Backend', description: 'Integration of Strapi and PostgreSQL for scalable projects.' },
-    { name: 'SEO and Automation', description: 'Multilingual architectures, SEO automation, and workflow.' },
+    { name: 'Web Development', description: 'Building websites and online stores.' },
+    { name: 'Mobile Apps', description: 'iOS and Android application development.' },
+    { name: 'Support & Maintenance', description: 'Reliable support for websites and apps.' },
+    { name: 'IT Integrations', description: 'CRM & API integrations.' },
+    { name: 'Service Packages', description: 'Ready-made packages for businesses.' },
+  ],
+  ru: [
+    { name: 'Веб-разработка', description: 'Создание сайтов и интернет-магазинов.' },
+    { name: 'Мобильные приложения', description: 'Разработка для iOS и Android.' },
+    { name: 'Поддержка и сопровождение', description: 'Поддержка сайтов и приложений.' },
+    { name: 'IT-интеграции', description: 'CRM и API интеграции.' },
+    { name: 'Пакеты услуг', description: 'Готовые решения для бизнеса.' },
   ],
   bg: [
-    { name: 'Frontend разработка', description: 'Създаване на UI/UX решения с Next.js, React, Tailwind.' },
-    { name: 'CMS и Backend', description: 'Интеграция на Strapi и PostgreSQL за мащабируеми проекти.' },
-    { name: 'SEO и автоматизация', description: 'Многоезични архитектури, SEO автоматизация и workflow.' },
+    { name: 'Уеб разработка', description: 'Създаване на сайтове и онлайн магазини.' },
+    { name: 'Мобилни приложения', description: 'Разработка за iOS и Android.' },
+    { name: 'Поддръжка', description: 'Надеждна поддръжка на сайтове и приложения.' },
+    { name: 'IT интеграции', description: 'CRM и API интеграции.' },
+    { name: 'Пакети услуги', description: 'Готови бизнес решения.' },
   ],
-} as const
+}
 
-// ── Страница Services ───────────────────────────────────────────────────
-export default async function ServicesPage({ params }: PageProps) {
-  const { lang } = await params // ✅ обязательно await
+export default async function ServicesPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>
+}) {
+  const { lang } = await params
   const validatedLang = getLocale(lang)
   const dict = await getDictionary(validatedLang)
 
+  const crumbs = [
+    { label: dict.nav.home, href: `/${validatedLang}` },
+    { label: dict.nav.services, href: `/${validatedLang}/services` },
+  ]
+
   return (
-    <main className="min-h-screen text-[#ededed]">
-      {/* ✅ JSON-LD для списка услуг */}
+    <main
+      className="
+        min-h-screen text-[#ededed] 
+        relative
+        pt-16
+      "
+    >
+      {/* Background */}
+      <div
+        className="
+          absolute inset-0 
+          bg-gradient-to-b 
+          from-[#0b0b0b]/25
+          via-[#0e0e0e]/35
+          to-[#151515]/45
+          backdrop-blur-[1px]
+          -z-10
+        "
+      />
+
+      {/* JSON-LD */}
       <Script
-        id="jsonld-services"
+        id="services-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: metadataLocales[validatedLang as MetadataLocale].title,
-            url: `https://corebitsystems.com/${validatedLang}/services`,
+            name: metadataLocales[validatedLang].title,
             inLanguage: validatedLang,
-            mainEntity: servicesData[validatedLang as MetadataLocale].map((service) => ({
+            mainEntity: servicesList[validatedLang].map((s) => ({
               '@type': 'Service',
-              name: service.name,
-              description: service.description,
-              provider: {
-                '@type': 'Organization',
-                name: 'Corebit Systems',
-              },
+              name: s.name,
+              description: s.description,
             })),
           }),
         }}
       />
 
-      {/* Передаем словарь в Services компонент */}
-      <Services t={dict.services} />
+      {/* Breadcrumbs */}
+      <div
+        className="
+          max-w-7xl 
+          mx-auto 
+          px-4 sm:px-6 lg:px-8 
+          mb-6
+
+          pt-4     
+          sm:pt-6   
+          md:pt-7   
+        "
+      >
+        <Breadcrumbs crumbs={crumbs} />
+      </div>
+
+      {/* Content */}
+      <Services t={dict.services} lang={validatedLang} />
     </main>
   )
 }

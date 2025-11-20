@@ -90,7 +90,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <Hero t={heroT} lang={lang} />
       <Stats t={t.stats} lang={lang} />
       <About t={t.about} lang={lang} />
-      <Services t={t.services} />
+      <Services t={t.services} lang={lang} />
       <Contact t={t.contact} />
 
       {/* GDPR BANNER — ПОД КОНТЕНТОМ, НО ПОВЕРХ ВСЕГО */}

@@ -1,38 +1,44 @@
 {
   "home": {
     "title": "WE BUILD WHAT YOUR CLIENTS USE",
-    "subtitle": "websites and mobile apps for real businesses",
+    "subtitle": "websites and mobile apps for real business",
     "cta": "Get Started"
   },
+
   "nav": {
     "home": "Home",
     "services": "Services",
     "about": "About",
     "contact": "Contact"
   },
+
   "stats": {
-    "projects": "Completed projects",
-    "clients": "Satisfied clients",
-    "years": "Years of experience",
+    "projects": "Completed Projects",
+    "clients": "Happy Clients",
+    "years": "Years of Experience",
     "countries": "Countries"
   },
+
   "about": {
     "title": "About Corebit Systems",
-    "text": "Corebit Systems is an international IT company providing fast, reliable and tailored digital solutions. We specialize in building and managing websites and apps with a focus on performance, security and scalability. Our global experience helps businesses grow across markets, while our transparent workflows and client-first approach ensure every project is both technically sound and strategically aligned."
+    "text": "Corebit Systems is an international IT company creating fast, reliable, and custom digital solutions. We specialize in building and maintaining websites and mobile apps with a focus on performance, security, and scalability. Our international expertise helps businesses grow across markets, while our transparent workflow and client-oriented approach ensure high technical quality and strategic clarity in every project."
   },
+
   "services": {
     "title": "Our Services",
     "subtitle": "Comprehensive digital solutions tailored to your business needs",
-    "pricingTitle": "Pricing and Packages",
+    "pricingTitle": "Pricing & Packages",
     "learnMore": "Learn More",
-    "welcomeBack": "Welcome back! You visited",
+    "welcomeBack": "Welcome back! You've visited",
     "servicesVisited": "services",
     "getInTouch": "Get in Touch",
     "contactUs": "Contact Us",
-    "readyToStart": "Ready to start your project? Let's discuss your needs",
+    "readyToStart": "Ready to start your project? Let's discuss your goals",
+
     "web": "Web Development",
     "mobile": "Mobile Apps",
     "saas": "SaaS Solutions",
+
     "serviceTitles": {
       "web-development": "Web Development",
       "mobile-apps": "Mobile Apps",
@@ -40,13 +46,15 @@
       "it-integrations": "IT Integrations",
       "packages": "Service Packages"
     },
+
     "serviceDescriptions": {
-      "web-development": "Building websites and online stores with a focus on performance and usability.",
-      "mobile-apps": "Modern mobile applications for iOS and Android.",
+      "web-development": "Building high-performance websites and online stores.",
+      "mobile-apps": "Modern mobile apps for iOS and Android.",
       "support-maintenance": "Reliable support for websites, apps, and hosting.",
       "it-integrations": "CRM and API integrations for business automation.",
-      "packages": "Ready-made package solutions for your success."
+      "packages": "Ready-made service packages for business growth."
     },
+
     "serviceItems": {
       "landing-1-page": "Landing Page (1 page)",
       "corporate-site-up-to-5-pages": "Corporate Website (up to 5 pages)",
@@ -57,46 +65,134 @@
       "site-technical-support": "Website Technical Support",
       "hosting-administration": "Hosting Administration",
       "sla-support-priority": "SLA + Priority Support",
-      "mvp-app": "MVP (Simple App)",
-      "corporate-app": "Corporate Application",
-      "ecommerce-service-app": "Service or E-commerce App",
+      "mvp-app": "MVP App",
+      "corporate-app": "Corporate App",
+      "ecommerce-service-app": "E-commerce / Service App",
       "custom-solution": "Custom Solution",
-      "start": "Start",
-      "business": "Business",
-      "enterprise": "Enterprise",
+      "start": "Start Package",
+      "business": "Business Package",
+      "enterprise": "Enterprise Package",
       "mobile": "Mobile Package"
     },
+
     "serviceDetails": {
       "landing-1-page": {
-        "description": "Fast one-page site to present a product or campaign.",
-        "benefits": ["Quick launch", "Conversion-focused", "Easy maintenance"],
-        "deliverables": ["UI/UX and layout", "Content blocks", "Basic SEO optimization"]
+        "description": "A fast one-page landing for product or campaign presentation.",
+        "benefits": ["Fast launch", "Conversion-focused", "Simple maintenance"],
+        "deliverables": ["UI/UX + layout", "Content blocks", "Basic SEO setup"]
       },
       "corporate-site-up-to-5-pages": {
-        "description": "Corporate website up to 5 pages to present your company and services.",
-        "benefits": ["Brand presentation", "SEO optimization", "Responsive design"],
-        "deliverables": ["UI/UX design", "Content pages", "Basic SEO setup"]
+        "description": "A structured corporate website with up to 5 pages.",
+        "benefits": ["Brand image", "SEO structure", "Responsive layout"],
+        "deliverables": ["UI/UX design", "Up to 5 pages", "Basic SEO optimization"]
+      },
+      "online-store": {
+        "description": "A full-featured online store with catalog, cart, and payments.",
+        "benefits": ["Online sales", "Smooth checkout flow", "Integrations"],
+        "deliverables": ["Product catalog", "Cart & checkout", "Payment + delivery setup"]
+      },
+      "crm-integration": {
+        "description": "CRM integration for sales pipeline and customer data management.",
+        "benefits": ["Sync", "Automation", "Reporting"],
+        "deliverables": ["CRM connection", "Pipeline setup", "Fields and reports"]
+      },
+      "api-integration": {
+        "description": "Integration of external services, APIs, and payment systems.",
+        "benefits": ["Extensibility", "Reliable data exchange", "Logging"],
+        "deliverables": ["API integration", "Error handling", "Monitoring & logs"]
+      },
+      "process-automation": {
+        "description": "Automation using workflows, webhooks, and schedulers.",
+        "benefits": ["Speed", "Less manual work", "Transparency"],
+        "deliverables": ["Scenarios", "Webhooks", "Task schedulers"]
+      },
+      "site-technical-support": {
+        "description": "Regular website maintenance and monitoring.",
+        "benefits": ["Stability", "Bug fixes", "Optimization"],
+        "deliverables": ["Monitoring", "Updates", "Performance improvements"]
+      },
+      "hosting-administration": {
+        "description": "Hosting administration, server setup, and backups.",
+        "benefits": ["Reliability", "Predictability", "Security"],
+        "deliverables": ["Environment setup", "Backups", "Updates"]
+      },
+      "sla-support-priority": {
+        "description": "Guaranteed reaction time and priority communication.",
+        "benefits": ["Priority", "SLA", "24/7 Availability"],
+        "deliverables": ["SLA agreement", "Priority queue", "Dedicated channel"]
+      },
+      "mvp-app": {
+        "description": "Minimum viable mobile app for fast market entry.",
+        "benefits": ["Quick launch", "Hypothesis validation", "Affordable"],
+        "deliverables": ["Basic architecture", "Core screens", "Store publishing"]
       },
       "corporate-app": {
-        "description": "Application for internal processes and employees.",
-        "benefits": ["Roles and access", "Reports and analytics", "Integrations"],
-        "deliverables": ["Permissions and rights", "Dashboards", "Integration with corporate systems"]
+        "description": "A mobile app for internal processes and employees.",
+        "benefits": ["Roles & permissions", "Reports", "Integrations"],
+        "deliverables": ["Accounts system", "Dashboards", "Corporate integrations"]
+      },
+      "ecommerce-service-app": {
+        "description": "A mobile app for e-commerce or service businesses.",
+        "benefits": ["Catalog", "Payments", "Notifications"],
+        "deliverables": ["Product catalog", "Orders", "Push notifications"]
+      },
+      "custom-solution": {
+        "description": "Custom architecture and features tailored to your business.",
+        "benefits": ["Flexibility", "Scalability", "Unique integrations"],
+        "deliverables": ["Technical design", "Custom modules", "DevOps & security"]
+      },
+      "start": {
+        "description": "Basic package for fast business launch.",
+        "benefits": ["Fast launch", "Affordable", "Simple"],
+        "deliverables": ["Basic website", "Content blocks", "Light support"]
+      },
+      "business": {
+        "description": "Extended package for growing businesses.",
+        "benefits": ["Integrations", "Reliable base", "Support"],
+        "deliverables": ["Corporate website", "Integrations", "Maintenance"]
+      },
+      "enterprise": {
+        "description": "Enterprise-level solutions with advanced security.",
+        "benefits": ["Scalable", "Secure", "SLA"],
+        "deliverables": ["Architecture design", "Security", "SLA support"]
+      },
+      "mobile": {
+        "description": "Package for launching a mobile app.",
+        "benefits": ["Publishing", "Analytics", "Integrations"],
+        "deliverables": ["Mobile app", "Store publishing", "Analytics setup"]
       }
     },
+
     "servicePrices": {
-      "landing-1-page": "from 1,500 €",
-      "corporate-site-up-to-5-pages": "from 3,500 €",
-      "corporate-app": "from 12,000 €"
+      "landing-1-page": "from €1,500",
+      "corporate-site-up-to-5-pages": "from €3,500",
+      "online-store": "from €6,500",
+      "crm-integration": "from €2,500",
+      "api-integration": "from €3,000",
+      "process-automation": "from €3,500",
+      "site-technical-support": "from €400/mo",
+      "hosting-administration": "from €300/mo",
+      "sla-support-priority": "from €800/mo",
+      "mvp-app": "from €6,000",
+      "corporate-app": "from €12,000",
+      "ecommerce-service-app": "from €18,000",
+      "custom-solution": "from €25,000",
+      "start": "from €2,500",
+      "business": "from €6,500",
+      "enterprise": "from €15,000",
+      "mobile": "from €9,000"
     },
+
     "labels": {
       "price": "Price",
-      "whyItMatters": "Why it matters",
-      "whatYouGet": "What you get"
+      "whyItMatters": "Why It Matters",
+      "whatYouGet": "What You Get"
     }
   },
+
   "contact": {
     "title": "Contact Us",
-    "subtitle": "Ready to collaborate? Write to us and we will get back to you soon.",
+    "subtitle": "Ready to collaborate? Send us a message and we will reply soon.",
     "name": "Your Name",
     "email": "Your Email",
     "message": "Your Message",
@@ -105,9 +201,10 @@
     "sent": "Message sent successfully!",
     "error": "Sending error. Please try again."
   },
+
   "footer": {
     "rights": "© 2025 Corebit Systems. All rights reserved.",
-    "companyDescription": "International IT structure with infrastructure in Bulgaria and Montenegro. We combine technical expertise, legal transparency, and SaaS solutions.",
+    "companyDescription": "International IT structure with infrastructure in Bulgaria and Montenegro. We combine technical expertise, legal transparency and SaaS solutions.",
     "services": "Services",
     "navigation": "Navigation",
     "contact": "Contact",
@@ -116,6 +213,7 @@
     "termsOfService": "Terms of Service",
     "cookiePolicy": "Cookie Policy",
     "sitemap": "Sitemap",
+
     "servicesList": {
       "web": "Web Development",
       "mobile": "Mobile Apps",
@@ -123,6 +221,7 @@
       "integrations": "IT Integrations",
       "packages": "Service Packages"
     },
+
     "navList": {
       "home": "Home",
       "about": "About",
@@ -131,16 +230,18 @@
       "contact": "Contact"
     }
   },
+
   "notFound": {
     "title": "404 — Page Not Found",
-    "descriptionMeta": "The page you're looking for doesn't exist or has been moved.",
-    "description": "The page you're looking for doesn't exist or has been moved. Let's get you back on track.",
-    "button": "Back to Home"
+    "descriptionMeta": "The page you are looking for does not exist or has been moved.",
+    "description": "The page you are looking for does not exist or has been moved. Let's return to the homepage.",
+    "button": "Go Home"
   },
+
   "gdpr": {
     "banner": {
-      "title": "Your privacy matters to us",
-      "description": "We use cookies to improve site performance, analyze traffic, and personalize content. Some are essential for the site to function, others help us enhance your experience.",
+      "title": "Your privacy matters",
+      "description": "We use cookies to improve website performance, analyze traffic, and personalize content. Some cookies are essential, while others help enhance your experience.",
       "privacyLink": "Privacy Policy",
       "cookieLink": "Cookie Policy",
       "settings": "Settings",
@@ -149,50 +250,51 @@
     },
     "settings": {
       "title": "Privacy Settings",
-      "description": "Choose which types of cookies you allow us to use",
+      "description": "Choose which cookie types to allow",
       "back": "Back",
       "rejectAll": "Reject All",
       "save": "Save Settings",
       "categories": {
         "necessary": {
           "title": "Necessary",
-          "alwaysOn": "Always Active",
-          "description": "These cookies are required for the website to function. Without them, some features may be unavailable."
+          "alwaysOn": "Always on",
+          "description": "These cookies are required for basic site functionality."
         },
         "analytics": {
           "title": "Analytics",
-          "description": "Help us understand how visitors interact with the site so we can improve its performance."
+          "description": "Help us understand how users interact with the site."
         },
         "marketing": {
           "title": "Marketing",
-          "description": "Used to track visitors across websites to display relevant advertising."
+          "description": "Used to display relevant ads."
         },
         "preferences": {
           "title": "Preferences",
-          "description": "Allow the site to remember your choices (language, region, display settings)."
+          "description": "Allow the site to remember your settings (language, region, layout)."
         }
       }
     }
   },
+
   "cookiePolicy": {
     "title": "Cookie Policy — Corebit Systems",
     "sections": {
       "whatAreCookies": {
-        "title": "What are Cookies?",
-        "text": "Cookies are small text files stored on your device when you visit websites. They help sites remember your preferences and improve user experience."
+        "title": "What Are Cookies?",
+        "text": "Cookies are small text files stored on your device when visiting websites. They help remember preferences and improve user experience."
       },
       "types": {
-        "title": "Types of Cookies We Use",
+        "title": "Types of Cookies",
         "essentialTitle": "Essential",
-        "essential": "Necessary for the core functionality of the site.",
+        "essential": "Required for basic website functionality.",
         "analyticalTitle": "Analytical",
-        "analytical": "Help us understand how visitors interact with the site.",
+        "analytical": "Help understand how users interact with the site.",
         "functionalTitle": "Functional",
         "functional": "Remember your preferences and settings."
       },
       "manage": {
-        "title": "How to Manage Cookies",
-        "text": "You can control and delete cookies through your browser settings. Learn more at"
+        "title": "Managing Cookies",
+        "text": "You can control or delete cookies through your browser settings. Learn more at"
       },
       "contact": {
         "title": "Contact Us",
@@ -200,25 +302,26 @@
       },
       "updates": {
         "title": "Updates",
-        "text": "We may update this policy from time to time. Changes will be posted on this page."
+        "text": "This policy may be updated occasionally. Changes will be posted on this page."
       },
       "lastUpdated": "Last updated"
     }
   },
+
   "privacyPolicy": {
     "title": "Privacy Policy — Corebit Systems",
     "sections": {
       "introduction": {
         "title": "1. Introduction",
-        "text": "Corebit Systems is committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal information."
+        "text": "Corebit Systems is committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal data."
       },
       "dataCollected": {
         "title": "2. Data We Collect",
         "items": [
-          "Name and contact details (email, phone)",
-          "Business information provided via forms",
-          "Technical data (IP address, browser type)",
-          "Usage data (pages visited, interactions)"
+          "Name and contact information (email, phone)",
+          "Company information submitted via forms",
+          "Technical data (IP, browser)",
+          "Site usage data"
         ]
       },
       "dataUsage": {
@@ -226,94 +329,97 @@
         "items": [
           "To respond to inquiries and provide services",
           "To improve our website and user experience",
-          "To comply with legal obligations"
+          "To comply with legal requirements"
         ]
       },
       "dataProtection": {
         "title": "4. Data Protection",
-        "text": "We use secure servers, encrypted connections, and access controls to protect your data. We do not sell or share your personal information with third parties."
+        "text": "We use secure servers, encryption, and access control. We do not sell or share your data."
       },
       "rights": {
         "title": "5. Your Rights",
-        "text": "You have the right to access, correct, or delete your personal data. To exercise these rights, contact us at"
+        "text": "You may access, correct, or delete your data. Contact us at"
       },
       "updates": {
         "title": "6. Updates",
-        "text": "We may update this policy from time to time. Changes will be posted on this page with the updated date."
+        "text": "We may update this policy. Changes will appear on this page."
       },
       "lastUpdated": "Last updated"
     }
   },
+
   "sitemap": {
-  "title": "Sitemap",
-  "home": "Home",
-  "about": "About",
-  "projects": "Projects",
-  "contact": "Contact",
-  "privacy": "Privacy Policy",
-  "terms": "Terms of Service",
-  "cookie": "Cookie Policy",
-  "sitemap": "Sitemap",
-  "xml": "XML sitemap",
-  "services": "Services"
-},
-"projects": {
+    "title": "Sitemap",
+    "home": "Home",
+    "about": "About",
+    "projects": "Projects",
+    "contact": "Contact",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "cookie": "Cookie Policy",
+    "sitemap": "Sitemap",
+    "xml": "XML Sitemap",
+    "services": "Services"
+  },
+
+  "projects": {
     "title": "Our Projects",
-    "subtitle": "Examples of solutions we build for businesses",
+    "subtitle": "Examples of solutions we build for business",
     "demoCases": {
       "corporateSite": {
         "title": "Corporate Website",
-        "description": "Multi‑page site with SEO optimization and brand design."
+        "description": "Multi-page website with SEO and brand design."
       },
       "mobileApp": {
-        "title": "E‑commerce Mobile App",
-        "description": "Catalog, orders, payments — all in one app."
+        "title": "E-commerce Mobile App",
+        "description": "Catalog, cart and payments in one app."
       },
       "crmIntegration": {
         "title": "CRM Integration",
-        "description": "Automated pipeline and reporting."
+        "description": "Process automation and reporting."
       },
       "corebitSite": {
         "title": "Corebit Systems Website",
-        "description": "Our own multilingual site built with Next.js and Tailwind."
+        "description": "Our own multilingual website built on Next.js."
       },
       "messenger": {
         "title": "Private Messenger MVP",
-        "description": "React Native + Firebase app for secure communication."
+        "description": "React Native + Firebase secure communication app."
       }
     }
   },
+
   "terms": {
     "title": "Terms of Service — Corebit Systems",
-    "description": "Corebit Systems Terms of Service: rules, responsibilities, rights and limitations.",
+    "description": "Corebit Systems Terms of Service: rules, responsibilities, rights, and limitations.",
     "sections": {
       "acceptance": {
         "title": "1. Acceptance of Terms",
-        "text": "By accessing or using Corebit Systems, you agree to be bound by these Terms of Service and all applicable laws and regulations."
+        "text": "By using Corebit Systems, you agree to the terms outlined here."
       },
       "services": {
         "title": "2. Services Provided",
-        "text": "Corebit Systems offers digital services including web development, mobile apps, integrations, and support. Details are available on our Services page."
+        "text": "Corebit Systems offers digital services: web development, mobile apps, integrations, and support."
       },
       "responsibilities": {
         "title": "3. User Responsibilities",
         "list": [
-          "Provide accurate information when contacting us",
-          "Respect intellectual property and usage limits",
-          "Do not misuse or attempt to disrupt our services"
+          "Provide accurate information",
+          "Respect intellectual property rights",
+          "Do not disrupt service operation"
         ]
       },
       "ip": {
         "title": "4. Intellectual Property",
-        "text": "All content, code, and designs provided by Corebit Systems remain our intellectual property unless otherwise agreed in writing."
+        "text": "All code, design, and content belong to Corebit Systems."
       },
       "liability": {
         "title": "5. Limitation of Liability",
-        "text": "Corebit Systems is not liable for any indirect or consequential damages arising from the use of our services."
+        "text": "Corebit Systems is not liable for indirect damages."
       },
       "changes": {
         "title": "6. Changes to Terms",
-        "text": "We may update these terms periodically. Continued use of our services implies acceptance of the updated terms."
+        "text": "Terms may be updated. Continued use implies acceptance."
       }
     },
     "lastUpdated": "Last updated"

@@ -292,3 +292,21 @@ export function getServiceItem(slug: ServiceSlug, key: ServiceItemKey): ServiceI
   if (!entries) return null
   return (entries[key] as ServiceItemDetails) ?? null
 }
+
+/* ---------- Type Guards ---------- */
+
+export function isServiceSlug(value: string): value is ServiceSlug {
+  return value in servicesData
+}
+
+export function getAllItemKeys(): ServiceItemKey[] {
+  return Object.values(serviceItemsData).flatMap((obj) =>
+    Object.keys(obj) as ServiceItemKey[]
+  )
+}
+
+const allItemKeysSet = new Set<ServiceItemKey>(getAllItemKeys())
+
+export function isServiceItemKey(value: string): value is ServiceItemKey {
+  return allItemKeysSet.has(value as ServiceItemKey)
+}
