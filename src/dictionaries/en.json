@@ -1,7 +1,7 @@
 {
   "home": {
     "title": "WE BUILD WHAT YOUR CLIENTS USE",
-    "subtitle": "websites and mobile apps for real business",
+    "subtitle": "websites and mobile apps crafted for real businesses",
     "cta": "Get Started"
   },
 
@@ -16,24 +16,24 @@
     "projects": "Completed Projects",
     "clients": "Happy Clients",
     "years": "Years of Experience",
-    "countries": "Countries"
+    "countries": "Countries Served"
   },
 
   "about": {
     "title": "About Corebit Systems",
-    "text": "Corebit Systems is an international IT company creating fast, reliable, and custom digital solutions. We specialize in building and maintaining websites and mobile apps with a focus on performance, security, and scalability. Our international expertise helps businesses grow across markets, while our transparent workflow and client-oriented approach ensure high technical quality and strategic clarity in every project."
+    "text": "Corebit Systems is an international technology company delivering fast, secure, and scalable digital solutions. We specialize in high-performance websites, mobile applications, and integrated systems built to support real business operations. With global expertise and a client-first philosophy, we combine technical excellence with strategic clarity to ensure every project delivers measurable results."
   },
 
   "services": {
     "title": "Our Services",
-    "subtitle": "Comprehensive digital solutions tailored to your business needs",
+    "subtitle": "Comprehensive digital solutions tailored to your business",
     "pricingTitle": "Pricing & Packages",
     "learnMore": "Learn More",
-    "welcomeBack": "Welcome back! You've visited",
+    "welcomeBack": "Welcome back! You recently viewed",
     "servicesVisited": "services",
     "getInTouch": "Get in Touch",
     "contactUs": "Contact Us",
-    "readyToStart": "Ready to start your project? Let's discuss your goals",
+    "readyToStart": "Ready to start your project? Let’s discuss your goals",
 
     "web": "Web Development",
     "mobile": "Mobile Apps",
@@ -48,11 +48,11 @@
     },
 
     "serviceDescriptions": {
-      "web-development": "Building high-performance websites and online stores.",
-      "mobile-apps": "Modern mobile apps for iOS and Android.",
-      "support-maintenance": "Reliable support for websites, apps, and hosting.",
-      "it-integrations": "CRM and API integrations for business automation.",
-      "packages": "Ready-made service packages for business growth."
+      "web-development": "High-performance websites and online stores designed for conversion and growth.",
+      "mobile-apps": "Modern, scalable mobile applications for iOS and Android.",
+      "support-maintenance": "Stable, long-term support for websites, applications, and hosting environments.",
+      "it-integrations": "CRM and API integrations that automate processes and centralize workflows.",
+      "packages": "Ready-to-launch service bundles designed for fast and efficient scaling."
     },
 
     "serviceItems": {
@@ -77,87 +77,87 @@
 
     "serviceDetails": {
       "landing-1-page": {
-        "description": "A fast one-page landing for product or campaign presentation.",
-        "benefits": ["Fast launch", "Conversion-focused", "Simple maintenance"],
-        "deliverables": ["UI/UX + layout", "Content blocks", "Basic SEO setup"]
+        "description": "A fast, conversion-driven landing page crafted to present your product or campaign.",
+        "benefits": ["Quick launch", "Built for conversions", "Simple to maintain"],
+        "deliverables": ["UI/UX design", "One-page layout", "Basic SEO setup"]
       },
       "corporate-site-up-to-5-pages": {
-        "description": "A structured corporate website with up to 5 pages.",
-        "benefits": ["Brand image", "SEO structure", "Responsive layout"],
-        "deliverables": ["UI/UX design", "Up to 5 pages", "Basic SEO optimization"]
+        "description": "A structured corporate website with up to five essential pages.",
+        "benefits": ["Brand credibility", "SEO-friendly architecture", "Fully responsive design"],
+        "deliverables": ["UI/UX design", "Up to 5 content pages", "Base SEO optimization"]
       },
       "online-store": {
-        "description": "A full-featured online store with catalog, cart, and payments.",
-        "benefits": ["Online sales", "Smooth checkout flow", "Integrations"],
-        "deliverables": ["Product catalog", "Cart & checkout", "Payment + delivery setup"]
+        "description": "A complete e-commerce system with catalog, cart, payments and integrations.",
+        "benefits": ["Online sales", "Optimized checkout flow", "Seamless integrations"],
+        "deliverables": ["Product catalog", "Cart & checkout", "Payment + shipping setup"]
       },
       "crm-integration": {
-        "description": "CRM integration for sales pipeline and customer data management.",
-        "benefits": ["Sync", "Automation", "Reporting"],
-        "deliverables": ["CRM connection", "Pipeline setup", "Fields and reports"]
+        "description": "Full CRM integration for managing sales pipelines and customer data.",
+        "benefits": ["Synchronization", "Automation", "Analytics & reporting"],
+        "deliverables": ["CRM connection", "Pipeline structuring", "Fields + reporting setup"]
       },
       "api-integration": {
-        "description": "Integration of external services, APIs, and payment systems.",
-        "benefits": ["Extensibility", "Reliable data exchange", "Logging"],
+        "description": "Integration of external APIs, services, and payment gateways.",
+        "benefits": ["Scalable architecture", "Reliable data exchange", "Logging & monitoring"],
         "deliverables": ["API integration", "Error handling", "Monitoring & logs"]
       },
       "process-automation": {
-        "description": "Automation using workflows, webhooks, and schedulers.",
-        "benefits": ["Speed", "Less manual work", "Transparency"],
-        "deliverables": ["Scenarios", "Webhooks", "Task schedulers"]
+        "description": "Automation powered by workflows, webhooks and logic-based triggers.",
+        "benefits": ["Higher speed", "Less manual work", "Operational transparency"],
+        "deliverables": ["Scenarios", "Webhook setup", "Task schedulers"]
       },
       "site-technical-support": {
-        "description": "Regular website maintenance and monitoring.",
-        "benefits": ["Stability", "Bug fixes", "Optimization"],
-        "deliverables": ["Monitoring", "Updates", "Performance improvements"]
+        "description": "Ongoing maintenance and real-time website monitoring.",
+        "benefits": ["Stability", "Performance boosts", "Timely bug fixes"],
+        "deliverables": ["Monitoring", "System updates", "Optimization tasks"]
       },
       "hosting-administration": {
-        "description": "Hosting administration, server setup, and backups.",
-        "benefits": ["Reliability", "Predictability", "Security"],
-        "deliverables": ["Environment setup", "Backups", "Updates"]
+        "description": "Full hosting administration, server configuration and security setup.",
+        "benefits": ["Reliability", "Predictable performance", "Enhanced security"],
+        "deliverables": ["Environment setup", "Backups", "Scheduled updates"]
       },
       "sla-support-priority": {
-        "description": "Guaranteed reaction time and priority communication.",
-        "benefits": ["Priority", "SLA", "24/7 Availability"],
-        "deliverables": ["SLA agreement", "Priority queue", "Dedicated channel"]
+        "description": "Priority support with guaranteed SLAs and dedicated communication.",
+        "benefits": ["Guaranteed response times", "Dedicated priority channel", "24/7 availability"],
+        "deliverables": ["SLA contract", "Priority queue", "Fast-track response"]
       },
       "mvp-app": {
-        "description": "Minimum viable mobile app for fast market entry.",
-        "benefits": ["Quick launch", "Hypothesis validation", "Affordable"],
-        "deliverables": ["Basic architecture", "Core screens", "Store publishing"]
+        "description": "A lean mobile app designed to validate product ideas quickly.",
+        "benefits": ["Fast launch", "Hypothesis testing", "Cost-efficient"],
+        "deliverables": ["Core architecture", "Main screens", "App store publishing"]
       },
       "corporate-app": {
-        "description": "A mobile app for internal processes and employees.",
-        "benefits": ["Roles & permissions", "Reports", "Integrations"],
-        "deliverables": ["Accounts system", "Dashboards", "Corporate integrations"]
+        "description": "A robust mobile app for internal processes, teams, and operations.",
+        "benefits": ["Role-based access", "Reports & analytics", "System integrations"],
+        "deliverables": ["Account system", "Dashboards", "Corporate integrations"]
       },
       "ecommerce-service-app": {
-        "description": "A mobile app for e-commerce or service businesses.",
-        "benefits": ["Catalog", "Payments", "Notifications"],
-        "deliverables": ["Product catalog", "Orders", "Push notifications"]
+        "description": "A mobile application for e-commerce, booking, or service-based businesses.",
+        "benefits": ["Product catalog", "Orders & payments", "Push notifications"],
+        "deliverables": ["Catalog", "Order flow", "Push notification setup"]
       },
       "custom-solution": {
-        "description": "Custom architecture and features tailored to your business.",
-        "benefits": ["Flexibility", "Scalability", "Unique integrations"],
+        "description": "A tailor-made mobile or web system built specifically for your business logic.",
+        "benefits": ["Unlimited flexibility", "Scalability", "Exclusive features"],
         "deliverables": ["Technical design", "Custom modules", "DevOps & security"]
       },
       "start": {
-        "description": "Basic package for fast business launch.",
-        "benefits": ["Fast launch", "Affordable", "Simple"],
-        "deliverables": ["Basic website", "Content blocks", "Light support"]
+        "description": "Fast and affordable package designed for quick online launch.",
+        "benefits": ["Minimal timeline", "Budget-friendly", "Simple and efficient"],
+        "deliverables": ["Basic website", "Core content blocks", "Light support"]
       },
       "business": {
-        "description": "Extended package for growing businesses.",
-        "benefits": ["Integrations", "Reliable base", "Support"],
-        "deliverables": ["Corporate website", "Integrations", "Maintenance"]
+        "description": "Extended package for companies that are scaling and need strong foundations.",
+        "benefits": ["Integrations", "Long-term stability", "Professional support"],
+        "deliverables": ["Corporate website", "Third-party integrations", "Ongoing maintenance"]
       },
       "enterprise": {
-        "description": "Enterprise-level solutions with advanced security.",
-        "benefits": ["Scalable", "Secure", "SLA"],
-        "deliverables": ["Architecture design", "Security", "SLA support"]
+        "description": "Enterprise-level solutions with advanced security and architecture.",
+        "benefits": ["High scalability", "Advanced security", "SLA support"],
+        "deliverables": ["System architecture", "Security setup", "SLA maintenance"]
       },
       "mobile": {
-        "description": "Package for launching a mobile app.",
+        "description": "Complete package for launching a mobile application.",
         "benefits": ["Publishing", "Analytics", "Integrations"],
         "deliverables": ["Mobile app", "Store publishing", "Analytics setup"]
       }
@@ -192,19 +192,19 @@
 
   "contact": {
     "title": "Contact Us",
-    "subtitle": "Ready to collaborate? Send us a message and we will reply soon.",
+    "subtitle": "Ready to collaborate? Send us a message and our team will get back to you.",
     "name": "Your Name",
     "email": "Your Email",
     "message": "Your Message",
     "send": "Send",
     "sending": "Sending...",
-    "sent": "Message sent successfully!",
-    "error": "Sending error. Please try again."
+    "sent": "Message successfully sent!",
+    "error": "Sending failed. Please try again."
   },
 
   "footer": {
     "rights": "© 2025 Corebit Systems. All rights reserved.",
-    "companyDescription": "International IT structure with infrastructure in Bulgaria and Montenegro. We combine technical expertise, legal transparency and SaaS solutions.",
+    "companyDescription": "An international IT structure operating in Bulgaria and Montenegro. We combine engineering precision, legal transparency, and SaaS solutions to help businesses grow predictably.",
     "services": "Services",
     "navigation": "Navigation",
     "contact": "Contact",
@@ -233,15 +233,15 @@
 
   "notFound": {
     "title": "404 — Page Not Found",
-    "descriptionMeta": "The page you are looking for does not exist or has been moved.",
-    "description": "The page you are looking for does not exist or has been moved. Let's return to the homepage.",
+    "descriptionMeta": "The page you’re looking for doesn’t exist or was moved.",
+    "description": "This page doesn't exist or was moved. Let’s take you back home.",
     "button": "Go Home"
   },
 
   "gdpr": {
     "banner": {
       "title": "Your privacy matters",
-      "description": "We use cookies to improve website performance, analyze traffic, and personalize content. Some cookies are essential, while others help enhance your experience.",
+      "description": "We use cookies to enhance performance, analyze traffic, and personalize your experience. Some cookies are essential; others improve your browsing.",
       "privacyLink": "Privacy Policy",
       "cookieLink": "Cookie Policy",
       "settings": "Settings",
@@ -250,27 +250,27 @@
     },
     "settings": {
       "title": "Privacy Settings",
-      "description": "Choose which cookie types to allow",
+      "description": "Choose which types of cookies you allow",
       "back": "Back",
       "rejectAll": "Reject All",
       "save": "Save Settings",
       "categories": {
         "necessary": {
           "title": "Necessary",
-          "alwaysOn": "Always on",
-          "description": "These cookies are required for basic site functionality."
+          "alwaysOn": "Always Enabled",
+          "description": "Required for essential site functions."
         },
         "analytics": {
           "title": "Analytics",
-          "description": "Help us understand how users interact with the site."
+          "description": "Helps us understand how the site is used."
         },
         "marketing": {
           "title": "Marketing",
-          "description": "Used to display relevant ads."
+          "description": "Used to display personalized ads."
         },
         "preferences": {
           "title": "Preferences",
-          "description": "Allow the site to remember your settings (language, region, layout)."
+          "description": "Saves your language, region, and UI settings."
         }
       }
     }
@@ -281,28 +281,28 @@
     "sections": {
       "whatAreCookies": {
         "title": "What Are Cookies?",
-        "text": "Cookies are small text files stored on your device when visiting websites. They help remember preferences and improve user experience."
+        "text": "Cookies are small text files stored on your device to improve user experience and remember your preferences."
       },
       "types": {
         "title": "Types of Cookies",
         "essentialTitle": "Essential",
-        "essential": "Required for basic website functionality.",
+        "essential": "Required for core site functionality.",
         "analyticalTitle": "Analytical",
-        "analytical": "Help understand how users interact with the site.",
+        "analytical": "Help us understand user behavior.",
         "functionalTitle": "Functional",
-        "functional": "Remember your preferences and settings."
+        "functional": "Remember your settings and preferences."
       },
       "manage": {
         "title": "Managing Cookies",
-        "text": "You can control or delete cookies through your browser settings. Learn more at"
+        "text": "You can control or delete cookies in your browser settings. Learn more at"
       },
       "contact": {
         "title": "Contact Us",
-        "text": "If you have questions about our Cookie Policy, contact us at"
+        "text": "For questions regarding this policy, contact us at"
       },
       "updates": {
         "title": "Updates",
-        "text": "This policy may be updated occasionally. Changes will be posted on this page."
+        "text": "We may update this policy periodically. Changes will appear on this page."
       },
       "lastUpdated": "Last updated"
     }
@@ -313,36 +313,36 @@
     "sections": {
       "introduction": {
         "title": "1. Introduction",
-        "text": "Corebit Systems is committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal data."
+        "text": "Corebit Systems is committed to protecting your privacy. This policy explains how we collect, use, and secure your personal data."
       },
       "dataCollected": {
         "title": "2. Data We Collect",
         "items": [
           "Name and contact information (email, phone)",
-          "Company information submitted via forms",
-          "Technical data (IP, browser)",
-          "Site usage data"
+          "Company information submitted through forms",
+          "Technical data (IP, browser, device)",
+          "Site usage analytics"
         ]
       },
       "dataUsage": {
         "title": "3. How We Use Your Data",
         "items": [
-          "To respond to inquiries and provide services",
+          "To respond to inquiries and deliver services",
           "To improve our website and user experience",
-          "To comply with legal requirements"
+          "To comply with legal and regulatory obligations"
         ]
       },
       "dataProtection": {
         "title": "4. Data Protection",
-        "text": "We use secure servers, encryption, and access control. We do not sell or share your data."
+        "text": "We implement encryption, secure servers, and strict access controls. We never sell your data."
       },
       "rights": {
         "title": "5. Your Rights",
-        "text": "You may access, correct, or delete your data. Contact us at"
+        "text": "You may access, correct, or request deletion of your data. Contact us at"
       },
       "updates": {
         "title": "6. Updates",
-        "text": "We may update this policy. Changes will appear on this page."
+        "text": "This policy may be updated periodically. Changes will be reflected here."
       },
       "lastUpdated": "Last updated"
     }
@@ -364,27 +364,27 @@
 
   "projects": {
     "title": "Our Projects",
-    "subtitle": "Examples of solutions we build for business",
+    "subtitle": "Selected examples of the solutions we deliver",
     "demoCases": {
       "corporateSite": {
         "title": "Corporate Website",
-        "description": "Multi-page website with SEO and brand design."
+        "description": "A multi-page website with SEO and a strong brand identity."
       },
       "mobileApp": {
         "title": "E-commerce Mobile App",
-        "description": "Catalog, cart and payments in one app."
+        "description": "A full e-commerce app with catalog, cart, and payments."
       },
       "crmIntegration": {
         "title": "CRM Integration",
-        "description": "Process automation and reporting."
+        "description": "Process automation and reporting for scalable operations."
       },
       "corebitSite": {
         "title": "Corebit Systems Website",
-        "description": "Our own multilingual website built on Next.js."
+        "description": "Our own multilingual website built with Next.js."
       },
       "messenger": {
         "title": "Private Messenger MVP",
-        "description": "React Native + Firebase secure communication app."
+        "description": "A secure communication app built with React Native + Firebase."
       }
     }
   },
@@ -395,31 +395,31 @@
     "sections": {
       "acceptance": {
         "title": "1. Acceptance of Terms",
-        "text": "By using Corebit Systems, you agree to the terms outlined here."
+        "text": "By using Corebit Systems and its services, you agree to these terms."
       },
       "services": {
         "title": "2. Services Provided",
-        "text": "Corebit Systems offers digital services: web development, mobile apps, integrations, and support."
+        "text": "We provide digital services including web development, mobile apps, integrations, and support."
       },
       "responsibilities": {
         "title": "3. User Responsibilities",
         "list": [
           "Provide accurate information",
           "Respect intellectual property rights",
-          "Do not disrupt service operation"
+          "Do not disrupt the platform"
         ]
       },
       "ip": {
         "title": "4. Intellectual Property",
-        "text": "All code, design, and content belong to Corebit Systems."
+        "text": "All code, designs, and content belong to Corebit Systems."
       },
       "liability": {
         "title": "5. Limitation of Liability",
-        "text": "Corebit Systems is not liable for indirect damages."
+        "text": "Corebit Systems is not responsible for indirect or incidental damages."
       },
       "changes": {
         "title": "6. Changes to Terms",
-        "text": "Terms may be updated. Continued use implies acceptance."
+        "text": "These terms may be updated. Continued use means acceptance."
       }
     },
     "lastUpdated": "Last updated"

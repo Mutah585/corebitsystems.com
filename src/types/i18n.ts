@@ -1,7 +1,9 @@
-// src/types/dictionary.ts
+// src/types/i18n.ts
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services"
 
-/* ========== GDPR БЛОК ========== */
+/* ============================================================
+   GDPR BLOCK
+============================================================ */
 export interface GDPRSection {
   banner: {
     title: string
@@ -27,10 +29,12 @@ export interface GDPRSection {
   }
 }
 
-/* ========== SERVICES БЛОК ========== */
+/* ============================================================
+   SERVICES BLOCK
+============================================================ */
 export interface ServicesSection {
-  title?: string
-  subtitle?: string
+  title: string
+  subtitle: string
   pricingTitle: string
   learnMore: string
   welcomeBack?: string
@@ -38,19 +42,21 @@ export interface ServicesSection {
   getInTouch?: string
   contactUs?: string
   readyToStart?: string
+
+  // Category names like "Web Development", "Mobile"
   web?: string
   mobile?: string
   saas?: string
 
-  // Заголовки и описания категорий услуг
+  // Main service categories (web-dev, mobile-apps…)
   serviceTitles: Record<ServiceSlug, string>
   serviceDescriptions: Record<ServiceSlug, string>
 
-  // Названия конкретных сервисов
+  // Items (landing, corporate-site…)
   serviceItems: Record<ServiceItemKey, string>
 
-  // Детали для каждого item
-  serviceDetails?: Partial<
+  // Details (description, benefits, deliverables)
+  serviceDetails: Partial<
     Record<
       ServiceItemKey,
       {
@@ -61,21 +67,24 @@ export interface ServicesSection {
     >
   >
 
-  // Цены
-  servicePrices?: Partial<Record<ServiceItemKey, string>>
+  // Prices
+  servicePrices: Partial<Record<ServiceItemKey, string>>
 
-  // UI-подписи
-  labels?: {
+  // UI labels
+  labels: {
     price: string
-    whyItMatters?: string
-    whatYouGet?: string
+    whyItMatters: string
+    whatYouGet: string
   }
 }
 
-/* ========== FOOTER БЛОК ========== */
+/* ============================================================
+   FOOTER BLOCK
+============================================================ */
 export interface FooterSection {
   rights: string
   companyDescription: string
+
   services: string
   navigation: string
   contact: string
@@ -84,6 +93,7 @@ export interface FooterSection {
   termsOfService: string
   cookiePolicy: string
   sitemap: string
+
   servicesList: {
     web: string
     mobile: string
@@ -91,38 +101,141 @@ export interface FooterSection {
     integrations: string
     packages: string
   }
+
   navList: {
     home: string
-    services: string
     about: string
+    services: string
     projects: string
     contact: string
   }
 }
 
-/* ========== ГЛАВНЫЙ СЛОВАРЬ ========== */
+/* ============================================================
+   404 NOT FOUND
+============================================================ */
+export interface NotFoundSection {
+  title: string
+  descriptionMeta: string
+  description: string
+  button: string
+}
+
+/* ============================================================
+   COOKIE POLICY PAGE
+============================================================ */
+export interface CookiePolicySection {
+  title: string
+  sections: {
+    whatAreCookies: { title: string; text: string }
+    types: {
+      title: string
+      essentialTitle: string
+      essential: string
+      analyticalTitle: string
+      analytical: string
+      functionalTitle: string
+      functional: string
+    }
+    manage: { title: string; text: string }
+    contact: { title: string; text: string }
+    updates: { title: string; text: string }
+    lastUpdated: string
+  }
+}
+
+/* ============================================================
+   PRIVACY POLICY PAGE
+============================================================ */
+export interface PrivacyPolicySection {
+  title: string
+  sections: {
+    introduction: { title: string; text: string }
+    dataCollected: { title: string; items: string[] }
+    dataUsage: { title: string; items: string[] }
+    dataProtection: { title: string; text: string }
+    rights: { title: string; text: string }
+    updates: { title: string; text: string }
+    lastUpdated: string
+  }
+}
+
+/* ============================================================
+   SITEMAP PAGE
+============================================================ */
+export interface SitemapSection {
+  title: string
+  home: string
+  about: string
+  projects: string
+  contact: string
+  privacy: string
+  terms: string
+  cookie: string
+  sitemap: string
+  xml: string
+  services: string
+}
+
+/* ============================================================
+   PROJECTS PAGE
+============================================================ */
+export interface ProjectsSection {
+  title: string
+  subtitle: string
+  demoCases: Record<
+    string,
+    {
+      title: string
+      description: string
+    }
+  >
+}
+
+/* ============================================================
+   MAIN DICTIONARY STRUCTURE
+============================================================ */
 export interface Dictionary {
   home: {
     title: string
     subtitle: string
-    cta?: string
+    cta: string
   }
 
-  stats?: Record<string, string | number>
-  about?: Record<string, string>
-  services?: ServicesSection
-  contact?: Record<string, string>
-  nav?: Record<string, string>
-  footer?: FooterSection
+  nav: Record<string, string>
 
-  // 404
-  notFound?: {
+  stats: Record<string, string | number>
+
+  about: {
     title: string
-    descriptionMeta: string
-    description: string
-    button: string
+    text: string
   }
 
-  // GDPR — ПОЛНОСТЬЮ ИНТЕГРИРОВАН
+  services: ServicesSection
+
+  contact: {
+    title: string
+    subtitle: string
+    name: string
+    email: string
+    message: string
+    send: string
+    sending: string
+    sent: string
+    error: string
+  }
+
+  footer: FooterSection
+
+  notFound: NotFoundSection
+
   gdpr: GDPRSection
+
+  cookiePolicy: CookiePolicySection
+
+  privacyPolicy: PrivacyPolicySection
+
+  sitemap: SitemapSection
+
+  projects: ProjectsSection
 }

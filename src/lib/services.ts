@@ -1,37 +1,35 @@
-// src/lib/services.ts
-
 /* ---------- Types ---------- */
 
 export type ServiceSlug =
-  | 'web-development'
-  | 'mobile-apps'
-  | 'support-maintenance'
-  | 'it-integrations'
-  | 'packages'
+  | "web-development"
+  | "mobile-apps"
+  | "support-maintenance"
+  | "it-integrations"
+  | "packages"
 
 export type ServiceItemKey =
   // Web
-  | 'landing-1-page'
-  | 'corporate-site-up-to-5-pages'
-  | 'online-store'
+  | "landing-1-page"
+  | "corporate-site-up-to-5-pages"
+  | "online-store"
   // Integrations
-  | 'crm-integration'
-  | 'api-integration'
-  | 'process-automation'
+  | "crm-integration"
+  | "api-integration"
+  | "process-automation"
   // Support
-  | 'site-technical-support'
-  | 'hosting-administration'
-  | 'sla-support-priority'
+  | "site-technical-support"
+  | "hosting-administration"
+  | "sla-support-priority"
   // Mobile
-  | 'mvp-app'
-  | 'corporate-app'
-  | 'ecommerce-service-app'
-  | 'custom-solution'
+  | "mvp-app"
+  | "corporate-app"
+  | "ecommerce-service-app"
+  | "custom-solution"
   // Packages
-  | 'start'
-  | 'business'
-  | 'enterprise'
-  | 'mobile'
+  | "start"
+  | "business"
+  | "enterprise"
+  | "mobile"
 
 export interface ServiceItem {
   name: ServiceItemKey
@@ -64,221 +62,336 @@ export function slugifyItem(input: string): string {
   return input
 }
 
-/* ---------- Catalog (cards data for category pages) ---------- */
+/* ---------- Catalog (category pages) ---------- */
 
 export const servicesData: Record<ServiceSlug, ServiceData> = {
-  'web-development': {
-    title: 'Веб‑разработка',
-    description: 'Создание сайтов и интернет‑магазинов с акцентом на производительность и удобство.',
+  "web-development": {
+    title: "Web Development",
+    description:
+      "High-performance websites and e-commerce platforms engineered for conversion, speed and trust.",
     pricing: [
       {
-        category: 'Web',
+        category: "Web",
         items: [
-          { name: 'landing-1-page', price: 'от 1 500 €', details: ['1 страница', 'Быстрый запуск', 'SEO‑базовый'] },
-          { name: 'corporate-site-up-to-5-pages', price: 'от 3 500 €', details: ['До 5 страниц', 'Дизайн под бренд', 'Базовые интеграции'] },
-          { name: 'online-store', price: 'от 6 500 €', details: ['Каталог товаров', 'Оплаты и доставки', 'Быстрая корзина'] }
+          {
+            name: "landing-1-page",
+            price: "from €1,500",
+            details: ["1 page", "Fast turnaround", "Basic SEO setup"]
+          },
+          {
+            name: "corporate-site-up-to-5-pages",
+            price: "from €3,500",
+            details: ["Up to 5 pages", "Brand-aligned design", "Essential integrations"]
+          },
+          {
+            name: "online-store",
+            price: "from €6,500",
+            details: ["Product catalog", "Payments & shipping", "Optimized checkout"]
+          }
         ]
       }
     ]
   },
-  'mobile-apps': {
-    title: 'Мобильные приложения',
-    description: 'Современные мобильные приложения для iOS и Android.',
+
+  "mobile-apps": {
+    title: "Mobile Applications",
+    description:
+      "Modern, scalable mobile apps for iOS and Android — designed for performance, usability and growth.",
     pricing: [
       {
-        category: 'Mobile',
+        category: "Mobile",
         items: [
-          { name: 'mvp-app', price: 'от 6 000 €', details: ['MVP', 'Быстрый релиз', 'Базовые экраны'] },
-          { name: 'corporate-app', price: 'от 12 000 €', details: ['Роли и доступ', 'Отчётность', 'Интеграции'] },
-          { name: 'ecommerce-service-app', price: 'от 18 000 €', details: ['Каталог', 'Заказы', 'Оплаты'] },
-          { name: 'custom-solution', price: 'от 25 000 €', details: ['Индивидуальная архитектура', 'Особые интеграции', 'Масштабируемость'] }
+          {
+            name: "mvp-app",
+            price: "from €6,000",
+            details: ["MVP build", "Rapid release", "Essential screens"]
+          },
+          {
+            name: "corporate-app",
+            price: "from €12,000",
+            details: ["Roles & permissions", "Dashboards", "Internal workflows"]
+          },
+          {
+            name: "ecommerce-service-app",
+            price: "from €18,000",
+            details: ["Catalog & search", "Orders & payments", "Notifications"]
+          },
+          {
+            name: "custom-solution",
+            price: "from €25,000",
+            details: ["Custom architecture", "Special integrations", "High scalability"]
+          }
         ]
       }
     ]
   },
-  'support-maintenance': {
-    title: 'Поддержка и обслуживание',
-    description: 'Надёжная поддержка сайтов, приложений и хостинга.',
+
+  "support-maintenance": {
+    title: "Support & Maintenance",
+    description:
+      "Reliable technical support for websites, apps and infrastructure — ensuring uptime, speed and security.",
     pricing: [
       {
-        category: 'Support',
+        category: "Support",
         items: [
-          { name: 'site-technical-support', price: 'от 400 €/мес', details: ['Мониторинг', 'Фикс багов', 'Оптимизация'] },
-          { name: 'hosting-administration', price: 'от 300 €/мес', details: ['Сервера', 'Бэкапы', 'Обновления'] },
-          { name: 'sla-support-priority', price: 'от 800 €/мес', details: ['SLA', 'Приоритетные заявки', 'Канал связи 24/7'] }
+          {
+            name: "site-technical-support",
+            price: "from €400/month",
+            details: ["Monitoring", "Bug fixes", "Performance optimization"]
+          },
+          {
+            name: "hosting-administration",
+            price: "from €300/month",
+            details: ["Server setup", "Backups", "Security updates"]
+          },
+          {
+            name: "sla-support-priority",
+            price: "from €800/month",
+            details: ["SLA agreement", "Priority queue", "24/7 communication channel"]
+          }
         ]
       }
     ]
   },
-  'it-integrations': {
-    title: 'IT‑интеграции',
-    description: 'CRM и API интеграции для автоматизации бизнеса.',
+
+  "it-integrations": {
+    title: "IT Integrations",
+    description:
+      "Advanced CRM, API and automation solutions to streamline operations and accelerate business growth.",
     pricing: [
       {
-        category: 'Integrations',
+        category: "Integrations",
         items: [
-          { name: 'crm-integration', price: 'от 2 500 €', details: ['Синхронизация', 'Pipeline', 'Отчётность'] },
-          { name: 'api-integration', price: 'от 3 000 €', details: ['Внешние сервисы', 'Платежи', 'Логирование'] },
-          { name: 'process-automation', price: 'от 3 500 €', details: ['Сценарии', 'Webhook', 'Планировщики'] }
+          {
+            name: "crm-integration",
+            price: "from €2,500",
+            details: ["CRM sync", "Pipeline setup", "Reports & analytics"]
+          },
+          {
+            name: "api-integration",
+            price: "from €3,000",
+            details: ["External services", "Payment systems", "Logging"]
+          },
+          {
+            name: "process-automation",
+            price: "from €3,500",
+            details: ["Automation flows", "Webhooks", "Schedulers"]
+          }
         ]
       }
     ]
   },
+
   packages: {
-    title: 'Пакеты услуг',
-    description: 'Готовые пакетные решения для вашего успеха.',
+    title: "Service Packages",
+    description: "Turn-key bundles crafted for startups, businesses and enterprise-level organizations.",
     pricing: [
       {
-        category: 'Packages',
+        category: "Packages",
         items: [
-          { name: 'start', price: 'от 2 500 €', details: ['Быстрый запуск', 'Базовый сайт', 'Лёгкая поддержка'] },
-          { name: 'business', price: 'от 6 500 €', details: ['Корп. сайт', 'Интеграции', 'Поддержка'] },
-          { name: 'enterprise', price: 'от 15 000 €', details: ['Сложная архитектура', 'Безопасность', 'SLA'] },
-          { name: 'mobile', price: 'от 9 000 €', details: ['Приложение', 'Публикация', 'Аналитика'] }
+          {
+            name: "start",
+            price: "from €2,500",
+            details: ["Fast launch", "Basic website", "Light support"]
+          },
+          {
+            name: "business",
+            price: "from €6,500",
+            details: ["Corporate site", "Integrations", "Continuous support"]
+          },
+          {
+            name: "enterprise",
+            price: "from €15,000",
+            details: ["Complex architecture", "Advanced security", "SLA"]
+          },
+          {
+            name: "mobile",
+            price: "from €9,000",
+            details: ["App launch", "Store publishing", "Analytics"]
+          }
         ]
       }
     ]
   }
 }
 
-/* ---------- Item details (for item pages) ---------- */
+/* ---------- Item details (item pages) ---------- */
 
-// КЛЮЧЕВОЕ ИЗМЕНЕНИЕ: Partial<Record<...>>
-export const serviceItemsData: Record<ServiceSlug, Partial<Record<ServiceItemKey, ServiceItemDetails>>> = {
-  'web-development': {
-    'landing-1-page': {
-      title: 'Лендинг (1 страница)',
-      description: 'Быстрый одностраничный сайт для презентации продукта или акции.',
-      price: 'от 1 500 €',
-      benefits: ['Быстрый релиз', 'Фокус на конверсию', 'Лёгкая поддержка'],
-      deliverables: ['UI/UX + верстка', 'Контентные блоки', 'Базовая SEO‑оптимизация']
+export const serviceItemsData: Record<
+  ServiceSlug,
+  Partial<Record<ServiceItemKey, ServiceItemDetails>>
+> = {
+  "web-development": {
+    "landing-1-page": {
+      title: "Landing Page (1 page)",
+      description:
+        "A fast, conversion-driven landing page designed to validate your idea or promote a product.",
+      price: "from €1,500",
+      benefits: ["Quick launch", "High conversion focus", "Easy maintenance"],
+      deliverables: ["UI/UX design", "Fully responsive layout", "Basic SEO setup"]
     },
-    'corporate-site-up-to-5-pages': {
-      title: 'Корпоративный сайт (до 5 страниц)',
-      description: 'Структурированный сайт компании с ключевыми разделами.',
-      price: 'от 3 500 €',
-      benefits: ['Имидж и доверие', 'Простая навигация', 'Расширяемость'],
-      deliverables: ['Главная, О компании, Услуги, Контакты', 'Адаптивная верстка', 'Подключение аналитики']
+
+    "corporate-site-up-to-5-pages": {
+      title: "Corporate Website (up to 5 pages)",
+      description:
+        "A structured, professional website conveying trust, clarity and brand identity.",
+      price: "from €3,500",
+      benefits: ["Brand authority", "Clear navigation", "Future scalability"],
+      deliverables: [
+        "Home, About, Services, Contacts",
+        "Responsive design",
+        "Analytics & tracking"
+      ]
     },
-    'online-store': {
-      title: 'Интернет‑магазин',
-      description: 'Полноценный e‑commerce с каталогом, корзиной и оплатами.',
-      price: 'от 6 500 €',
-      benefits: ['Онлайн‑продажи', 'Удобная воронка', 'Интеграции'],
-      deliverables: ['Каталог и карточки товара', 'Корзина и оформление', 'Оплаты, доставки, уведомления']
+
+    "online-store": {
+      title: "Online Store",
+      description:
+        "A full e-commerce solution with product catalog, checkout and integrated payments.",
+      price: "from €6,500",
+      benefits: ["Online sales", "Optimized customer flow", "Integrations"],
+      deliverables: [
+        "Product catalog",
+        "Shopping cart & checkout",
+        "Payments, shipping, notifications"
+      ]
     }
   },
-  'mobile-apps': {
-    'mvp-app': {
-      title: 'MVP (простое приложение)',
-      description: 'Минимально жизнеспособный продукт для быстрого выхода на рынок.',
-      price: 'от 6 000 €',
-      benefits: ['Быстрый запуск', 'Проверка гипотез', 'Оптимальные затраты'],
-      deliverables: ['Базовая архитектура', 'Ключевые экраны', 'Публикация в сторах']
+
+  "mobile-apps": {
+    "mvp-app": {
+      title: "MVP App",
+      description:
+        "A minimum viable product designed to test your idea fast and cost-efficiently.",
+      price: "from €6,000",
+      benefits: ["Fast release", "Hypothesis testing", "Lower costs"],
+      deliverables: ["Core screens", "Base architecture", "App store publishing"]
     },
-    'corporate-app': {
-      title: 'Корпоративное приложение',
-      description: 'Приложение для внутренних процессов и сотрудников.',
-      price: 'от 12 000 €',
-      benefits: ['Роли и доступы', 'Отчёты и аналитика', 'Интеграции'],
-      deliverables: ['Аккаунты и права', 'Дашборды', 'Интеграция с корпоративными системами']
+
+    "corporate-app": {
+      title: "Corporate App",
+      description: "A tailored app for internal processes, employee workflows and reporting.",
+      price: "from €12,000",
+      benefits: ["Roles & access", "Analytics", "Integrations"],
+      deliverables: ["Accounts & permissions", "Dashboards", "System integration"]
     },
-    'ecommerce-service-app': {
-      title: 'Приложение для сервиса/магазина',
-      description: 'Продажи, заказы и поддержка клиентов в мобильном формате.',
-      price: 'от 18 000 €',
-      benefits: ['Каталог и поиск', 'Оплаты и заказы', 'Уведомления'],
-      deliverables: ['Каталог и карточки', 'Корзина/заказы', 'Push‑уведомления и аналитика']
+
+    "ecommerce-service-app": {
+      title: "E-commerce / Service App",
+      description: "A mobile solution for commerce, service booking or catalog-based businesses.",
+      price: "from €18,000",
+      benefits: ["Catalog", "Orders & payments", "Push notifications"],
+      deliverables: ["Catalog UI", "Order flow", "Analytics & push"]
     },
-    'custom-solution': {
-      title: 'Индивидуальное решение',
-      description: 'Архитектура и функциональность под уникальные задачи.',
-      price: 'от 25 000 €',
-      benefits: ['Гибкость', 'Масштабируемость', 'Уникальные интеграции'],
-      deliverables: ['Техническое проектирование', 'Кастомные модули', 'DevOps и безопасность']
+
+    "custom-solution": {
+      title: "Custom Mobile Solution",
+      description:
+        "A fully custom-built mobile app designed for unique business needs and advanced scaling.",
+      price: "from €25,000",
+      benefits: ["Flexibility", "Scalability", "Unique integrations"],
+      deliverables: [
+        "Technical architecture",
+        "Custom modules",
+        "DevOps & security setup"
+      ]
     }
   },
-  'support-maintenance': {
-    'site-technical-support': {
-      title: 'Техническая поддержка сайта',
-      description: 'Регулярное обслуживание и мониторинг сайта.',
-      price: 'от 400 €/мес',
-      benefits: ['Стабильность', 'Оперативные фиксы', 'Повышение скорости'],
-      deliverables: ['Мониторинг', 'Обновления', 'Оптимизация']
+
+  "support-maintenance": {
+    "site-technical-support": {
+      title: "Technical Website Support",
+      description: "Continuous monitoring, issue resolution and performance improvements.",
+      price: "from €400/month",
+      benefits: ["Stability", "Fast fixes", "Speed improvements"],
+      deliverables: ["Monitoring", "Updates", "Performance tuning"]
     },
-    'hosting-administration': {
-      title: 'Администрирование хостинга',
-      description: 'Настройка серверов, бэкапы и безопасность.',
-      price: 'от 300 €/мес',
-      benefits: ['Надёжность', 'Предсказуемость', 'Безопасность'],
-      deliverables: ['Настройка окружений', 'Бэкапы', 'Обновления']
+
+    "hosting-administration": {
+      title: "Hosting Administration",
+      description: "Server management, backups and security upkeep.",
+      price: "from €300/month",
+      benefits: ["Reliability", "Predictable workflow", "Security"],
+      deliverables: ["Environment setup", "Backup routines", "Security updates"]
     },
-    'sla-support-priority': {
-      title: 'SLA + приоритетная поддержка',
-      description: 'Гарантированные сроки реакции и выделенная линия связи.',
-      price: 'от 800 €/мес',
-      benefits: ['Приоритетность', 'SLA', 'Доступ 24/7'],
-      deliverables: ['SLA‑соглашение', 'Приоритетная очередь', 'Выделенный канал']
+
+    "sla-support-priority": {
+      title: "SLA + Priority Support",
+      description:
+        "Guaranteed response times and a dedicated communication channel for mission-critical operations.",
+      price: "from €800/month",
+      benefits: ["Priority queue", "SLA guarantees", "24/7 support"],
+      deliverables: ["SLA contract", "Priority pipeline", "Dedicated contact channel"]
     }
   },
-  'it-integrations': {
-    'crm-integration': {
-      title: 'CRM интеграция',
-      description: 'Интеграция CRM для управления воронкой и данными.',
-      price: 'от 2 500 €',
-      benefits: ['Синхронизация', 'Автоматизация', 'Отчётность'],
-      deliverables: ['Связка с CRM', 'Настройка воронки', 'Поля и отчёты']
+
+  "it-integrations": {
+    "crm-integration": {
+      title: "CRM Integration",
+      description: "A complete CRM connection enabling automation, pipeline visibility and insights.",
+      price: "from €2,500",
+      benefits: ["Sync", "Automation", "Reporting"],
+      deliverables: ["CRM connection", "Pipeline setup", "Custom fields & reports"]
     },
-    'api-integration': {
-      title: 'API интеграция',
-      description: 'Подключение внешних сервисов и платёжных систем.',
-      price: 'от 3 000 €',
-      benefits: ['Расширяемость', 'Надёжный обмен', 'Логирование'],
-      deliverables: ['Интеграция API', 'Обработка ошибок', 'Логи и мониторинг']
+
+    "api-integration": {
+      title: "API Integration",
+      description: "Integration with external APIs, payment providers or service platforms.",
+      price: "from €3,000",
+      benefits: ["Extensibility", "Stable data exchange", "Logging"],
+      deliverables: ["API integration", "Error handling", "Monitoring & logs"]
     },
-    'process-automation': {
-      title: 'Автоматизация процессов',
-      description: 'Сценарии, вебхуки и планировщики для рутины.',
-      price: 'от 3 500 €',
-      benefits: ['Скорость', 'Снижение ручного труда', 'Прозрачность'],
-      deliverables: ['Сценарии', 'Webhook', 'Планировщики задач']
+
+    "process-automation": {
+      title: "Process Automation",
+      description:
+        "Automation workflows that reduce manual tasks and streamline internal operations.",
+      price: "from €3,500",
+      benefits: ["Speed", "Less manual work", "Transparency"],
+      deliverables: ["Scenarios", "Webhooks", "Task schedulers"]
     }
   },
+
   packages: {
     start: {
-      title: 'Старт',
-      description: 'Базовый пакет для быстрого запуска.',
-      price: 'от 2 500 €',
-      benefits: ['Минимальные сроки', 'Бюджетно', 'Просто'],
-      deliverables: ['Базовый сайт', 'Контентные блоки', 'Лёгкая поддержка']
+      title: "Start Package",
+      description: "A fast and budget-friendly starter pack for launching your digital presence.",
+      price: "from €2,500",
+      benefits: ["Short timelines", "Cost-efficient", "Simple setup"],
+      deliverables: ["Basic website", "Content blocks", "Light support"]
     },
+
     business: {
-      title: 'Бизнес',
-      description: 'Расширенные возможности для растущих компаний.',
-      price: 'от 6 500 €',
-      benefits: ['Интеграции', 'Надёжная основа', 'Поддержка'],
-      deliverables: ['Корпоративный сайт', 'Интеграции', 'Сопровождение']
+      title: "Business Package",
+      description: "A complete toolkit for growing companies needing stability and integrations.",
+      price: "from €6,500",
+      benefits: ["Integrations", "Solid foundation", "Continuous support"],
+      deliverables: ["Corporate website", "Integrations", "Maintenance"]
     },
+
     enterprise: {
-      title: 'Энтерпрайз',
-      description: 'Решения уровня предприятия с упором на безопасность.',
-      price: 'от 15 000 €',
-      benefits: ['Масштабируемость', 'Безопасность', 'SLA'],
-      deliverables: ['Проектирование архитектуры', 'Безопасность', 'SLA‑поддержка']
+      title: "Enterprise Package",
+      description: "Advanced enterprise-grade solutions with security, scalability and SLA.",
+      price: "from €15,000",
+      benefits: ["Scalable architecture", "Security focus", "SLA"],
+      deliverables: ["Architecture", "Security layers", "SLA support"]
     },
+
     mobile: {
-      title: 'Мобильный пакет',
-      description: 'Комплект для запуска мобильного приложения.',
-      price: 'от 9 000 €',
-      benefits: ['Публикация', 'Аналитика', 'Базовые интеграции'],
-      deliverables: ['Приложение', 'Публикация', 'Аналитика']
+      title: "Mobile Package",
+      description: "A complete solution for launching your mobile app with analytics and publishing.",
+      price: "from €9,000",
+      benefits: ["Publishing", "Analytics", "Integrations"],
+      deliverables: ["Mobile app", "Store publishing", "Analytics setup"]
     }
   }
 }
 
 /* ---------- API ---------- */
 
-export function getServiceItemsMap(slug: ServiceSlug): Record<ServiceItemKey, true> | null {
+export function getServiceItemsMap(
+  slug: ServiceSlug
+): Record<ServiceItemKey, true> | null {
   const entries = serviceItemsData[slug]
   if (!entries) return null
   return Object.keys(entries).reduce((acc, key) => {
@@ -287,26 +400,11 @@ export function getServiceItemsMap(slug: ServiceSlug): Record<ServiceItemKey, tr
   }, {} as Record<ServiceItemKey, true>)
 }
 
-export function getServiceItem(slug: ServiceSlug, key: ServiceItemKey): ServiceItemDetails | null {
+export function getServiceItem(
+  slug: ServiceSlug,
+  key: ServiceItemKey
+): ServiceItemDetails | null {
   const entries = serviceItemsData[slug]
   if (!entries) return null
   return (entries[key] as ServiceItemDetails) ?? null
-}
-
-/* ---------- Type Guards ---------- */
-
-export function isServiceSlug(value: string): value is ServiceSlug {
-  return value in servicesData
-}
-
-export function getAllItemKeys(): ServiceItemKey[] {
-  return Object.values(serviceItemsData).flatMap((obj) =>
-    Object.keys(obj) as ServiceItemKey[]
-  )
-}
-
-const allItemKeysSet = new Set<ServiceItemKey>(getAllItemKeys())
-
-export function isServiceItemKey(value: string): value is ServiceItemKey {
-  return allItemKeysSet.has(value as ServiceItemKey)
 }

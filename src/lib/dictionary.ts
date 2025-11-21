@@ -1,30 +1,32 @@
 // src/lib/dictionary.ts
-import 'server-only';
-import type { Locale } from './i18n';
+import "server-only";
 
-const dictionaries = {
-  en: () => import('@/dictionaries/en.json').then((m) => m.default),
-  bg: () => import('@/dictionaries/bg.json').then((m) => m.default),
-  ru: () => import('@/dictionaries/ru.json').then((m) => m.default),
-  es: () => import('@/dictionaries/es.json').then((m) => m.default),
-  de: () => import('@/dictionaries/de.json').then((m) => m.default),
-  fr: () => import('@/dictionaries/fr.json').then((m) => m.default),
-  pt: () => import('@/dictionaries/pt.json').then((m) => m.default),
-  sr: () => import('@/dictionaries/sr.json').then((m) => m.default),
-  me: () => import('@/dictionaries/me.json').then((m) => m.default),
-  hr: () => import('@/dictionaries/hr.json').then((m) => m.default),
-  sl: () => import('@/dictionaries/sl.json').then((m) => m.default),
-  pl: () => import('@/dictionaries/pl.json').then((m) => m.default),
-  it: () => import('@/dictionaries/it.json').then((m) => m.default),
-  nl: () => import('@/dictionaries/nl.json').then((m) => m.default),
-  zh: () => import('@/dictionaries/zh.json').then((m) => m.default),
-  ja: () => import('@/dictionaries/ja.json').then((m) => m.default),
-  ko: () => import('@/dictionaries/ko.json').then((m) => m.default),
-  ar: () => import('@/dictionaries/ar.json').then((m) => m.default),
-  tr: () => import('@/dictionaries/tr.json').then((m) => m.default),
+import type { Locale } from "./i18n";
+import type { Dictionary } from "@/types/i18n";
+
+// Универсальный тип для загрузчиков словарей
+type DictionaryLoader = () => Promise<Dictionary>;
+
+// Список всех словарей — только те, что реально существуют сейчас
+const dictionaries: Record<Locale, DictionaryLoader> = {
+  en: () =>
+    import("@/dictionaries/en.json").then(
+      (mod) => mod.default as Dictionary
+    ),
+
+  ru: () =>
+    import("@/dictionaries/ru.json").then(
+      (mod) => mod.default as Dictionary
+    ),
+
+  bg: () =>
+    import("@/dictionaries/bg.json").then(
+      (mod) => mod.default as Dictionary
+    ),
 };
 
-export const getDictionary = async (locale: Locale) => {
-  const load = dictionaries[locale] ?? dictionaries.en;
-  return load();
+// Главная функция загрузки словаря
+export const getDictionary = async (locale: Locale): Promise<Dictionary> => {
+  const loader = dictionaries[locale] ?? dictionaries.en;
+  return loader();
 };

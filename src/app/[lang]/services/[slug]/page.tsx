@@ -18,9 +18,9 @@ import type { Dictionary, ServicesSection } from "@/types/i18n"
 
 import Breadcrumbs from "@/components/Breadcrumbs"
 
-// ───────────────────────────────
+// ─────────────────────────────────────────────
 // Validators
-// ───────────────────────────────
+// ─────────────────────────────────────────────
 function isValidLocale(lang: string): lang is Locale {
   return locales.includes(lang as Locale)
 }
@@ -29,9 +29,9 @@ function isServiceSlug(v: string): v is ServiceSlug {
   return Object.keys(servicesData).includes(v)
 }
 
-// ───────────────────────────────
-// Metadata
-// ───────────────────────────────
+// ─────────────────────────────────────────────
+// SEO Metadata
+// ─────────────────────────────────────────────
 export async function generateMetadata({
   params,
 }: {
@@ -46,12 +46,11 @@ export async function generateMetadata({
   const locale = isValidLocale(lang) ? lang : defaultLocale
   const dict = await getDictionary(locale)
 
-  const service = servicesData[slug]
-  const section = dict.services as ServicesSection | undefined
-
-  const title = section?.serviceTitles?.[slug] ?? service.title
+  const section = dict.services as ServicesSection
+  const title = section?.serviceTitles?.[slug] ?? servicesData[slug].title
   const description =
-    section?.serviceDescriptions?.[slug] ?? service.description
+    section?.serviceDescriptions?.[slug] ??
+    servicesData[slug].description
 
   return {
     title: `${title} – Corebit Systems`,
@@ -65,9 +64,9 @@ export async function generateMetadata({
   }
 }
 
-// ───────────────────────────────
+// ─────────────────────────────────────────────
 // Page
-// ───────────────────────────────
+// ─────────────────────────────────────────────
 export default async function ServicePage({
   params,
 }: {
@@ -78,21 +77,20 @@ export default async function ServicePage({
   if (!isServiceSlug(slug)) notFound()
 
   const validatedLang = isValidLocale(lang) ? lang : defaultLocale
-  const dict = (await getDictionary(validatedLang)) as Dictionary
+  const dict: Dictionary = await getDictionary(validatedLang)
 
-  const section = dict.services as ServicesSection | undefined
+  const section = dict.services as ServicesSection
   const service = servicesData[slug]
-
   if (!service) notFound()
 
   const itemsMap = getServiceItemsMap(slug)
   if (!itemsMap) notFound()
 
-  const serviceTitle = section?.serviceTitles?.[slug] ?? service.title
-  const serviceDescription =
-    section?.serviceDescriptions?.[slug] ?? service.description
-  const pricingTitle = section?.pricingTitle ?? "Pricing & Packages"
+  const serviceTitle = section.serviceTitles[slug]
+  const serviceDescription = section.serviceDescriptions[slug]
+  const pricingTitle = section.pricingTitle
 
+  // ───────────── JSON-LD (SEO)
   const jsonLD = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -112,54 +110,44 @@ export default async function ServicePage({
           position: index + 1,
           itemOffered: {
             "@type": "Service",
-            name: section?.serviceItems?.[item.name as ServiceItemKey] ?? item.name,
+            name: section.serviceItems[item.name as ServiceItemKey],
             url: `https://corebitsystems.com/${validatedLang}/services/${slug}/${item.name}`,
           },
-          price: item.price,
+          price: section.servicePrices?.[item.name as ServiceItemKey] ?? item.price,
         }))
       ),
     },
   }
 
   const crumbs = [
-  { label: dict.nav?.home ?? "Home", href: `/${validatedLang}` },
-  { label: dict.nav?.services ?? "Services", href: `/${validatedLang}/services` },
-  {
-    label: section?.serviceTitles?.[slug] ?? service.title,
-    href: `/${validatedLang}/services/${slug}`,
-  },
-]
+    { label: dict.nav?.home ?? "Home", href: `/${validatedLang}` },
+    { label: dict.nav?.services ?? "Services", href: `/${validatedLang}/services` },
+    { label: serviceTitle, href: `/${validatedLang}/services/${slug}` },
+  ]
 
   return (
     <main
       className="
         text-[#ededed] 
-        min-h-screen 
-        relative
-        pt-16     /* как на /services */
+        min-h-screen relative
+        pt-16
       "
     >
-      {/* Background */}
       <div
         className="
           absolute inset-0 
-          bg-gradient-to-b 
-          from-[#0b0b0b]/25
-          via-[#0d0d0d]/35
-          to-[#151515]/45
+          bg-gradient-to-b from-[#0b0b0b]/25 via-[#0d0d0d]/35 to-[#151515]/45
           backdrop-blur-[1px]
           -z-10
         "
       />
 
-      {/* JSON-LD */}
       <Script
         id="jsonld-service-category"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLD) }}
       />
 
-      {/* Layout container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Breadcrumbs */}
@@ -167,16 +155,16 @@ export default async function ServicePage({
           <Breadcrumbs crumbs={crumbs} />
         </div>
 
-        {/* Title block */}
+        {/* Title */}
         <SectionWrapper parallax className="max-w-4xl mx-auto text-center">
-  <h1 className="mt-2 text-4xl font-extrabold text-[#00C2C2] tracking-tight mx-auto">
-    {serviceTitle}
-  </h1>
+          <h1 className="mt-2 text-4xl font-extrabold text-[#00C2C2] tracking-tight">
+            {serviceTitle}
+          </h1>
 
-  <p className="mt-4 text-lg text-[#cfcfcf] mx-auto max-w-2xl">
-    {serviceDescription}
-  </p>
-</SectionWrapper>
+          <p className="mt-4 text-lg text-[#cfcfcf] mx-auto max-w-2xl">
+            {serviceDescription}
+          </p>
+        </SectionWrapper>
 
         {/* Pricing */}
         <SectionWrapper parallax className="mt-10">
@@ -186,49 +174,53 @@ export default async function ServicePage({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {service.pricing.flatMap((category) =>
-              category.items.map((item) => (
-                <Link
-                  key={item.name}
-                  href={`/${validatedLang}/services/${slug}/${item.name}`}
-                  className="
-                    group bg-white/5 border border-white/10 
-                    rounded-2xl p-7 backdrop-blur-md 
-                    hover:bg-white/10 hover:border-[#00C2C2]/40 
-                    hover:scale-[1.04]
-                    transition-all duration-300 
-                    flex flex-col relative
-                  "
-                >
-                  <div className="absolute top-3 right-3 w-2 h-2 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-100 transition" />
+              category.items.map((item) => {
+                const key = item.name as ServiceItemKey
+                const price = section.servicePrices?.[key] ?? item.price
+                const details =
+                  section.serviceDetails?.[key]?.deliverables ??
+                  section.serviceDetails?.[key]?.benefits ??
+                  []
 
-                  <h3 className="text-xl font-semibold text-white mb-3">
-                    {section?.serviceItems?.[item.name as ServiceItemKey] ?? item.name}
-                  </h3>
+                return (
+                  <Link
+                    key={item.name}
+                    href={`/${validatedLang}/services/${slug}/${item.name}`}
+                    className="
+                      group bg-white/5 border border-white/10 rounded-2xl 
+                      p-7 backdrop-blur-md 
+                      hover:bg-white/10 hover:border-[#00C2C2]/40 
+                      hover:scale-[1.04] transition-all duration-300 
+                      flex flex-col relative
+                    "
+                  >
+                    <div className="absolute top-3 right-3 w-2 h-2 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-100 transition" />
 
-                  <p className="text-2xl font-bold text-[#00C2C2] group-hover:text-white transition mb-4">
-                    {item.price}
-                  </p>
+                    <h3 className="text-xl font-semibold text-white mb-3">
+                      {section.serviceItems[key]}
+                    </h3>
 
-                  {item.details ? (
+                    <p className="text-2xl font-bold text-[#00C2C2] group-hover:text-white transition mb-4">
+                      {price}
+                    </p>
+
                     <ul className="text-sm text-[#cccccc] space-y-1 flex-grow">
-                      {item.details.map((d, i) => (
+                      {details?.map((d, i) => (
                         <li key={i}>• {d}</li>
                       ))}
                     </ul>
-                  ) : (
-                    <div className="flex-grow" />
-                  )}
 
-                  <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 
-                                  group-hover:opacity-100 group-hover:translate-x-1 
-                                  transition-all duration-300 mt-4">
-                    {dict.services?.learnMore ?? "Learn more"}
-                    <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </Link>
-              ))
+                    <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 
+                          group-hover:opacity-100 group-hover:translate-x-1 
+                          transition-all duration-300 mt-4">
+                      {section.learnMore}
+                      <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  </Link>
+                )
+              })
             )}
           </div>
         </SectionWrapper>

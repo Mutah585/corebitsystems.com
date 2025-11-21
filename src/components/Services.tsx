@@ -1,11 +1,11 @@
-// app/components/Services.tsx
 'use client'
 
 import Link from 'next/link'
 import { useRef, useEffect, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { gdprCookieManager } from '@/lib/gdpr-cookies'
+
 import SectionWrapper from '@/components/layout/SectionWrapper'
+import { gdprCookieManager } from '@/lib/gdpr-cookies'
 
 // Icons
 import WebDevIcon from '@/components/icons/WebDevIcon'
@@ -26,9 +26,6 @@ interface ServicesProps {
   t: {
     title: string
     subtitle: string
-    web: string
-    mobile: string
-    saas: string
     learnMore: string
     welcomeBack: string
     servicesVisited: string
@@ -42,15 +39,42 @@ interface ServicesProps {
 }
 
 export default function Services({ t, lang }: ServicesProps) {
+  // 🔥 Абсолютно всё из словаря — никаких "web", "mobile", "saas"
   const categories: ServiceCategory[] = [
-    { title: t.web, desc: t.serviceDescriptions['web-development'], icon: WebDevIcon, slug: 'web-development' },
-    { title: t.mobile, desc: t.serviceDescriptions['mobile-apps'], icon: MobileIcon, slug: 'mobile-apps' },
-    { title: t.serviceTitles['support-maintenance'], desc: t.serviceDescriptions['support-maintenance'], icon: SupportIcon, slug: 'support-maintenance' },
-    { title: t.serviceTitles['it-integrations'], desc: t.serviceDescriptions['it-integrations'], icon: IntegrationIcon, slug: 'it-integrations' },
-    { title: t.saas, desc: t.serviceDescriptions['packages'], icon: PackageIcon, slug: 'packages' },
+    {
+      slug: 'web-development',
+      title: t.serviceTitles['web-development'],
+      desc: t.serviceDescriptions['web-development'],
+      icon: WebDevIcon
+    },
+    {
+      slug: 'mobile-apps',
+      title: t.serviceTitles['mobile-apps'],
+      desc: t.serviceDescriptions['mobile-apps'],
+      icon: MobileIcon
+    },
+    {
+      slug: 'support-maintenance',
+      title: t.serviceTitles['support-maintenance'],
+      desc: t.serviceDescriptions['support-maintenance'],
+      icon: SupportIcon
+    },
+    {
+      slug: 'it-integrations',
+      title: t.serviceTitles['it-integrations'],
+      desc: t.serviceDescriptions['it-integrations'],
+      icon: IntegrationIcon
+    },
+    {
+      slug: 'packages',
+      title: t.serviceTitles['packages'],
+      desc: t.serviceDescriptions['packages'],
+      icon: PackageIcon
+    }
   ]
 
   const servicesRef = useRef(null)
+
   const { scrollYProgress } = useScroll({
     target: servicesRef,
     offset: ['start end', 'end start'],
@@ -68,9 +92,9 @@ export default function Services({ t, lang }: ServicesProps) {
     }
   }, [])
 
-  const handleServiceClick = (serviceSlug: string) => {
-    if (gdprCookieManager.trackServiceVisit(serviceSlug)) {
-      setVisitedServices(prev => [...prev, serviceSlug])
+  const handleServiceClick = (slug: string) => {
+    if (gdprCookieManager.trackServiceVisit(slug)) {
+      setVisitedServices((prev) => [...prev, slug])
     }
   }
 
@@ -128,7 +152,7 @@ export default function Services({ t, lang }: ServicesProps) {
               >
                 <Link
                   href={`/${lang}/services/${category.slug}`}
-                  aria-label={`Learn more about ${category.title}`}
+                  aria-label={category.title}
                   className="block group w-full"
                   onClick={() => handleServiceClick(category.slug)}
                 >
