@@ -1,47 +1,89 @@
-import Link from 'next/link'
-import Script from 'next/script'
-import type { Metadata } from 'next'
-import { getDictionary } from '@/lib/dictionary'
-import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n'
-import { servicesData, slugifyItem, type ServiceItemKey, type ServiceSlug } from '@/lib/services'
-import type { SitemapDict } from '@/lib/dictionary/type'
+// src/app/[lang]/sitemap/page.tsx
 
+import Link from "next/link";
+import type { Metadata } from "next";
+
+import { getDictionary } from "@/lib/dictionary";
+import {
+  locales,
+  defaultLocale,
+  type Locale as AppLocale,
+} from "@/lib/i18n";
+
+import {
+  servicesData,
+  slugifyItem,
+  type ServiceItemKey,
+  type ServiceSlug,
+} from "@/lib/services";
+
+import { generateSeo } from "@/seo/generateSeo";
+import { StructuredData } from "@/seo/StructuredData";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
+
+import type { Dictionary } from "@/types/i18n";
+
+// ----------------------------------------------------
+// Locale resolver
+// ----------------------------------------------------
 function getLocale(lang: string): AppLocale {
-  return locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
+  return locales.includes(lang as AppLocale)
+    ? (lang as AppLocale)
+    : defaultLocale;
 }
 
 interface PageProps {
-  params: Promise<{ lang: string }>
+  params: Promise<{ lang: string }>;
 }
 
-// ── Метаданные ─────────────────────────────
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { lang } = await params
-  const validatedLang = getLocale(lang)
-  const dict = await getDictionary(validatedLang)
+// ----------------------------------------------------
+// Metadata via Corebit SEO
+// ----------------------------------------------------
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { lang } = await params;
+  const validatedLang = getLocale(lang);
 
-  return {
-    title: dict.sitemap.title + ' — Corebit Systems',
-    description: dict.sitemap.title + ': ' + dict.sitemap.services,
-    metadataBase: new URL('https://corebitsystems.com'),
-  }
+  const dict = await getDictionary(validatedLang);
+
+  return generateSeo({
+    lang: validatedLang,
+    path: `/${validatedLang}/sitemap`,
+    title: `${dict.sitemap.title} — Corebit Systems`,
+    description: dict.sitemap.title,
+  });
 }
 
-// ── Утилиты ─────────────────────────────
-function getServiceLabel(dict: SitemapDict, key: ServiceItemKey, fallback: string): string {
-  return dict.services.serviceItems[key] ?? fallback
+// ----------------------------------------------------
+// Helpers
+// ----------------------------------------------------
+function getServiceLabel(
+  dict: Dictionary,
+  key: ServiceItemKey,
+  fallback: string
+): string {
+  return dict.services.serviceItems[key] ?? fallback;
 }
 
-function getServiceTitle(dict: SitemapDict, slug: ServiceSlug, fallback: string): string {
-  return dict.services.serviceTitles[slug] ?? fallback
+function getServiceTitle(
+  dict: Dictionary,
+  slug: ServiceSlug,
+  fallback: string
+): string {
+  return dict.services.serviceTitles[slug] ?? fallback;
 }
 
-// ── Страница Sitemap ─────────────────────
+// ----------------------------------------------------
+// Page
+// ----------------------------------------------------
 export default async function SitemapPage({ params }: PageProps) {
-  const { lang } = await params
-  const validatedLang = getLocale(lang)
-  const dict = await getDictionary(validatedLang)
+  const { lang } = await params;
+  const validatedLang = getLocale(lang);
 
+  const dict = await getDictionary(validatedLang);
+
+  // ---- static routes
   const staticPages = [
     { name: dict.sitemap.home, url: `/${validatedLang}` },
     { name: dict.sitemap.about, url: `/${validatedLang}/about` },
@@ -51,115 +93,155 @@ export default async function SitemapPage({ params }: PageProps) {
     { name: dict.sitemap.terms, url: `/${validatedLang}/terms` },
     { name: dict.sitemap.cookie, url: `/${validatedLang}/cookie-policy` },
     { name: dict.sitemap.sitemap, url: `/${validatedLang}/sitemap` },
-  ]
+  ];
 
-  const servicesPages = Object.entries(servicesData).flatMap(([slug, service]) => {
-    const typedSlug = slug as ServiceSlug
-    const baseUrl = `/${validatedLang}/services/${typedSlug}`
-    const items = service.pricing.flatMap((cat) =>
-      cat.items.map((item) => ({
-        name: getServiceLabel(dict, item.name as ServiceItemKey, item.name),
-        url: `${baseUrl}/${slugifyItem(item.name)}`,
-      }))
-    )
-    return [
-      {
-        name: getServiceTitle(dict, typedSlug, service.title),
-        url: baseUrl,
-      },
-      ...items,
-    ]
-  })
+  // ---- services + items
+  const servicesPages = Object.entries(servicesData).flatMap(
+    ([slug, service]) => {
+      const typedSlug = slug as ServiceSlug;
+      const baseUrl = `/${validatedLang}/services/${typedSlug}`;
 
-  const navigationEntities = [...staticPages, ...servicesPages].map((page) => ({
-    '@type': 'SiteNavigationElement',
-    name: page.name,
-    url: `https://corebitsystems.com${page.url}`,
-  }))
+      const items = service.pricing.flatMap((category) =>
+        category.items.map((item) => ({
+          name: getServiceLabel(dict, item.name as ServiceItemKey, item.name),
+          url: `${baseUrl}/${slugifyItem(item.name)}`,
+        }))
+      );
+
+      return [
+        {
+          name: getServiceTitle(dict, typedSlug, service.title),
+          url: baseUrl,
+        },
+        ...items,
+      ];
+    }
+  );
+
+  // ---- JSON-LD navigation schema
+  const navigationEntities = [...staticPages, ...servicesPages].map(
+    (page) => ({
+      "@type": "SiteNavigationElement",
+      name: page.name,
+      url: `https://corebitsystems.com${page.url}`,
+    })
+  );
+
+  const jsonLd = buildAllJsonLd({
+  includeOrganization: true,
+  includeWebsite: true,
+  breadcrumbs: [
+    { name: dict.sitemap.title, url: `/${validatedLang}/sitemap` },
+  ],
+  specific: {
+    kind: "WebPage",
+    data: {
+      name: `${dict.sitemap.title} — Corebit Systems`,
+      description: dict.sitemap.title,
+      url: `https://corebitsystems.com/${validatedLang}/sitemap`,
+      dateModified: new Date().toISOString(),
+    },
+  },
+});
+
+  // mainEntity — вручную
+  jsonLd.push({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    mainEntity: navigationEntities,
+    url: `https://corebitsystems.com/${validatedLang}/sitemap`,
+    name: `${dict.sitemap.title} — Corebit Systems`,
+  });
 
   return (
     <main className="min-h-screen bg-corebit-dark text-[#ededed] px-4 sm:px-6 lg:px-8 pt-24 pb-12">
-      <Script
-        id="jsonld-sitemap"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebPage',
-            name: dict.sitemap.title + ' — Corebit Systems',
-            url: `https://corebitsystems.com/${validatedLang}/sitemap`,
-            inLanguage: validatedLang,
-            dateModified: new Date().toISOString(),
-            mainEntity: navigationEntities,
-            publisher: {
-              '@type': 'Organization',
-              name: 'Corebit Systems',
-              url: 'https://corebitsystems.com',
-            },
-          }),
-        }}
-      />
+      <StructuredData jsonLd={jsonLd} />
 
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
           {dict.sitemap.title}
         </h1>
 
+        {/* Static pages */}
         <ul className="space-y-6 text-lg">
           {staticPages.map((item) => (
             <li key={item.url}>
-              <Link href={item.url} className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors">
-                <div className="w-2 h-2 bg-[#00C2C2] rounded-full"></div>
+              <Link
+                href={item.url}
+                className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors"
+              >
+                <div className="w-2 h-2 bg-[#00C2C2] rounded-full" />
                 {item.name}
               </Link>
             </li>
           ))}
 
+          {/* Services */}
           <li>
-            <Link href={`/${validatedLang}/services`} className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors">
-              <div className="w-2 h-2 bg-[#00C2C2] rounded-full"></div>
+            <Link
+              href={`/${validatedLang}/services`}
+              className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors"
+            >
+              <div className="w-2 h-2 bg-[#00C2C2] rounded-full" />
               {dict.sitemap.services}
             </Link>
 
             <ul className="ml-6 mt-2 space-y-3 text-sm text-[#cccccc]">
               {Object.entries(servicesData).map(([slug, service]) => {
-                const typedSlug = slug as ServiceSlug
+                const typedSlug = slug as ServiceSlug;
+
                 return (
                   <li key={typedSlug}>
-                    <Link href={`/${validatedLang}/services/${typedSlug}`} className="flex items-center gap-2 hover:text-[#00C2C2] transition-colors">
-                      <div className="w-1.5 h-1.5 bg-[#00C2C2] rounded-full"></div>
+                    <Link
+                      href={`/${validatedLang}/services/${typedSlug}`}
+                      className="flex items-center gap-2 hover:text-[#00C2C2] transition-colors"
+                    >
+                      <div className="w-1.5 h-1.5 bg-[#00C2C2] rounded-full" />
                       {getServiceTitle(dict, typedSlug, service.title)}
                     </Link>
 
                     <ul className="ml-6 mt-1 space-y-1 text-xs text-[#999999]">
-                      {service.pricing.flatMap((cat) =>
-                        cat.items.map((item) => {
-                          const itemSlug = slugifyItem(item.name)
-                          const label = getServiceLabel(dict, item.name as ServiceItemKey, item.name)
+                      {service.pricing.flatMap((category) =>
+                        category.items.map((item) => {
+                          const itemSlug = slugifyItem(item.name);
+                          const label = getServiceLabel(
+                            dict,
+                            item.name as ServiceItemKey,
+                            item.name
+                          );
+
                           return (
                             <li key={item.name}>
-                              <Link href={`/${validatedLang}/services/${typedSlug}/${itemSlug}`} className="hover:text-[#00C2C2] transition-colors">
+                              <Link
+                                href={`/${validatedLang}/services/${typedSlug}/${itemSlug}`}
+                                className="hover:text-[#00C2C2] transition-colors"
+                              >
                                 {label}
                               </Link>
                             </li>
-                          )
+                          );
                         })
                       )}
                     </ul>
                   </li>
-                )
+                );
               })}
             </ul>
           </li>
         </ul>
 
         <p className="mt-12 text-sm text-[#cccccc] text-center">
-          {dict.sitemap.xml}:{' '}
-          <a href="/sitemap.xml" className="text-[#00C2C2] underline" target="_blank" rel="noopener">
+          {dict.sitemap.xml}:{" "}
+          <a
+            href="/sitemap.xml"
+            className="text-[#00C2C2] underline"
+            target="_blank"
+            rel="noopener"
+          >
             /sitemap.xml
           </a>
         </p>
       </div>
     </main>
-  )
+  );
 }

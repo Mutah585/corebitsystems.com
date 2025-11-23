@@ -1,4 +1,3 @@
-// src/components/Contact.tsx
 'use client'
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
@@ -16,19 +15,14 @@ interface ContactProps {
 }
 
 export default function Contact({ t }: ContactProps) {
-  // Реф для отслеживания прокрутки этой секции
   const contactRef = useRef(null)
 
-  // Прогресс прокрутки относительно этой секции
   const { scrollYProgress } = useScroll({
     target: contactRef,
     offset: ['start end', 'end start'],
   })
 
-  // Параллакс: вертикальное смещение
   const y = useTransform(scrollYProgress, [0, 1], [80, -30])
-
-  // Параллакс: прозрачность (не исчезает полностью)
   const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 1])
 
   return (
@@ -42,7 +36,7 @@ export default function Contact({ t }: ContactProps) {
         style={{ y, opacity }}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col md:flex-row items-center justify-center gap-12"
       >
-        {/* Левая колонка: контактная информация с анимацией */}
+        {/* LEFT SIDE — Contact info */}
         <motion.div
           className="md:w-1/2 flex flex-col justify-center"
           initial={{ opacity: 0, x: -50 }}
@@ -55,7 +49,6 @@ export default function Contact({ t }: ContactProps) {
             initial={{ scale: 0.9 }}
             whileInView={{ scale: 1 }}
             transition={{ duration: 0.5 }}
-            viewport={{ once: false }}
           >
             {t.title}
           </motion.h2>
@@ -65,24 +58,22 @@ export default function Contact({ t }: ContactProps) {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: false }}
           >
             {t.subtitle}
           </motion.p>
 
           <motion.div
-            className="space-y-4"
+            className="space-y-3"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            viewport={{ once: false }}
           >
             <p className="text-sm">Email: info@corebitsystems.com</p>
             <p className="text-sm">Phone: +359 2 123 4567</p>
           </motion.div>
         </motion.div>
 
-        {/* Правая колонка: форма обратной связи с анимацией */}
+        {/* RIGHT SIDE — Contact form */}
         <motion.div
           className="md:w-1/2 flex items-center"
           initial={{ opacity: 0, x: 50 }}
@@ -94,52 +85,37 @@ export default function Contact({ t }: ContactProps) {
             className="bg-[#1a1a1a]/70 backdrop-blur-md p-6 rounded-lg w-full border border-[#333333]/50"
             whileHover={{ boxShadow: '0 10px 30px rgba(0, 194, 194, 0.2)' }}
             transition={{ duration: 0.3 }}
+            onSubmit={(e) => e.preventDefault()}
           >
-            {/* Поле: имя */}
-            <motion.div
-              className="mb-4"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              viewport={{ once: false }}
-            >
+            {/* Name field */}
+            <div className="mb-4">
               <input
                 type="text"
                 placeholder={t.name}
+                autoComplete="name"
                 className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
               />
-            </motion.div>
+            </div>
 
-            {/* Поле: email */}
-            <motion.div
-              className="mb-4"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              viewport={{ once: false }}
-            >
+            {/* Email field */}
+            <div className="mb-4">
               <input
                 type="email"
                 placeholder={t.email}
+                autoComplete="email"
                 className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
               />
-            </motion.div>
+            </div>
 
-            {/* Поле: сообщение */}
-            <motion.div
-              className="mb-4"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              viewport={{ once: false }}
-            >
+            {/* Message field */}
+            <div className="mb-4">
               <textarea
                 placeholder={t.message}
                 className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32 focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300 resize-none"
               />
-            </motion.div>
+            </div>
 
-            {/* Кнопка отправки */}
+            {/* Submit */}
             <motion.button
               type="submit"
               className="w-full bg-[#00C2C2] text-[#0a0a0a] p-3 rounded-md hover:bg-[#00a0a0] transition-colors duration-300 font-semibold relative overflow-hidden"

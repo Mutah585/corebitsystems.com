@@ -1,19 +1,21 @@
 // src/components/GDPRBanner.tsx
-'use client'
+'use client';
 
-import { useState, useEffect } from 'react'
-import { gdprCookieManager, GDPRCookieConsent } from '@/lib/gdpr-cookies'
-import type { Dictionary } from '@/types/i18n'
+import { useState, useEffect } from 'react';
+import { gdprCookieManager, GDPRCookieConsent } from '@/lib/gdpr-cookies';
+import type { Dictionary } from '@/types/i18n';
 
-type UserConsentSettings = Omit<GDPRCookieConsent, 'timestamp' | 'version'>
+import ToggleSwitch from '@/components/ui/ToggleSwitch';
+import { motion, AnimatePresence } from 'framer-motion';
+
+type UserConsentSettings = Omit<GDPRCookieConsent, 'timestamp' | 'version'>;
 
 interface GDPRBannerProps {
-  t?: Dictionary['gdpr'] // ← ? — защита
-  lang: string
+  t?: Dictionary['gdpr'];
+  lang: string;
 }
 
 export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
-  // ЗАЩИТА: если t или t.gdpr нет — используем fallback
   const fallback = {
     banner: {
       title: 'Your privacy matters',
@@ -31,178 +33,225 @@ export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
       rejectAll: 'Reject All',
       save: 'Save',
       categories: {
-        necessary: { title: 'Necessary', alwaysOn: 'Always On', description: 'Required for site to work.' },
-        analytics: { title: 'Analytics', description: 'Help us improve the site.' },
-        marketing: { title: 'Marketing', description: 'Personalized ads.' },
-        preferences: { title: 'Preferences', description: 'Remember your settings.' },
+        necessary: { title: 'Necessary', alwaysOn: 'Always On', description: 'Required for the website to function.' },
+        analytics: { title: 'Analytics', description: 'Help us improve our website.' },
+        marketing: { title: 'Marketing', description: 'Personalized ads and tracking.' },
+        preferences: { title: 'Preferences', description: 'Remember your settings and choices.' },
       },
     },
-  }
+  };
 
-  const safeT = t ?? fallback
+  const safeT = t ?? fallback;
 
-  const [isVisible, setIsVisible] = useState(false)
-  const [showSettings, setShowSettings] = useState(false)
+  const [isVisible, setIsVisible] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [consent, setConsent] = useState<UserConsentSettings>({
     necessary: true,
     analytics: false,
     marketing: false,
     preferences: false,
-  })
+  });
 
   useEffect(() => {
-    const current = gdprCookieManager.initialize()
+    const current = gdprCookieManager.initialize();
     setConsent({
       necessary: current.necessary,
       analytics: current.analytics,
       marketing: current.marketing,
       preferences: current.preferences,
-    })
+    });
+
     if (gdprCookieManager.shouldShowBanner()) {
-      setIsVisible(true)
+      setIsVisible(true);
     }
-  }, [])
+  }, []);
 
   const handleAcceptAll = () => {
-    const all = { necessary: true, analytics: true, marketing: true, preferences: true }
-    gdprCookieManager.setConsent(all)
-    setConsent(all)
-    setIsVisible(false)
-  }
-
-  const handleSave = () => {
-    gdprCookieManager.setConsent(consent)
-    setIsVisible(false)
-  }
+    const all = { necessary: true, analytics: true, marketing: true, preferences: true };
+    gdprCookieManager.setConsent(all);
+    setConsent(all);
+    setIsVisible(false);
+  };
 
   const handleRejectAll = () => {
-    const none = { necessary: true, analytics: false, marketing: false, preferences: false }
-    gdprCookieManager.setConsent(none)
-    setConsent(none)
-    setIsVisible(false)
-  }
+    const none = { necessary: true, analytics: false, marketing: false, preferences: false };
+    gdprCookieManager.setConsent(none);
+    setConsent(none);
+    setIsVisible(false);
+  };
+
+  const handleSave = () => {
+    gdprCookieManager.setConsent(consent);
+    setIsVisible(false);
+  };
 
   const toggle = (key: keyof UserConsentSettings) => {
-    if (key === 'necessary') return
-    setConsent(prev => ({ ...prev, [key]: !prev[key] }))
-  }
+    if (key === 'necessary') return;
+    setConsent(prev => ({ ...prev, [key]: !prev[key] }));
+  };
 
-  if (!isVisible) return null
+  if (!isVisible) return null;
 
   return (
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="gdpr-title"
-      aria-describedby="gdpr-desc"
-      dir={lang === 'ar' ? 'rtl' : 'ltr'}
-      className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-50"
-    >
-      <div className="max-w-7xl mx-auto p-6">
-        {!showSettings ? (
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="flex-1">
-              <h3 id="gdpr-title" className="text-lg font-semibold text-gray-900 mb-2">
-                {safeT.banner.title}
-              </h3>
-              <p id="gdpr-desc" className="text-sm text-gray-600 mb-4">
-                {safeT.banner.description}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-gray-500">
-  <a
-    href={`/${lang}/privacy`}
-    className="text-[#00C2C2] hover:underline"
-    target="_blank"
-    rel="noopener"
-  >
-    {safeT.banner.privacyLink}
-  </a>
-  <span>•</span>
-  <a
-    href={`/${lang}/cookie-policy`}
-    className="text-[#00C2C2] hover:underline"
-    target="_blank"
-    rel="noopener"
-  >
-    {safeT.banner.cookieLink}
-  </a>
-</div>
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 40 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="gdpr-title"
+        aria-describedby="gdpr-desc"
+        className="
+          fixed bottom-0 left-0 right-0 z-50
+          bg-[#0a0a0a]/95 backdrop-blur-xl
+          border-t border-white/10 shadow-[0_-4px_25px_rgba(0,0,0,0.5)]
+        "
+      >
+        <div className="max-w-7xl mx-auto p-6">
+          {!showSettings ? (
+            /* -------------------------------------------------
+             * MAIN BANNER
+             * ------------------------------------------------- */
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="flex-1">
+                <h3 id="gdpr-title" className="text-xl font-semibold text-white mb-2">
+                  {safeT.banner.title}
+                </h3>
 
-            </div>
+                <p id="gdpr-desc" className="text-sm text-gray-300 mb-4 leading-relaxed">
+                  {safeT.banner.description}
+                </p>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button onClick={() => setShowSettings(true)} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-                {safeT.banner.settings}
-              </button>
-              <button onClick={handleRejectAll} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-                {safeT.banner.rejectAll}
-              </button>
-              <button onClick={handleAcceptAll} className="px-6 py-2 bg-[#00C2C2] text-white rounded-lg hover:bg-[#00a8a8]">
-                {safeT.banner.acceptAll}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">{safeT.settings.title}</h3>
-              <p className="text-sm text-gray-600">{safeT.settings.description}</p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-1">
-                    <span className="font-semibold text-gray-900">{safeT.settings.categories.necessary.title}</span>
-                    <span className="px-2 py-1 bg-gray-200 text-gray-700 text-xs rounded">
-                      {safeT.settings.categories.necessary.alwaysOn}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-600">{safeT.settings.categories.necessary.description}</p>
-                </div>
-                <div className="w-5 h-5 bg-[#00C2C2] rounded flex items-center justify-center">
-                  <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                  </svg>
+                <div className="flex items-center gap-3 text-xs text-[#00C2C2]">
+                  <a href={`/${lang}/privacy`} className="hover:underline" target="_blank" rel="noopener">
+                    {safeT.banner.privacyLink}
+                  </a>
+                  <span className="text-gray-500">•</span>
+                  <a href={`/${lang}/cookie-policy`} className="hover:underline" target="_blank" rel="noopener">
+                    {safeT.banner.cookieLink}
+                  </a>
                 </div>
               </div>
 
-              {(['analytics', 'marketing', 'preferences'] as const).map(key => (
-                <div key={key} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                  <div className="flex-1">
-                    <span className="font-semibold text-gray-900">{safeT.settings.categories[key].title}</span>
-                    <p className="text-sm text-gray-600">{safeT.settings.categories[key].description}</p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => setShowSettings(true)}
+                  className="px-6 py-2 border border-white/15 rounded-lg text-white hover:bg-white/10 transition"
+                >
+                  {safeT.banner.settings}
+                </button>
+
+                <button
+                  onClick={handleRejectAll}
+                  className="px-6 py-2 border border-white/15 rounded-lg text-white hover:bg-white/10 transition"
+                >
+                  {safeT.banner.rejectAll}
+                </button>
+
+                <button
+                  onClick={handleAcceptAll}
+                  className="px-6 py-2 bg-[#00C2C2] text-black rounded-lg hover:bg-[#00a0a0] transition"
+                >
+                  {safeT.banner.acceptAll}
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* -------------------------------------------------
+             * SETTINGS PANEL
+             * ------------------------------------------------- */
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-6"
+            >
+              <div>
+                <h3 className="text-xl font-semibold text-white mb-1">
+                  {safeT.settings.title}
+                </h3>
+                <p className="text-sm text-gray-400">
+                  {safeT.settings.description}
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                {/* NECESSARY — ALWAYS ON */}
+                <div className="flex items-center justify-between p-4 bg-white/5 border border-white/10 rounded-xl">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-white font-semibold">
+                        {safeT.settings.categories.necessary.title}
+                      </span>
+                      <span className="px-2 py-1 bg-white/10 text-gray-300 text-xs rounded">
+                        {safeT.settings.categories.necessary.alwaysOn}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-400 mt-1">
+                      {safeT.settings.categories.necessary.description}
+                    </p>
                   </div>
-                  <input
-  id={`gdpr-${key}`}
-  type="checkbox"
-  checked={consent[key]}
-  onChange={() => toggle(key)}
-  aria-label={safeT.settings.categories[key].title}
-  className="w-5 h-5 text-[#00C2C2] rounded focus:ring-[#00C2C2] cursor-pointer"
-/>
-<label htmlFor={`gdpr-${key}`} className="sr-only">
-  {safeT.settings.categories[key].title}
-</label>
 
+                  <div className="w-5 h-5 text-[#00C2C2] flex items-center justify-center">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
                 </div>
-              ))}
-            </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t">
-              <button onClick={() => setShowSettings(false)} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-                {safeT.settings.back}
-              </button>
-              <button onClick={handleRejectAll} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-                {safeT.settings.rejectAll}
-              </button>
-              <button onClick={handleSave} className="flex-1 px-6 py-2 bg-[#00C2C2] text-white rounded-lg hover:bg-[#00a8a8]">
-                {safeT.settings.save}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
+                {/* OTHER CATEGORIES */}
+                {(['analytics', 'marketing', 'preferences'] as const).map(key => (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between p-4 bg-white/5 border border-white/10 rounded-xl"
+                  >
+                    <div>
+                      <span className="text-white font-semibold">
+                        {safeT.settings.categories[key].title}
+                      </span>
+
+                      <p className="text-sm text-gray-400 mt-1">
+                        {safeT.settings.categories[key].description}
+                      </p>
+                    </div>
+
+                    <ToggleSwitch
+                      checked={consent[key]}
+                      onChange={() => toggle(key)}
+                      label={safeT.settings.categories[key].title}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/10">
+                <button
+                  onClick={() => setShowSettings(false)}
+                  className="px-6 py-2 border border-white/15 rounded-lg text-white hover:bg-white/5 transition"
+                >
+                  {safeT.settings.back}
+                </button>
+
+                <button
+                  onClick={handleRejectAll}
+                  className="px-6 py-2 border border-white/15 rounded-lg text-white hover:bg-white/5 transition"
+                >
+                  {safeT.settings.rejectAll}
+                </button>
+
+                <button
+                  onClick={handleSave}
+                  className="flex-1 px-6 py-2 bg-[#00C2C2] text-black rounded-lg hover:bg-[#00a0a0] transition"
+                >
+                  {safeT.settings.save}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
 }

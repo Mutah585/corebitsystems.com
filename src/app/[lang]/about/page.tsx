@@ -1,130 +1,97 @@
 // src/app/[lang]/about/page.tsx
-import Script from 'next/script'
-import type { Metadata } from 'next'
-import { getDictionary } from '@/lib/dictionary'
-import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n'
+import { getDictionary } from "@/lib/dictionary";
+import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
-const metadataLocales = {
-  en: {
-    title: 'About Corebit Systems',
-    description:
-      'Corebit Systems is an international IT company providing fast, reliable and tailored digital solutions.',
-    openGraph: {
-      title: 'About Corebit Systems',
-      description:
-        'Corebit Systems is an international IT company providing fast, reliable and tailored digital solutions.',
-      url: 'https://corebitsystems.com/en/about',
-      siteName: 'Corebit Systems',
-      locale: 'en_US',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'About Corebit Systems',
-      description:
-        'Corebit Systems is an international IT company providing fast, reliable and tailored digital solutions.',
-    },
-  },
-  ru: {
-    title: 'О Corebit Systems',
-    description:
-      'Corebit Systems — международная IT‑компания, предоставляющая быстрые, надёжные и индивидуальные цифровые решения.',
-    openGraph: {
-      title: 'О Corebit Systems',
-      description:
-        'Corebit Systems — международная IT‑компания, предоставляющая быстрые, надёжные и индивидуальные цифровые решения.',
-      url: 'https://corebitsystems.com/ru/about',
-      siteName: 'Corebit Systems',
-      locale: 'ru_RU',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'О Corebit Systems',
-      description:
-        'Corebit Systems — международная IT‑компания, предоставляющая быстрые, надёжные и индивидуальные цифровые решения.',
-    },
-  },
-  bg: {
-    title: 'За Corebit Systems',
-    description:
-      'Corebit Systems е международна IT компания, предоставяща бързи, надеждни и персонализирани дигитални решения.',
-    openGraph: {
-      title: 'За Corebit Systems',
-      description:
-        'Corebit Systems е международна IT компания, предоставяща бързи, надеждни и персонализирани дигитални решения.',
-      url: 'https://corebitsystems.com/bg/about',
-      siteName: 'Corebit Systems',
-      locale: 'bg_BG',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'За Corebit Systems',
-      description:
-        'Corebit Systems е международна IT компания, предоставяща бързи, надеждни и персонализирани дигитални решения.',
-    },
-  },
-} as const
+import { generateSeo } from "@/seo/generateSeo";
+import { StructuredData } from "@/seo/StructuredData";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { SEO_BASE } from "@/seo/config";
 
-type MetadataLocale = keyof typeof metadataLocales
-
-function getLocale(lang: string): AppLocale {
-  return locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
+/* --------------------------------------------------------
+ * Helpers
+ * ------------------------------------------------------ */
+function resolveLocale(lang: string): Locale {
+  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
 interface PageProps {
-  params: Promise<{ lang: string }>
+  params: Promise<{ lang: string }>;
 }
 
-// ── Динамические метаданные ──────────────────────────────
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { lang } = await params
-  const locale = getLocale(lang)
-  return {
-    ...metadataLocales[locale as MetadataLocale],
-    metadataBase: new URL('https://corebitsystems.com'),
-  }
+/* --------------------------------------------------------
+ * SEO (идеальное, премиум-уровень)
+ * ------------------------------------------------------ */
+export async function generateMetadata({ params }: PageProps) {
+  const { lang } = await params;
+  const locale = resolveLocale(lang);
+
+  const dict = await getDictionary(locale);
+
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}/about`,
+    title: dict.about.title,
+    description: dict.about.text,
+  });
 }
 
-// ── Страница About ───────────────────────────────────────
+/* --------------------------------------------------------
+ * About Page
+ * ------------------------------------------------------ */
 export default async function AboutPage({ params }: PageProps) {
-  const { lang } = await params
-  const validatedLang = getLocale(lang)
-  const dict = await getDictionary(validatedLang)
+  const { lang } = await params;
+  const locale = resolveLocale(lang);
+
+  const dict = await getDictionary(locale);
+
+  const pageUrl = `${SEO_BASE.canonicalUrl}/${locale}/about`;
+
+  /* JSON-LD (идеальная структура данных с добавлением Stats) */
+  const jsonLd = buildAllJsonLd({
+    includeOrganization: false, // глобально в RootLayout
+    includeWebsite: false,
+
+    breadcrumbs: [
+      { name: "Home", url: `${SEO_BASE.canonicalUrl}/${locale}` },
+      { name: dict.about.title, url: pageUrl },
+    ],
+
+    specific: {
+      kind: "WebPage",
+      data: {
+        "@type": "AboutPage",                 // ← красивое определение page-type
+        name: dict.about.title,
+        description: dict.about.text,
+        url: pageUrl,
+        dateModified: new Date().toISOString(),
+        
+        /* Добавляем Stats как часть Organization */
+        about: {
+          "@type": "Organization",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.canonicalUrl,
+          numberOfProjects: "50+",
+          retentionRate: "98%",
+          foundingDate: "2019",
+          areaServed: "10+ countries",
+        },
+      },
+    },
+  });
 
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12">
-      {/* ✅ JSON-LD для AboutPage */}
-      <Script
-        id="jsonld-about"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'AboutPage',
-            name: metadataLocales[validatedLang as MetadataLocale].title,
-            url: `https://corebitsystems.com/${validatedLang}/about`,
-            inLanguage: validatedLang,
-            mainEntity: {
-              '@type': 'Organization',
-              name: 'Corebit Systems',
-              url: 'https://corebitsystems.com',
-              email: 'info@corebitsystems.com',
-              description: metadataLocales[validatedLang as MetadataLocale].description,
-            },
-          }),
-        }}
-      />
+    <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-16 relative">
+      <StructuredData jsonLd={jsonLd} />
 
       <div className="max-w-4xl mx-auto text-center">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-8">
           {dict.about.title}
         </h1>
+
         <p className="text-lg sm:text-xl leading-relaxed text-[#cccccc]">
           {dict.about.text}
         </p>
       </div>
     </main>
-  )
+  );
 }

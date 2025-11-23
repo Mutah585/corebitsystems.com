@@ -1,161 +1,124 @@
-// app/[lang]/services/[slug]/page.tsx
-import { notFound } from "next/navigation"
-import type { Metadata } from "next"
-import Link from "next/link"
-import Script from "next/script"
+// src/app/[lang]/services/[slug]/page.tsx
+import { notFound } from "next/navigation";
+import Link from "next/link";
 
-import SectionWrapper from "@/components/layout/SectionWrapper"
+import SectionWrapper from "@/components/layout/SectionWrapper";
+import Breadcrumbs from "@/components/Breadcrumbs";
+
+import { getDictionary } from "@/lib/dictionary";
+import { locales, defaultLocale, type Locale } from "@/lib/i18n";
+
 import {
   servicesData,
   getServiceItemsMap,
-  ServiceSlug,
-  ServiceItemKey,
-} from "@/lib/services"
+  type ServiceSlug,
+  type ServiceItemKey,
+} from "@/lib/services";
 
-import { getDictionary } from "@/lib/dictionary"
-import { locales, defaultLocale, type Locale } from "@/lib/i18n"
-import type { Dictionary, ServicesSection } from "@/types/i18n"
+import { generateSeo } from "@/seo/generateSeo";
+import { StructuredData } from "@/seo/StructuredData";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import Breadcrumbs from "@/components/Breadcrumbs"
+interface PageProps {
+  params: Promise<{ lang: string; slug: string }>;
+}
 
-// ─────────────────────────────────────────────
-// Validators
-// ─────────────────────────────────────────────
-function isValidLocale(lang: string): lang is Locale {
-  return locales.includes(lang as Locale)
+/* --------------------------------------------------------
+ * Locale & slug validators
+ * ------------------------------------------------------ */
+function resolveLocale(lang: string): Locale {
+  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
 function isServiceSlug(v: string): v is ServiceSlug {
-  return Object.keys(servicesData).includes(v)
+  return Object.prototype.hasOwnProperty.call(servicesData, v);
 }
 
-// ─────────────────────────────────────────────
-// SEO Metadata
-// ─────────────────────────────────────────────
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string; lang: string }>
-}): Promise<Metadata> {
-  const { slug, lang } = await params
+/* --------------------------------------------------------
+ * Dynamic SEO metadata
+ * ------------------------------------------------------ */
+export async function generateMetadata({ params }: PageProps) {
+  const { lang, slug } = await params;
 
-  if (!isServiceSlug(slug)) {
-    return { title: "Service Not Found – Corebit Systems" }
-  }
+  if (!isServiceSlug(slug)) return { title: "Service Not Found | Corebit Systems" };
 
-  const locale = isValidLocale(lang) ? lang : defaultLocale
-  const dict = await getDictionary(locale)
+  const locale = resolveLocale(lang);
+  const dict = await getDictionary(locale);
+  const section = dict.services;
 
-  const section = dict.services as ServicesSection
-  const title = section?.serviceTitles?.[slug] ?? servicesData[slug].title
-  const description =
-    section?.serviceDescriptions?.[slug] ??
-    servicesData[slug].description
+  const title = section.serviceTitles[slug];
+  const description = section.serviceDescriptions[slug];
 
-  return {
-    title: `${title} – Corebit Systems`,
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}/services/${slug}`,
+    title,
     description,
-    openGraph: {
-      title,
-      description,
-      url: `https://corebitsystems.com/${locale}/services/${slug}`,
-      type: "website",
-    },
-  }
+    jsonLd: [], // JSON-LD добавим на самой странице
+  });
 }
 
-// ─────────────────────────────────────────────
-// Page
-// ─────────────────────────────────────────────
-export default async function ServicePage({
-  params,
-}: {
-  params: Promise<{ slug: string; lang: string }>
-}) {
-  const { slug, lang } = await params
+/* --------------------------------------------------------
+ * SERVICE PAGE
+ * ------------------------------------------------------ */
+export default async function ServicePage({ params }: PageProps) {
+  const { lang, slug } = await params;
 
-  if (!isServiceSlug(slug)) notFound()
+  if (!isServiceSlug(slug)) notFound();
 
-  const validatedLang = isValidLocale(lang) ? lang : defaultLocale
-  const dict: Dictionary = await getDictionary(validatedLang)
+  const locale = resolveLocale(lang);
+  const dict = await getDictionary(locale);
 
-  const section = dict.services as ServicesSection
-  const service = servicesData[slug]
-  if (!service) notFound()
+  const section = dict.services;
+  const service = servicesData[slug];
+  if (!service) notFound();
 
-  const itemsMap = getServiceItemsMap(slug)
-  if (!itemsMap) notFound()
+  const itemsMap = getServiceItemsMap(slug);
+  if (!itemsMap) notFound();
 
-  const serviceTitle = section.serviceTitles[slug]
-  const serviceDescription = section.serviceDescriptions[slug]
-  const pricingTitle = section.pricingTitle
+  const serviceTitle = section.serviceTitles[slug];
+  const serviceDescription = section.serviceDescriptions[slug];
+  const pricingTitle = section.pricingTitle;
 
-  // ───────────── JSON-LD (SEO)
-  const jsonLD = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: serviceTitle,
-    description: serviceDescription,
-    provider: {
-      "@type": "Organization",
-      name: "Corebit Systems",
-      url: "https://corebitsystems.com",
+  /* --------------------------------------------------------
+   * JSON-LD: Service + OfferCatalog + Breadcrumbs
+   * ------------------------------------------------------ */
+  const jsonLd = buildAllJsonLd({
+    breadcrumbs: [
+      { name: dict.nav.home, url: `/${locale}` },
+      { name: dict.nav.services, url: `/${locale}/services` },
+      { name: serviceTitle, url: `/${locale}/services/${slug}` },
+    ],
+    specific: {
+      kind: "service",
+      data: {
+        name: serviceTitle,
+        description: serviceDescription,
+        url: `https://corebitsystems.com/${locale}/services/${slug}`,
+      },
     },
-    hasOfferCatalog: {
-      "@type": "OfferCatalog",
-      name: `${serviceTitle} — Packages`,
-      itemListElement: service.pricing.flatMap((cat) =>
-        cat.items.map((item, index) => ({
-          "@type": "Offer",
-          position: index + 1,
-          itemOffered: {
-            "@type": "Service",
-            name: section.serviceItems[item.name as ServiceItemKey],
-            url: `https://corebitsystems.com/${validatedLang}/services/${slug}/${item.name}`,
-          },
-          price: section.servicePrices?.[item.name as ServiceItemKey] ?? item.price,
-        }))
-      ),
-    },
-  }
-
-  const crumbs = [
-    { label: dict.nav?.home ?? "Home", href: `/${validatedLang}` },
-    { label: dict.nav?.services ?? "Services", href: `/${validatedLang}/services` },
-    { label: serviceTitle, href: `/${validatedLang}/services/${slug}` },
-  ]
+  });
 
   return (
-    <main
-      className="
-        text-[#ededed] 
-        min-h-screen relative
-        pt-16
-      "
-    >
-      <div
-        className="
-          absolute inset-0 
-          bg-gradient-to-b from-[#0b0b0b]/25 via-[#0d0d0d]/35 to-[#151515]/45
-          backdrop-blur-[1px]
-          -z-10
-        "
-      />
+    <main className="min-h-screen text-corebit-light relative pt-20 pb-20">
+      <StructuredData jsonLd={jsonLd} />
 
-      <Script
-        id="jsonld-service-category"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLD) }}
-      />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0b0b]/25 via-[#0d0d0d]/35 to-[#151515]/45 backdrop-blur-[1px]" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Breadcrumbs */}
         <div className="pt-4 sm:pt-6 md:pt-7 mb-6">
-          <Breadcrumbs crumbs={crumbs} />
+          <Breadcrumbs
+            crumbs={[
+              { label: dict.nav.home, href: `/${locale}` },
+              { label: dict.nav.services, href: `/${locale}/services` },
+              { label: serviceTitle, href: `/${locale}/services/${slug}` },
+            ]}
+          />
         </div>
 
-        {/* Title */}
+        {/* Title + Description */}
         <SectionWrapper parallax className="max-w-4xl mx-auto text-center">
           <h1 className="mt-2 text-4xl font-extrabold text-[#00C2C2] tracking-tight">
             {serviceTitle}
@@ -167,7 +130,7 @@ export default async function ServicePage({
         </SectionWrapper>
 
         {/* Pricing */}
-        <SectionWrapper parallax className="mt-10">
+        <SectionWrapper parallax className="mt-12">
           <h2 className="text-2xl font-semibold text-center text-white mb-8">
             {pricingTitle}
           </h2>
@@ -175,17 +138,18 @@ export default async function ServicePage({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {service.pricing.flatMap((category) =>
               category.items.map((item) => {
-                const key = item.name as ServiceItemKey
-                const price = section.servicePrices?.[key] ?? item.price
+                const key = item.name as ServiceItemKey;
+
+                const price = section.servicePrices?.[key] ?? item.price;
                 const details =
                   section.serviceDetails?.[key]?.deliverables ??
                   section.serviceDetails?.[key]?.benefits ??
-                  []
+                  [];
 
                 return (
                   <Link
                     key={item.name}
-                    href={`/${validatedLang}/services/${slug}/${item.name}`}
+                    href={`/${locale}/services/${slug}/${item.name}`}
                     className="
                       group bg-white/5 border border-white/10 rounded-2xl 
                       p-7 backdrop-blur-md 
@@ -214,17 +178,27 @@ export default async function ServicePage({
                           group-hover:opacity-100 group-hover:translate-x-1 
                           transition-all duration-300 mt-4">
                       {section.learnMore}
-                      <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      <svg
+                        className="w-4 h-4 ml-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
                       </svg>
                     </div>
                   </Link>
-                )
+                );
               })
             )}
           </div>
         </SectionWrapper>
       </div>
     </main>
-  )
+  );
 }

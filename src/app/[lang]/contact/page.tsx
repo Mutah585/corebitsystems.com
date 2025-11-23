@@ -1,110 +1,95 @@
 // src/app/[lang]/contact/page.tsx
-import Contact from '@/components/Contact'
-import Script from 'next/script'
-import type { Metadata } from 'next'
-import { getDictionary } from '@/lib/dictionary'
-import { locales, defaultLocale, type Locale as AppLocale } from '@/lib/i18n'
+import Contact from "@/components/Contact";
+import { getDictionary } from "@/lib/dictionary";
+import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
-const metadataLocales = {
-  en: {
-    title: 'Contact Us - Corebit Systems',
-    description: 'Get in touch with Corebit Systems for collaboration and support.',
-    openGraph: {
-      title: 'Contact Us - Corebit Systems',
-      description: 'Get in touch with Corebit Systems for collaboration and support.',
-      url: 'https://corebitsystems.com/en/contact',
-      siteName: 'Corebit Systems',
-      locale: 'en_US',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Contact Us - Corebit Systems',
-      description: 'Get in touch with Corebit Systems for collaboration and support.',
-    },
-  },
-  ru: {
-    title: 'Контакты — Corebit Systems',
-    description: 'Свяжитесь с Corebit Systems для сотрудничества и поддержки.',
-    openGraph: {
-      title: 'Контакты — Corebit Systems',
-      description: 'Свяжитесь с Corebit Systems для сотрудничества и поддержки.',
-      url: 'https://corebitsystems.com/ru/contact',
-      siteName: 'Corebit Systems',
-      locale: 'ru_RU',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Контакты — Corebit Systems',
-      description: 'Свяжитесь с Corebit Systems для сотрудничества и поддержки.',
-    },
-  },
-  bg: {
-    title: 'Контакти — Corebit Systems',
-    description: 'Свържете се с Corebit Systems за сътрудничество и поддръжка.',
-    openGraph: {
-      title: 'Контакти — Corebit Systems',
-      description: 'Свържете се с Corebit Systems за сътрудничество и поддръжка.',
-      url: 'https://corebitsystems.com/bg/contact',
-      siteName: 'Corebit Systems',
-      locale: 'bg_BG',
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Контакти — Corebit Systems',
-      description: 'Свържете се с Corebit Systems за сътрудничество и поддръжка.',
-    },
-  },
-} as const
+import { generateSeo } from "@/seo/generateSeo";
+import { StructuredData } from "@/seo/StructuredData";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { SEO_BASE } from "@/seo/config";
 
-type MetadataLocale = keyof typeof metadataLocales
+/* --------------------------------------------------------
+ * Locale helper
+ * ------------------------------------------------------ */
+function resolveLocale(lang: string): Locale {
+  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
+}
 
 interface PageProps {
-  params: Promise<{ lang: string }>
+  params: Promise<{ lang: string }>;
 }
 
-// ✅ Динамические метаданные по URL
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { lang } = await params
-  const validatedLang = locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
-  return {
-    ...metadataLocales[validatedLang as MetadataLocale],
-    metadataBase: new URL('https://corebitsystems.com'),
-  }
+/* --------------------------------------------------------
+ * SEO — премиум-уровень, автоматизированное
+ * ------------------------------------------------------ */
+export async function generateMetadata({ params }: PageProps) {
+  const { lang } = await params;
+  const locale = resolveLocale(lang);
+  const dict = await getDictionary(locale);
+
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}/contact`,
+    title: dict.contact.title,
+    description: dict.contact.subtitle,
+  });
 }
 
+/* --------------------------------------------------------
+ * CONTACT PAGE — enterprise SEO
+ * ------------------------------------------------------ */
 export default async function ContactPage({ params }: PageProps) {
-  const { lang } = await params
-  const validatedLang = locales.includes(lang as AppLocale) ? (lang as AppLocale) : defaultLocale
-  const dict = await getDictionary(validatedLang)
+  const { lang } = await params;
+  const locale = resolveLocale(lang);
+  const dict = await getDictionary(locale);
+
+  const pageUrl = `${SEO_BASE.canonicalUrl}/${locale}/contact`;
+
+  /* JSON-LD (идеальный ContactPage) */
+  const jsonLd = buildAllJsonLd({
+    includeOrganization: false, // глобально в RootLayout
+    includeWebsite: false,
+
+    breadcrumbs: [
+      { name: "Home", url: `${SEO_BASE.canonicalUrl}/${locale}` },
+      { name: dict.contact.title, url: pageUrl },
+    ],
+
+    specific: {
+      kind: "WebPage",
+      data: {
+        name: dict.contact.title,
+        description: dict.contact.subtitle,
+        url: pageUrl,
+        dateModified: new Date().toISOString(),
+        inLanguage: locale,
+
+        // Google ContactPage semantics
+        "@type": "ContactPage",
+        isPartOf: {
+          "@type": "WebSite",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.canonicalUrl,
+        },
+
+        about: {
+          "@type": "Organization",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.canonicalUrl,
+          email: "info@corebitsystems.com",
+          telephone: "+35921234567",
+        },
+      },
+    },
+  });
 
   return (
-    <main className="min-h-screen text-[#ededed]">
-      {/* ✅ JSON-LD для ContactPage */}
-      <Script
-        id="jsonld-contact"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'ContactPage',
-            name: metadataLocales[validatedLang as MetadataLocale].title,
-            url: `https://corebitsystems.com/${validatedLang}/contact`,
-            inLanguage: validatedLang,
-            mainEntity: {
-              '@type': 'ContactPoint',
-              contactType: 'customer support',
-              email: 'info@corebitsystems.com',
-              availableLanguage: ['en', 'ru', 'bg'],
-            },
-          }),
-        }}
-      />
+    <main className="min-h-screen bg-corebit-dark text-corebit-light relative pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+      {/* JSON-LD */}
+      <StructuredData jsonLd={jsonLd} />
 
-      {/* ✅ Секция Contact получает переводы */}
+      {/* UI */}
       <Contact t={dict.contact} />
     </main>
-  )
+  );
 }

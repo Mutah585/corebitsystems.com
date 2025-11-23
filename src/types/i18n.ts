@@ -1,195 +1,213 @@
 // src/types/i18n.ts
-import type { ServiceSlug, ServiceItemKey } from "@/lib/services"
+import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
 
 /* ============================================================
    GDPR BLOCK
 ============================================================ */
 export interface GDPRSection {
   banner: {
-    title: string
-    description: string
-    privacyLink: string
-    cookieLink: string
-    settings: string
-    rejectAll: string
-    acceptAll: string
-  }
+    title: string;
+    description: string;
+    privacyLink: string;
+    cookieLink: string;
+    settings: string;
+    rejectAll: string;
+    acceptAll: string;
+  };
   settings: {
-    title: string
-    description: string
-    back: string
-    rejectAll: string
-    save: string
+    title: string;
+    description: string;
+    back: string;
+    rejectAll: string;
+    save: string;
     categories: {
-      necessary: { title: string; alwaysOn: string; description: string }
-      analytics: { title: string; description: string }
-      marketing: { title: string; description: string }
-      preferences: { title: string; description: string }
-    }
-  }
+      necessary: { title: string; alwaysOn: string; description: string };
+      analytics: { title: string; description: string };
+      marketing: { title: string; description: string };
+      preferences: { title: string; description: string };
+    };
+  };
 }
 
 /* ============================================================
    SERVICES BLOCK
 ============================================================ */
 export interface ServicesSection {
-  title: string
-  subtitle: string
-  pricingTitle: string
-  learnMore: string
-  welcomeBack?: string
-  servicesVisited?: string
-  getInTouch?: string
-  contactUs?: string
-  readyToStart?: string
+  title: string;
+  subtitle: string;
+  pricingTitle: string;
+  learnMore: string;
+  welcomeBack: string;
+  servicesVisited: string;
+  getInTouch: string;
+  contactUs: string;
+  readyToStart: string;
 
-  // Category names like "Web Development", "Mobile"
-  web?: string
-  mobile?: string
-  saas?: string
+  web?: string;
+  mobile?: string;
+  saas?: string;
 
-  // Main service categories (web-dev, mobile-apps…)
-  serviceTitles: Record<ServiceSlug, string>
-  serviceDescriptions: Record<ServiceSlug, string>
+  serviceTitles: Record<ServiceSlug, string>;
+  serviceDescriptions: Record<ServiceSlug, string>;
 
-  // Items (landing, corporate-site…)
-  serviceItems: Record<ServiceItemKey, string>
+  serviceItems: Record<ServiceItemKey, string>;
 
-  // Details (description, benefits, deliverables)
   serviceDetails: Partial<
     Record<
       ServiceItemKey,
       {
-        description?: string
-        benefits?: string[]
-        deliverables?: string[]
+        description?: string;
+        benefits?: string[];
+        deliverables?: string[];
       }
     >
-  >
+  >;
 
-  // Prices
-  servicePrices: Partial<Record<ServiceItemKey, string>>
+  servicePrices: Partial<Record<ServiceItemKey, string>>;
 
-  // UI labels
   labels: {
-    price: string
-    whyItMatters: string
-    whatYouGet: string
-  }
+    price: string;
+    whyItMatters: string;
+    whatYouGet: string;
+  };
 }
 
 /* ============================================================
    FOOTER BLOCK
 ============================================================ */
 export interface FooterSection {
-  rights: string
-  companyDescription: string
+  rights: string;
+  companyDescription: string;
 
-  services: string
-  navigation: string
-  contact: string
-  contactUs: string
-  privacyPolicy: string
-  termsOfService: string
-  cookiePolicy: string
-  sitemap: string
+  services: string;
+  navigation: string;
+  contact: string;
+  contactUs: string;
+  privacyPolicy: string;
+  termsOfService: string;
+  cookiePolicy: string;
+  sitemap: string;
 
   servicesList: {
-    web: string
-    mobile: string
-    support: string
-    integrations: string
-    packages: string
-  }
+    web: string;
+    mobile: string;
+    support: string;
+    integrations: string;
+    packages: string;
+  };
 
   navList: {
-    home: string
-    about: string
-    services: string
-    projects: string
-    contact: string
-  }
+    home: string;
+    about: string;
+    services: string;
+    projects: string;
+    contact: string;
+  };
 }
 
 /* ============================================================
    404 NOT FOUND
 ============================================================ */
 export interface NotFoundSection {
-  title: string
-  descriptionMeta: string
-  description: string
-  button: string
+  title: string;
+  descriptionMeta: string;
+  description: string;
+  button: string;
 }
 
 /* ============================================================
    COOKIE POLICY PAGE
 ============================================================ */
 export interface CookiePolicySection {
-  title: string
+  title: string;
   sections: {
-    whatAreCookies: { title: string; text: string }
+    whatAreCookies: { title: string; text: string };
     types: {
-      title: string
-      essentialTitle: string
-      essential: string
-      analyticalTitle: string
-      analytical: string
-      functionalTitle: string
-      functional: string
-    }
-    manage: { title: string; text: string }
-    contact: { title: string; text: string }
-    updates: { title: string; text: string }
-    lastUpdated: string
-  }
+      title: string;
+      essentialTitle: string;
+      essential: string;
+      analyticalTitle: string;
+      analytical: string;
+      functionalTitle: string;
+      functional: string;
+    };
+    manage: { title: string; text: string };
+    contact: { title: string; text: string };
+    updates: { title: string; text: string };
+    lastUpdated: string;
+  };
 }
 
 /* ============================================================
    PRIVACY POLICY PAGE
 ============================================================ */
 export interface PrivacyPolicySection {
-  title: string
+  title: string;
   sections: {
-    introduction: { title: string; text: string }
-    dataCollected: { title: string; items: string[] }
-    dataUsage: { title: string; items: string[] }
-    dataProtection: { title: string; text: string }
-    rights: { title: string; text: string }
-    updates: { title: string; text: string }
-    lastUpdated: string
-  }
+    introduction: { title: string; text: string };
+    dataCollected: { title: string; items: string[] };
+    dataUsage: { title: string; items: string[] };
+    dataProtection: { title: string; text: string };
+    rights: { title: string; text: string };
+    updates: { title: string; text: string };
+    lastUpdated: string;
+  };
 }
 
 /* ============================================================
    SITEMAP PAGE
 ============================================================ */
 export interface SitemapSection {
-  title: string
-  home: string
-  about: string
-  projects: string
-  contact: string
-  privacy: string
-  terms: string
-  cookie: string
-  sitemap: string
-  xml: string
-  services: string
+  title: string;
+  home: string;
+  about: string;
+  projects: string;
+  contact: string;
+  privacy: string;
+  terms: string;
+  cookie: string;
+  sitemap: string;
+  xml: string;
+  services: string;
 }
 
 /* ============================================================
    PROJECTS PAGE
 ============================================================ */
 export interface ProjectsSection {
-  title: string
-  subtitle: string
+  title: string;
+  subtitle: string;
   demoCases: Record<
     string,
     {
-      title: string
-      description: string
+      title: string;
+      description: string;
     }
-  >
+  >;
+}
+
+/* ============================================================
+   TERMS OF SERVICE PAGE
+============================================================ */
+export interface TermsSectionItemBase {
+  title: string;
+}
+
+export interface TermsSectionText extends TermsSectionItemBase {
+  text: string;
+}
+
+export interface TermsSectionList extends TermsSectionItemBase {
+  list: string[];
+}
+
+export type TermsSection = TermsSectionText | TermsSectionList;
+
+export interface TermsDictionary {
+  title: string;
+  description: string;
+  lastUpdated: string;
+  sections: Record<string, TermsSection>;
 }
 
 /* ============================================================
@@ -197,45 +215,58 @@ export interface ProjectsSection {
 ============================================================ */
 export interface Dictionary {
   home: {
-    title: string
-    subtitle: string
-    cta: string
-  }
+    title: string;
+    subtitle: string;
+    cta: string;
+  };
 
-  nav: Record<string, string>
+  nav: Record<string, string> & {
+    home: string;
+    services: string;
+    about: string;
+    contact: string;
+  };
 
-  stats: Record<string, string | number>
+  stats: {
+    projects: string;
+    clients: string;
+    years: string;
+    countries: string;
+  };
 
   about: {
-    title: string
-    text: string
-  }
+    title: string;
+    text: string;
+  };
 
-  services: ServicesSection
+  services: ServicesSection;
 
   contact: {
-    title: string
-    subtitle: string
-    name: string
-    email: string
-    message: string
-    send: string
-    sending: string
-    sent: string
-    error: string
-  }
+    title: string;
+    subtitle: string;
+    name: string;
+    email: string;
+    message: string;
+    send: string;
+    sending: string;
+    sent: string;
+    error: string;
+  };
 
-  footer: FooterSection
+  footer: FooterSection;
 
-  notFound: NotFoundSection
+  notFound: NotFoundSection;
 
-  gdpr: GDPRSection
+  gdpr: GDPRSection;
 
-  cookiePolicy: CookiePolicySection
+  cookiePolicy: CookiePolicySection;
 
-  privacyPolicy: PrivacyPolicySection
+  privacyPolicy: PrivacyPolicySection;
 
-  sitemap: SitemapSection
+  sitemap: SitemapSection;
 
-  projects: ProjectsSection
+  projects: ProjectsSection;
+
+  /** 🔥 Terms of Service */
+  terms: TermsDictionary;
 }

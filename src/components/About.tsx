@@ -1,11 +1,11 @@
 'use client'
+
 import Image from 'next/image'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import SectionWrapper from '@/components/layout/SectionWrapper'
 import type { Locale } from '@/lib/i18n'
 
-// Типы пропсов
 interface AboutProps {
   t: {
     title: string
@@ -14,7 +14,7 @@ interface AboutProps {
   lang: Locale
 }
 
-export default function About({ t, lang }: AboutProps) {
+export default function About({ t }: AboutProps) {
   const aboutRef = useRef(null)
 
   const { scrollYProgress } = useScroll({
@@ -36,8 +36,6 @@ export default function About({ t, lang }: AboutProps) {
         ref={aboutRef}
         style={{ y, opacity, scale }}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col md:flex-row items-center justify-center gap-8"
-        itemScope
-        itemType="https://schema.org/Organization"
       >
         {/* Текст */}
         <motion.div
@@ -47,16 +45,11 @@ export default function About({ t, lang }: AboutProps) {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-4"
-            itemProp="name"
-          >
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-4">
             {t.title}
           </h2>
-          <p
-            className="text-[#cccccc] text-base sm:text-lg leading-relaxed"
-            itemProp="description"
-          >
+
+          <p className="text-[#cccccc] text-base sm:text-lg leading-relaxed">
             {t.text}
           </p>
         </motion.div>
@@ -75,7 +68,8 @@ export default function About({ t, lang }: AboutProps) {
             width={800}
             height={600}
             className="w-full h-64 md:h-80 object-cover rounded-xl shadow-xl"
-            itemProp="image"
+            loading="lazy"
+            sizes="(max-width:768px) 100vw, 50vw"
           />
         </motion.div>
       </motion.div>

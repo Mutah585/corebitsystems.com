@@ -1,33 +1,39 @@
+//src/seo/config.ts
 /* --------------------------------------------------------
  * ЯЗЫКИ
  * ------------------------------------------------------ */
-//src/seo/config.ts
 export interface SEOLanguageEntry {
-  code: "en" | "ru" | "bg"
-  hrefLang: "en-US" | "ru-RU" | "bg-BG"
-  isDefault?: boolean
+  code: "en" | "ru" | "bg";
+  hrefLang: "en-US" | "ru-RU" | "bg-BG";
+  isDefault?: boolean;
 }
 
 export const SEO_LANGUAGES: readonly SEOLanguageEntry[] = [
   { code: "en", hrefLang: "en-US", isDefault: true },
   { code: "ru", hrefLang: "ru-RU" },
   { code: "bg", hrefLang: "bg-BG" }
-] as const
+] as const;
 
-export type SEOLang = (typeof SEO_LANGUAGES)[number]["code"]
-export type SEOHrefLang = SEOLanguageEntry["hrefLang"] | "x-default"
+export type SEOLang = (typeof SEO_LANGUAGES)[number]["code"];
+export type SEOHrefLang = SEOLanguageEntry["hrefLang"] | "x-default";
 
 /* --------------------------------------------------------
  * БАЗОВАЯ КОНФИГАЦИЯ
  * ------------------------------------------------------ */
-
 export const SEO_BASE = {
+  // 🔥 Теперь есть и siteUrl, и domain (оба одинаковые)
+  siteUrl: "https://corebitsystems.com",
+  domain: "https://corebitsystems.com",
+
   siteName: "Corebit Systems",
   siteDescription:
     "Premium web development & mobile apps. Corebit Systems builds digital products your clients actually use.",
 
-  domain: "https://corebitsystems.com",
+  defaultTitle: "Corebit Systems",
+  defaultDescription:
+    "Premium web development & mobile apps. We build digital products your clients actually use.",
 
+  // Брендинг
   logo: "/logo.png",
   ogImage: "/og-corebit.jpg",
 
@@ -40,7 +46,7 @@ export const SEO_BASE = {
 
   social: {
     x: "https://x.com/corebit",
-    instagram: "https://instagram.com/corebitsystems\.com",
+    instagram: "https://instagram.com/corebitsystems.com",
     facebook: "https://facebook.com/corebitsystems",
     linkedin: "https://linkedin.com/company/corebit-systems"
   },
@@ -50,94 +56,85 @@ export const SEO_BASE = {
     follow: true
   },
 
+  // OpenGraph изображения
   ogImages: ["/og-corebit.jpg"]
-} as const
+} as const;
 
 /* --------------------------------------------------------
  * normalizePath — ТОП-уровень edge-чистка
  * ------------------------------------------------------ */
-
 export const normalizePath = (input: string): string => {
-  if (typeof input !== "string" || !input.trim()) return "/"
+  if (typeof input !== "string" || !input.trim()) return "/";
 
-  // Блокируем специальные протоколы
-  if (/^(mailto:|tel:|file:)/i.test(input)) return "/"
+  if (/^(mailto:|tel:|file:)/i.test(input)) return "/";
 
-  // Чистим относительные пути ./ ../
-  if (input.startsWith("./")) input = input.slice(1)
-  if (input.startsWith("../")) input = input.replace(/^\.\.\//, "/")
+  if (input.startsWith("./")) input = input.slice(1);
+  if (input.startsWith("../")) input = input.replace(/^\.\.\//, "/");
 
-  // Если это полный URL
   try {
     if (input.startsWith("http://") || input.startsWith("https://")) {
-      const u = new URL(input)
-      const path = u.pathname || "/"
-      return path === "" ? "/" : path
+      const u = new URL(input);
+      const path = u.pathname || "/";
+      return path === "" ? "/" : path;
     }
   } catch {}
 
-  // Сжимаем // в /
-  const collapsed = input.replace(/\/+/g, "/")
-  return collapsed.startsWith("/") ? collapsed : `/${collapsed}`
-}
+  const collapsed = input.replace(/\/+/g, "/");
+  return collapsed.startsWith("/") ? collapsed : `/${collapsed}`;
+};
 
 /* --------------------------------------------------------
- * stripLangFromPath — убирает ВСЕ префиксы /en /ru /bg
+ * stripLangFromPath — убирает /en /ru /bg
  * ------------------------------------------------------ */
-
 export const stripLangFromPath = (path: string): string => {
-  let norm = normalizePath(path)
+  let norm = normalizePath(path);
+  let changed = true;
 
-  let changed = true
   while (changed) {
-    changed = false
+    changed = false;
 
     for (const lang of SEO_LANGUAGES) {
-      const prefix = `/${lang.code}`
+      const prefix = `/${lang.code}`;
 
       if (norm === prefix) {
-        norm = "/"
-        changed = true
+        norm = "/";
+        changed = true;
       } else if (norm.startsWith(`${prefix}/`)) {
-        norm = norm.slice(prefix.length)
-        changed = true
+        norm = norm.slice(prefix.length);
+        changed = true;
       }
     }
   }
 
-  return normalizePath(norm || "/")
-}
+  return normalizePath(norm || "/");
+};
 
 /* --------------------------------------------------------
- * getCanonical — полный канонический URL
+ * Canonical
  * ------------------------------------------------------ */
-
 export const getCanonical = (path: string): string => {
-  const norm = normalizePath(path)
-  const suffix = norm === "" ? "/" : norm
-  return `${SEO_BASE.domain}${suffix}`
-}
+  const norm = normalizePath(path);
+  return `${SEO_BASE.domain}${norm === "" ? "/" : norm}`;
+};
 
 /* --------------------------------------------------------
- * getAlternateLinks — hreflang + x-default
+ * Alternate Links
  * ------------------------------------------------------ */
-
 export const getAlternateLinks = (path: string) => {
-  const basePath = stripLangFromPath(path)
+  const basePath = stripLangFromPath(path);
 
   const links = SEO_LANGUAGES.map((lang) => ({
     rel: "alternate" as const,
     href: `${SEO_BASE.domain}/${lang.code}${basePath}`,
     hrefLang: lang.hrefLang as SEOHrefLang
-  }))
+  }));
 
-  // x-default → всегда без языка
+  // x-default
   links.push({
-    rel: "alternate" as const,
+    rel: "alternate",
     href: `${SEO_BASE.domain}${basePath}`,
-    hrefLang: "x-default" as SEOHrefLang
-  })
+    hrefLang: "x-default"
+  });
 
-  return links
-}
-
+  return links;
+};

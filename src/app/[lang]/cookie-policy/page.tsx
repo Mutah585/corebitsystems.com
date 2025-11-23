@@ -1,66 +1,80 @@
 // src/app/[lang]/cookie-policy/page.tsx
-import Link from 'next/link';
-import Script from 'next/script';
-import type { Metadata } from 'next';
-import { getDictionary } from '@/lib/dictionary';
-import { locales, defaultLocale, type Locale } from '@/lib/i18n';
+import Link from "next/link";
+
+import { getDictionary } from "@/lib/dictionary";
+import { locales, defaultLocale, type Locale } from "@/lib/i18n";
+
+import { StructuredData } from "@/seo/StructuredData";
+import { generateSeo } from "@/seo/generateSeo";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
 
 interface PageProps {
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }
 
-// Динамические метаданные
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const lang = locales.includes(params.lang as Locale) ? (params.lang as Locale) : defaultLocale;
-  const dict = await getDictionary(lang);
+/* --------------------------------------------------------
+ * Locale resolver
+ * ------------------------------------------------------ */
+function resolveLocale(lang: string): Locale {
+  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
+}
 
-  return {
+/* --------------------------------------------------------
+ * SEO metadata (automatic)
+ * ------------------------------------------------------ */
+export async function generateMetadata({ params }: PageProps) {
+  const { lang } = await params;
+  const locale = resolveLocale(lang);
+  const dict = await getDictionary(locale);
+
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}/cookie-policy`,
     title: dict.cookiePolicy.title,
     description: dict.cookiePolicy.sections.whatAreCookies.text,
-    metadataBase: new URL('https://corebitsystems.com'),
-  };
+  });
 }
 
+/* --------------------------------------------------------
+ * COOKIE POLICY PAGE
+ * ------------------------------------------------------ */
 export default async function CookiePolicyPage({ params }: PageProps) {
-  const lang = locales.includes(params.lang as Locale) ? (params.lang as Locale) : defaultLocale;
-  const dict = await getDictionary(lang);
+  const { lang } = await params;
+  const locale = resolveLocale(lang);
+  const dict = await getDictionary(locale);
 
-  // Форматируем дату под язык
-  const localeForDate = lang === 'bg' ? 'bg-BG' : lang === 'ru' ? 'ru-RU' : 'en-GB';
+  /* Localized date */
+  const localeForDate =
+    locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
+
   const lastUpdated = new Date().toLocaleDateString(localeForDate, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  /* JSON-LD */
+  const jsonLd = buildAllJsonLd({
+    breadcrumbs: [
+      { name: "Home", url: `/${locale}` },
+      { name: dict.cookiePolicy.title, url: `/${locale}/cookie-policy` },
+    ],
+    specific: {
+      kind: "article",
+      data: {
+        headline: dict.cookiePolicy.title,
+        description: dict.cookiePolicy.sections.whatAreCookies.text,
+        image: ["/og-corebit.jpg"],
+        datePublished: "2024-01-01",
+        author: { name: "Corebit Systems" },
+        url: `https://corebitsystems.com/${locale}/cookie-policy`,
+      },
+    },
   });
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12">
-      {/* JSON-LD для SEO */}
-      <Script
-        id="jsonld-cookie-policy"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebPage',
-            name: dict.cookiePolicy.title,
-            url: 'https://corebitsystems.com/cookie-policy',
-            inLanguage: lang,
-            mainEntity: {
-              '@type': 'CreativeWork',
-              name: dict.cookiePolicy.title,
-              description: dict.cookiePolicy.sections.whatAreCookies.text,
-              dateModified: new Date().toISOString(),
-              publisher: {
-                '@type': 'Organization',
-                name: 'Corebit Systems',
-                url: 'https://corebitsystems.com',
-                email: 'info@corebitsystems.com',
-              },
-            },
-          }),
-        }}
-      />
+      <StructuredData jsonLd={jsonLd} />
 
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
@@ -68,7 +82,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
         </h1>
 
         <div className="prose prose-invert max-w-none text-base sm:text-lg leading-relaxed text-[#cccccc] space-y-8">
-          {/* Что такое Cookie */}
+          {/* What cookies are */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
               {dict.cookiePolicy.sections.whatAreCookies.title}
@@ -76,42 +90,46 @@ export default async function CookiePolicyPage({ params }: PageProps) {
             <p>{dict.cookiePolicy.sections.whatAreCookies.text}</p>
           </section>
 
-          {/* Типы Cookie */}
+          {/* Types of cookies */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
               {dict.cookiePolicy.sections.types.title}
             </h2>
+
             <div className="space-y-4">
+              {/* Essential */}
               <div className="p-4 bg-white/5 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
                   {dict.cookiePolicy.sections.types.essentialTitle}
                 </h3>
-                <p className="text-[#cccccc]">{dict.cookiePolicy.sections.types.essential}</p>
+                <p>{dict.cookiePolicy.sections.types.essential}</p>
               </div>
 
+              {/* Analytical */}
               <div className="p-4 bg-white/5 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
                   {dict.cookiePolicy.sections.types.analyticalTitle}
                 </h3>
-                <p className="text-[#cccccc]">{dict.cookiePolicy.sections.types.analytical}</p>
+                <p>{dict.cookiePolicy.sections.types.analytical}</p>
               </div>
 
+              {/* Functional */}
               <div className="p-4 bg-white/5 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
                   {dict.cookiePolicy.sections.types.functionalTitle}
                 </h3>
-                <p className="text-[#cccccc]">{dict.cookiePolicy.sections.types.functional}</p>
+                <p>{dict.cookiePolicy.sections.types.functional}</p>
               </div>
             </div>
           </section>
 
-          {/* Управление Cookie */}
+          {/* Managing cookies */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
               {dict.cookiePolicy.sections.manage.title}
             </h2>
             <p>
-              {dict.cookiePolicy.sections.manage.text}{' '}
+              {dict.cookiePolicy.sections.manage.text}{" "}
               <Link
                 href="https://www.aboutcookies.org"
                 className="text-[#00C2C2] underline"
@@ -124,21 +142,24 @@ export default async function CookiePolicyPage({ params }: PageProps) {
             </p>
           </section>
 
-          {/* Контакты */}
+          {/* Contact */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
               {dict.cookiePolicy.sections.contact.title}
             </h2>
             <p>
-              {dict.cookiePolicy.sections.contact.text}{' '}
-              <Link href="mailto:info@corebitsystems.com" className="text-[#00C2C2] underline">
+              {dict.cookiePolicy.sections.contact.text}{" "}
+              <Link
+                href="mailto:info@corebitsystems.com"
+                className="text-[#00C2C2] underline"
+              >
                 info@corebitsystems.com
               </Link>
               .
             </p>
           </section>
 
-          {/* Обновления */}
+          {/* Updates */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
               {dict.cookiePolicy.sections.updates.title}
