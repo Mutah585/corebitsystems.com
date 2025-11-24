@@ -9,7 +9,7 @@ import GDPRBanner from "@/components/GDPRBanner";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
-import { StructuredData } from "@/seo/StructuredData";
+import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { generateSeo } from "@/seo/generateSeo";
 

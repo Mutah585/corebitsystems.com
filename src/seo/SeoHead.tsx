@@ -1,229 +1,148 @@
-// src/seo/SeoHead.tsx
+"use client";
 
-"use client"
-
-import React, { useMemo } from "react"
-import type { JSONLD } from "./jsonld/types"
+import React, { useMemo } from "react";
+import type { JSONLD } from "./jsonld/types";
 
 interface SeoHeadProps {
-  jsonLd?: JSONLD[] | null
+  jsonLd?: JSONLD[] | null;
 }
 
-/**
- * Разрешённые @type для JSON-LD.
- * Можно расширять по мере необходимости.
- */
+/* --------------------------------------------------------
+ * Разрешённые @type для JSON-LD
+ * ------------------------------------------------------ */
 const ALLOWED_TYPES = new Set<string>([
   "Organization",
   "WebSite",
-  "Website",
   "WebPage",
   "BreadcrumbList",
   "Service",
   "Product",
-  "Article"
-])
+  "Article",
+]);
 
-/**
- * Проверяем, что объект выглядит как валидный JSON-LD:
- * - есть @context === "https://schema.org"
- * - есть @type из whitelist
- */
+/* --------------------------------------------------------
+ * Валидация схемы
+ * ------------------------------------------------------ */
 const isValidJsonLdShape = (schema: JSONLD): boolean => {
-  const ctx = (schema as { ["@context"]?: unknown })["@context"]
-  const type = (schema as { ["@type"]?: unknown })["@type"]
+  const ctx = schema["@context"];
+  const type = schema["@type"];
 
-  if (typeof ctx !== "string" || typeof type !== "string") {
-    return false
-  }
+  return (
+    typeof ctx === "string" &&
+    ctx === "https://schema.org" &&
+    typeof type === "string" &&
+    ALLOWED_TYPES.has(type)
+  );
+};
 
-  if (ctx !== "https://schema.org") {
-    return false
-  }
-
-  if (!ALLOWED_TYPES.has(type)) {
-    return false
-  }
-
-  return true
-}
-
-/**
- * Простая, но детерминированная хэш-функция для строк.
- */
+/* --------------------------------------------------------
+ * Хэш для дедупликации
+ * ------------------------------------------------------ */
 const hashString = (value: string): string => {
-  let hash = 0
-
+  let hash = 0;
   for (let i = 0; i < value.length; i++) {
-    hash = (hash << 5) - hash + value.charCodeAt(i)
-    hash |= 0
+    hash = (hash << 5) - hash + value.charCodeAt(i);
+    hash |= 0;
   }
+  return Math.abs(hash).toString(36);
+};
 
-  return Math.abs(hash).toString(36)
-}
-
-/**
- * Строим строку-источник для дедупликации схем.
- * Используем:
- *  - @type
- *  - url
- *  - @id
- *  - name
- *  - headline
- * Если всё пусто → fallback на полный JSON.
- */
+/* --------------------------------------------------------
+ * Ключ для дедупликации
+ * ------------------------------------------------------ */
 const buildDedupKeySource = (schema: JSONLD, json: string): string => {
-  const type = String(
-    (schema as { ["@type"]?: unknown })["@type"] ?? "unknown"
-  )
+  const type = schema["@type"] ?? "unknown";
+  const url = typeof schema.url === "string" ? schema.url : "";
+  const idField = typeof schema["@id"] === "string" ? schema["@id"] : "";
+  const name = typeof schema.name === "string" ? schema.name : "";
+  const headline = typeof schema.headline === "string" ? schema.headline : "";
 
-  const url =
-    typeof (schema as { url?: unknown }).url === "string"
-      ? String((schema as { url?: unknown }).url)
-      : ""
+  const source = `${type}::${url}::${idField}::${name}::${headline}`;
+  return source || json;
+};
 
-  const idField =
-    typeof (schema as { ["@id"]?: unknown })["@id"] === "string"
-      ? String((schema as { ["@id"]?: unknown })["@id"])
-      : ""
-
-  const name =
-    typeof (schema as { name?: unknown }).name === "string"
-      ? String((schema as { name?: unknown }).name)
-      : ""
-
-  const headline =
-    typeof (schema as { headline?: unknown }).headline === "string"
-      ? String((schema as { headline?: unknown }).headline)
-      : ""
-
-  const source = `${type}::${url}::${idField}::${name}::${headline}`
-
-  return source || json
-}
-
-/**
- * При наличии @id используем его как основу для id у <script>.
- * Санитизируем, чтобы не было запрещённых символов.
- */
+/* --------------------------------------------------------
+ * ID для <script>
+ * ------------------------------------------------------ */
 const buildScriptId = (schema: JSONLD, hash: string): string => {
-  const rawId = (schema as { ["@id"]?: unknown })["@id"]
-
+  const rawId = schema["@id"];
   if (typeof rawId === "string" && rawId.trim().length > 0) {
-    const safe = rawId.replace(/[^A-Za-z0-9\-\_:]/g, "_")
-    return `corebit-jsonld-${safe}`
+    const safe = rawId.replace(/[^A-Za-z0-9\-\_:]/g, "_");
+    return `corebit-jsonld-${safe}`;
   }
+  return `corebit-jsonld-${hash}`;
+};
 
-  return `corebit-jsonld-${hash}`
-}
-
-/**
- * Попытка оценить "тип схемы" для data-schema-type.
- */
+/* --------------------------------------------------------
+ * Тип для data-schema-type
+ * ------------------------------------------------------ */
 const getSchemaTypeLabel = (schema: JSONLD): string => {
-  const t = (schema as { ["@type"]?: unknown })["@type"]
-  return typeof t === "string" ? t : "Unknown"
-}
+  return typeof schema["@type"] === "string" ? schema["@type"] : "Unknown";
+};
 
-/**
- * Дополнительная проверка ISO-даты
- * (используем мягко, только для dev-логирования)
- */
+/* --------------------------------------------------------
+ * Проверка ISO-даты (dev only)
+ * ------------------------------------------------------ */
 const isIsoDateLike = (value: unknown): boolean => {
-  if (typeof value !== "string") return false
-  // Простейшая проверка формата YYYY-MM-DD или ISO строк
+  if (typeof value !== "string") return false;
   return (
     /^\d{4}-\d{2}-\d{2}$/.test(value) ||
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)
-  )
-}
+  );
+};
 
-/**
- * SeoHead 5.0 — максимально защищённый компонент:
- * - Строгая валидация @context / @type
- * - Защита от циклических структур через try/catch
- * - Дедупликация схем по хэшу (type+url+@id+name+headline)
- * - Fallback через полный JSON, если метаданные пусты
- * - Семантические id для <script> (по @id или хэшу)
- * - data-schema-type для дебага
- * - Dev-логирование отброшенных схем и кривых дат
- * - Никаких any, XSS-safe (только JSON.stringify)
- */
+/* --------------------------------------------------------
+ * SeoHead 5.1 — строгий и безопасный
+ * ------------------------------------------------------ */
 export const SeoHead: React.FC<SeoHeadProps> = ({ jsonLd }) => {
   const scripts = useMemo(() => {
-    const input = Array.isArray(jsonLd) ? jsonLd : []
-    const seen = new Set<string>()
-    const result: Array<{
-      id: string
-      json: string
-      schemaType: string
-    }> = []
+    const input = Array.isArray(jsonLd) ? jsonLd : [];
+    const seen = new Set<string>();
+    const result: Array<{ id: string; json: string; schemaType: string }> = [];
 
-    for (const item of input) {
-      if (!item || typeof item !== "object") continue
-
-      const schema = item as JSONLD
+    for (const schema of input) {
+      if (!schema || typeof schema !== "object") continue;
 
       if (!isValidJsonLdShape(schema)) {
         if (process.env.NODE_ENV !== "production") {
-          // eslint-disable-next-line no-console
-          console.warn(
-            "[SeoHead] Skipped invalid JSON-LD schema (missing context/type or not allowed):",
-            schema
-          )
+          console.warn("[SeoHead] Skipped invalid JSON-LD:", schema);
         }
-        continue
+        continue;
       }
 
-      let json: string
+      let json: string;
       try {
-        json = JSON.stringify(schema)
+        json = JSON.stringify(schema);
       } catch {
         if (process.env.NODE_ENV !== "production") {
-          // eslint-disable-next-line no-console
-          console.warn(
-            "[SeoHead] Skipped non-serializable JSON-LD schema (possible circular reference):",
-            schema
-          )
+          console.warn("[SeoHead] Skipped non-serializable JSON-LD:", schema);
         }
-        continue
+        continue;
       }
 
-      const source = buildDedupKeySource(schema, json)
-      const hash = hashString(source)
+      const source = buildDedupKeySource(schema, json);
+      const hash = hashString(source);
 
-      if (seen.has(hash)) continue
-      seen.add(hash)
+      if (seen.has(hash)) continue;
+      seen.add(hash);
 
-      // Лёгкая проверка ISO-даты для Article (dev only)
-      if (process.env.NODE_ENV !== "production") {
-        const type = (schema as { ["@type"]?: unknown })["@type"]
-        if (type === "Article") {
-          const datePublished = (schema as {
-            datePublished?: unknown
-          }).datePublished
-          if (datePublished && !isIsoDateLike(datePublished)) {
-            // eslint-disable-next-line no-console
-            console.warn(
-              "[SeoHead] JSON-LD Article has non-ISO datePublished:",
-              datePublished,
-              "in schema:",
-              schema
-            )
-          }
+      if (process.env.NODE_ENV !== "production" && schema["@type"] === "Article") {
+        const datePublished = (schema as { datePublished?: unknown }).datePublished;
+        if (datePublished && !isIsoDateLike(datePublished)) {
+          console.warn("[SeoHead] Article has non-ISO datePublished:", datePublished);
         }
       }
 
-      const id = buildScriptId(schema, hash)
-      const schemaType = getSchemaTypeLabel(schema)
+      const id = buildScriptId(schema, hash);
+      const schemaType = getSchemaTypeLabel(schema);
 
-      result.push({ id, json, schemaType })
+      result.push({ id, json, schemaType });
     }
 
-    return result
-  }, [jsonLd])
+    return result;
+  }, [jsonLd]);
 
-  if (scripts.length === 0) return null
+  if (scripts.length === 0) return null;
 
   return (
     <>
@@ -237,5 +156,10 @@ export const SeoHead: React.FC<SeoHeadProps> = ({ jsonLd }) => {
         />
       ))}
     </>
-  )
-}
+  );
+};
+
+/* --------------------------------------------------------
+ * Alias export для совместимости
+ * ------------------------------------------------------ */
+export { SeoHead as StructuredData };

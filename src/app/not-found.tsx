@@ -6,7 +6,7 @@ import NotFound404Icon from "@/components/icons/NotFoundIcon";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
-import { StructuredData } from "@/seo/StructuredData";
+import { SeoHead } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { generateSeo } from "@/seo/generateSeo";
 
@@ -62,7 +62,7 @@ export default async function NotFound() {
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light flex items-center justify-center px-4 sm:px-6 lg:px-8">
-      <StructuredData jsonLd={jsonLd} />
+      <SeoHead jsonLd={jsonLd} />
 
       <div className="max-w-xl text-center space-y-8">
         <div className="animate-bounce">
