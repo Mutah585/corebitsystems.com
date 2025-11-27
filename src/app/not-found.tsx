@@ -69,7 +69,7 @@ export default async function NotFound() {
           <NotFound404Icon className="mx-auto w-32 h-32 text-[#00C2C2] drop-shadow-xl" />
         </div>
 
-        <p className="text-corebit-gray text-lg sm:text-xl leading-relaxed">
+        <p className="text-[#00C2C2] text-lg sm:text-xl leading-relaxed">
           {dict.notFound.description}
         </p>
 
