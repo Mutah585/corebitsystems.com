@@ -363,31 +363,39 @@
   },
 
   "projects": {
-    "title": "Нашите проекти",
-    "subtitle": "Примери за решения, които създаваме за бизнеса",
-    "demoCases": {
-      "corporateSite": {
-        "title": "Корпоративен уебсайт",
-        "description": "Многостраничен сайт с SEO структура и бранд дизайн."
-      },
-      "mobileApp": {
-        "title": "E-commerce мобилно приложение",
-        "description": "Каталог, количка и плащания в едно приложение."
-      },
-      "crmIntegration": {
-        "title": "CRM интеграция",
-        "description": "Автоматизация на процеси и отчетност."
-      },
-      "corebitSite": {
-        "title": "Сайтът на Corebit Systems",
-        "description": "Нашият собствен мултиезичен сайт, изграден с Next.js."
-      },
-      "messenger": {
-        "title": "MVP за частен месинджър",
-        "description": "React Native + Firebase за сигурна комуникация."
-      }
-    }
+  "title": "Нашите проекти",
+  "subtitle": "Подбрани примери от нашата работа",
+
+  "labels": {
+    "more": "Виж повече",
+    "contact": "Свържете се",
+    "ready": "Готови ли сте да започнем?",
+    "writeUs": "Пишете ни"
   },
+
+  "demoCases": {
+    "corporateSite": {
+      "title": "Корпоративен уебсайт",
+      "description": "Многостраничен сайт със SEO и силна бранд идентичност."
+    },
+    "mobileApp": {
+      "title": "E-commerce мобилно приложение",
+      "description": "Пълно приложение с каталог, количка и плащания."
+    },
+    "crmIntegration": {
+      "title": "CRM интеграция",
+      "description": "Автоматизация на процеси и репорти за растеж."
+    },
+    "corebitSite": {
+      "title": "Corebit Systems уебсайт",
+      "description": "Нашият собствен многоезичен сайт, изграден с Next.js."
+    },
+    "messenger": {
+      "title": "Приватен Messenger MVP",
+      "description": "Защитено приложение за комуникация – React Native + Firebase."
+    }
+  }
+},
 
   "terms": {
     "title": "Условия за ползване — Corebit Systems",

@@ -80,3 +80,27 @@ html {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
+@keyframes visitedGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px #00C2C2, 0 0 20px #00C2C2;
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px #00C2C2, 0 0 28px #00C2C2;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: .65; filter: drop-shadow(0 0 6px #00C2C2); }
+  50% { opacity: 1; filter: drop-shadow(0 0 12px #00C2C2); }
+}
+@keyframes pulseCorebit {
+  0% { box-shadow: 0 0 0px #00C2C2; }
+  50% { box-shadow: 0 0 12px #00C2C2; }
+  100% { box-shadow: 0 0 0px #00C2C2; }
+}
+
+.animate-pulseCorebit {
+  animation: pulseCorebit 2.2s infinite ease-in-out;
+}

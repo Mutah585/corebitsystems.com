@@ -363,31 +363,40 @@
   },
 
   "projects": {
-    "title": "Our Projects",
-    "subtitle": "Selected examples of the solutions we deliver",
-    "demoCases": {
-      "corporateSite": {
-        "title": "Corporate Website",
-        "description": "A multi-page website with SEO and a strong brand identity."
-      },
-      "mobileApp": {
-        "title": "E-commerce Mobile App",
-        "description": "A full e-commerce app with catalog, cart, and payments."
-      },
-      "crmIntegration": {
-        "title": "CRM Integration",
-        "description": "Process automation and reporting for scalable operations."
-      },
-      "corebitSite": {
-        "title": "Corebit Systems Website",
-        "description": "Our own multilingual website built with Next.js."
-      },
-      "messenger": {
-        "title": "Private Messenger MVP",
-        "description": "A secure communication app built with React Native + Firebase."
-      }
-    }
+  "title": "Our Projects",
+  "subtitle": "Selected examples of the solutions we deliver",
+
+  "labels": {
+    "more": "Learn more",
+    "contact": "Contact us",
+    "ready": "Ready to start?",
+    "writeUs": "Write us"
   },
+
+  "demoCases": {
+    "corporateSite": {
+      "title": "Corporate Website",
+      "description": "A multi-page website with SEO and a strong brand identity."
+    },
+    "mobileApp": {
+      "title": "E-commerce Mobile App",
+      "description": "A full e-commerce app with catalog, cart, and payments."
+    },
+    "crmIntegration": {
+      "title": "CRM Integration",
+      "description": "Process automation and reporting for scalable operations."
+    },
+    "corebitSite": {
+      "title": "Corebit Systems Website",
+      "description": "Our own multilingual website built with Next.js."
+    },
+    "messenger": {
+      "title": "Private Messenger MVP",
+      "description": "A secure communication app built with React Native + Firebase."
+    }
+  }
+},
+
 
   "terms": {
     "title": "Terms of Service — Corebit Systems",

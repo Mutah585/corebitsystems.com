@@ -1,163 +1,166 @@
 // src/seo/generateSeo.ts
-
-import type { Metadata } from "next"
+import type { Metadata } from "next";
 import {
   SEO_BASE,
   SEO_LANGUAGES,
   type SEOLang,
   getCanonical,
   getAlternateLinks,
-  normalizePath
-} from "./config"
+  normalizePath,
+} from "./config";
 
-import type { JSONLD } from "./jsonld/types"
+import type { JSONLD } from "./jsonld/types";
 
 /* --------------------------------------------------------
- * RobotsConfig — ДОБАВИЛИ ТИП ЗДЕСЬ
+ * RobotsConfig
  * ------------------------------------------------------ */
 export interface RobotsConfig {
-  index?: boolean
-  follow?: boolean
+  index?: boolean;
+  follow?: boolean;
 }
 
 /* --------------------------------------------------------
- * ВСПОМОГАТЕЛЬНЫЕ ВАЛИДАТОРЫ
+ * Validators
  * ------------------------------------------------------ */
 
 const validateLang = (lang: SEOLang) => {
-  const validCodes = SEO_LANGUAGES.map((l) => l.code)
+  const validCodes = SEO_LANGUAGES.map((l) => l.code);
   if (!validCodes.includes(lang)) {
     throw new Error(
       `Invalid lang "${lang}". Must be one of: ${validCodes.join(", ")}`
-    )
+    );
   }
-}
+};
 
 const validatePath = (path: unknown): path is string => {
   if (typeof path !== "string" || path.trim() === "") {
-    throw new Error("Invalid path: must be a non-empty string")
+    throw new Error("Invalid path: must be a non-empty string");
   }
-  return true
-}
+  return true;
+};
 
 /* --------------------------------------------------------
- * ТИПЫ ОПЦИЙ
+ * Options
  * ------------------------------------------------------ */
 
 export interface GenerateSeoOptions {
-  lang: SEOLang
-  path: string
-  title?: string
-  description?: string
-  robotsOverride?: RobotsConfig
-  jsonLd?: JSONLD[]
+  lang: SEOLang;
+  path: string;
+  title?: string;
+  description?: string;
+  robotsOverride?: RobotsConfig;
+  jsonLd?: JSONLD[];
 }
 
 /* --------------------------------------------------------
- * ХЕЛПЕРЫ ДЛЯ URL И КАРТИНОК
+ * Helpers
  * ------------------------------------------------------ */
 
 const resolveImageUrl = (src: string | undefined): string => {
-  const fallback = "/og-corebit-default.jpg"
+  const fallback = "/og-corebit-default.jpg";
 
-  if (!src) return `${SEO_BASE.domain}${fallback}`
+  if (!src) return `${SEO_BASE.domain}${fallback}`;
+  if (src.startsWith("http://") || src.startsWith("https://")) return src;
 
-  if (src.startsWith("http://") || src.startsWith("https://")) {
-    return src
-  }
-
-  const safe = normalizePath(src)
-  return `${SEO_BASE.domain}${safe}`
-}
+  const safe = normalizePath(src);
+  return `${SEO_BASE.domain}${safe}`;
+};
 
 const safeCreateURL = (domain: string): URL => {
   try {
-    return new URL(domain)
+    return new URL(domain);
   } catch {
-    return new URL("https://example.com")
+    return new URL("https://example.com");
   }
-}
+};
 
 /* --------------------------------------------------------
- * ROBOTS META
+ * Robots meta
  * ------------------------------------------------------ */
 
 const resolveRobots = (
   override?: RobotsConfig
 ): Metadata["robots"] | undefined => {
-  const base = SEO_BASE.robots ?? { index: true, follow: true }
+  const base = SEO_BASE.robots ?? { index: true, follow: true };
 
-  const index = override?.index ?? base.index ?? true
-  const follow = override?.follow ?? base.follow ?? true
+  const index = override?.index ?? base.index ?? true;
+  const follow = override?.follow ?? base.follow ?? true;
 
-  if (index && follow) return undefined
+  // If both true → no need to add meta tag
+  if (index && follow) return undefined;
 
-  return { index, follow }
-}
+  return { index, follow };
+};
 
 /* --------------------------------------------------------
- * ALTERNATES
+ * Alternates
  * ------------------------------------------------------ */
 
 const buildAlternates = (path: string): Metadata["alternates"] => {
-  const links = getAlternateLinks(path)
+  const links = getAlternateLinks(path);
 
-  const languages: Record<string, string> = {}
+  const languages: Record<string, string> = {};
 
   for (const link of links) {
-    if (!link.hrefLang) continue
-    languages[link.hrefLang] = link.href
+    if (!link.hrefLang) continue;
+    languages[link.hrefLang] = link.href;
   }
 
   return {
     canonical: getCanonical(path),
-    languages
-  }
-}
+    languages,
+  };
+};
 
 /* --------------------------------------------------------
- * OG LOCALE MAP
+ * OG Locale Map
  * ------------------------------------------------------ */
 
 const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
   en: "en_US",
   ru: "ru_RU",
-  bg: "bg_BG"
-}
+  bg: "bg_BG",
+};
 
 /* --------------------------------------------------------
- * ОСНОВНАЯ ФУНКЦИЯ: generateSeo
+ * generateSeo – FINAL
  * ------------------------------------------------------ */
 
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
-  const { lang, path, title, description, robotsOverride } = options
+  const { lang, path, title, description, robotsOverride } = options;
 
-  validateLang(lang)
-  validatePath(path)
+  // Validate input
+  validateLang(lang);
+  validatePath(path);
 
-  const safePath = normalizePath(path)
-  const canonical = getCanonical(safePath)
-  const alternates = buildAlternates(safePath)
+  // Normalize urls
+  const safePath = normalizePath(path);
+  const canonical = getCanonical(safePath);
+  const alternates = buildAlternates(safePath);
 
-  const baseTitle = title?.trim() || SEO_BASE.siteName
+  // Titles
+  const baseTitle = title?.trim() || SEO_BASE.siteName;
   const fullTitle =
     baseTitle === SEO_BASE.siteName
       ? SEO_BASE.siteName
-      : `${baseTitle} | ${SEO_BASE.siteName}`
+      : `${baseTitle} | ${SEO_BASE.siteName}`;
 
-  const desc = description?.trim() || SEO_BASE.siteDescription
+  const desc = description?.trim() || SEO_BASE.siteDescription;
 
-  const primaryOg =
-    SEO_BASE.ogImages?.[0] ?? SEO_BASE.ogImage
+  // OG Images
+  const primaryOg = SEO_BASE.ogImages?.[0] ?? SEO_BASE.ogImage;
 
   const ogImages = (SEO_BASE.ogImages ?? [])
     .map((src) => resolveImageUrl(src))
-    .filter(Boolean)
+    .filter(Boolean);
 
-  const images = ogImages.length > 0 ? ogImages : [resolveImageUrl(primaryOg)]
+  const images = ogImages.length > 0 ? ogImages : [resolveImageUrl(primaryOg)];
 
-  const robots = resolveRobots(robotsOverride)
-  const metadataBase = safeCreateURL(SEO_BASE.domain)
+  // Robots
+  const robots = resolveRobots(robotsOverride);
+
+  // metadataBase
+  const metadataBase = safeCreateURL(SEO_BASE.domain);
 
   return {
     metadataBase,
@@ -173,7 +176,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     icons: {
       icon: SEO_BASE.favicon,
       apple: SEO_BASE.appleTouchIcon,
-      shortcut: SEO_BASE.favicon
+      shortcut: SEO_BASE.favicon,
     },
 
     openGraph: {
@@ -183,7 +186,12 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       siteName: SEO_BASE.siteName,
       type: "website",
       locale: SEO_LANG_TO_LOCALE[lang],
-      images: images.map((url) => ({ url, alt: SEO_BASE.siteName }))
+      images: images.map((url) => ({
+        url,
+        width: 1200,
+        height: 630,
+        alt: SEO_BASE.siteName,
+      })),
     },
 
     twitter: {
@@ -192,12 +200,12 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       description: desc,
       images,
       site: "@corebit",
-      creator: "@corebit"
+      creator: "@corebit",
     },
 
     other: {
       "corebit:lang": lang,
-      "corebit:path": safePath
-    }
-  }
-}
+      "corebit:path": safePath,
+    },
+  };
+};

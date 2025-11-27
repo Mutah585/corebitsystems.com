@@ -50,7 +50,7 @@ export default async function ServicesPage({ params }: PageProps) {
   ];
 
   /* --------------------------------------------------------
-   * JSON-LD — PERFECT
+   * JSON-LD
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
@@ -103,6 +103,7 @@ export default async function ServicesPage({ params }: PageProps) {
     <main className="min-h-screen text-corebit-light relative pt-20 pb-16">
       <StructuredData jsonLd={jsonLd} />
 
+      {/* Background */}
       <div
         className="
           absolute inset-0 -z-10
@@ -118,6 +119,7 @@ export default async function ServicesPage({ params }: PageProps) {
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
+      {/* ❗️Без motion — сервисная страница чисто серверная */}
       <Services t={dict.services} lang={locale} />
     </main>
   );

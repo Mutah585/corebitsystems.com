@@ -4,6 +4,8 @@ import Projects from "@/components/Projects";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
+import Breadcrumbs from "@/components/Breadcrumbs";
+
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
@@ -44,14 +46,14 @@ export default async function ProjectsPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/projects`;
 
   /* --------------------------------------------------------
-   * JSON-LD — CORRECT TYPE: CollectionPage
+   * JSON-LD — правильный CollectionPage
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
+      { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
       { name: dict.projects.title, url: pageUrl },
     ],
 
@@ -74,11 +76,34 @@ export default async function ProjectsPage({ params }: PageProps) {
     },
   });
 
+  const crumbs = [
+    { label: dict.nav.home, href: `/${locale}` },
+    { label: dict.nav.projects, href: `/${locale}/projects` },
+  ];
+
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen text-corebit-light relative pt-24 pb-16">
+
       <StructuredData jsonLd={jsonLd} />
 
-      {/* ✔ Передаём язык */}
+      {/* Background */}
+      <div
+        className="
+          absolute inset-0 -z-10
+          bg-gradient-to-b
+          from-[#0b0b0b]/25
+          via-[#0e0e0e]/35
+          to-[#151515]/45
+          backdrop-blur-[1px]
+        "
+      />
+
+      {/* Breadcrumbs */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <Breadcrumbs crumbs={crumbs} />
+      </div>
+
+      {/* Projects grid */}
       <Projects t={dict.projects} lang={locale} />
     </main>
   );

@@ -14,7 +14,8 @@ interface ContactFormProps {
   }
 }
 
-const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337"
+const STRAPI_URL =
+  process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'
 
 export default function ContactForm({ t }: ContactFormProps) {
   const [form, setForm] = useState({
@@ -35,8 +36,13 @@ export default function ContactForm({ t }: ContactFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Простая проверка email
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) {
+    // --- Validation
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setStatus('error')
+      return
+    }
+
+    if (!/^[\w.-]+@[\w.-]+\.\w{2,}$/.test(form.email)) {
       setStatus('error')
       return
     }
@@ -44,29 +50,30 @@ export default function ContactForm({ t }: ContactFormProps) {
     setStatus('sending')
 
     try {
-      const res = await fetch(`${STRAPI_URL}/api/contacts`, {
+      const res = await fetch(`${STRAPI_URL}/api/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           data: {
             ...form,
+            lang: document.documentElement.lang || 'en',
             source: 'Contact page',
+            sentAt: new Date().toISOString(),
           },
         }),
       })
 
       if (!res.ok) {
+        console.error('Strapi error:', await res.text())
         setStatus('error')
         return
       }
 
-      // Очистка формы
+      // success
       setForm({ name: '', email: '', message: '' })
       setStatus('sent')
 
-      // Авто-сброс статуса
-      setTimeout(() => setStatus('idle'), 5000)
-
+      setTimeout(() => setStatus('idle'), 4000)
     } catch (err) {
       console.error('Ошибка запроса:', err)
       setStatus('error')
@@ -83,8 +90,8 @@ export default function ContactForm({ t }: ContactFormProps) {
         value={form.name}
         required
         autoComplete="name"
-        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md 
-                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2] 
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md
+                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2]
                    border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
       />
 
@@ -97,8 +104,8 @@ export default function ContactForm({ t }: ContactFormProps) {
         value={form.email}
         required
         autoComplete="email"
-        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md 
-                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2] 
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md
+                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2]
                    border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
       />
 
@@ -109,17 +116,17 @@ export default function ContactForm({ t }: ContactFormProps) {
         onChange={handleChange}
         value={form.message}
         required
-        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32 
-                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2] 
+        className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32
+                   focus:outline-none focus:ring-2 focus:ring-[#00C2C2]
                    border border-[#333333]/50 backdrop-blur-sm transition-all duration-300 resize-none"
       />
 
-      {/* Button */}
+      {/* Submit */}
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="w-full bg-[#00C2C2] text-[#0a0a0a] p-3 rounded-md 
-                   hover:bg-[#00a0a0] transition-colors duration-300 font-semibold 
+        className="w-full bg-[#00C2C2] text-[#0a0a0a] p-3 rounded-md
+                   hover:bg-[#00a0a0] transition-colors duration-300 font-semibold
                    disabled:opacity-50 disabled:cursor-not-allowed relative"
       >
         {status === 'sending' ? t.sending : t.send}
@@ -127,10 +134,14 @@ export default function ContactForm({ t }: ContactFormProps) {
 
       {/* Status messages */}
       {status === 'sent' && (
-        <p className="text-green-400 text-center font-medium">✓ {t.sent}</p>
+        <p className="text-green-400 text-center font-medium">
+          ✓ {t.sent}
+        </p>
       )}
       {status === 'error' && (
-        <p className="text-red-400 text-center font-medium">✗ {t.error}</p>
+        <p className="text-red-400 text-center font-medium">
+          ✗ {t.error}
+        </p>
       )}
     </form>
   )

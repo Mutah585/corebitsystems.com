@@ -363,31 +363,40 @@
   },
 
   "projects": {
-    "title": "Наши проекты",
-    "subtitle": "Примеры решений, которые мы создаём для бизнеса",
-    "demoCases": {
-      "corporateSite": {
-        "title": "Корпоративный сайт",
-        "description": "Многостраничный сайт с SEO-структурой и фирменным дизайном."
-      },
-      "mobileApp": {
-        "title": "E-commerce приложение",
-        "description": "Каталог, корзина и оплаты в одном приложении."
-      },
-      "crmIntegration": {
-        "title": "CRM-интеграция",
-        "description": "Автоматизация процессов и отчётность."
-      },
-      "corebitSite": {
-        "title": "Сайт Corebit Systems",
-        "description": "Наш собственный сайт на Next.js."
-      },
-      "messenger": {
-        "title": "Приватный мессенджер MVP",
-        "description": "React Native + Firebase — безопасная коммуникация."
-      }
-    }
+  "title": "Наши проекты",
+  "subtitle": "Подборка решений, которые мы создаём",
+
+  "labels": {
+    "more": "Подробнее",
+    "contact": "Связаться",
+    "ready": "Готовы начать?",
+    "writeUs": "Написать нам"
   },
+
+  "demoCases": {
+    "corporateSite": {
+      "title": "Корпоративный сайт",
+      "description": "Многостраничный сайт с SEO и сильным брендингом."
+    },
+    "mobileApp": {
+      "title": "E-commerce приложение",
+      "description": "Полноценное мобильное приложение с каталогом, корзиной и оплатой."
+    },
+    "crmIntegration": {
+      "title": "CRM интеграция",
+      "description": "Автоматизация процессов и отчётность для масштабирования."
+    },
+    "corebitSite": {
+      "title": "Сайт Corebit Systems",
+      "description": "Наш собственный мультиязычный сайт на Next.js."
+    },
+    "messenger": {
+      "title": "Приватный мессенджер MVP",
+      "description": "Безопасное приложение для общения на React Native + Firebase."
+    }
+  }
+}
+,
 
   "terms": {
     "title": "Условия использования — Corebit Systems",

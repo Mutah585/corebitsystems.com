@@ -177,8 +177,16 @@ export interface SitemapSection {
 export interface ProjectsSection {
   title: string;
   subtitle: string;
+
+  labels: {
+    more: string;
+    contact: string;
+    ready: string;
+    writeUs: string;
+  };
+
   demoCases: Record<
-    string,
+    "corporateSite" | "mobileApp" | "crmIntegration" | "corebitSite" | "messenger",
     {
       title: string;
       description: string;

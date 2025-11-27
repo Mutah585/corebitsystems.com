@@ -20,12 +20,8 @@ import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
-interface PageProps {
-  params: Promise<{ lang: string; slug: string }>;
-}
-
 /* --------------------------------------------------------
- * Locale & slug validators
+ * Helpers
  * ------------------------------------------------------ */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
@@ -36,10 +32,14 @@ function isServiceSlug(v: string): v is ServiceSlug {
 }
 
 /* --------------------------------------------------------
- * Dynamic SEO metadata
+ * Metadata
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: PageProps) {
-  const { lang, slug } = await params;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string }>;
+}) {
+  const { lang, slug } = await params; // ✅ FIX
 
   if (!isServiceSlug(slug))
     return { title: "Service Not Found | Corebit Systems" };
@@ -56,52 +56,56 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 /* --------------------------------------------------------
- * SERVICE PAGE
+ * PAGE
  * ------------------------------------------------------ */
-export default async function ServicePage({ params }: PageProps) {
-  const { lang, slug } = await params;
+export default async function ServicePage({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string }>;
+}) {
+  const { lang, slug } = await params; // ✅ FIX
 
   if (!isServiceSlug(slug)) notFound();
 
   const locale = resolveLocale(lang);
+
   const dict = await getDictionary(locale);
-
   const section = dict.services;
+
   const service = servicesData[slug];
-
-  if (!service) notFound();
-
   const itemsMap = getServiceItemsMap(slug);
-  if (!itemsMap) notFound();
 
-  const serviceTitle = section.serviceTitles[slug];
-  const serviceDescription = section.serviceDescriptions[slug];
+  if (!service || !itemsMap) notFound();
 
-  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/services/${slug}`;
+  const title = section.serviceTitles[slug];
+  const description = section.serviceDescriptions[slug];
+
+  const url = `${SEO_BASE.siteUrl}/${locale}/services/${slug}`;
 
   /* --------------------------------------------------------
-   * JSON-LD: Service + OfferCatalog + Breadcrumbs
+   * JSON-LD
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: [
       { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
-      {
-        name: dict.nav.services,
-        url: `${SEO_BASE.siteUrl}/${locale}/services`,
-      },
-      { name: serviceTitle, url: pageUrl },
+      { name: dict.nav.services, url: `${SEO_BASE.siteUrl}/${locale}/services` },
+      { name: title, url },
     ],
-
     specific: {
-      kind: "service",
+      kind: "WebPage",
       data: {
-        name: serviceTitle,
-        description: serviceDescription,
-        url: pageUrl,
+        "@type": "CollectionPage",
+        name: title,
+        description,
+        url,
+        dateModified: new Date().toISOString(),
       },
     },
   });
 
+  /* --------------------------------------------------------
+   * UI
+   * ------------------------------------------------------ */
   return (
     <main className="min-h-screen text-corebit-light relative pt-20 pb-20">
       <StructuredData jsonLd={jsonLd} />
@@ -116,29 +120,29 @@ export default async function ServicePage({ params }: PageProps) {
             crumbs={[
               { label: dict.nav.home, href: `/${locale}` },
               { label: dict.nav.services, href: `/${locale}/services` },
-              { label: serviceTitle, href: `/${locale}/services/${slug}` },
+              { label: title, href: `/${locale}/services/${slug}` },
             ]}
           />
         </div>
 
-        {/* Title + Description */}
-        <SectionWrapper parallax className="max-w-4xl mx-auto text-center">
-          <h1 className="mt-2 text-4xl font-extrabold text-[#00C2C2] tracking-tight">
-            {serviceTitle}
+        {/* TITLE */}
+        <SectionWrapper parallax className="max-w-4xl mx-auto text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-[#00C2C2] tracking-tight">
+            {title}
           </h1>
 
           <p className="mt-4 text-lg text-[#cfcfcf] mx-auto max-w-2xl">
-            {serviceDescription}
+            {description}
           </p>
         </SectionWrapper>
 
-        {/* Pricing */}
-        <SectionWrapper parallax className="mt-12">
+        {/* PRICING GRID */}
+        <SectionWrapper parallax>
           <h2 className="text-2xl font-semibold text-center text-white mb-8">
             {section.pricingTitle}
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
             {service.pricing.flatMap((category) =>
               category.items.map((item) => {
                 const key = item.name as ServiceItemKey;
@@ -155,16 +159,17 @@ export default async function ServicePage({ params }: PageProps) {
                     key={item.name}
                     href={`/${locale}/services/${slug}/${item.name}`}
                     className="
-                      group bg-white/5 border border-white/10 rounded-2xl 
-                      p-7 backdrop-blur-md 
+                      group relative bg-white/5 border border-white/10 rounded-2xl 
+                      p-7 backdrop-blur-md flex flex-col 
+                      transition-all duration-300 
                       hover:bg-white/10 hover:border-[#00C2C2]/40 
-                      hover:scale-[1.04] transition-all duration-300 
-                      flex flex-col relative
+                      hover:shadow-[0_0_25px_#00C2C280]
+                      hover:scale-[1.04]
                     "
                   >
                     <div className="absolute top-3 right-3 w-2 h-2 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-100 transition" />
 
-                    <h3 className="text-xl font-semibold text-white mb-3">
+                    <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
                       {section.serviceItems[key]}
                     </h3>
 
@@ -173,18 +178,12 @@ export default async function ServicePage({ params }: PageProps) {
                     </p>
 
                     <ul className="text-sm text-[#cccccc] space-y-1 flex-grow">
-                      {details?.map((d, i) => (
+                      {details.map((d, i) => (
                         <li key={i}>• {d}</li>
                       ))}
                     </ul>
 
-                    <div
-                      className="
-                        flex items-center text-[#00C2C2] text-sm font-medium opacity-0 
-                        group-hover:opacity-100 group-hover:translate-x-1 
-                        transition-all duration-300 mt-4
-                      "
-                    >
+                    <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 mt-4">
                       {section.learnMore}
                       <svg
                         className="w-4 h-4 ml-1"
@@ -192,12 +191,7 @@ export default async function ServicePage({ params }: PageProps) {
                         stroke="currentColor"
                         viewBox="0 0 24 24"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 5l7 7-7 7"
-                        />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                       </svg>
                     </div>
                   </Link>

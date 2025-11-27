@@ -20,10 +20,6 @@ import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
-interface PageProps {
-  params: Promise<{ slug: string; item: string; lang: string }>;
-}
-
 /* --------------------------------------------------------
  * Validators
  * ------------------------------------------------------ */
@@ -42,8 +38,12 @@ function isValidItemKey(slug: ServiceSlug, key: string): key is ServiceItemKey {
 /* --------------------------------------------------------
  * Metadata
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: PageProps) {
-  const { slug, item, lang } = await params;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; item: string; lang: string }>;
+}) {
+  const { slug, item, lang } = await params; // ✅ FIX
 
   if (!isValidServiceSlug(slug) || !isValidItemKey(slug, item)) {
     return { title: "Service Not Found | Corebit Systems" };
@@ -69,8 +69,12 @@ export async function generateMetadata({ params }: PageProps) {
 /* --------------------------------------------------------
  * PAGE
  * ------------------------------------------------------ */
-export default async function ServiceItemPage({ params }: PageProps) {
-  const { slug, item, lang } = await params;
+export default async function ServiceItemPage({
+  params,
+}: {
+  params: Promise<{ slug: string; item: string; lang: string }>;
+}) {
+  const { slug, item, lang } = await params; // ✅ FIX
 
   if (!isValidServiceSlug(slug) || !isValidItemKey(slug as ServiceSlug, item)) {
     notFound();
@@ -108,9 +112,8 @@ export default async function ServiceItemPage({ params }: PageProps) {
   const labelWhat = section.labels.whatYouGet;
 
   /* --------------------------------------------------------
-   * JSON-LD (ServicePage + mainEntity Service)
+   * JSON-LD
    * ------------------------------------------------------ */
-
   const pageFullUrl = `${SEO_BASE.siteUrl}/${locale}/services/${serviceSlug}/${itemKey}`;
 
   const jsonLd = buildAllJsonLd({
@@ -124,10 +127,7 @@ export default async function ServiceItemPage({ params }: PageProps) {
         name: section.serviceTitles[serviceSlug] ?? serviceSlug,
         url: `${SEO_BASE.siteUrl}/${locale}/services/${serviceSlug}`,
       },
-      {
-        name: itemTitle,
-        url: pageFullUrl,
-      },
+      { name: itemTitle, url: pageFullUrl },
     ],
 
     specific: {
@@ -162,7 +162,7 @@ export default async function ServiceItemPage({ params }: PageProps) {
   });
 
   /* --------------------------------------------------------
-   * Breadcrumbs for UI
+   * Crumbs
    * ------------------------------------------------------ */
   const crumbs = [
     { label: dict.nav.home, href: `/${locale}` },
@@ -175,27 +175,14 @@ export default async function ServiceItemPage({ params }: PageProps) {
   ];
 
   /* --------------------------------------------------------
-   * Render
+   * UI
    * ------------------------------------------------------ */
-
   return (
-    <main className="text-[#ededed] min-h-screen relative pt-20">
+    <main className="text-[#ededed] min-h-screen relative pt-20 pb-16">
       <StructuredData jsonLd={jsonLd} />
 
-      {/* Background */}
-      <div
-        className="
-          absolute inset-0 
-          bg-gradient-to-b 
-          from-[#0a0a0a]/40 
-          via-[#0c0c0c]/50 
-          to-[#141414]/60 
-          backdrop-blur-[1px]
-          -z-10
-        "
-      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/40 via-[#0c0c0c]/50 to-[#141414]/60 backdrop-blur-[1px] -z-10" />
 
-      {/* Breadcrumbs */}
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-6">
         <Breadcrumbs crumbs={crumbs} />
       </div>
@@ -213,36 +200,40 @@ export default async function ServiceItemPage({ params }: PageProps) {
             </p>
           )}
 
-          {/* Price */}
+          {/* PRICE */}
           <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 mb-6 text-center">
             <p className="text-xl font-bold text-[#00C2C2]">
               {labelPrice}: {localizedPrice}
             </p>
           </div>
 
-          {/* Why it matters */}
-          {localizedBenefits?.length ? (
+          {/* BENEFITS */}
+          {!!localizedBenefits?.length && (
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-white mb-3">{labelWhy}</h2>
+              <h2 className="text-xl font-semibold text-white mb-3">
+                {labelWhy}
+              </h2>
               <ul className="list-disc list-inside text-[#cccccc] space-y-1">
-                {localizedBenefits.map((b, i) => (
+                {(localizedBenefits ?? []).map((b, i) => (
                   <li key={i}>{b}</li>
                 ))}
               </ul>
             </div>
-          ) : null}
+          )}
 
-          {/* What you get */}
-          {localizedDeliverables?.length ? (
+          {/* DELIVERABLES */}
+          {!!localizedDeliverables?.length && (
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-white mb-3">{labelWhat}</h2>
+              <h2 className="text-xl font-semibold text-white mb-3">
+                {labelWhat}
+              </h2>
               <ul className="list-disc list-inside text-[#cccccc] space-y-1">
-                {localizedDeliverables.map((d, i) => (
+                {(localizedDeliverables ?? []).map((d, i) => (
                   <li key={i}>{d}</li>
                 ))}
               </ul>
             </div>
-          ) : null}
+          )}
         </SectionWrapper>
       </div>
     </main>

@@ -29,6 +29,12 @@ interface ProjectsProps {
       'corporateSite' | 'mobileApp' | 'crmIntegration' | 'corebitSite' | 'messenger',
       { title: string; description: string }
     >
+    labels: {
+      more: string
+      contact: string
+      ready: string
+      writeUs: string
+    }
   }
 }
 
@@ -37,7 +43,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
 
   const { scrollYProgress } = useScroll({
     target: projectsRef,
-    offset: ['start end', 'end start'],
+    offset: ['start end', 'end start']
   })
 
   const y = useTransform(scrollYProgress, [0, 1], [80, -30])
@@ -84,6 +90,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
         className="max-w-7xl mx-auto flex flex-col h-full justify-center"
         aria-labelledby="projects-heading"
       >
+        {/* HEADER */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -102,91 +109,108 @@ export default function Projects({ t, lang }: ProjectsProps) {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr items-stretch px-4 sm:px-6 lg:px-8">
+        {/* GRID */}
+        <div className="
+          grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 
+          gap-6 auto-rows-[1fr] 
+          px-4 sm:px-6 lg:px-8
+        ">
           {categories.map((project, index) => (
-            <motion.div
+            <Link
               key={project.slug}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1, duration: 0.5 }}
-              className="flex"
+              href={`/${lang}/projects/${project.slug}`}
+              aria-label={`${t.labels.more}: ${project.title}`}
+              className="group block w-full"
             >
-              <Link
-                href={`/${lang}/projects/${project.slug}`}
-                aria-label={`Learn more about ${project.title}`}
-                className="block group w-full"
-              >
-                <div
-                  className="
-                    bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl 
-                    p-8 h-full transition-all duration-300 
-                    hover:bg-white/10 hover:border-white/20 
-                    hover:scale-105 flex flex-col relative overflow-hidden
-                  "
-                >
-                  <div className="text-[#00C2C2] transform group-hover:scale-110 transition-transform duration-300 mb-6">
-                    <project.icon className="w-12 h-12" />
-                  </div>
-
-                  <h3 className="text-xl font-semibold text-[#00C2C2] mb-3 tracking-tight">
-                    {project.title}
-                  </h3>
-
-                  <p className="text-[#999999] text-sm leading-relaxed mb-4 flex-grow">
-                    {project.desc}
-                  </p>
-
-                  <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 
-                                  group-hover:opacity-100 transform group-hover:translate-x-1 
-                                  transition-all duration-300">
-                    Подробнее
-                    <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-
-          {/* CTA карточка */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-            className="flex"
-          >
-            <Link href={`/${lang}/contact`} className="block group w-full">
-              <div
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1, duration: 0.5 }}
                 className="
-                  bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 h-full 
-                  transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-105 
-                  flex flex-col
+                  h-full flex flex-col
+                  bg-white/5 backdrop-blur-md border border-white/10 
+                  rounded-2xl p-8 relative overflow-hidden
+                  transition-all duration-300
+                
+                  hover:border-[#00C2C2]/40 
+                  hover:bg-white/10 
+                  hover:shadow-[0_0_26px_#00C2C260]
+                  hover:scale-[1.035]
                 "
               >
+                {/* Icon */}
                 <div className="text-[#00C2C2] transform group-hover:scale-110 transition-transform duration-300 mb-6">
-                  <ContactIcon className="w-12 h-12" />
+                  <project.icon className="w-12 h-12" />
                 </div>
 
-                <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
-                  Связаться
+                {/* Title */}
+                <h3 className="text-xl font-semibold text-[#00C2C2] mb-3 tracking-tight">
+                  {project.title}
                 </h3>
 
+                {/* Description */}
                 <p className="text-[#999999] text-sm leading-relaxed mb-4 flex-grow">
-                  Готовы начать?
+                  {project.desc}
                 </p>
 
-                <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 
-                                group-hover:opacity-100 transform group-hover:translate-x-1 
-                                transition-all duration-300">
-                  Напишите нам
+                {/* CTA */}
+                <div
+                  className="
+                    flex items-center text-[#00C2C2] text-sm font-medium 
+                    opacity-0 group-hover:opacity-100 
+                    transform group-hover:translate-x-1 
+                    transition-all duration-300
+                  "
+                >
+                  {t.labels.more}
                   <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
                 </div>
-              </div>
+              </motion.div>
             </Link>
-          </motion.div>
+          ))}
+
+          {/* CTA CARD */}
+          <Link href={`/${lang}/contact`} className="group block w-full" aria-label={t.labels.contact}>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.6 }}
+              className="
+                h-full flex flex-col
+                bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8
+                transition-all duration-300
+                hover:bg-white/10 hover:border-[#00C2C2]/40 hover:shadow-[0_0_26px_#00C2C260]
+                hover:scale-[1.035]
+              "
+            >
+              <div className="text-[#00C2C2] transform group-hover:scale-110 transition-transform duration-300 mb-6">
+                <ContactIcon className="w-12 h-12" />
+              </div>
+
+              <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
+                {t.labels.contact}
+              </h3>
+
+              <p className="text-[#999999] text-sm leading-relaxed mb-4 flex-grow">
+                {t.labels.ready}
+              </p>
+
+              <div
+                className="
+                  flex items-center text-[#00C2C2] text-sm font-medium opacity-0 
+                  group-hover:opacity-100 transform group-hover:translate-x-1 
+                  transition-all duration-300
+                "
+              >
+                {t.labels.writeUs}
+                <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </motion.div>
+          </Link>
         </div>
       </motion.div>
     </SectionWrapper>

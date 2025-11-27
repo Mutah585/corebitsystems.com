@@ -1,3 +1,4 @@
+// src/app/[lang]/layout.tsx
 import type { ReactNode } from "react";
 
 import RootClientWrapper from "@/components/RootClientWrapper";
@@ -14,7 +15,7 @@ import { generateSeo } from "@/seo/generateSeo";
 
 interface LayoutProps {
   children: ReactNode;
-  params: { lang: string };
+  params: Promise<{ lang: string }>; // ← ВАЖНО: params — Promise
 }
 
 const isValidLocale = (lang: string): lang is Locale =>
@@ -24,8 +25,13 @@ export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export async function generateMetadata({ params }: { params: { lang: string } }) {
-  const locale = isValidLocale(params.lang) ? params.lang : defaultLocale;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params; // ← Важно!!
+  const locale = isValidLocale(lang) ? lang : defaultLocale;
 
   return generateSeo({
     lang: locale,
@@ -34,7 +40,9 @@ export async function generateMetadata({ params }: { params: { lang: string } })
 }
 
 export default async function LocaleLayout({ children, params }: LayoutProps) {
-  const locale = isValidLocale(params.lang) ? params.lang : defaultLocale;
+  const { lang } = await params; // ← Важно!!
+  const locale = isValidLocale(lang) ? lang : defaultLocale;
+
   const dict = await getDictionary(locale);
 
   const jsonLd = buildAllJsonLd({
