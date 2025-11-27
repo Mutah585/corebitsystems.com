@@ -30,7 +30,7 @@ export default function Header({ dict, lang }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const menuRef = useRef<HTMLDivElement | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const startX = useRef<number | null>(null);
   const scrollLockRef = useRef<number>(0);
 
@@ -44,7 +44,7 @@ export default function Header({ dict, lang }: HeaderProps) {
       { name: dict.nav.about, path: "/about" },
       { name: dict.nav.contact, path: "/contact" },
     ],
-    [dict.nav.home, dict.nav.services, dict.nav.about, dict.nav.contact]
+    [dict.nav]
   );
 
   const isActive = useCallback(
@@ -81,15 +81,12 @@ export default function Header({ dict, lang }: HeaderProps) {
       document.body.style.top = `-${scrollLockRef.current}px`;
       document.body.style.width = "100%";
     } else {
-      const top = document.body.style.top;
+      const scrollY = document.body.style.top;
       document.body.style.position = "";
       document.body.style.top = "";
       document.body.style.width = "";
-      if (top) {
-        const y = parseInt(top, 10) * -1;
-        if (!Number.isNaN(y)) {
-          window.scrollTo(0, y);
-        }
+      if (scrollY) {
+        window.scrollTo(0, parseInt(scrollY || '0') * -1);
       }
     }
   }, [menuOpen]);
@@ -149,13 +146,12 @@ export default function Header({ dict, lang }: HeaderProps) {
   return (
     <>
       {/* Overlay: blur + затемнение для мобильного меню */}
-      <div
-        className={`fixed inset-0 bg-black/60 backdrop-blur-md z-40 transition-opacity duration-500 ${
-          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-        aria-hidden="true"
-        onClick={closeMenu}
-      />
+      {menuOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-md z-40 transition-opacity duration-500 opacity-100 pointer-events-auto"
+          onClick={closeMenu}
+        />
+      )}
 
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
@@ -163,35 +159,13 @@ export default function Header({ dict, lang }: HeaderProps) {
             ? "bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-[#00C2C2]/20 py-3 shadow-2xl shadow-[#00C2C2]/5"
             : "bg-transparent border-b border-transparent py-5"
         }`}
-        role="banner"
-        itemScope
-        itemType="https://schema.org/WebSite"
       >
-        {/* Микроразметка WebSite (SEO, не влияет на UI) */}
-        <meta itemProp="name" content="Corebit Systems" />
-        <meta itemProp="url" content="https://corebitsystems.com" />
-
-        {/* potentialAction: SearchAction — описываем поиск на сайте (микроданные) */}
-        <div
-          itemProp="potentialAction"
-          itemScope
-          itemType="https://schema.org/SearchAction"
-          className="hidden"
-        >
-          <meta
-            itemProp="target"
-            content="https://corebitsystems.com/search?q={search_term_string}"
-          />
-          <meta itemProp="query-input" content="required name=search_term_string" />
-        </div>
-
         <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
           {/* ЛОГОТИП — Corebit Systems */}
           <Link
             href={`/${lang}`}
             className="flex items-center group relative"
             onClick={closeMenu}
-            aria-label="Corebit Systems — Home"
           >
             <div className="relative">
               <div className="absolute inset-0 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-30 blur-xl animate-pulse transition-opacity duration-700" />
@@ -219,11 +193,7 @@ export default function Header({ dict, lang }: HeaderProps) {
 
           {/* ДЕСКТОП НАВИГАЦИЯ */}
           <div className="hidden md:flex items-center space-x-10">
-            <nav
-              className="flex space-x-10 text-sm font-medium"
-              role="navigation"
-              aria-label="Main navigation"
-            >
+            <nav className="flex space-x-10 text-sm font-medium">
               {navItems.map((item) => {
                 const active = isActive(item.path);
                 return (
@@ -233,7 +203,6 @@ export default function Header({ dict, lang }: HeaderProps) {
                     className={`relative group transition-all duration-300 transform hover:scale-105 ${
                       active ? "text-white" : "text-[#cccccc] hover:text-white"
                     }`}
-                    aria-current={active ? "page" : undefined}
                   >
                     {item.name}
                     <span
@@ -259,7 +228,6 @@ export default function Header({ dict, lang }: HeaderProps) {
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
-                  aria-hidden="true"
                 >
                   <path
                     strokeLinecap="round"
@@ -275,25 +243,22 @@ export default function Header({ dict, lang }: HeaderProps) {
           {/* БУРГЕР-КНОПКА (МОБИЛЬНОЕ МЕНЮ) */}
           <div className="md:hidden relative z-50">
             <button
-  type="button"
-  onClick={() => setMenuOpen((prev) => !prev)}
-  className="relative w-12 h-12 flex items-center justify-center group"
-  aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-  aria-expanded={menuOpen}
-  aria-haspopup="true"
-  aria-controls="corebit-mobile-menu"
->
+              type="button"
+              onClick={() => setMenuOpen(prev => !prev)}
+              className="relative w-12 h-12 flex items-center justify-center group"
+            >
               <div className="absolute inset-0 bg-[#00C2C2]/20 rounded-full scale-0 group-hover:scale-110 transition-all duration-300" />
 
               {/* Крестик */}
               <svg
                 className={`absolute w-6 h-6 transition-all duration-500 ease-in-out ${
-                  menuOpen ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-180 scale-0"
+                  menuOpen
+                    ? "opacity-100 rotate-0 scale-100"
+                    : "opacity-0 -rotate-180 scale-0"
                 }`}
                 style={{ pointerEvents: "none" }}
                 fill="none"
                 viewBox="0 0 24 24"
-                aria-hidden="true"
               >
                 <path
                   stroke="#00C2C2"
@@ -307,12 +272,13 @@ export default function Header({ dict, lang }: HeaderProps) {
               {/* Бургер */}
               <svg
                 className={`absolute w-6 h-6 transition-all duration-500 ease-in-out ${
-                  menuOpen ? "opacity-0 rotate-180 scale-0" : "opacity-100 rotate-0 scale-100"
+                  menuOpen
+                    ? "opacity-0 rotate-180 scale-0"
+                    : "opacity-100 rotate-0 scale-100"
                 }`}
                 style={{ pointerEvents: "none" }}
                 fill="none"
                 viewBox="0 0 24 24"
-                aria-hidden="true"
               >
                 <path
                   stroke="#00C2C2"
@@ -328,17 +294,13 @@ export default function Header({ dict, lang }: HeaderProps) {
 
         {/* МОБИЛЬНОЕ МЕНЮ */}
         <div
-          id="corebit-mobile-menu"
           ref={menuRef}
           className={`fixed top-0 right-0 h-full w-80 bg-gradient-to-br from-[#0a0a0a]/98 to-[#0f0f0f]/95 backdrop-blur-2xl shadow-2xl border-l border-[#00C2C2]/20 z-40 transform transition-transform duration-700 ease-out md:hidden overflow-hidden ${
             menuOpen ? "translate-x-0" : "translate-x-full"
           }`}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation"
         >
           <div className="px-8 pt-24 pb-8 overflow-y-auto h-full">
-            <nav className="space-y-8" role="navigation" aria-label="Mobile main navigation">
+            <nav className="space-y-8">
               {navItems.map((item, index) => {
                 const active = isActive(item.path);
                 return (
@@ -346,17 +308,22 @@ export default function Header({ dict, lang }: HeaderProps) {
                     key={item.path}
                     href={`/${lang}${item.path}`}
                     className={`block text-lg font-medium transition-all duration-700 ease-out transform ${
-                      menuOpen ? "translate-x-0 opacity-100" : "-translate-x-8 opacity-0"
-                    } ${active ? "text-white" : "text-[#cccccc] hover:text-white"}`}
+                      menuOpen
+                        ? "translate-x-0 opacity-100"
+                        : "-translate-x-8 opacity-0"
+                    } ${
+                      active ? "text-white" : "text-[#cccccc] hover:text-white"
+                    }`}
                     onClick={() => {
                       closeMenu();
                       if (item.path === "/contact") {
                         handleGetQuote();
                       }
                     }}
-                    aria-current={active ? "page" : undefined}
                     style={{
-                      transitionDelay: menuOpen ? `${index * 100 + 300}ms` : "0ms",
+                      transitionDelay: menuOpen
+                        ? `${index * 100 + 300}ms`
+                        : "0ms",
                     }}
                   >
                     <span className="flex items-center group">
@@ -377,10 +344,14 @@ export default function Header({ dict, lang }: HeaderProps) {
                 type="button"
                 onClick={handleGetQuote}
                 className={`w-full bg-gradient-to-r from-[#00C2C2] to-[#00a8a8] text-[#0a0a0a] font-bold px-8 py-4 rounded-2xl hover:shadow-2xl hover:shadow-[#00C2C2]/40 transition-all duration-700 transform hover:scale-105 active:scale-95 uppercase tracking-wider text-xs mt-12 relative overflow-hidden group ${
-                  menuOpen ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+                  menuOpen
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-8 opacity-0"
                 }`}
                 style={{
-                  transitionDelay: menuOpen ? `${navItems.length * 100 + 300}ms` : "0ms",
+                  transitionDelay: menuOpen
+                    ? `${navItems.length * 100 + 300}ms`
+                    : "0ms",
                 }}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 z-0" />
@@ -391,7 +362,6 @@ export default function Header({ dict, lang }: HeaderProps) {
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
-                    aria-hidden="true"
                   >
                     <path
                       strokeLinecap="round"
