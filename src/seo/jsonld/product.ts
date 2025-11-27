@@ -1,3 +1,4 @@
+// src/seo/jsonld/product.ts
 import type { JSONLD } from "./types"
 
 export const buildProductJsonLd = (params: {

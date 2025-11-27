@@ -1,3 +1,4 @@
+// src/seo/jsonld/breadcrumb.ts
 import type { JSONLD } from "./types"
 import { SEO_BASE } from "../config"
 import { normalizePath } from "../config"

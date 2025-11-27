@@ -279,7 +279,7 @@ export default function Header({ dict, lang }: HeaderProps) {
   onClick={() => setMenuOpen((prev) => !prev)}
   className="relative w-12 h-12 flex items-center justify-center group"
   aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-  aria-expanded={menuOpen ? true : false}       // 🔥 boolean гарантирован
+  aria-expanded={menuOpen}
   aria-haspopup="true"
   aria-controls="corebit-mobile-menu"
 >

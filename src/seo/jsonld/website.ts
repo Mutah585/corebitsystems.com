@@ -1,3 +1,4 @@
+// src/seo/jsonld/website.ts
 import type { JSONLD } from "./types"
 import { SEO_BASE } from "../config"
 

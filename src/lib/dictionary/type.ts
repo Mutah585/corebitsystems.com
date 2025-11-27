@@ -1,3 +1,4 @@
+// src/lib/dictionary/type.ts
 import type { ServiceSlug, ServiceItemKey } from '@/lib/services'
 
 interface TermsSectionText {
