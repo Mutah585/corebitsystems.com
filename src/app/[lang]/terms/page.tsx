@@ -1,5 +1,5 @@
 // src/app/[lang]/terms/page.tsx
-import { StructuredData } from "@/seo/StructuredData"
+import { StructuredData } from "@/seo/SeoHead"
 import { buildAllJsonLd } from "@/seo/jsonld/all"
 import { getDictionary } from "@/lib/dictionary"
 import type { Metadata } from "next"

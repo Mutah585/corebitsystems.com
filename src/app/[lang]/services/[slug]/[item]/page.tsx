@@ -16,7 +16,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 import { generateSeo } from "@/seo/generateSeo";
-import { StructuredData } from "@/seo/StructuredData";
+import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 

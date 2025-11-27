@@ -6,7 +6,6 @@ const isDev = process.env.NODE_ENV === "development";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false, // убираем X-Powered-By для безопасности
-  swcMinify: true,        // ускоряет сборку и оптимизацию
 
   async headers() {
     const securityHeaders = [

@@ -18,7 +18,7 @@ import {
 } from "@/lib/services";
 
 import { generateSeo } from "@/seo/generateSeo";
-import { StructuredData } from "@/seo/StructuredData";
+import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
 import type { Dictionary } from "@/types/i18n";
