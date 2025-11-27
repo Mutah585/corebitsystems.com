@@ -1,4 +1,5 @@
 // src/app/[lang]/page.tsx
+
 import Hero from "@/components/Hero";
 import Stats from "@/components/Stats";
 import About from "@/components/About";
@@ -10,22 +11,24 @@ import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { generateSeo } from "@/seo/generateSeo";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
  * Helpers
  * ------------------------------------------------------ */
-const isValidLocale = (lang: string): lang is Locale =>
-  locales.includes(lang as Locale);
+function normalizeLocale(lang: string): Locale {
+  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
+}
 
 async function getLocale(params: Promise<{ lang: string }>): Promise<Locale> {
   const { lang } = await params;
-  return isValidLocale(lang) ? lang : defaultLocale;
+  return normalizeLocale(lang);
 }
 
 /* --------------------------------------------------------
- * SEO — через единый генератор
+ * SEO
  * ------------------------------------------------------ */
 export async function generateMetadata({
   params,
@@ -44,7 +47,7 @@ export async function generateMetadata({
 }
 
 /* --------------------------------------------------------
- * Главная страница
+ * PAGE
  * ------------------------------------------------------ */
 export default async function HomePage({
   params,
@@ -52,32 +55,53 @@ export default async function HomePage({
   params: Promise<{ lang: string }>;
 }) {
   const lang = await getLocale(params);
-  const t = await getDictionary(lang);
+  const dict = await getDictionary(lang);
 
+  /* Hero translation */
   const heroT = {
-    title: t.home.title,
-    subtitle: t.home.subtitle,
-    cta: t.home.cta || "Get Started",
+    title: dict.home.title,
+    subtitle: dict.home.subtitle,
+    cta: dict.home.cta,
   };
 
-  // JSON-LD для главной страницы
+  /* --------------------------------------------------------
+   * JSON-LD for homepage:
+   * — WebPage
+   * — Already includes Organization & Website from RootLayout
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
-    includeOrganization: false, // уже в RootLayout
-    includeWebsite: false,      // уже в RootLayout
-    specific: { kind: "none" },
+    includeOrganization: false,
+    includeWebsite: false,
+
+    specific: {
+      kind: "WebPage",
+      data: {
+        "@type": "WebPage",
+        name: dict.home.title,
+        description: dict.home.subtitle,
+        url: `${SEO_BASE.siteUrl}/${lang}`,
+        dateModified: new Date().toISOString(),
+      },
+    },
   });
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light relative">
+      {/* Full structured data */}
       <StructuredData jsonLd={jsonLd} />
 
+      {/* HOMEPAGE SECTIONS */}
       <Hero t={heroT} lang={lang} />
-      <Stats t={t.stats} lang={lang} />
-      <About t={t.about} lang={lang} />
-      <Services t={t.services} lang={lang} />
-      <Contact t={t.contact} />
 
-      <GDPRBanner t={t.gdpr} lang={lang} />
+      <Stats t={dict.stats} lang={lang} />
+
+      <About t={dict.about} lang={lang} />
+
+      <Services t={dict.services} lang={lang} />
+
+      <Contact t={dict.contact} lang={lang} />
+
+      <GDPRBanner t={dict.gdpr} lang={lang} />
     </main>
   );
 }

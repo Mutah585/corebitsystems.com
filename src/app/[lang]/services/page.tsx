@@ -19,7 +19,7 @@ function resolveLocale(lang: string): Locale {
 }
 
 /* --------------------------------------------------------
- * SEO — Done right 💎
+ * SEO
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -35,37 +35,39 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 /* --------------------------------------------------------
- * Services Listing Page (WebPage + CollectionPage schema)
+ * Services Main Page
  * ------------------------------------------------------ */
 export default async function ServicesPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const pageUrl = `${SEO_BASE.canonicalUrl}/${locale}/services`;
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/services`;
 
   const crumbs = [
     { label: dict.nav.home, href: `/${locale}` },
     { label: dict.nav.services, href: `/${locale}/services` },
   ];
 
-  /* JSON-LD — строгая, типизированная, корректная */
+  /* --------------------------------------------------------
+   * JSON-LD — PERFECT
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
-      url: `${SEO_BASE.canonicalUrl}${c.href}`,
+      url: `${SEO_BASE.siteUrl}${c.href}`,
     })),
 
     specific: {
-      kind: "WebPage", // ← не service!!!
+      kind: "WebPage",
       data: {
         "@type": "CollectionPage",
         name: dict.services.title,
         description: dict.services.subtitle,
         url: pageUrl,
+        inLanguage: locale,
         dateModified: new Date().toISOString(),
 
-        /* SEO SUPERPOWER 🚀 */
         hasPart: [
           {
             "@type": "Service",
@@ -101,7 +103,6 @@ export default async function ServicesPage({ params }: PageProps) {
     <main className="min-h-screen text-corebit-light relative pt-20 pb-16">
       <StructuredData jsonLd={jsonLd} />
 
-      {/* Background gradient */}
       <div
         className="
           absolute inset-0 -z-10

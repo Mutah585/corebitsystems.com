@@ -8,7 +8,7 @@ import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
- * Helpers
+ * Locale resolver
  * ------------------------------------------------------ */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
@@ -19,7 +19,7 @@ interface PageProps {
 }
 
 /* --------------------------------------------------------
- * SEO (идеальное, премиум-уровень)
+ * SEO (Server-Side)
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -44,32 +44,33 @@ export default async function AboutPage({ params }: PageProps) {
 
   const dict = await getDictionary(locale);
 
-  const pageUrl = `${SEO_BASE.canonicalUrl}/${locale}/about`;
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/about`;
 
-  /* JSON-LD (идеальная структура данных с добавлением Stats) */
+  /* --------------------------------------------------------
+   * JSON-LD (with custom WebPage + Organization Stats)
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
-    includeOrganization: false, // глобально в RootLayout
+    includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: "Home", url: `${SEO_BASE.canonicalUrl}/${locale}` },
+      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
       { name: dict.about.title, url: pageUrl },
     ],
 
     specific: {
       kind: "WebPage",
       data: {
-        "@type": "AboutPage",                 // ← красивое определение page-type
+        "@type": "AboutPage",
         name: dict.about.title,
         description: dict.about.text,
         url: pageUrl,
         dateModified: new Date().toISOString(),
-        
-        /* Добавляем Stats как часть Organization */
+
         about: {
           "@type": "Organization",
           name: SEO_BASE.siteName,
-          url: SEO_BASE.canonicalUrl,
+          url: SEO_BASE.siteUrl,
           numberOfProjects: "50+",
           retentionRate: "98%",
           foundingDate: "2019",

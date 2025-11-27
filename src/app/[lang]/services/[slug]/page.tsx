@@ -18,6 +18,7 @@ import {
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { SEO_BASE } from "@/seo/config";
 
 interface PageProps {
   params: Promise<{ lang: string; slug: string }>;
@@ -40,21 +41,17 @@ function isServiceSlug(v: string): v is ServiceSlug {
 export async function generateMetadata({ params }: PageProps) {
   const { lang, slug } = await params;
 
-  if (!isServiceSlug(slug)) return { title: "Service Not Found | Corebit Systems" };
+  if (!isServiceSlug(slug))
+    return { title: "Service Not Found | Corebit Systems" };
 
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
-  const section = dict.services;
-
-  const title = section.serviceTitles[slug];
-  const description = section.serviceDescriptions[slug];
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/services/${slug}`,
-    title,
-    description,
-    jsonLd: [], // JSON-LD добавим на самой странице
+    title: dict.services.serviceTitles[slug],
+    description: dict.services.serviceDescriptions[slug],
   });
 }
 
@@ -71,6 +68,7 @@ export default async function ServicePage({ params }: PageProps) {
 
   const section = dict.services;
   const service = servicesData[slug];
+
   if (!service) notFound();
 
   const itemsMap = getServiceItemsMap(slug);
@@ -78,23 +76,28 @@ export default async function ServicePage({ params }: PageProps) {
 
   const serviceTitle = section.serviceTitles[slug];
   const serviceDescription = section.serviceDescriptions[slug];
-  const pricingTitle = section.pricingTitle;
+
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/services/${slug}`;
 
   /* --------------------------------------------------------
    * JSON-LD: Service + OfferCatalog + Breadcrumbs
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.nav.services, url: `/${locale}/services` },
-      { name: serviceTitle, url: `/${locale}/services/${slug}` },
+      { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
+      {
+        name: dict.nav.services,
+        url: `${SEO_BASE.siteUrl}/${locale}/services`,
+      },
+      { name: serviceTitle, url: pageUrl },
     ],
+
     specific: {
       kind: "service",
       data: {
         name: serviceTitle,
         description: serviceDescription,
-        url: `https://corebitsystems.com/${locale}/services/${slug}`,
+        url: pageUrl,
       },
     },
   });
@@ -103,10 +106,10 @@ export default async function ServicePage({ params }: PageProps) {
     <main className="min-h-screen text-corebit-light relative pt-20 pb-20">
       <StructuredData jsonLd={jsonLd} />
 
+      {/* Background */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0b0b]/25 via-[#0d0d0d]/35 to-[#151515]/45 backdrop-blur-[1px]" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
         {/* Breadcrumbs */}
         <div className="pt-4 sm:pt-6 md:pt-7 mb-6">
           <Breadcrumbs
@@ -132,7 +135,7 @@ export default async function ServicePage({ params }: PageProps) {
         {/* Pricing */}
         <SectionWrapper parallax className="mt-12">
           <h2 className="text-2xl font-semibold text-center text-white mb-8">
-            {pricingTitle}
+            {section.pricingTitle}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -141,6 +144,7 @@ export default async function ServicePage({ params }: PageProps) {
                 const key = item.name as ServiceItemKey;
 
                 const price = section.servicePrices?.[key] ?? item.price;
+
                 const details =
                   section.serviceDetails?.[key]?.deliverables ??
                   section.serviceDetails?.[key]?.benefits ??
@@ -174,9 +178,13 @@ export default async function ServicePage({ params }: PageProps) {
                       ))}
                     </ul>
 
-                    <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 
-                          group-hover:opacity-100 group-hover:translate-x-1 
-                          transition-all duration-300 mt-4">
+                    <div
+                      className="
+                        flex items-center text-[#00C2C2] text-sm font-medium opacity-0 
+                        group-hover:opacity-100 group-hover:translate-x-1 
+                        transition-all duration-300 mt-4
+                      "
+                    >
                       {section.learnMore}
                       <svg
                         className="w-4 h-4 ml-1"

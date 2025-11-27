@@ -7,6 +7,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { SEO_BASE } from "@/seo/config";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -53,22 +54,34 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
     day: "numeric",
   });
 
-  /* JSON-LD */
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/privacy`;
+
+  /* --------------------------------------------------------
+   * JSON-LD — Correct type for Privacy Policy
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
+    includeOrganization: false,
+    includeWebsite: false,
+
     breadcrumbs: [
-      { name: "Home", url: `/${locale}` },
-      { name: dict.privacyPolicy.title, url: `/${locale}/privacy` },
+      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
+      { name: dict.privacyPolicy.title, url: pageUrl },
     ],
+
     specific: {
-      kind: "article",
+      kind: "WebPage",
       data: {
-        headline: dict.privacyPolicy.title,
+        "@type": "WebPage",
+        name: dict.privacyPolicy.title,
+        url: pageUrl,
         description: dict.privacyPolicy.sections.introduction.text,
-        image: ["/og-corebit.jpg"],
-        author: { name: "Corebit Systems" },
-        datePublished: "2024-01-01",
         dateModified: new Date().toISOString(),
-        url: `https://corebitsystems.com/${locale}/privacy`,
+        inLanguage: locale,
+        isPartOf: {
+          "@type": "WebSite",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.siteUrl,
+        }
       },
     },
   });
@@ -134,8 +147,7 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
               {dict.privacyPolicy.sections.rights.text}{" "}
               <Link href="mailto:info@corebitsystems.com" className="text-[#00C2C2] underline">
                 info@corebitsystems.com
-              </Link>
-              .
+              </Link>.
             </p>
           </section>
 

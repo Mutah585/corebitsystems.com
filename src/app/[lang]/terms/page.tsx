@@ -1,88 +1,102 @@
 // src/app/[lang]/terms/page.tsx
-import { StructuredData } from "@/seo/SeoHead"
-import { buildAllJsonLd } from "@/seo/jsonld/all"
-import { getDictionary } from "@/lib/dictionary"
-import type { Metadata } from "next"
-import type { TermsSection } from "@/lib/dictionary/type"
+import Link from "next/link";
 
-const locales = ["en", "ru", "bg"] as const
-type Locale = typeof locales[number]
+import { StructuredData } from "@/seo/SeoHead";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-function normalizeLocale(raw: string): Locale {
-  return locales.includes(raw as Locale) ? (raw as Locale) : "en"
+import { getDictionary } from "@/lib/dictionary";
+import { locales, defaultLocale, type Locale } from "@/lib/i18n";
+
+import { generateSeo } from "@/seo/generateSeo";
+import { SEO_BASE } from "@/seo/config";
+
+import type { TermsSection } from "@/lib/dictionary/type";
+import type { Metadata } from "next";
+
+/* --------------------------------------------------------
+ * Locale Normalizer
+ * -------------------------------------------------------- */
+function resolveLocale(lang: string): Locale {
+  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
-// --------------------------------------------------------
-// Metadata
-// --------------------------------------------------------
-interface MetadataProps {
-  params: Promise<{ lang: string }>
+interface PageProps {
+  params: Promise<{ lang: string }>;
 }
 
-export async function generateMetadata({ params }: MetadataProps): Promise<Metadata> {
-  const { lang } = await params
-  const normalizedLang = normalizeLocale(lang)
-  const dict = await getDictionary(normalizedLang)
+/* --------------------------------------------------------
+ * Metadata (via Corebit SEO Engine)
+ * -------------------------------------------------------- */
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { lang } = await params;
+  const locale = resolveLocale(lang);
+  const dict = await getDictionary(locale);
 
-  return {
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}/terms`,
     title: dict.terms.title,
     description: dict.terms.description,
-    metadataBase: new URL("https://corebitsystems.com"),
-  }
+  });
 }
 
-// --------------------------------------------------------
-// Page
-// --------------------------------------------------------
-interface PageProps {
-  params: Promise<{ lang: string }>
-}
-
+/* --------------------------------------------------------
+ * Page
+ * -------------------------------------------------------- */
 export default async function TermsPage({ params }: PageProps) {
-  const { lang } = await params
-  const normalizedLang = normalizeLocale(lang)
-  const dict = await getDictionary(normalizedLang)
+  const { lang } = await params;
+  const locale = resolveLocale(lang);
+  const dict = await getDictionary(locale);
 
-  const localeForDate =
-    normalizedLang === "bg" ? "bg-BG" : normalizedLang === "ru" ? "ru-RU" : "en-GB"
+  /* Localized date */
+  const localeDate =
+    locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
 
-  const lastUpdated = new Date().toLocaleDateString(localeForDate, {
+  const lastUpdated = new Date().toLocaleDateString(localeDate, {
     year: "numeric",
     month: "long",
     day: "numeric",
-  })
+  });
 
-  const sections = Object.values(dict.terms.sections) as TermsSection[]
+  const sections = Object.values(dict.terms.sections) as TermsSection[];
 
-  // --------------------------------------------------------
-  // JSON-LD (structured data)
-  // --------------------------------------------------------
+  /* --------------------------------------------------------
+   * JSON-LD
+   * -------------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
     includeOrganization: true,
-    includeWebsite: false,
+    includeWebsite: true,
+
     breadcrumbs: [
-      { name: dict.nav.home, url: `/${normalizedLang}` },
-      { name: dict.nav.terms ?? dict.terms.title, url: `/${normalizedLang}/terms` },
+      { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
+      { name: dict.terms.title, url: `${SEO_BASE.siteUrl}/${locale}/terms` },
     ],
+
     specific: {
       kind: "WebPage",
       data: {
         name: dict.terms.title,
         description: dict.terms.description,
+        url: `${SEO_BASE.siteUrl}/${locale}/terms`,
         dateModified: new Date().toISOString(),
       },
     },
-  })
+  });
 
+  /* --------------------------------------------------------
+   * Render
+   * -------------------------------------------------------- */
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12">
       <StructuredData jsonLd={jsonLd} />
 
       <div className="max-w-4xl mx-auto">
+        {/* Title */}
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
           {dict.terms.title}
         </h1>
 
+        {/* Content */}
         <div className="space-y-8 text-base sm:text-lg leading-relaxed text-[#cccccc]">
           {sections.map((section, i) => (
             <section key={i}>
@@ -103,10 +117,11 @@ export default async function TermsPage({ params }: PageProps) {
           ))}
         </div>
 
+        {/* Last updated */}
         <p className="text-sm text-[#999999] mt-12 text-center">
           {dict.terms.lastUpdated}: {lastUpdated}
         </p>
       </div>
     </main>
-  )
+  );
 }

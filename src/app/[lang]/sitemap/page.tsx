@@ -1,5 +1,4 @@
 // src/app/[lang]/sitemap/page.tsx
-
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -20,12 +19,13 @@ import {
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { SEO_BASE } from "@/seo/config";
 
 import type { Dictionary } from "@/types/i18n";
 
-// ----------------------------------------------------
-// Locale resolver
-// ----------------------------------------------------
+/* ----------------------------------------------------
+ * Locale resolver
+ * ---------------------------------------------------- */
 function getLocale(lang: string): AppLocale {
   return locales.includes(lang as AppLocale)
     ? (lang as AppLocale)
@@ -36,9 +36,9 @@ interface PageProps {
   params: Promise<{ lang: string }>;
 }
 
-// ----------------------------------------------------
-// Metadata via Corebit SEO
-// ----------------------------------------------------
+/* ----------------------------------------------------
+ * Metadata via Corebit SEO
+ * ---------------------------------------------------- */
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -55,9 +55,9 @@ export async function generateMetadata({
   });
 }
 
-// ----------------------------------------------------
-// Helpers
-// ----------------------------------------------------
+/* ----------------------------------------------------
+ * Helpers
+ * ---------------------------------------------------- */
 function getServiceLabel(
   dict: Dictionary,
   key: ServiceItemKey,
@@ -74,16 +74,15 @@ function getServiceTitle(
   return dict.services.serviceTitles[slug] ?? fallback;
 }
 
-// ----------------------------------------------------
-// Page
-// ----------------------------------------------------
+/* ----------------------------------------------------
+ * Page
+ * ---------------------------------------------------- */
 export default async function SitemapPage({ params }: PageProps) {
   const { lang } = await params;
   const validatedLang = getLocale(lang);
-
   const dict = await getDictionary(validatedLang);
 
-  // ---- static routes
+  /* Static pages */
   const staticPages = [
     { name: dict.sitemap.home, url: `/${validatedLang}` },
     { name: dict.sitemap.about, url: `/${validatedLang}/about` },
@@ -95,7 +94,7 @@ export default async function SitemapPage({ params }: PageProps) {
     { name: dict.sitemap.sitemap, url: `/${validatedLang}/sitemap` },
   ];
 
-  // ---- services + items
+  /* Services + items */
   const servicesPages = Object.entries(servicesData).flatMap(
     ([slug, service]) => {
       const typedSlug = slug as ServiceSlug;
@@ -118,41 +117,48 @@ export default async function SitemapPage({ params }: PageProps) {
     }
   );
 
-  // ---- JSON-LD navigation schema
+  /* Navigation JSON-LD */
   const navigationEntities = [...staticPages, ...servicesPages].map(
     (page) => ({
       "@type": "SiteNavigationElement",
       name: page.name,
-      url: `https://corebitsystems.com${page.url}`,
+      url: `${SEO_BASE.siteUrl}${page.url}`,
     })
   );
 
+  /* JSON-LD (WebPage) */
   const jsonLd = buildAllJsonLd({
-  includeOrganization: true,
-  includeWebsite: true,
-  breadcrumbs: [
-    { name: dict.sitemap.title, url: `/${validatedLang}/sitemap` },
-  ],
-  specific: {
-    kind: "WebPage",
-    data: {
-      name: `${dict.sitemap.title} — Corebit Systems`,
-      description: dict.sitemap.title,
-      url: `https://corebitsystems.com/${validatedLang}/sitemap`,
-      dateModified: new Date().toISOString(),
+    includeOrganization: true,
+    includeWebsite: true,
+    breadcrumbs: [
+      {
+        name: dict.sitemap.title,
+        url: `${SEO_BASE.siteUrl}/${validatedLang}/sitemap`,
+      },
+    ],
+    specific: {
+      kind: "WebPage",
+      data: {
+        name: `${dict.sitemap.title} — Corebit Systems`,
+        description: dict.sitemap.title,
+        url: `${SEO_BASE.siteUrl}/${validatedLang}/sitemap`,
+        dateModified: new Date().toISOString(),
+      },
     },
-  },
-});
+  });
 
-  // mainEntity — вручную
+  /* Добавляем mainEntity вручную */
   jsonLd.push({
     "@context": "https://schema.org",
     "@type": "WebPage",
-    mainEntity: navigationEntities,
-    url: `https://corebitsystems.com/${validatedLang}/sitemap`,
     name: `${dict.sitemap.title} — Corebit Systems`,
+    url: `${SEO_BASE.siteUrl}/${validatedLang}/sitemap`,
+    mainEntity: navigationEntities,
   });
 
+  /* ----------------------------------------------------
+   * Render
+   * ---------------------------------------------------- */
   return (
     <main className="min-h-screen bg-corebit-dark text-[#ededed] px-4 sm:px-6 lg:px-8 pt-24 pb-12">
       <StructuredData jsonLd={jsonLd} />

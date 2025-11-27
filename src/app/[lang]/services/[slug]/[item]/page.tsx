@@ -40,7 +40,7 @@ function isValidItemKey(slug: ServiceSlug, key: string): key is ServiceItemKey {
 }
 
 /* --------------------------------------------------------
- * Metadata (через generateSeo)
+ * Metadata
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { slug, item, lang } = await params;
@@ -53,9 +53,7 @@ export async function generateMetadata({ params }: PageProps) {
   const dict = await getDictionary(locale);
   const data = getServiceItem(slug, item as ServiceItemKey);
 
-  if (!data) {
-    return { title: "Service Not Found | Corebit Systems" };
-  }
+  if (!data) return { title: "Service Not Found | Corebit Systems" };
 
   const itemTitle =
     dict.services.serviceItems[item as ServiceItemKey] ?? data.title;
@@ -110,23 +108,25 @@ export default async function ServiceItemPage({ params }: PageProps) {
   const labelWhat = section.labels.whatYouGet;
 
   /* --------------------------------------------------------
-   * JSON-LD (идеальный, единый WebPage)
+   * JSON-LD (ServicePage + mainEntity Service)
    * ------------------------------------------------------ */
+
+  const pageFullUrl = `${SEO_BASE.siteUrl}/${locale}/services/${serviceSlug}/${itemKey}`;
 
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.nav.services, url: `/${locale}/services` },
+      { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
+      { name: dict.nav.services, url: `${SEO_BASE.siteUrl}/${locale}/services` },
       {
         name: section.serviceTitles[serviceSlug] ?? serviceSlug,
-        url: `/${locale}/services/${serviceSlug}`,
+        url: `${SEO_BASE.siteUrl}/${locale}/services/${serviceSlug}`,
       },
       {
         name: itemTitle,
-        url: `/${locale}/services/${serviceSlug}/${itemKey}`,
+        url: pageFullUrl,
       },
     ],
 
@@ -136,28 +136,23 @@ export default async function ServiceItemPage({ params }: PageProps) {
         "@type": "ServicePage",
         name: itemTitle,
         description: localizedDescription,
-        url: `${SEO_BASE.canonicalUrl}/${locale}/services/${serviceSlug}/${itemKey}`,
+        url: pageFullUrl,
         dateModified: new Date().toISOString(),
 
-        /**
-         * Главная сущность страницы — Service
-         * Это ключ к SEO для detail-страниц услуг
-         */
         mainEntity: {
-          "@context": "https://schema.org",
           "@type": "Service",
           name: itemTitle,
           description: localizedDescription,
           provider: {
             "@type": "Organization",
             name: "Corebit Systems",
-            url: SEO_BASE.canonicalUrl,
+            url: SEO_BASE.siteUrl,
           },
           offers: {
             "@type": "Offer",
             price: localizedPrice,
             priceCurrency: "EUR",
-            url: `${SEO_BASE.canonicalUrl}/${locale}/services/${serviceSlug}/${itemKey}`,
+            url: pageFullUrl,
           },
           areaServed: "Worldwide",
           serviceType: serviceSlug,
@@ -180,17 +175,11 @@ export default async function ServiceItemPage({ params }: PageProps) {
   ];
 
   /* --------------------------------------------------------
-   * RENDER
+   * Render
    * ------------------------------------------------------ */
+
   return (
-    <main
-      className="
-        text-[#ededed] 
-        min-h-screen 
-        relative 
-        pt-20
-      "
-    >
+    <main className="text-[#ededed] min-h-screen relative pt-20">
       <StructuredData jsonLd={jsonLd} />
 
       {/* Background */}
@@ -207,16 +196,7 @@ export default async function ServiceItemPage({ params }: PageProps) {
       />
 
       {/* Breadcrumbs */}
-      <div
-        className="
-          w-full 
-          max-w-7xl 
-          mx-auto
-          px-4 sm:px-6 lg:px-8
-          pt-6
-          mb-6
-        "
-      >
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-6">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
@@ -243,9 +223,7 @@ export default async function ServiceItemPage({ params }: PageProps) {
           {/* Why it matters */}
           {localizedBenefits?.length ? (
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-white mb-3">
-                {labelWhy}
-              </h2>
+              <h2 className="text-xl font-semibold text-white mb-3">{labelWhy}</h2>
               <ul className="list-disc list-inside text-[#cccccc] space-y-1">
                 {localizedBenefits.map((b, i) => (
                   <li key={i}>{b}</li>
@@ -257,9 +235,7 @@ export default async function ServiceItemPage({ params }: PageProps) {
           {/* What you get */}
           {localizedDeliverables?.length ? (
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-white mb-3">
-                {labelWhat}
-              </h2>
+              <h2 className="text-xl font-semibold text-white mb-3">{labelWhat}</h2>
               <ul className="list-disc list-inside text-[#cccccc] space-y-1">
                 {localizedDeliverables.map((d, i) => (
                   <li key={i}>{d}</li>

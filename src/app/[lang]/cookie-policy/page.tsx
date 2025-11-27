@@ -7,10 +7,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-
-interface PageProps {
-  params: Promise<{ lang: string }>;
-}
+import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
  * Locale resolver
@@ -19,8 +16,12 @@ function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
+interface PageProps {
+  params: Promise<{ lang: string }>;
+}
+
 /* --------------------------------------------------------
- * SEO metadata (automatic)
+ * SEO metadata
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -36,14 +37,14 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 /* --------------------------------------------------------
- * COOKIE POLICY PAGE
+ * Cookie Policy Page
  * ------------------------------------------------------ */
 export default async function CookiePolicyPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  /* Localized date */
+  /* Localized formatted date */
   const localeForDate =
     locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
 
@@ -53,21 +54,34 @@ export default async function CookiePolicyPage({ params }: PageProps) {
     day: "numeric",
   });
 
-  /* JSON-LD */
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/cookie-policy`;
+
+  /* --------------------------------------------------------
+   * JSON-LD — Correct WebPage Schema
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
+    includeOrganization: false,
+    includeWebsite: false,
+
     breadcrumbs: [
-      { name: "Home", url: `/${locale}` },
-      { name: dict.cookiePolicy.title, url: `/${locale}/cookie-policy` },
+      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
+      { name: dict.cookiePolicy.title, url: pageUrl },
     ],
+
     specific: {
-      kind: "article",
+      kind: "WebPage",
       data: {
-        headline: dict.cookiePolicy.title,
+        "@type": "WebPage",
+        name: dict.cookiePolicy.title,
+        url: pageUrl,
         description: dict.cookiePolicy.sections.whatAreCookies.text,
-        image: ["/og-corebit.jpg"],
-        datePublished: "2024-01-01",
-        author: { name: "Corebit Systems" },
-        url: `https://corebitsystems.com/${locale}/cookie-policy`,
+        inLanguage: locale,
+        dateModified: new Date().toISOString(),
+        isPartOf: {
+          "@type": "WebSite",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.siteUrl,
+        }
       },
     },
   });
@@ -82,6 +96,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
         </h1>
 
         <div className="prose prose-invert max-w-none text-base sm:text-lg leading-relaxed text-[#cccccc] space-y-8">
+          
           {/* What cookies are */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
@@ -137,8 +152,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
                 rel="noopener noreferrer"
               >
                 aboutcookies.org
-              </Link>
-              .
+              </Link>.
             </p>
           </section>
 
@@ -154,8 +168,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
                 className="text-[#00C2C2] underline"
               >
                 info@corebitsystems.com
-              </Link>
-              .
+              </Link>.
             </p>
           </section>
 

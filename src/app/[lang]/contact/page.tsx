@@ -20,7 +20,7 @@ interface PageProps {
 }
 
 /* --------------------------------------------------------
- * SEO — премиум-уровень, автоматизированное
+ * SEO
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -36,48 +36,49 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 /* --------------------------------------------------------
- * CONTACT PAGE — enterprise SEO
+ * Contact Page
  * ------------------------------------------------------ */
 export default async function ContactPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const pageUrl = `${SEO_BASE.canonicalUrl}/${locale}/contact`;
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/contact`;
 
-  /* JSON-LD (идеальный ContactPage) */
+  /* --------------------------------------------------------
+   * JSON-LD — Premium ContactPage Schema
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
-    includeOrganization: false, // глобально в RootLayout
+    includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: "Home", url: `${SEO_BASE.canonicalUrl}/${locale}` },
+      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
       { name: dict.contact.title, url: pageUrl },
     ],
 
     specific: {
       kind: "WebPage",
       data: {
+        "@type": "ContactPage",
         name: dict.contact.title,
         description: dict.contact.subtitle,
         url: pageUrl,
-        dateModified: new Date().toISOString(),
         inLanguage: locale,
+        dateModified: new Date().toISOString(),
 
-        // Google ContactPage semantics
-        "@type": "ContactPage",
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
-          url: SEO_BASE.canonicalUrl,
+          url: SEO_BASE.siteUrl,
         },
 
         about: {
           "@type": "Organization",
           name: SEO_BASE.siteName,
-          url: SEO_BASE.canonicalUrl,
+          url: SEO_BASE.siteUrl,
           email: "info@corebitsystems.com",
-          telephone: "+35921234567",
+          telephone: "+359882905657",
         },
       },
     },

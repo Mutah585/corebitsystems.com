@@ -7,6 +7,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { SEO_BASE } from "@/seo/config";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -16,6 +17,9 @@ function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
+/* --------------------------------------------------------
+ * SEO metadata
+ * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
@@ -29,25 +33,43 @@ export async function generateMetadata({ params }: PageProps) {
   });
 }
 
+/* --------------------------------------------------------
+ * PROJECTS PAGE
+ * ------------------------------------------------------ */
 export default async function ProjectsPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/projects`;
+
+  /* --------------------------------------------------------
+   * JSON-LD — CORRECT TYPE: CollectionPage
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
+    includeOrganization: false,
+    includeWebsite: false,
+
     breadcrumbs: [
-      { name: "Home", url: `/${locale}` },
-      { name: dict.projects.title, url: `/${locale}/projects` },
+      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
+      { name: dict.projects.title, url: pageUrl },
     ],
+
     specific: {
-      kind: "article",
+      kind: "WebPage",
       data: {
-        headline: dict.projects.title,
+        "@type": "CollectionPage",
+        name: dict.projects.title,
+        url: pageUrl,
         description: dict.projects.subtitle,
-        image: ["/og-corebit.jpg"],
-        datePublished: "2024-01-01",
-        author: { name: "Corebit Systems" },
-        url: `https://corebitsystems.com/${locale}/projects`,
+        dateModified: new Date().toISOString(),
+        inLanguage: locale,
+
+        isPartOf: {
+          "@type": "WebSite",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.siteUrl,
+        },
       },
     },
   });
@@ -56,7 +78,7 @@ export default async function ProjectsPage({ params }: PageProps) {
     <main className="min-h-screen bg-corebit-dark text-corebit-light pt-24 pb-16 px-4 sm:px-6 lg:px-8">
       <StructuredData jsonLd={jsonLd} />
 
-      {/* 🔥 Передаём язык! */}
+      {/* ✔ Передаём язык */}
       <Projects t={dict.projects} lang={locale} />
     </main>
   );
