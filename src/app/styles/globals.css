@@ -1,17 +1,17 @@
 /* src/app/globals.css */
 @import "tailwindcss";
 
-/* БАЗОВЫЕ СБРОСЫ — БЕЗ ФОНА! */
+/* -------------------------------------------
+   BASE RESETS
+------------------------------------------- */
 html,
 body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
   height: 100%;
-  /* УБРАЛИ overflow-x: hidden — ВСЁ КОНТЕНТ ВИДЕН! */
 }
 
-/* BODY — ПОЛНОСТЬЮ ПРОЗРАЧНЫЙ */
 body {
   font-family: 'Inter', Arial, Helvetica, sans-serif;
   background: transparent !important;
@@ -19,7 +19,7 @@ body {
   position: relative;
 }
 
-/* УБИРАЕМ ФОН У ВСЕХ КОРНЕВЫХ ЭЛЕМЕНТОВ NEXT.JS */
+/* Remove background from root elements */
 #__next,
 #root,
 html,
@@ -28,58 +28,58 @@ body {
   background-color: transparent !important;
 }
 
-/* Делаем скролл плавным */
+/* Smooth scrolling */
 html {
   scroll-behavior: smooth;
 }
 
-/* АНИМАЦИИ — ИСПРАВЛЕНО! */
+/* -------------------------------------------
+   ANIMATIONS — CLEAN & STRUCTURED
+------------------------------------------- */
+
+/* Bounce */
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
-
 .animate-bounce {
   animation: bounce 1.5s ease-in-out infinite;
 }
 
+/* Fade-in */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-
 .animate-fade-in {
   animation: fadeIn 0.8s ease-out;
 }
 
-@keyframes slideUp {
+/* Slide-up (UI elements) */
+@keyframes slideUpSoft {
   from { transform: translateY(30px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
-
 .animate-slide-up {
-  animation: slideUp 0.8s ease-out;
+  animation: slideUpSoft 0.8s ease-out;
 }
 
-.animate-scroll-dot {
-  animation: scrollDot 2s ease-in-out infinite;
+/* Slide-up (dialog/modals) */
+@keyframes slideUpStrong {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
+/* Scroll indicator dot */
 @keyframes scrollDot {
   0%, 100% { transform: translateY(0); opacity: 1; }
   50% { transform: translateY(8px); opacity: 0.5; }
 }
-
-/* Контент поверх фона */
-.content-overlay {
-  position: relative;
-  z-index: 10;
+.animate-scroll-dot {
+  animation: scrollDot 2s ease-in-out infinite;
 }
 
-@keyframes slideUp {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
+/* Glow for visited services/projects */
 @keyframes visitedGlow {
   0%, 100% {
     box-shadow: 0 0 10px #00C2C2, 0 0 20px #00C2C2;
@@ -91,16 +91,24 @@ html {
   }
 }
 
-@keyframes pulseGlow {
-  0%, 100% { opacity: .65; filter: drop-shadow(0 0 6px #00C2C2); }
-  50% { opacity: 1; filter: drop-shadow(0 0 12px #00C2C2); }
-}
+/* Corebit pulse glow */
 @keyframes pulseCorebit {
   0% { box-shadow: 0 0 0px #00C2C2; }
   50% { box-shadow: 0 0 12px #00C2C2; }
   100% { box-shadow: 0 0 0px #00C2C2; }
 }
-
 .animate-pulseCorebit {
   animation: pulseCorebit 2.2s infinite ease-in-out;
+}
+
+/* Slight neon pulse effect */
+@keyframes pulseGlow {
+  0%, 100% { opacity: .65; filter: drop-shadow(0 0 6px #00C2C2); }
+  50% { opacity: 1; filter: drop-shadow(0 0 12px #00C2C2); }
+}
+
+/* Content always above background */
+.content-overlay {
+  position: relative;
+  z-index: 10;
 }
