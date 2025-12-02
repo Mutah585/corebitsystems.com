@@ -7,6 +7,9 @@ import Services from "@/components/Services";
 import Contact from "@/components/Contact";
 import GDPRBanner from "@/components/GDPRBanner";
 
+import BlogSection from "@/components/blog/BlogSection"; // ⬅ default import
+import { getAllPosts } from "@/lib/blog/mockPosts";
+
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
@@ -64,15 +67,10 @@ export default async function HomePage({
     cta: dict.home.cta,
   };
 
-  /* --------------------------------------------------------
-   * JSON-LD for homepage:
-   * — WebPage
-   * — Already includes Organization & Website from RootLayout
-   * ------------------------------------------------------ */
+  /* JSON-LD for homepage */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-
     specific: {
       kind: "WebPage",
       data: {
@@ -84,6 +82,9 @@ export default async function HomePage({
       },
     },
   });
+
+  // 🔹 берём все посты для секции блога
+  const blogPosts = getAllPosts();
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light relative">
@@ -98,6 +99,9 @@ export default async function HomePage({
       <About t={dict.about} lang={lang} />
 
       <Services t={dict.services} lang={lang} />
+
+      {/* 🔹 Секция блога на главной */}
+      <BlogSection posts={blogPosts} locale={lang} />
 
       <Contact t={dict.contact} lang={lang} />
 

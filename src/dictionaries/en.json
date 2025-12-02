@@ -78,32 +78,68 @@
     "serviceDetails": {
       "landing-1-page": {
         "description": "A fast, conversion-driven landing page crafted to present your product or campaign.",
-        "benefits": ["Quick launch", "Built for conversions", "Simple to maintain"],
+        "benefits": [
+          "Quick launch",
+          "Built for conversions",
+          "Simple to maintain"
+        ],
         "deliverables": ["UI/UX design", "One-page layout", "Basic SEO setup"]
       },
       "corporate-site-up-to-5-pages": {
         "description": "A structured corporate website with up to five essential pages.",
-        "benefits": ["Brand credibility", "SEO-friendly architecture", "Fully responsive design"],
-        "deliverables": ["UI/UX design", "Up to 5 content pages", "Base SEO optimization"]
+        "benefits": [
+          "Brand credibility",
+          "SEO-friendly architecture",
+          "Fully responsive design"
+        ],
+        "deliverables": [
+          "UI/UX design",
+          "Up to 5 content pages",
+          "Base SEO optimization"
+        ]
       },
       "online-store": {
         "description": "A complete e-commerce system with catalog, cart, payments and integrations.",
-        "benefits": ["Online sales", "Optimized checkout flow", "Seamless integrations"],
-        "deliverables": ["Product catalog", "Cart & checkout", "Payment + shipping setup"]
+        "benefits": [
+          "Online sales",
+          "Optimized checkout flow",
+          "Seamless integrations"
+        ],
+        "deliverables": [
+          "Product catalog",
+          "Cart & checkout",
+          "Payment + shipping setup"
+        ]
       },
       "crm-integration": {
         "description": "Full CRM integration for managing sales pipelines and customer data.",
         "benefits": ["Synchronization", "Automation", "Analytics & reporting"],
-        "deliverables": ["CRM connection", "Pipeline structuring", "Fields + reporting setup"]
+        "deliverables": [
+          "CRM connection",
+          "Pipeline structuring",
+          "Fields + reporting setup"
+        ]
       },
       "api-integration": {
         "description": "Integration of external APIs, services, and payment gateways.",
-        "benefits": ["Scalable architecture", "Reliable data exchange", "Logging & monitoring"],
-        "deliverables": ["API integration", "Error handling", "Monitoring & logs"]
+        "benefits": [
+          "Scalable architecture",
+          "Reliable data exchange",
+          "Logging & monitoring"
+        ],
+        "deliverables": [
+          "API integration",
+          "Error handling",
+          "Monitoring & logs"
+        ]
       },
       "process-automation": {
         "description": "Automation powered by workflows, webhooks and logic-based triggers.",
-        "benefits": ["Higher speed", "Less manual work", "Operational transparency"],
+        "benefits": [
+          "Higher speed",
+          "Less manual work",
+          "Operational transparency"
+        ],
         "deliverables": ["Scenarios", "Webhook setup", "Task schedulers"]
       },
       "site-technical-support": {
@@ -113,48 +149,104 @@
       },
       "hosting-administration": {
         "description": "Full hosting administration, server configuration and security setup.",
-        "benefits": ["Reliability", "Predictable performance", "Enhanced security"],
+        "benefits": [
+          "Reliability",
+          "Predictable performance",
+          "Enhanced security"
+        ],
         "deliverables": ["Environment setup", "Backups", "Scheduled updates"]
       },
       "sla-support-priority": {
         "description": "Priority support with guaranteed SLAs and dedicated communication.",
-        "benefits": ["Guaranteed response times", "Dedicated priority channel", "24/7 availability"],
-        "deliverables": ["SLA contract", "Priority queue", "Fast-track response"]
+        "benefits": [
+          "Guaranteed response times",
+          "Dedicated priority channel",
+          "24/7 availability"
+        ],
+        "deliverables": [
+          "SLA contract",
+          "Priority queue",
+          "Fast-track response"
+        ]
       },
       "mvp-app": {
         "description": "A lean mobile app designed to validate product ideas quickly.",
         "benefits": ["Fast launch", "Hypothesis testing", "Cost-efficient"],
-        "deliverables": ["Core architecture", "Main screens", "App store publishing"]
+        "deliverables": [
+          "Core architecture",
+          "Main screens",
+          "App store publishing"
+        ]
       },
       "corporate-app": {
         "description": "A robust mobile app for internal processes, teams, and operations.",
-        "benefits": ["Role-based access", "Reports & analytics", "System integrations"],
-        "deliverables": ["Account system", "Dashboards", "Corporate integrations"]
+        "benefits": [
+          "Role-based access",
+          "Reports & analytics",
+          "System integrations"
+        ],
+        "deliverables": [
+          "Account system",
+          "Dashboards",
+          "Corporate integrations"
+        ]
       },
       "ecommerce-service-app": {
         "description": "A mobile application for e-commerce, booking, or service-based businesses.",
-        "benefits": ["Product catalog", "Orders & payments", "Push notifications"],
+        "benefits": [
+          "Product catalog",
+          "Orders & payments",
+          "Push notifications"
+        ],
         "deliverables": ["Catalog", "Order flow", "Push notification setup"]
       },
       "custom-solution": {
         "description": "A tailor-made mobile or web system built specifically for your business logic.",
-        "benefits": ["Unlimited flexibility", "Scalability", "Exclusive features"],
-        "deliverables": ["Technical design", "Custom modules", "DevOps & security"]
+        "benefits": [
+          "Unlimited flexibility",
+          "Scalability",
+          "Exclusive features"
+        ],
+        "deliverables": [
+          "Technical design",
+          "Custom modules",
+          "DevOps & security"
+        ]
       },
       "start": {
         "description": "Fast and affordable package designed for quick online launch.",
-        "benefits": ["Minimal timeline", "Budget-friendly", "Simple and efficient"],
-        "deliverables": ["Basic website", "Core content blocks", "Light support"]
+        "benefits": [
+          "Minimal timeline",
+          "Budget-friendly",
+          "Simple and efficient"
+        ],
+        "deliverables": [
+          "Basic website",
+          "Core content blocks",
+          "Light support"
+        ]
       },
       "business": {
         "description": "Extended package for companies that are scaling and need strong foundations.",
-        "benefits": ["Integrations", "Long-term stability", "Professional support"],
-        "deliverables": ["Corporate website", "Third-party integrations", "Ongoing maintenance"]
+        "benefits": [
+          "Integrations",
+          "Long-term stability",
+          "Professional support"
+        ],
+        "deliverables": [
+          "Corporate website",
+          "Third-party integrations",
+          "Ongoing maintenance"
+        ]
       },
       "enterprise": {
         "description": "Enterprise-level solutions with advanced security and architecture.",
         "benefits": ["High scalability", "Advanced security", "SLA support"],
-        "deliverables": ["System architecture", "Security setup", "SLA maintenance"]
+        "deliverables": [
+          "System architecture",
+          "Security setup",
+          "SLA maintenance"
+        ]
       },
       "mobile": {
         "description": "Complete package for launching a mobile application.",
@@ -363,40 +455,39 @@
   },
 
   "projects": {
-  "title": "Our Projects",
-  "subtitle": "Selected examples of the solutions we deliver",
+    "title": "Our Projects",
+    "subtitle": "Selected examples of the solutions we deliver",
 
-  "labels": {
-    "more": "Learn more",
-    "contact": "Contact us",
-    "ready": "Ready to start?",
-    "writeUs": "Write us"
-  },
+    "labels": {
+      "more": "Learn more",
+      "contact": "Contact us",
+      "ready": "Ready to start?",
+      "writeUs": "Write us"
+    },
 
-  "demoCases": {
-    "corporateSite": {
-      "title": "Corporate Website",
-      "description": "A multi-page website with SEO and a strong brand identity."
-    },
-    "mobileApp": {
-      "title": "E-commerce Mobile App",
-      "description": "A full e-commerce app with catalog, cart, and payments."
-    },
-    "crmIntegration": {
-      "title": "CRM Integration",
-      "description": "Process automation and reporting for scalable operations."
-    },
-    "corebitSite": {
-      "title": "Corebit Systems Website",
-      "description": "Our own multilingual website built with Next.js."
-    },
-    "messenger": {
-      "title": "Private Messenger MVP",
-      "description": "A secure communication app built with React Native + Firebase."
+    "demoCases": {
+      "corporateSite": {
+        "title": "Corporate Website",
+        "description": "A multi-page website with SEO and a strong brand identity."
+      },
+      "mobileApp": {
+        "title": "E-commerce Mobile App",
+        "description": "A full e-commerce app with catalog, cart, and payments."
+      },
+      "crmIntegration": {
+        "title": "CRM Integration",
+        "description": "Process automation and reporting for scalable operations."
+      },
+      "corebitSite": {
+        "title": "Corebit Systems Website",
+        "description": "Our own multilingual website built with Next.js."
+      },
+      "messenger": {
+        "title": "Private Messenger MVP",
+        "description": "A secure communication app built with React Native + Firebase."
+      }
     }
-  }
-},
-
+  },
 
   "terms": {
     "title": "Terms of Service — Corebit Systems",
@@ -432,5 +523,35 @@
       }
     },
     "lastUpdated": "Last updated"
+  },
+  "blog": {
+    "section": {
+      "title": "Corebit Systems Blog",
+      "subtitle": "Principles, case studies and technology behind the products we build.",
+      "viewAllLabel": "View all posts"
+    },
+
+    "listing": {
+      "title": "Blog",
+      "subtitle": "We share insights, approaches and technologies behind our products.",
+      "searchPlaceholder": "Search articles...",
+      "noResults": "No articles found",
+      "filters": {
+        "all": "All",
+        "tags": "Tags"
+      },
+      "pagination": {
+        "prev": "Previous",
+        "next": "Next",
+        "page": "Page {{current}} of {{total}}"
+      }
+    },
+
+    "article": {
+      "read": "Read",
+      "minutes": "min read",
+      "back": "Back to blog",
+      "related": "Related articles"
+    }
   }
 }
