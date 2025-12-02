@@ -1,0 +1,14 @@
+{
+  "overrides": [
+    {
+      "files": ["src/api/**/og/*.ts", "src/api/**/og/*.tsx"],
+      "rules": {
+        "no-unused-vars": "off",
+        "react/no-unknown-property": "off",
+        "react/no-danger": "off",
+        "react/jsx-no-target-blank": "off",
+        "react/self-closing-comp": "off"
+      }
+    }
+  ]
+}

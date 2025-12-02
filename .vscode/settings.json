@@ -1,0 +1,22 @@
+{
+  // -----------------------------------------
+  // Treat OG routes as plain text (no CSS/HTML validation)
+  // -----------------------------------------
+  "files.associations": {
+    "src/api/**/og/*.ts": "plaintext",
+    "src/api/**/og/*.tsx": "plaintext"
+  },
+
+  "[plaintext]": {
+    "html.validate.styles": false,
+    "html.validate.scripts": false,
+    "css.validate": false
+  },
+
+  // -----------------------------------------
+  // Enable validation for all other files
+  // -----------------------------------------
+  "html.validate.styles": true,
+  "html.validate.scripts": true,
+  "css.validate": true
+}

@@ -148,20 +148,20 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const desc = description?.trim() || SEO_BASE.siteDescription;
 
   // Dynamic OG image
-const dynamicOg = buildOgImageURL({
-  title: baseTitle,
-  subtitle: desc,
-});
+  const dynamicOg = buildOgImageURL({
+    title: baseTitle,
+    subtitle: desc,
+  });
 
-// Next.js expects: { url, width, height }
-const images = [
-  {
-    url: dynamicOg,
-    width: 1200,
-    height: 630,
-    alt: baseTitle,
-  },
-];
+  // Next.js expects: { url, width, height }
+  const images = [
+    {
+      url: dynamicOg,
+      width: 1200,
+      height: 630,
+      alt: baseTitle,
+    },
+  ];
 
   // Robots
   const robots = resolveRobots(robotsOverride);
@@ -193,12 +193,7 @@ const images = [
       siteName: SEO_BASE.siteName,
       type: "website",
       locale: SEO_LANG_TO_LOCALE[lang],
-      images: images.map((url) => ({
-        url,
-        width: 1200,
-        height: 630,
-        alt: SEO_BASE.siteName,
-      })),
+      images,
     },
 
     twitter: {
