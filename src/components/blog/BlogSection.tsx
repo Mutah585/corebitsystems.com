@@ -4,12 +4,15 @@
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+
 import SectionWrapper from "@/components/layout/SectionWrapper";
+import BlogArticleCard from "@/components/blog/BlogArticleCard";
+
 import type { BlogPostPreview } from "@/lib/blog/mockPosts";
 import type { Locale } from "@/lib/i18n";
 
 /* --------------------------------------------------------
- * Types
+ * Props
  * ------------------------------------------------------ */
 interface BlogSectionProps {
   posts: BlogPostPreview[];
@@ -83,13 +86,10 @@ export default function BlogSection({ posts, locale }: BlogSectionProps) {
             href={blogHref}
             className="
               group inline-flex items-center gap-2 px-6 py-3 rounded-full
-              border border-[#00C2C2]/30
-              bg-[rgba(10,10,10,0.9)]
-              backdrop-blur-xl
-              text-[#00C2C2] text-sm font-medium
+              border border-[#00C2C2]/30 bg-[rgba(10,10,10,0.9)]
+              backdrop-blur-xl text-[#00C2C2] text-sm font-medium
               transition-all duration-300
-              hover:border-[#00C2C2]/60
-              hover:bg-[rgba(12,12,12,0.95)]
+              hover:border-[#00C2C2]/60 hover:bg-[rgba(12,12,12,0.95)]
             "
           >
             {viewAll}
@@ -110,94 +110,11 @@ export default function BlogSection({ posts, locale }: BlogSectionProps) {
                 ease: "easeOut",
               }}
             >
-              <ArticleCard post={post} locale={locale} />
+              <BlogArticleCard post={post} locale={locale} />
             </motion.div>
           ))}
         </div>
       </motion.div>
     </SectionWrapper>
-  );
-}
-
-/* --------------------------------------------------------
- * Article Card
- * ------------------------------------------------------ */
-function ArticleCard({
-  post,
-  locale,
-}: {
-  post: BlogPostPreview;
-  locale: Locale;
-}) {
-  const href = `/${locale}/blog/${post.slug}`;
-  const localized = post.localeData[locale];
-
-  const formattedDate = new Date(post.date).toLocaleDateString(
-    locale === "ru" ? "ru-RU" : locale === "bg" ? "bg-BG" : "en-US",
-    { year: "numeric", month: "short", day: "numeric" }
-  );
-
-  return (
-    <Link
-      href={href}
-      className="
-        group relative block rounded-2xl h-full p-[1px] overflow-hidden
-        bg-[rgba(255,255,255,0.05)]
-        border border-white/[0.06]
-        backdrop-blur-xl
-        shadow-[0_20px_55px_rgba(0,0,0,0.65)]
-        hover:border-[#00C2C2]/45
-        hover:shadow-[0_28px_80px_rgba(0,0,0,0.85)]
-        transition-all duration-400
-      "
-    >
-      <div className="rounded-2xl bg-[rgba(5,5,5,0.9)] p-6 backdrop-blur-2xl flex flex-col h-full">
-
-        {/* DATE */}
-        <span className="text-xs text-neutral-500 mb-3">
-          {formattedDate} · {post.readingTimeMinutes} min
-        </span>
-
-        {/* TITLE */}
-        <h3 className="text-xl font-semibold text-white leading-snug mb-4">
-          {localized.title}
-        </h3>
-
-        {/* DESCRIPTION */}
-        <p className="text-neutral-400 text-sm leading-relaxed mb-6">
-          {localized.description}
-        </p>
-
-        {/* TAGS */}
-        {post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {post.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="
-                  flex items-center
-                  rounded-full border border-neutral-700/60
-                  bg-neutral-900/70 h-[28px]
-                  px-3 text-[11px] uppercase tracking-wide text-neutral-400
-                "
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* CTA */}
-        <div className="mt-auto flex items-center justify-between pt-2">
-          <span className="inline-flex items-center gap-1 text-[#00C2C2] text-sm">
-            {locale === "ru" ? "Читать" : locale === "bg" ? "Прочети" : "Read"} →
-          </span>
-
-          <span className="rounded-full border border-[#00C2C2]/40 bg-[#00C2C2]/10 px-3 py-1 text-[10px] uppercase tracking-wide text-[#00E2E2]">
-            Corebit Systems
-          </span>
-        </div>
-      </div>
-    </Link>
   );
 }
