@@ -3,13 +3,43 @@
 
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import SectionWrapper from "@/components/layout/SectionWrapper";
 import BlogArticleCard from "@/components/blog/BlogArticleCard";
 
 import type { BlogPostPreview } from "@/lib/blog/mockPosts";
 import type { Locale } from "@/lib/i18n";
+
+/* --------------------------------------------------------
+ * Skeleton shimmer card
+ * ------------------------------------------------------ */
+function SkeletonCard() {
+  return (
+    <div
+      className="
+        rounded-2xl overflow-hidden
+        bg-white/[0.05] border border-white/10 backdrop-blur-2xl
+        shadow-[0_18px_40px_rgba(0,0,0,0.45)]
+        animate-pulse
+      "
+    >
+      {/* shimmer cover */}
+      <div className="h-44 bg-gradient-to-r from-[#0f0f0f] via-[#1a1a1a] to-[#0f0f0f] animate-shimmer" />
+
+      <div className="p-6 space-y-4">
+        <div className="h-3 w-24 bg-white/10 rounded-md" />
+        <div className="h-4 w-full bg-white/10 rounded-md" />
+        <div className="h-4 w-5/6 bg-white/10 rounded-md" />
+        <div className="flex gap-2 mt-3">
+          <div className="h-6 w-16 bg-white/10 rounded-full" />
+          <div className="h-6 w-16 bg-white/10 rounded-full" />
+        </div>
+        <div className="h-4 w-20 bg-white/10 rounded-md mt-4" />
+      </div>
+    </div>
+  );
+}
 
 /* --------------------------------------------------------
  * Props
@@ -24,6 +54,7 @@ interface BlogSectionProps {
  * ------------------------------------------------------ */
 export default function BlogSection({ posts, locale }: BlogSectionProps) {
   const sectionRef = useRef<HTMLDivElement | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -32,6 +63,12 @@ export default function BlogSection({ posts, locale }: BlogSectionProps) {
 
   const y = useTransform(scrollYProgress, [0, 1], [40, -8]);
   const opacity = useTransform(scrollYProgress, [0, 0.25, 1], [0, 1, 1]);
+
+  /* Simulate loading for skeletons */
+  useEffect(() => {
+    const timer = setTimeout(() => setLoaded(true), 400);
+    return () => clearTimeout(timer);
+  }, []);
 
   if (!posts.length) return null;
 
@@ -99,20 +136,15 @@ export default function BlogSection({ posts, locale }: BlogSectionProps) {
 
         {/* GRID */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          {posts.map((post, i) => (
-            <motion.div
-              key={post.slug}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.45,
-                delay: i * 0.06,
-                ease: "easeOut",
-              }}
-            >
-              <BlogArticleCard post={post} locale={locale} />
-            </motion.div>
-          ))}
+          {!loaded
+            ? /* Skeleton placeholders */
+              Array.from({ length: posts.length }).map((_, i) => (
+                <SkeletonCard key={i} />
+              ))
+            : /* Real cards */
+              posts.map((post, i) => (
+                <BlogArticleCard key={post.slug} post={post} locale={locale} index={i} />
+              ))}
         </div>
       </motion.div>
     </SectionWrapper>

@@ -1,17 +1,19 @@
-// src/components/blog/BlogArticleCard.tsx
 "use client";
 
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/lib/blog/mockPosts";
 
 export default function BlogArticleCard({
   post,
   locale,
+  index = 0,
 }: {
   post: BlogPostPreview;
   locale: Locale;
+  index?: number;
 }) {
   const href = `/${locale}/blog/${post.slug}`;
   const localized = post.localeData[locale];
@@ -22,107 +24,145 @@ export default function BlogArticleCard({
   );
 
   return (
-    <Link
-      href={href}
-      className="
-        group relative block rounded-2xl overflow-hidden h-full
-        bg-white/[0.05] border border-white/10 backdrop-blur-2xl
-        shadow-[0_18px_40px_rgba(0,0,0,0.55)]
-        transition-all duration-500 ease-out
-        hover:shadow-[0_30px_80px_rgba(0,0,0,0.75)]
-        hover:border-[#00C2C2]/50
-        hover:-translate-y-[4px]
-      "
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{
+        duration: 0.55,
+        ease: "easeOut",
+        delay: index * 0.08,
+      }}
     >
-      {/* COVER IMAGE */}
-      <div className="relative w-full h-44 overflow-hidden rounded-t-2xl">
-        {post.coverImage ? (
-          <Image
-            src={post.coverImage}
-            alt={localized.title}
-            fill
-            className="object-cover transition-transform duration-700 group-hover:scale-[1.06]"
-          />
-        ) : (
-          <div className="w-full h-full bg-gradient-to-br from-[#0d0d0d] to-[#1a1a1a]" />
-        )}
-      </div>
-
-      {/* INNER PANEL */}
-      <div
+      <Link
+        href={href}
         className="
-          flex flex-col h-full p-6 
-          bg-[rgba(8,8,8,0.85)] backdrop-blur-2xl
+          group relative block rounded-2xl overflow-hidden h-full
+          bg-white/[0.05] border border-white/10 backdrop-blur-2xl
+          shadow-[0_18px_40px_rgba(0,0,0,0.55)]
           transition-all duration-500 ease-out
-          group-hover:-translate-y-[2px]
+          hover:shadow-[0_30px_80px_rgba(0,0,0,0.75)]
+          hover:border-[#00C2C2]/50
+          hover:-translate-y-[4px]
         "
       >
-        <span className="text-xs text-neutral-500 mb-3">
-          {formattedDate} · {post.readingTimeMinutes} min
-        </span>
+        {/* COVER AREA */}
+        <div className="relative w-full h-44 overflow-hidden rounded-t-2xl">
 
-        {/* TITLE */}
-        <h3
-          className="
-            text-xl font-semibold text-white leading-snug mb-4
-            min-h-[56px] max-h-[56px] overflow-hidden
-          "
-        >
-          {localized.title}
-        </h3>
-
-        {/* DESCRIPTION */}
-        <p
-          className="
-            text-neutral-400 text-sm leading-relaxed
-            min-h-[72px] max-h-[72px] overflow-hidden
-            mb-5
-          "
-        >
-          {localized.description}
-        </p>
-
-        {/* TAGS */}
-        <div className="flex flex-wrap gap-2 min-h-[36px] max-h-[36px] mb-6 items-center">
-          {post.tags.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
+          {/* Video cover */}
+          {post.coverVideo ? (
+            <video
+              src={post.coverVideo}
+              autoPlay
+              loop
+              muted
+              playsInline
               className="
-                flex items-center justify-center
-                h-[28px] px-3 rounded-full
-                border border-neutral-700/60 bg-neutral-900/70
-                text-[11px] uppercase tracking-wide text-neutral-400
+                object-cover w-full h-full
+                opacity-80 group-hover:opacity-100
+                transition-all duration-500
+              "
+            />
+          ) : post.coverImage ? (
+            /* Image cover */
+            <Image
+              src={post.coverImage}
+              alt={localized.title}
+              fill
+              className="
+                object-cover
+                transition-transform duration-700
+                group-hover:scale-[1.06]
+              "
+            />
+          ) : (
+            /* Fallback: gradient background */
+            <div className="w-full h-full bg-gradient-to-br from-[#0d0d0d] to-[#1a1a1a]" />
+          )}
+        </div>
+
+        {/* INNER CONTENT */}
+        <div
+          className="
+            flex flex-col h-full p-6 
+            bg-[rgba(8,8,8,0.85)] backdrop-blur-2xl
+            transition-all duration-500 ease-out
+            group-hover:-translate-y-[2px]
+          "
+        >
+          {/* DATE */}
+          <span className="text-xs text-neutral-500 mb-3">
+            {formattedDate} · {post.readingTimeMinutes} min
+          </span>
+
+          {/* TITLE */}
+          <h3
+            className="
+              text-xl font-semibold text-white leading-snug mb-4
+              min-h-[56px] max-h-[56px] overflow-hidden
+            "
+          >
+            {localized.title}
+          </h3>
+
+          {/* DESCRIPTION */}
+          <p
+            className="
+              text-neutral-400 text-sm leading-relaxed
+              min-h-[72px] max-h-[72px] overflow-hidden
+              mb-5
+            "
+          >
+            {localized.description}
+          </p>
+
+          {/* TAGS */}
+          <div className="flex flex-wrap gap-2 min-h-[36px] max-h-[36px] mb-6 items-center">
+            {post.tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                className="
+                  flex items-center justify-center
+                  h-[28px] px-3 rounded-full
+                  border border-neutral-700/60 bg-neutral-900/70
+                  text-[11px] uppercase tracking-wide text-neutral-400
+                "
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {/* CTA + BADGE */}
+          <div className="mt-auto flex items-center justify-between pt-2">
+            <span
+              className="
+                inline-flex items-center gap-1 text-[#00C2C2] text-sm
+                opacity-70 group-hover:opacity-100
+                transition-all duration-300
+                group-hover:translate-x-[2px]
               "
             >
-              {tag}
+              {locale === "ru"
+                ? "Читать"
+                : locale === "bg"
+                ? "Прочети"
+                : "Read"}{" "}
+              →
             </span>
-          ))}
-        </div>
 
-        {/* CTA + BADGE */}
-        <div className="mt-auto flex items-center justify-between pt-2">
-          <span
-            className="
-              inline-flex items-center gap-1 text-[#00C2C2] text-sm
-              opacity-70 group-hover:opacity-100
-              transition-all duration-300
-              group-hover:translate-x-[2px]
-            "
-          >
-            {locale === "ru" ? "Читать" : locale === "bg" ? "Прочети" : "Read"} →
-          </span>
-
-          <span
-            className="
-              rounded-full border border-[#00C2C2]/40 bg-[#00C2C2]/10 
-              px-3 py-1 text-[10px] uppercase tracking-wide text-[#00E2E2]
-              shadow-[0_0_12px_rgba(0,194,194,0.25)]
-            "
-          >
-            Corebit Systems
-          </span>
+            <span
+              className="
+                rounded-full border border-[#00C2C2]/40 bg-[#00C2C2]/10 
+                px-3 py-1 text-[10px] uppercase tracking-wide text-[#00E2E2]
+                shadow-[0_0_12px_rgba(0,194,194,0.25)]
+              "
+            >
+              Corebit Systems
+            </span>
+          </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </motion.div>
   );
 }

@@ -10,7 +10,7 @@ import {
 } from "./config";
 
 import type { JSONLD } from "./jsonld/types";
-
+import { buildOgImageURL } from "./og";
 /* --------------------------------------------------------
  * RobotsConfig
  * ------------------------------------------------------ */
@@ -147,14 +147,21 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
 
   const desc = description?.trim() || SEO_BASE.siteDescription;
 
-  // OG Images
-  const primaryOg = SEO_BASE.ogImages?.[0] ?? SEO_BASE.ogImage;
+  // Dynamic OG image
+const dynamicOg = buildOgImageURL({
+  title: baseTitle,
+  subtitle: desc,
+});
 
-  const ogImages = (SEO_BASE.ogImages ?? [])
-    .map((src) => resolveImageUrl(src))
-    .filter(Boolean);
-
-  const images = ogImages.length > 0 ? ogImages : [resolveImageUrl(primaryOg)];
+// Next.js expects: { url, width, height }
+const images = [
+  {
+    url: dynamicOg,
+    width: 1200,
+    height: 630,
+    alt: baseTitle,
+  },
+];
 
   // Robots
   const robots = resolveRobots(robotsOverride);

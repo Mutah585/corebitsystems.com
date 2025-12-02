@@ -104,3 +104,8 @@ const posts: BlogPostPreview[] = [
 export function getAllPosts(): BlogPostPreview[] {
   return posts;
 }
+
+export function generateCoverFor(title: string): string {
+  const encoded = encodeURIComponent(title);
+  return `/api/og?title=${encoded}`;
+}
