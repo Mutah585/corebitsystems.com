@@ -25,20 +25,6 @@ export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ lang: string }>;
-}) {
-  const { lang } = await params; // ← Важно!!
-  const locale = isValidLocale(lang) ? lang : defaultLocale;
-
-  return generateSeo({
-    lang: locale,
-    path: `/${locale}`,
-  });
-}
-
 export default async function LocaleLayout({ children, params }: LayoutProps) {
   const { lang } = await params; // ← Важно!!
   const locale = isValidLocale(lang) ? lang : defaultLocale;

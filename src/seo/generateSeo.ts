@@ -11,6 +11,9 @@ import {
 
 import type { JSONLD } from "./jsonld/types";
 import { buildOgImageURL } from "./og";
+import { generateSmartSubtitle } from "./subtitle";
+import { translateSubtitle } from "./ai/translate"; // ← авто-перевод subtitle
+
 /* --------------------------------------------------------
  * RobotsConfig
  * ------------------------------------------------------ */
@@ -22,19 +25,16 @@ export interface RobotsConfig {
 /* --------------------------------------------------------
  * Validators
  * ------------------------------------------------------ */
-
 const validateLang = (lang: SEOLang) => {
-  const validCodes = SEO_LANGUAGES.map((l) => l.code);
-  if (!validCodes.includes(lang)) {
-    throw new Error(
-      `Invalid lang "${lang}". Must be one of: ${validCodes.join(", ")}`
-    );
+  const valid = SEO_LANGUAGES.map((l) => l.code);
+  if (!valid.includes(lang)) {
+    throw new Error(`Invalid lang "${lang}", expected: ${valid.join(", ")}`);
   }
 };
 
-const validatePath = (path: unknown): path is string => {
-  if (typeof path !== "string" || path.trim() === "") {
-    throw new Error("Invalid path: must be a non-empty string");
+const validatePath = (v: unknown): v is string => {
+  if (typeof v !== "string" || v.trim() === "") {
+    throw new Error("Path must be a non-empty string");
   }
   return true;
 };
@@ -42,7 +42,6 @@ const validatePath = (path: unknown): path is string => {
 /* --------------------------------------------------------
  * Options
  * ------------------------------------------------------ */
-
 export interface GenerateSeoOptions {
   lang: SEOLang;
   path: string;
@@ -53,19 +52,8 @@ export interface GenerateSeoOptions {
 }
 
 /* --------------------------------------------------------
- * Helpers
+ * Helper
  * ------------------------------------------------------ */
-
-const resolveImageUrl = (src: string | undefined): string => {
-  const fallback = "/og-corebit-default.jpg";
-
-  if (!src) return `${SEO_BASE.domain}${fallback}`;
-  if (src.startsWith("http://") || src.startsWith("https://")) return src;
-
-  const safe = normalizePath(src);
-  return `${SEO_BASE.domain}${safe}`;
-};
-
 const safeCreateURL = (domain: string): URL => {
   try {
     return new URL(domain);
@@ -77,7 +65,6 @@ const safeCreateURL = (domain: string): URL => {
 /* --------------------------------------------------------
  * Robots meta
  * ------------------------------------------------------ */
-
 const resolveRobots = (
   override?: RobotsConfig
 ): Metadata["robots"] | undefined => {
@@ -86,24 +73,19 @@ const resolveRobots = (
   const index = override?.index ?? base.index ?? true;
   const follow = override?.follow ?? base.follow ?? true;
 
-  // If both true → no need to add meta tag
   if (index && follow) return undefined;
-
   return { index, follow };
 };
 
 /* --------------------------------------------------------
  * Alternates
  * ------------------------------------------------------ */
-
 const buildAlternates = (path: string): Metadata["alternates"] => {
   const links = getAlternateLinks(path);
-
   const languages: Record<string, string> = {};
 
-  for (const link of links) {
-    if (!link.hrefLang) continue;
-    languages[link.hrefLang] = link.href;
+  for (const l of links) {
+    if (l.hrefLang) languages[l.hrefLang] = l.href;
   }
 
   return {
@@ -113,9 +95,8 @@ const buildAlternates = (path: string): Metadata["alternates"] => {
 };
 
 /* --------------------------------------------------------
- * OG Locale Map
+ * Locale → OG locale
  * ------------------------------------------------------ */
-
 const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
   en: "en_US",
   ru: "ru_RU",
@@ -123,22 +104,19 @@ const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
 };
 
 /* --------------------------------------------------------
- * generateSeo – FINAL
+ * generateSeo — FINAL VERSION WITH AI SUBTITLE + AUTO TRANSLATE
  * ------------------------------------------------------ */
-
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const { lang, path, title, description, robotsOverride } = options;
 
-  // Validate input
   validateLang(lang);
   validatePath(path);
 
-  // Normalize urls
-  const safePath = normalizePath(path);
-  const canonical = getCanonical(safePath);
-  const alternates = buildAlternates(safePath);
+  const cleanPath = normalizePath(path);
+  const canonical = getCanonical(cleanPath);
+  const alternates = buildAlternates(cleanPath);
 
-  // Titles
+  // TITLE / DESCRIPTION
   const baseTitle = title?.trim() || SEO_BASE.siteName;
   const fullTitle =
     baseTitle === SEO_BASE.siteName
@@ -147,38 +125,40 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
 
   const desc = description?.trim() || SEO_BASE.siteDescription;
 
+  /* --------------------------------------------------------
+   * AI Subtitle Engine V2 + Auto Translate
+   * ------------------------------------------------------ */
+
+  // Сырой AI-subtitle
+  const aiSubtitleRaw = generateSmartSubtitle(baseTitle, desc).slice(0, 100);
+
+  // Перевод под язык страницы (auto-localized)
+  const aiSubtitle = translateSubtitle(lang, aiSubtitleRaw);
+
   // Dynamic OG image
-  const dynamicOg = buildOgImageURL({
+  const ogUrl = buildOgImageURL({
     title: baseTitle,
-    subtitle: desc,
+    subtitle: aiSubtitle,
   });
 
-  // Next.js expects: { url, width, height }
   const images = [
     {
-      url: dynamicOg,
+      url: ogUrl,
       width: 1200,
       height: 630,
       alt: baseTitle,
     },
   ];
 
-  // Robots
-  const robots = resolveRobots(robotsOverride);
-
-  // metadataBase
-  const metadataBase = safeCreateURL(SEO_BASE.domain);
-
   return {
-    metadataBase,
+    metadataBase: safeCreateURL(SEO_BASE.domain),
 
     title: fullTitle,
     description: desc,
     applicationName: SEO_BASE.siteName,
 
     alternates,
-
-    robots,
+    robots: resolveRobots(robotsOverride),
 
     icons: {
       icon: SEO_BASE.favicon,
@@ -201,13 +181,13 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       title: fullTitle,
       description: desc,
       images,
-      site: "@corebit",
       creator: "@corebit",
+      site: "@corebit",
     },
 
     other: {
       "corebit:lang": lang,
-      "corebit:path": safePath,
+      "corebit:path": cleanPath,
     },
   };
 };

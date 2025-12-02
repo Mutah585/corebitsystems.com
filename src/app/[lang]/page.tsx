@@ -45,7 +45,7 @@ export async function generateMetadata({
     lang,
     path: `/${lang}`,
     title: t.home.title,
-    description: t.home.subtitle,
+    description: undefined,
   });
 }
 
