@@ -12,7 +12,7 @@ import {
 import type { JSONLD } from "./jsonld/types";
 import { buildOgImageURL } from "./og";
 import { generateSmartSubtitle } from "./subtitle";
-import { translateSubtitle } from "./ai/translate"; // ← авто-перевод subtitle
+import { translateSubtitle } from "./ai/translate";
 
 /* --------------------------------------------------------
  * RobotsConfig
@@ -104,7 +104,7 @@ const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
 };
 
 /* --------------------------------------------------------
- * generateSeo — FINAL VERSION WITH AI SUBTITLE + AUTO TRANSLATE
+ * generateSeo — FINAL VERSION WITH AI SUBTITLE + FORCED-LANG
  * ------------------------------------------------------ */
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const { lang, path, title, description, robotsOverride } = options;
@@ -116,7 +116,6 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const canonical = getCanonical(cleanPath);
   const alternates = buildAlternates(cleanPath);
 
-  // TITLE / DESCRIPTION
   const baseTitle = title?.trim() || SEO_BASE.siteName;
   const fullTitle =
     baseTitle === SEO_BASE.siteName
@@ -126,16 +125,12 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const desc = description?.trim() || SEO_BASE.siteDescription;
 
   /* --------------------------------------------------------
-   * AI Subtitle Engine V2 + Auto Translate
+   * AI Subtitle V3 — генерируем строго в языке страницы
    * ------------------------------------------------------ */
+  const aiSubtitleRaw = generateSmartSubtitle(baseTitle, desc, lang).slice(0, 100);
 
-  // Сырой AI-subtitle
-  const aiSubtitleRaw = generateSmartSubtitle(baseTitle, desc).slice(0, 100);
-
-  // Перевод под язык страницы (auto-localized)
   const aiSubtitle = translateSubtitle(lang, aiSubtitleRaw);
 
-  // Dynamic OG image
   const ogUrl = buildOgImageURL({
     title: baseTitle,
     subtitle: aiSubtitle,

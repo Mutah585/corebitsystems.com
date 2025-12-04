@@ -13,7 +13,7 @@ const RU_STOPWORDS = new Set([
   "наши", "то", "чем", "тем",
 ]);
 
-// === ВАЖНО: экспортируем! ===
+// определение языка по тексту
 export function detectLang(text: string): "ru" | "en" {
   return /[а-яёА-ЯЁ]/.test(text) ? "ru" : "en";
 }
@@ -27,7 +27,7 @@ function truncateAtWordBoundary(text: string, maxLength: number): string {
   const sliced = text.slice(0, maxLength + 1);
   const lastSpace = sliced.lastIndexOf(" ");
   return lastSpace >= 0
-    ? text.slice(0, lastSpace) + "…"
+    ? sliced.slice(0, lastSpace) + "…"
     : text.slice(0, maxLength) + "…";
 }
 
@@ -57,6 +57,7 @@ function extractKeywords(text: string, lang: "ru" | "en", maxWords = 7): string 
     .filter(Boolean);
 
   const stop = lang === "ru" ? RU_STOPWORDS : EN_STOPWORDS;
+
   const important: string[] = [];
   const seen = new Set<string>();
 
@@ -67,6 +68,7 @@ function extractKeywords(text: string, lang: "ru" | "en", maxWords = 7): string 
 
     seen.add(token);
     important.push(token);
+
     if (important.length >= maxWords) break;
   }
 
@@ -75,22 +77,37 @@ function extractKeywords(text: string, lang: "ru" | "en", maxWords = 7): string 
   return important.map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 }
 
-export function generateSmartSubtitle(title: string, description?: string) {
+/**
+ * V3 — язык subtitle определяется родительским SEO.lang
+ */
+export function generateSmartSubtitle(
+  title: string,
+  description?: string,
+  forcedLang?: "ru" | "en" | "bg"   // ← добавили bg
+) {
   const raw = `${title} ${description ?? ""}`.trim();
   if (!raw) return "Premium Web Development";
 
-  const lang = detectLang(raw);
+  // bg → используем EN-логику (нет стоп-слов BG)
+  const langInternal: "ru" | "en" =
+    forcedLang === "ru"
+      ? "ru"
+      : "en"; // en по умолчанию для en/bg
 
   const phrase = extractPhrase(title, description);
   if (phrase) {
     const cleaned = cleanText(phrase);
-    const limited = truncateAtWordBoundary(cleaned, lang === "ru" ? 70 : 60);
+    const limited = truncateAtWordBoundary(
+      cleaned,
+      langInternal === "ru" ? 70 : 60
+    );
     if (limited.split(" ").length <= 10) return limited;
   }
 
-  const keywords = extractKeywords(raw, lang, 7);
+  const keywords = extractKeywords(raw, langInternal, 7);
   if (keywords) return keywords;
 
   const fallback = cleanText(raw).split(" ").slice(0, 10).join(" ");
-  return truncateAtWordBoundary(fallback, lang === "ru" ? 70 : 60);
+  return truncateAtWordBoundary(fallback, langInternal === "ru" ? 70 : 60);
 }
+

@@ -1,3 +1,4 @@
+// src/seo/ai/summary.ts
 export function aiShortSummary(text: string): string {
   if (!text) return "Premium digital solutions for your business";
 

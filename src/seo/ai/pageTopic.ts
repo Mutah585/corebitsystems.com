@@ -1,3 +1,4 @@
+// src/seo/ai/pageTopic.ts
 export function detectPageTopic(text: string): string {
   const t = text.toLowerCase();
 
