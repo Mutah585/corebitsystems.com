@@ -1,48 +1,73 @@
-// src/seo/translate.ts
+// src/seo/ai/translate.ts
 import type { SEOLang } from "../config";
 
-// Полный словарь переводов под OG subtitle
+/**
+ * Мини-словарь для коротких маркетинговых фраз / слоганов.
+ * Не AI-перевод, а безопасная замена известных слов.
+ */
 export const DICT: Record<SEOLang, Record<string, string>> = {
   en: {
-    premium: "Premium",
-    web: "Web",
-    development: "Development",
-    mobile: "Mobile",
-    apps: "Apps",
-    solutions: "Solutions",
-    business: "Business",
+    premium: "premium",
+    digital: "digital",
+    solutions: "solutions",
+    web: "web",
+    development: "development",
+    mobile: "mobile",
+    apps: "apps",
+    business: "business",
+    systems: "systems",
+    corebit: "Corebit",
   },
 
   ru: {
-    premium: "Премиальная",
+    premium: "премиальная",
+    digital: "цифровая",
+    solutions: "решения",
     web: "веб",
     development: "разработка",
     mobile: "мобильная",
     apps: "приложения",
-    solutions: "решения",
     business: "бизнеса",
+    systems: "системы",
+    corebit: "Corebit",
   },
 
   bg: {
-    premium: "Премиум",
+    premium: "премиум",
+    digital: "дигитални",
+    solutions: "решения",
     web: "уеб",
     development: "разработка",
     mobile: "мобилни",
     apps: "приложения",
-    solutions: "решения",
     business: "бизнеса",
+    systems: "системи",
+    corebit: "Corebit",
   },
 };
 
-// Перевод OG-subtitle по словарю
+/**
+ * Лёгкая подстановка словаря.
+ * Используется только для очень коротких слоганов при необходимости.
+ */
 export function translateSubtitle(lang: SEOLang, subtitle: string): string {
-  const dict = DICT[lang]; // ← теперь TS доволен
+  const dict = DICT[lang];
 
   return subtitle
-    .split(" ")
+    .split(/\s+/g)
     .map((word) => {
-      const key = word.toLowerCase();
-      return dict[key] ?? word;
+      const raw = word.trim();
+      if (!raw) return raw;
+
+      const stripped = raw.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, "");
+      const mapped = dict[stripped];
+
+      if (!mapped) return raw;
+
+      const isCapitalized = raw[0] === raw[0]?.toUpperCase();
+      return isCapitalized
+        ? mapped.charAt(0).toUpperCase() + mapped.slice(1)
+        : mapped;
     })
     .join(" ");
 }

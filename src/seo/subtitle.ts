@@ -1,19 +1,56 @@
 // src/seo/subtitle.ts
+import type { SEOLang } from "./config";
 
 // стоп-слова для EN
 const EN_STOPWORDS = new Set([
-  "the", "and", "with", "your", "this", "that", "from", "page",
-  "for", "into", "about", "over", "under", "our", "you", "we",
+  "the",
+  "and",
+  "with",
+  "your",
+  "this",
+  "that",
+  "from",
+  "page",
+  "for",
+  "into",
+  "about",
+  "over",
+  "under",
+  "our",
+  "you",
+  "we",
 ]);
 
-// стоп-слова для RU/BG
+// стоп-слова для кириллицы (RU/BG)
 const RU_STOPWORDS = new Set([
-  "и", "или", "для", "как", "что", "это", "в", "во", "на", "над", "под",
-  "из", "к", "от", "до", "мы", "вы", "они", "ваш", "ваши", "наш",
-  "наши", "то", "чем", "тем",
+  "и",
+  "или",
+  "для",
+  "как",
+  "что",
+  "это",
+  "в",
+  "во",
+  "на",
+  "над",
+  "под",
+  "из",
+  "к",
+  "от",
+  "до",
+  "мы",
+  "вы",
+  "они",
+  "ваш",
+  "ваши",
+  "наш",
+  "наши",
+  "то",
+  "чем",
+  "тем",
 ]);
 
-// определение языка по тексту
+// простое определение кириллица / латиница
 export function detectLang(text: string): "ru" | "en" {
   return /[а-яёА-ЯЁ]/.test(text) ? "ru" : "en";
 }
@@ -44,12 +81,19 @@ function extractPhrase(title: string, description?: string): string | null {
 
   return (
     sentences.find(
-      (s) => s.length > 20 && s.length < 120 && s.toLowerCase() !== normalizedTitle
+      (s) =>
+        s.length > 20 &&
+        s.length < 120 &&
+        s.toLowerCase() !== normalizedTitle,
     ) || sentences[0] || null
   );
 }
 
-function extractKeywords(text: string, lang: "ru" | "en", maxWords = 7): string | null {
+function extractKeywords(
+  text: string,
+  lang: "ru" | "en",
+  maxWords = 7,
+): string | null {
   const tokens = text
     .toLowerCase()
     .split(/[\s,;:"'«»()\-–—/]+/g)
@@ -78,36 +122,40 @@ function extractKeywords(text: string, lang: "ru" | "en", maxWords = 7): string 
 }
 
 /**
- * V3 — язык subtitle определяется родительским SEO.lang
+ * V5 — язык задаётся через SEOLang,
+ * внутренняя логика использует 2 профиля: "ru" (кириллица) и "en" (латиница).
+ * Любой не-ru язык попадает в профиль en/ru по группам.
  */
 export function generateSmartSubtitle(
   title: string,
   description?: string,
-  forcedLang?: "ru" | "en" | "bg"   // ← добавили bg
+  forcedLang?: SEOLang,
 ) {
   const raw = `${title} ${description ?? ""}`.trim();
-  if (!raw) return "Premium Web Development";
+  if (!raw) return "Premium web development & mobile apps";
 
-  // bg → используем EN-логику (нет стоп-слов BG)
-  const langInternal: "ru" | "en" =
+  const internalLang: "ru" | "en" =
     forcedLang === "ru"
       ? "ru"
-      : "en"; // en по умолчанию для en/bg
+      : forcedLang === "en"
+        ? "en"
+        : forcedLang === "bg"
+          ? "ru"
+          : detectLang(raw);
 
   const phrase = extractPhrase(title, description);
   if (phrase) {
     const cleaned = cleanText(phrase);
     const limited = truncateAtWordBoundary(
       cleaned,
-      langInternal === "ru" ? 70 : 60
+      internalLang === "ru" ? 70 : 60,
     );
     if (limited.split(" ").length <= 10) return limited;
   }
 
-  const keywords = extractKeywords(raw, langInternal, 7);
+  const keywords = extractKeywords(raw, internalLang, 7);
   if (keywords) return keywords;
 
   const fallback = cleanText(raw).split(" ").slice(0, 10).join(" ");
-  return truncateAtWordBoundary(fallback, langInternal === "ru" ? 70 : 60);
+  return truncateAtWordBoundary(fallback, internalLang === "ru" ? 70 : 60);
 }
-

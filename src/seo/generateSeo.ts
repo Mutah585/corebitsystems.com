@@ -9,10 +9,9 @@ import {
   normalizePath,
 } from "./config";
 
-import type { JSONLD } from "./jsonld/types";
 import { buildOgImageURL } from "./og";
 import { generateSmartSubtitle } from "./subtitle";
-import { translateSubtitle } from "./ai/translate";
+import { aiShortSummary } from "./ai/summary";
 
 /* --------------------------------------------------------
  * RobotsConfig
@@ -48,7 +47,12 @@ export interface GenerateSeoOptions {
   title?: string;
   description?: string;
   robotsOverride?: RobotsConfig;
-  jsonLd?: JSONLD[];
+
+  /**
+   * Опциональный сырой текст страницы (hero, intro, section-contents),
+   * чтобы AI мог сделать короткое описание, если description не задан.
+   */
+  autoDescriptionFromContent?: string;
 }
 
 /* --------------------------------------------------------
@@ -66,7 +70,7 @@ const safeCreateURL = (domain: string): URL => {
  * Robots meta
  * ------------------------------------------------------ */
 const resolveRobots = (
-  override?: RobotsConfig
+  override?: RobotsConfig,
 ): Metadata["robots"] | undefined => {
   const base = SEO_BASE.robots ?? { index: true, follow: true };
 
@@ -104,10 +108,26 @@ const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
 };
 
 /* --------------------------------------------------------
- * generateSeo — FINAL VERSION WITH AI SUBTITLE + FORCED-LANG
+ * Dynamic accent per locale (OG)
+ * ------------------------------------------------------ */
+const OG_ACCENTS: Record<SEOLang, string> = {
+  en: "#00E2E2", // холодная бирюза
+  ru: "#00D1D1", // чуть теплее
+  bg: "#00B5F5", // сине-бирюзовый
+};
+
+/* --------------------------------------------------------
+ * generateSeo — V5
  * ------------------------------------------------------ */
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
-  const { lang, path, title, description, robotsOverride } = options;
+  const {
+    lang,
+    path,
+    title,
+    description,
+    robotsOverride,
+    autoDescriptionFromContent,
+  } = options;
 
   validateLang(lang);
   validatePath(path);
@@ -122,18 +142,31 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       ? SEO_BASE.siteName
       : `${baseTitle} | ${SEO_BASE.siteName}`;
 
-  const desc = description?.trim() || SEO_BASE.siteDescription;
+  // AI description engine
+  let desc = description?.trim();
+
+  if (!desc && autoDescriptionFromContent) {
+    desc = aiShortSummary(autoDescriptionFromContent);
+  }
+
+  if (!desc) {
+    desc = SEO_BASE.siteDescription[lang] ?? SEO_BASE.siteDescription.en;
+  }
 
   /* --------------------------------------------------------
-   * AI Subtitle V3 — генерируем строго в языке страницы
+   * AI Subtitle V5 — язык задаётся явно
    * ------------------------------------------------------ */
-  const aiSubtitleRaw = generateSmartSubtitle(baseTitle, desc, lang).slice(0, 100);
+  const aiSubtitle = generateSmartSubtitle(baseTitle, desc, lang).slice(
+    0,
+    lang === "ru" || lang === "bg" ? 90 : 80,
+  );
 
-  const aiSubtitle = translateSubtitle(lang, aiSubtitleRaw);
+  const accent = OG_ACCENTS[lang] ?? "#00E2E2";
 
   const ogUrl = buildOgImageURL({
     title: baseTitle,
     subtitle: aiSubtitle,
+    accent,
   });
 
   const images = [

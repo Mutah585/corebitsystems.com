@@ -7,7 +7,7 @@ import Services from "@/components/Services";
 import Contact from "@/components/Contact";
 import GDPRBanner from "@/components/GDPRBanner";
 
-import BlogSection from "@/components/blog/BlogSection"; // ⬅ default import
+import BlogSection from "@/components/blog/BlogSection";
 import { getAllPosts } from "@/lib/blog/mockPosts";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -15,7 +15,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildAllJsonLd, buildAutoBreadcrumbItems } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
@@ -25,7 +25,9 @@ function normalizeLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
-async function getLocale(params: Promise<{ lang: string }>): Promise<Locale> {
+async function getLocale(
+  params: Promise<{ lang: string }>,
+): Promise<Locale> {
   const { lang } = await params;
   return normalizeLocale(lang);
 }
@@ -41,11 +43,14 @@ export async function generateMetadata({
   const lang = await getLocale(params);
   const t = await getDictionary(lang);
 
+  const contentForDescription = `${t.home.title}. ${t.home.subtitle}. ${t.services.title}`;
+
   return generateSeo({
     lang,
     path: `/${lang}`,
     title: t.home.title,
     description: undefined,
+    autoDescriptionFromContent: contentForDescription,
   });
 }
 
@@ -60,17 +65,18 @@ export default async function HomePage({
   const lang = await getLocale(params);
   const dict = await getDictionary(lang);
 
-  /* Hero translation */
   const heroT = {
     title: dict.home.title,
     subtitle: dict.home.subtitle,
     cta: dict.home.cta,
   };
 
-  /* JSON-LD for homepage */
+  const breadcrumbs = buildAutoBreadcrumbItems(`/${lang}`);
+
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
+    breadcrumbs,
     specific: {
       kind: "WebPage",
       data: {
@@ -79,32 +85,23 @@ export default async function HomePage({
         description: dict.home.subtitle,
         url: `${SEO_BASE.siteUrl}/${lang}`,
         dateModified: new Date().toISOString(),
+        inLanguage: lang,
       },
     },
   });
 
-  // 🔹 берём все посты для секции блога
   const blogPosts = getAllPosts();
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light relative">
-      {/* Full structured data */}
       <StructuredData jsonLd={jsonLd} />
 
-      {/* HOMEPAGE SECTIONS */}
       <Hero t={heroT} lang={lang} />
-
       <Stats t={dict.stats} lang={lang} />
-
       <About t={dict.about} lang={lang} />
-
       <Services t={dict.services} lang={lang} />
-
-      {/* 🔹 Секция блога на главной */}
       <BlogSection posts={blogPosts} locale={lang} />
-
       <Contact t={dict.contact} lang={lang} />
-
       <GDPRBanner t={dict.gdpr} lang={lang} />
     </main>
   );

@@ -9,14 +9,12 @@ export function aiShortSummary(text: string): string {
 
   if (cleaned.length <= 120) return cleaned;
 
-  const sentences = cleaned.split(/[.!?]/).map(s => s.trim());
+  const sentences = cleaned.split(/[.!?]/).map((s) => s.trim());
 
   const important = sentences
-    .filter(s => s.length > 30)
+    .filter((s) => s.length > 30)
     .slice(0, 2)
     .join(". ");
 
-  return important.length > 50
-    ? important
-    : cleaned.slice(0, 150);
+  return important.length > 50 ? important : cleaned.slice(0, 150);
 }

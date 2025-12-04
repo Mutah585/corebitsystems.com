@@ -15,7 +15,7 @@ import { generateSeo } from "@/seo/generateSeo";
 
 interface LayoutProps {
   children: ReactNode;
-  params: Promise<{ lang: string }>; // ← ВАЖНО: params — Promise
+  params: Promise<{ lang: string }>;
 }
 
 const isValidLocale = (lang: string): lang is Locale =>
@@ -25,8 +25,27 @@ export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
+/* --------------------------------------------------------
+ * SEO ДЛЯ ЯЗЫКОВОГО СЕГМЕНТА
+ * ------------------------------------------------------ */
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+
+  const locale = isValidLocale(lang) ? lang : defaultLocale;
+
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}`,
+    title: undefined,
+    description: undefined,
+  });
+}
+
+/* --------------------------------------------------------
+ * LAYOUT
+ * ------------------------------------------------------ */
 export default async function LocaleLayout({ children, params }: LayoutProps) {
-  const { lang } = await params; // ← Важно!!
+  const { lang } = await params;
   const locale = isValidLocale(lang) ? lang : defaultLocale;
 
   const dict = await getDictionary(locale);
@@ -44,9 +63,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         <Header dict={dict} lang={locale} />
         <LanguageSwitcher currentLang={locale} />
 
-        <main className="relative z-10 min-h-screen pt-24">
-          {children}
-        </main>
+        <main className="relative z-10 min-h-screen pt-24">{children}</main>
 
         <Footer dict={dict.footer} lang={locale} />
       </RootClientWrapper>

@@ -1,5 +1,4 @@
 // src/seo/SeoHead.tsx
-
 import type { JSONLD } from "./jsonld/types";
 import { safeJsonLdString } from "./safeJsonLd";
 
