@@ -23,22 +23,25 @@ export interface RobotsConfig {
 }
 
 /* --------------------------------------------------------
- * Options
+ * GenerateSeoOptions
  * ------------------------------------------------------ */
 export interface GenerateSeoOptions {
   lang: SEOLang;
   path: string;
+
   title?: string;
   description?: string;
+  autoDescriptionFromContent?: string;
+
   robotsOverride?: RobotsConfig;
 
-  /** Явный OG-акцент (иначе определяется автоматически по path) */
+  /** Явный OG-accent override */
   ogAccent?: string;
 
-  /** Тональность для AI-subtitle (если не указать — выводится из типа страницы) */
+  /** Тональность subtitle */
   tone?: ToneProfile;
 
-  /** Включать ли CTA в subtitle (по умолчанию: false для SEO/OG) */
+  /** Добавлять ли CTA в subtitle */
   includeCtaInSubtitle?: boolean;
 }
 
@@ -60,7 +63,7 @@ const validatePath = (v: unknown): v is string => {
 };
 
 /* --------------------------------------------------------
- * Robots meta
+ * Robots resolver
  * ------------------------------------------------------ */
 const resolveRobots = (
   override?: RobotsConfig
@@ -70,12 +73,12 @@ const resolveRobots = (
   const index = override?.index ?? base.index ?? true;
   const follow = override?.follow ?? base.follow ?? true;
 
-  if (index && follow) return undefined;
+  if (index && follow) return undefined; // default → no robots tag
   return { index, follow };
 };
 
 /* --------------------------------------------------------
- * Alternates (hreflang)
+ * Hreflang builder
  * ------------------------------------------------------ */
 const buildAlternates = (path: string): Metadata["alternates"] => {
   const links = getAlternateLinks(path);
@@ -92,7 +95,7 @@ const buildAlternates = (path: string): Metadata["alternates"] => {
 };
 
 /* --------------------------------------------------------
- * Locale → OG locale
+ * Locale maps for OG
  * ------------------------------------------------------ */
 const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
   en: "en_US",
@@ -101,13 +104,12 @@ const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
 };
 
 /* --------------------------------------------------------
- * Определение accentKey по path (OG V6/V7)
+ * Accent infer (OG V7)
  * ------------------------------------------------------ */
-const inferOgAccent = (cleanPath: string, explicitAccent?: string): string => {
-  if (explicitAccent) return explicitAccent;
+const inferOgAccent = (cleanPath: string, explicit?: string): string => {
+  if (explicit) return explicit;
 
   const segments = cleanPath.split("/").filter(Boolean);
-  // [ 'en', 'projects', ... ]
   const section = segments[1] ?? "home";
 
   switch (section) {
@@ -117,10 +119,10 @@ const inferOgAccent = (cleanPath: string, explicitAccent?: string): string => {
       return segments.length > 2 ? "serviceDetail" : "services";
     case "projects":
       return segments.length > 2 ? "projectDetail" : "projects";
-    case "contact":
-      return "contact";
     case "about":
       return "about";
+    case "contact":
+      return "contact";
     case "blog":
       return segments.length > 2 ? "article" : "blog";
     case "privacy":
@@ -134,7 +136,7 @@ const inferOgAccent = (cleanPath: string, explicitAccent?: string): string => {
 };
 
 /* --------------------------------------------------------
- * Вывод тональности по разделу (чтобы не дублировать логику в subtitle.ts)
+ * Infer subtitle tone
  * ------------------------------------------------------ */
 const inferToneByPath = (cleanPath: string): ToneProfile => {
   const segments = cleanPath.split("/").filter(Boolean);
@@ -144,11 +146,9 @@ const inferToneByPath = (cleanPath: string): ToneProfile => {
     case "":
       return "techPremium"; // home
     case "services":
-      return "techPremium";
     case "projects":
       return "techPremium";
     case "about":
-      return "human";
     case "contact":
       return "human";
     case "blog":
@@ -164,7 +164,7 @@ const inferToneByPath = (cleanPath: string): ToneProfile => {
 };
 
 /* --------------------------------------------------------
- * generateSeo — V7.5 (OG V7 + Subtitle V9)
+ * generateSeo — Corebit SEO V8.3
  * ------------------------------------------------------ */
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const {
@@ -172,6 +172,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     path,
     title,
     description,
+    autoDescriptionFromContent,
     robotsOverride,
     ogAccent,
     tone,
@@ -186,7 +187,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const alternates = buildAlternates(cleanPath);
 
   /* --------------------------------------------------------
-   * Title / Description
+   * Title
    * ------------------------------------------------------ */
   const baseTitle = title?.trim() || SEO_BASE.siteName;
 
@@ -195,15 +196,22 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       ? SEO_BASE.siteName
       : `${baseTitle} | ${SEO_BASE.siteName}`;
 
-  const desc =
+  /* --------------------------------------------------------
+   * Description
+   * ------------------------------------------------------ */
+  let desc =
     description?.trim() ||
     SEO_BASE.siteDescription[lang] ||
     SEO_BASE.siteDescription.en;
 
-  /* --------------------------------------------------------
-   * AI Subtitle (локализованный, V9)
-   * ------------------------------------------------------ */
+  // Auto-description V8
+  if (autoDescriptionFromContent) {
+    desc = generateSmartSubtitle(autoDescriptionFromContent).slice(0, 160);
+  }
 
+  /* --------------------------------------------------------
+   * Subtitle Engine V9
+   * ------------------------------------------------------ */
   const subtitleTone: ToneProfile = tone ?? inferToneByPath(cleanPath);
 
   const aiSubtitleRaw = generateSmartSubtitle(baseTitle, desc, {
@@ -212,17 +220,16 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     includeCta: includeCtaInSubtitle ?? false,
   }).slice(0, 100);
 
-  // translateSubtitle безопасен: для ru/bg он фактически no-op, для en — лёгкий словарный твик
-  const aiSubtitle = translateSubtitle(lang, aiSubtitleRaw);
+  const subtitle = translateSubtitle(lang, aiSubtitleRaw);
 
   /* --------------------------------------------------------
-   * OG V6 / V7 — Accent Engine
+   * OG V7 — Accent Engine
    * ------------------------------------------------------ */
   const accentKey = inferOgAccent(cleanPath, ogAccent);
 
   const ogUrl = buildOgImageURL({
     title: baseTitle,
-    subtitle: aiSubtitle,
+    subtitle,
     lang,
     accentKey,
   });
@@ -237,7 +244,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   ];
 
   /* --------------------------------------------------------
-   * FINAL METADATA
+   * Final Metadata
    * ------------------------------------------------------ */
   return {
     metadataBase: new URL(SEO_BASE.domain),

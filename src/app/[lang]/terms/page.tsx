@@ -37,6 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     path: `/${locale}/terms`,
     title: dict.terms.title,
     description: dict.terms.description,
+    ogAccent: "legal",
   });
 }
 
@@ -60,12 +61,14 @@ export default async function TermsPage({ params }: PageProps) {
 
   const sections = Object.values(dict.terms.sections) as TermsSection[];
 
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/terms`;
+
   /* --------------------------------------------------------
-   * JSON-LD (Enhanced)
+   * JSON-LD — V8 Legal Page
    * -------------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
-    includeOrganization: true,
-    includeWebsite: true,
+    includeOrganization: false,
+    includeWebsite: false,
 
     breadcrumbs: [
       { name: dict.nav.home, url: `/${locale}` },
@@ -75,21 +78,24 @@ export default async function TermsPage({ params }: PageProps) {
     specific: {
       kind: "WebPage",
       data: {
-        "@type": "TermsOfService",
+        "@type": "WebPage",
         name: dict.terms.title,
         description: dict.terms.description,
-        url: `${SEO_BASE.siteUrl}/${locale}/terms`,
-        dateModified: new Date().toISOString(),
+        url: pageUrl,
         inLanguage: locale,
-        isPartOf: {
-          "@type": "WebSite",
-          name: SEO_BASE.siteName,
-          url: SEO_BASE.siteUrl,
-        },
-        about: {
-          "@type": "Organization",
-          name: SEO_BASE.siteName,
-          url: SEO_BASE.siteUrl,
+        dateModified: new Date().toISOString(),
+        primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
+
+        mainEntity: {
+          "@type": "TermsOfService",
+          name: dict.terms.title,
+          description: dict.terms.description,
+          url: pageUrl,
+          publisher: {
+            "@type": "Organization",
+            name: SEO_BASE.siteName,
+            url: SEO_BASE.siteUrl,
+          },
         },
       },
     },

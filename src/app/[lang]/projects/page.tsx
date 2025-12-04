@@ -9,6 +9,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
 interface PageProps {
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: PageProps) {
     path: `/${locale}/projects`,
     title: dict.projects.title,
     description: dict.projects.subtitle,
-    ogAccent: "projects", // ← акцент явно
+    ogAccent: "projects",
   });
 }
 
@@ -44,16 +45,23 @@ export default async function ProjectsPage({ params }: PageProps) {
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const pageUrl = getCanonical(`/${locale}/projects`);
+  const relativePath = `/${locale}/projects`;
+  const pageUrl = getCanonical(relativePath);
 
+  /* --------------------------------------------------------
+   * Breadcrumbs V8 — автогенерация
+   * Ex: /en/projects → [Home, Projects]
+   * ------------------------------------------------------ */
+  const breadcrumbs = buildBreadcrumbsFromPath(relativePath);
+
+  /* --------------------------------------------------------
+   * JSON-LD V8 — CollectionPage
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs: [
-      { name: dict.nav.home, url: getCanonical(`/${locale}`) },
-      { name: dict.projects.title, url: pageUrl },
-    ],
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
 
     specific: {
       kind: "WebPage",
@@ -65,6 +73,7 @@ export default async function ProjectsPage({ params }: PageProps) {
         dateModified: new Date().toISOString(),
         inLanguage: locale,
         availableLanguage: ["en", "ru", "bg"],
+
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
@@ -74,10 +83,13 @@ export default async function ProjectsPage({ params }: PageProps) {
     },
   });
 
-  const crumbs = [
-    { label: dict.nav.home, href: `/${locale}` },
-    { label: dict.nav.projects, href: `/${locale}/projects` },
-  ];
+  /* --------------------------------------------------------
+   * UI Breadcrumbs → используем авто-крошки
+   * ------------------------------------------------------ */
+  const uiCrumbs = breadcrumbs.map((c) => ({
+    label: c.name,
+    href: c.url,
+  }));
 
   return (
     <main className="min-h-screen text-corebit-light relative pt-24 pb-16">
@@ -97,10 +109,10 @@ export default async function ProjectsPage({ params }: PageProps) {
 
       {/* Breadcrumbs */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <Breadcrumbs crumbs={crumbs} />
+        <Breadcrumbs crumbs={uiCrumbs} />
       </div>
 
-      {/* Projects grid */}
+      {/* Projects */}
       <Projects t={dict.projects} lang={locale} />
     </main>
   );

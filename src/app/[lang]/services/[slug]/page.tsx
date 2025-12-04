@@ -18,7 +18,8 @@ import {
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { SEO_BASE } from "@/seo/config";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { SEO_BASE, getCanonical } from "@/seo/config";
 
 /* --------------------------------------------------------
  * Helpers
@@ -32,17 +33,16 @@ function isServiceSlug(v: string): v is ServiceSlug {
 }
 
 /* --------------------------------------------------------
- * Metadata
+ * SEO metadata
  * ------------------------------------------------------ */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string; slug: string }>;
 }) {
-  const { lang, slug } = await params; // ✅ FIX
+  const { lang, slug } = await params;
 
-  if (!isServiceSlug(slug))
-    return { title: "Service Not Found | Corebit Systems" };
+  if (!isServiceSlug(slug)) return { title: "Service Not Found | Corebit Systems" };
 
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
@@ -52,6 +52,7 @@ export async function generateMetadata({
     path: `/${locale}/services/${slug}`,
     title: dict.services.serviceTitles[slug],
     description: dict.services.serviceDescriptions[slug],
+    ogAccent: "serviceDetail",
   });
 }
 
@@ -63,12 +64,11 @@ export default async function ServicePage({
 }: {
   params: Promise<{ lang: string; slug: string }>;
 }) {
-  const { lang, slug } = await params; // ✅ FIX
+  const { lang, slug } = await params;
 
   if (!isServiceSlug(slug)) notFound();
 
   const locale = resolveLocale(lang);
-
   const dict = await getDictionary(locale);
   const section = dict.services;
 
@@ -80,25 +80,34 @@ export default async function ServicePage({
   const title = section.serviceTitles[slug];
   const description = section.serviceDescriptions[slug];
 
-  const url = `${SEO_BASE.siteUrl}/${locale}/services/${slug}`;
+  const relativePath = `/${locale}/services/${slug}`;
+  const canonicalUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * Breadcrumbs — AUTO
+   * ------------------------------------------------------ */
+  const breadcrumbs = buildBreadcrumbsFromPath(relativePath);
+
+  const uiCrumbs = breadcrumbs.map((c) => ({
+    label: c.name,
+    href: c.url,
+  }));
+
+  /* --------------------------------------------------------
+   * JSON-LD — Service Schema.org
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
-    breadcrumbs: [
-      { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
-      { name: dict.nav.services, url: `${SEO_BASE.siteUrl}/${locale}/services` },
-      { name: title, url },
-    ],
+    includeOrganization: false,
+    includeWebsite: false,
+
+    breadcrumbs,
+
     specific: {
-      kind: "WebPage",
+      kind: "service",
       data: {
-        "@type": "CollectionPage",
         name: title,
         description,
-        url,
-        dateModified: new Date().toISOString(),
+        url: canonicalUrl,
       },
     },
   });
@@ -116,13 +125,7 @@ export default async function ServicePage({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Breadcrumbs */}
         <div className="pt-4 sm:pt-6 md:pt-7 mb-6">
-          <Breadcrumbs
-            crumbs={[
-              { label: dict.nav.home, href: `/${locale}` },
-              { label: dict.nav.services, href: `/${locale}/services` },
-              { label: title, href: `/${locale}/services/${slug}` },
-            ]}
-          />
+          <Breadcrumbs crumbs={uiCrumbs} />
         </div>
 
         {/* TITLE */}

@@ -48,9 +48,12 @@ export const SEO_BASE = {
   appleTouchIcon: "/apple-touch-icon.png",
 
   /* Contact */
-  contacts: {
-    email: "info@corebitsystems.com",
-  },
+contacts: {
+  email: "info@corebitsystems.com",
+  phone: "+359882905657",
+  address: "Bulgaria, Burgas", // можно обновить при переезде
+  country: "BG",
+} as const,
 
   /* Social */
   social: {

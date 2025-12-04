@@ -8,7 +8,8 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { SEO_BASE } from "@/seo/config";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { SEO_BASE, getCanonical } from "@/seo/config";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -19,7 +20,7 @@ function resolveLocale(lang: string): Locale {
 }
 
 /* --------------------------------------------------------
- * SEO
+ * SEO metadata
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -31,32 +32,47 @@ export async function generateMetadata({ params }: PageProps) {
     path: `/${locale}/services`,
     title: dict.services.title,
     description: dict.services.subtitle,
+    ogAccent: "services",
   });
 }
 
 /* --------------------------------------------------------
- * Services Main Page
+ * SERVICES PAGE
  * ------------------------------------------------------ */
 export default async function ServicesPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/services`;
-
-  const crumbs = [
-    { label: dict.nav.home, href: `/${locale}` },
-    { label: dict.nav.services, href: `/${locale}/services` },
-  ];
+  const relativePath = `/${locale}/services`;
+  const canonicalUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * Breadcrumbs V8 — автогенерация
    * ------------------------------------------------------ */
+  const breadcrumbs = buildBreadcrumbsFromPath(relativePath);
+
+  const uiCrumbs = breadcrumbs.map((c) => ({
+    label: c.name,
+    href: c.url,
+  }));
+
+  /* --------------------------------------------------------
+   * JSON-LD V8 — CollectionPage + hasPart(Service)
+   * ------------------------------------------------------ */
+  const hasPart = Object.entries(dict.services.serviceTitles).map(
+    ([key, title]) => ({
+      "@type": "Service",
+      name: title,
+      url: `${canonicalUrl}/${key}`,
+    })
+  );
+
   const jsonLd = buildAllJsonLd({
-    breadcrumbs: crumbs.map((c) => ({
-      name: c.label,
-      url: `${SEO_BASE.siteUrl}${c.href}`,
-    })),
+    includeOrganization: false,
+    includeWebsite: false,
+
+    breadcrumbs,
 
     specific: {
       kind: "WebPage",
@@ -64,37 +80,11 @@ export default async function ServicesPage({ params }: PageProps) {
         "@type": "CollectionPage",
         name: dict.services.title,
         description: dict.services.subtitle,
-        url: pageUrl,
+        url: canonicalUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
 
-        hasPart: [
-          {
-            "@type": "Service",
-            name: dict.services.serviceTitles["web-development"],
-            url: `${pageUrl}/web-development`,
-          },
-          {
-            "@type": "Service",
-            name: dict.services.serviceTitles["mobile-apps"],
-            url: `${pageUrl}/mobile-apps`,
-          },
-          {
-            "@type": "Service",
-            name: dict.services.serviceTitles["support-maintenance"],
-            url: `${pageUrl}/support-maintenance`,
-          },
-          {
-            "@type": "Service",
-            name: dict.services.serviceTitles["it-integrations"],
-            url: `${pageUrl}/it-integrations`,
-          },
-          {
-            "@type": "Service",
-            name: dict.services.serviceTitles["packages"],
-            url: `${pageUrl}/packages`,
-          },
-        ],
+        hasPart,
       },
     },
   });
@@ -115,11 +105,11 @@ export default async function ServicesPage({ params }: PageProps) {
         "
       />
 
+      {/* Breadcrumbs */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 mb-6">
-        <Breadcrumbs crumbs={crumbs} />
+        <Breadcrumbs crumbs={uiCrumbs} />
       </div>
 
-      {/* ❗️Без motion — сервисная страница чисто серверная */}
       <Services t={dict.services} lang={locale} />
     </main>
   );

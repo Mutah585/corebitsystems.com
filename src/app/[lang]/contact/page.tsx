@@ -1,4 +1,5 @@
 // src/app/[lang]/contact/page.tsx
+
 import Contact from "@/components/Contact";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -6,6 +7,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
@@ -46,16 +48,20 @@ export default async function ContactPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/contact`;
 
   /* --------------------------------------------------------
-   * JSON-LD V6 — ContactPage + advanced OrganizationContact
+   * Breadcrumbs V8 — автогенерация
+   * Пример:
+   *   /en/contact → [Home, Contact]
+   * ------------------------------------------------------ */
+  const breadcrumbs = buildBreadcrumbsFromPath(`/${locale}/contact`);
+
+  /* --------------------------------------------------------
+   * JSON-LD — ContactPage + Organization contactPoint
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.contact.title, url: `/${locale}/contact` },
-    ],
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
 
     specific: {
       kind: "WebPage",
@@ -65,28 +71,22 @@ export default async function ContactPage({ params }: PageProps) {
         description: dict.contact.subtitle,
         url: pageUrl,
         inLanguage: locale,
-        datePublished: "2023-01-01",
         dateModified: new Date().toISOString(),
 
         primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
-
-        isPartOf: {
-          "@type": "WebSite",
-          name: SEO_BASE.siteName,
-          url: SEO_BASE.siteUrl,
-        },
 
         about: {
           "@type": "Organization",
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
           email: SEO_BASE.contacts.email,
-          telephone: "+359882905657",
+          telephone: SEO_BASE.contacts.phone,
+
           contactPoint: [
             {
               "@type": "ContactPoint",
-              telephone: "+359882905657",
-              email: "info@corebitsystems.com",
+              telephone: SEO_BASE.contacts.phone,
+              email: SEO_BASE.contacts.email,
               contactType: "customer support",
               areaServed: ["EU", "Worldwide"],
               availableLanguage: ["en", "ru", "bg"],
@@ -99,10 +99,8 @@ export default async function ContactPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light relative pt-24 pb-16 px-4 sm:px-6 lg:px-8">
-      {/* JSON-LD */}
       <StructuredData jsonLd={jsonLd} />
 
-      {/* UI */}
       <Contact t={dict.contact} lang={locale} />
     </main>
   );

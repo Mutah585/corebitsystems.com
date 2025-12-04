@@ -3,11 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { getDictionary } from "@/lib/dictionary";
-import {
-  locales,
-  defaultLocale,
-  type Locale as AppLocale,
-} from "@/lib/i18n";
+import { locales, defaultLocale, type Locale as AppLocale } from "@/lib/i18n";
 
 import {
   servicesData,
@@ -52,6 +48,7 @@ export async function generateMetadata({
     path: `/${validatedLang}/sitemap`,
     title: dict.sitemap.title,
     description: dict.sitemap.title,
+    ogAccent: "sitemap", // красивый фирменный акцент
   });
 }
 
@@ -117,15 +114,26 @@ export default async function SitemapPage({ params }: PageProps) {
     }
   );
 
-  /* JSON-LD navigation */
-  const navigationEntities = [...staticPages, ...servicesPages].map((page) => ({
+  /* ----------------------------------------------------
+   * Projects — placeholder until added
+   * ---------------------------------------------------- */
+  const projectsPages: { name: string; url: string }[] = [];
+
+  /* ----------------------------------------------------
+   * JSON-LD Navigation Entities
+   * ---------------------------------------------------- */
+  const navigationEntities = [
+    ...staticPages,
+    ...servicesPages,
+    ...projectsPages,
+  ].map((page) => ({
     "@type": "SiteNavigationElement",
     name: page.name,
     url: `${SEO_BASE.siteUrl}${page.url}`,
   }));
 
   /* ----------------------------------------------------
-   * JSON-LD V6 — WebPage + SiteNavigationElement mainEntity
+   * buildAllJsonLd
    * ---------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
@@ -156,7 +164,7 @@ export default async function SitemapPage({ params }: PageProps) {
   });
 
   /* ----------------------------------------------------
-   * Render
+   * RENDER
    * ---------------------------------------------------- */
   return (
     <main className="min-h-screen bg-corebit-dark text-[#ededed] px-4 sm:px-6 lg:px-8 pt-24 pb-12">
@@ -232,6 +240,23 @@ export default async function SitemapPage({ params }: PageProps) {
                 );
               })}
             </ul>
+          </li>
+
+          {/* Projects placeholder */}
+          <li>
+            <span className="flex items-center gap-3 text-[#aaaaaa]">
+              <div className="w-2 h-2 bg-[#444]/70 rounded-full" />
+              {dict.sitemap.projects}
+            </span>
+
+            {!projectsPages.length && (
+              <p className="ml-6 mt-1 text-xs text-[#666] italic">
+                {"noProjectsYet" in dict.sitemap
+                  ? (dict.sitemap as Record<"noProjectsYet", string>)
+                      .noProjectsYet
+                  : "No projects yet"}
+              </p>
+            )}
           </li>
         </ul>
 

@@ -7,6 +7,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
 interface PageProps {
@@ -21,7 +22,7 @@ function resolveLocale(lang: string): Locale {
 }
 
 /* --------------------------------------------------------
- * SEO metadata — AI description + OG + locale accents
+ * SEO metadata
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -57,16 +58,18 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/privacy`;
 
   /* --------------------------------------------------------
-   * JSON-LD V6 — WebPage + mainEntity: PrivacyPolicy
+   * Breadcrumbs — авто
+   * ------------------------------------------------------ */
+  const breadcrumbs = buildBreadcrumbsFromPath(`/${locale}/privacy`);
+
+  /* --------------------------------------------------------
+   * JSON-LD V8 — WebPage + PrivacyPolicy
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.privacyPolicy.title, url: `/${locale}/privacy` },
-    ],
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
 
     specific: {
       kind: "WebPage",
@@ -87,7 +90,6 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
           url: SEO_BASE.siteUrl,
         },
 
-        /* Главная сущность страницы */
         mainEntity: {
           "@type": "PrivacyPolicy",
           name: dict.privacyPolicy.title,
@@ -98,10 +100,12 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
             "@type": "Organization",
             name: SEO_BASE.siteName,
             url: SEO_BASE.siteUrl,
+
             contactPoint: [
               {
                 "@type": "ContactPoint",
                 email: SEO_BASE.contacts.email,
+                telephone: SEO_BASE.contacts.phone,
                 contactType: "customer support",
                 availableLanguage: ["en", "ru", "bg"],
               },
@@ -135,7 +139,6 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
               {dict.privacyPolicy.sections.dataCollected.title}
             </h2>
-
             <ul className="list-disc list-inside space-y-2">
               {dict.privacyPolicy.sections.dataCollected.items.map((item, idx) => (
                 <li key={idx}>{item}</li>
@@ -148,7 +151,6 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
               {dict.privacyPolicy.sections.dataUsage.title}
             </h2>
-
             <ul className="list-disc list-inside space-y-2">
               {dict.privacyPolicy.sections.dataUsage.items.map((item, idx) => (
                 <li key={idx}>{item}</li>
@@ -172,10 +174,10 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
             <p>
               {dict.privacyPolicy.sections.rights.text}{" "}
               <Link
-                href="mailto:info@corebitsystems.com"
+                href={`mailto:${SEO_BASE.contacts.email}`}
                 className="text-[#00C2C2] underline"
               >
-                info@corebitsystems.com
+                {SEO_BASE.contacts.email}
               </Link>.
             </p>
           </section>

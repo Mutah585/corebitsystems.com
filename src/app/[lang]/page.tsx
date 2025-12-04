@@ -15,7 +15,8 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
-import { buildAllJsonLd, buildAutoBreadcrumbItems } from "@/seo/jsonld/all";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
@@ -26,7 +27,7 @@ function normalizeLocale(lang: string): Locale {
 }
 
 async function getLocale(
-  params: Promise<{ lang: string }>,
+  params: Promise<{ lang: string }>
 ): Promise<Locale> {
   const { lang } = await params;
   return normalizeLocale(lang);
@@ -71,12 +72,17 @@ export default async function HomePage({
     cta: dict.home.cta,
   };
 
-  const breadcrumbs = buildAutoBreadcrumbItems(`/${lang}`);
+  /**
+   * Главная страница → хлебные крошки не нужны.
+   * buildBreadcrumbsFromPath("/ru") вернёт []
+   */
+  const breadcrumbs = buildBreadcrumbsFromPath(`/${lang}`);
 
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-    breadcrumbs,
+    // breadcrumbs НЕ передаём, если массив пустой (SEO best practice)
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
     specific: {
       kind: "WebPage",
       data: {

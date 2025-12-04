@@ -7,6 +7,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
@@ -63,16 +64,18 @@ export default async function CookiePolicyPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/cookie-policy`;
 
   /* --------------------------------------------------------
-   * JSON-LD V6 — WebPage + mainEntity (CookiePolicy)
+   * Breadcrumbs V8 — автогенерация
+   * ------------------------------------------------------ */
+  const breadcrumbs = buildBreadcrumbsFromPath(`/${locale}/cookie-policy`);
+
+  /* --------------------------------------------------------
+   * JSON-LD V8 — WebPage + mainEntity (CookiePolicy)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.cookiePolicy.title, url: `/${locale}/cookie-policy` },
-    ],
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
 
     specific: {
       kind: "WebPage",
@@ -94,7 +97,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
         },
 
         mainEntity: {
-          "@type": "PrivacyPolicy", // closest Schema type for Cookie Policy
+          "@type": "PrivacyPolicy",
           name: dict.cookiePolicy.title,
           about: "Cookie usage on website",
           inLanguage: locale,
@@ -113,7 +116,6 @@ export default async function CookiePolicyPage({ params }: PageProps) {
         </h1>
 
         <div className="prose prose-invert max-w-none text-base sm:text-lg leading-relaxed text-[#cccccc] space-y-8">
-          
           {/* What cookies are */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
@@ -181,10 +183,10 @@ export default async function CookiePolicyPage({ params }: PageProps) {
             <p>
               {dict.cookiePolicy.sections.contact.text}{" "}
               <Link
-                href="mailto:info@corebitsystems.com"
+                href={`mailto:${SEO_BASE.contacts.email}`}
                 className="text-[#00C2C2] underline"
               >
-                info@corebitsystems.com
+                {SEO_BASE.contacts.email}
               </Link>.
             </p>
           </section>

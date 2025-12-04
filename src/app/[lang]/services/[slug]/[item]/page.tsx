@@ -18,7 +18,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { SEO_BASE } from "@/seo/config";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { SEO_BASE, getCanonical } from "@/seo/config";
 
 /* --------------------------------------------------------
  * Validators
@@ -43,16 +44,15 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string; item: string; lang: string }>;
 }) {
-  const { slug, item, lang } = await params; // ✅ FIX
+  const { slug, item, lang } = await params;
 
-  if (!isValidServiceSlug(slug) || !isValidItemKey(slug, item)) {
+  if (!isValidServiceSlug(slug) || !isValidItemKey(slug, item))
     return { title: "Service Not Found | Corebit Systems" };
-  }
 
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
-  const data = getServiceItem(slug, item as ServiceItemKey);
 
+  const data = getServiceItem(slug, item as ServiceItemKey);
   if (!data) return { title: "Service Not Found | Corebit Systems" };
 
   const itemTitle =
@@ -63,6 +63,7 @@ export async function generateMetadata({
     path: `/${locale}/services/${slug}/${item}`,
     title: itemTitle,
     description: data.description,
+    ogAccent: "serviceItem", // ← важно для OG
   });
 }
 
@@ -74,11 +75,10 @@ export default async function ServiceItemPage({
 }: {
   params: Promise<{ slug: string; item: string; lang: string }>;
 }) {
-  const { slug, item, lang } = await params; // ✅ FIX
+  const { slug, item, lang } = await params;
 
-  if (!isValidServiceSlug(slug) || !isValidItemKey(slug as ServiceSlug, item)) {
+  if (!isValidServiceSlug(slug) || !isValidItemKey(slug as ServiceSlug, item))
     notFound();
-  }
 
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
@@ -107,72 +107,37 @@ export default async function ServiceItemPage({
   const localizedPrice =
     section.servicePrices?.[itemKey] ?? data.price;
 
-  const labelPrice = section.labels.price;
-  const labelWhy = section.labels.whyItMatters;
-  const labelWhat = section.labels.whatYouGet;
+  /* --------------------------------------------------------
+   * URLs & Breadcrumbs
+   * ------------------------------------------------------ */
+  const relativePath = `/${locale}/services/${serviceSlug}/${itemKey}`;
+  const canonicalUrl = getCanonical(relativePath);
+
+  const breadcrumbs = buildBreadcrumbsFromPath(relativePath);
+
+  const uiCrumbs = breadcrumbs.map((b) => ({
+    label: b.name,
+    href: b.url,
+  }));
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * JSON-LD — Service Page (correct schema)
    * ------------------------------------------------------ */
-  const pageFullUrl = `${SEO_BASE.siteUrl}/${locale}/services/${serviceSlug}/${itemKey}`;
-
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs: [
-      { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
-      { name: dict.nav.services, url: `${SEO_BASE.siteUrl}/${locale}/services` },
-      {
-        name: section.serviceTitles[serviceSlug] ?? serviceSlug,
-        url: `${SEO_BASE.siteUrl}/${locale}/services/${serviceSlug}`,
-      },
-      { name: itemTitle, url: pageFullUrl },
-    ],
+    breadcrumbs,
 
     specific: {
-      kind: "WebPage",
+      kind: "service",
       data: {
-        "@type": "ServicePage",
         name: itemTitle,
         description: localizedDescription,
-        url: pageFullUrl,
-        dateModified: new Date().toISOString(),
-
-        mainEntity: {
-          "@type": "Service",
-          name: itemTitle,
-          description: localizedDescription,
-          provider: {
-            "@type": "Organization",
-            name: "Corebit Systems",
-            url: SEO_BASE.siteUrl,
-          },
-          offers: {
-            "@type": "Offer",
-            price: localizedPrice,
-            priceCurrency: "EUR",
-            url: pageFullUrl,
-          },
-          areaServed: "Worldwide",
-          serviceType: serviceSlug,
-        },
+        url: canonicalUrl,
       },
     },
   });
-
-  /* --------------------------------------------------------
-   * Crumbs
-   * ------------------------------------------------------ */
-  const crumbs = [
-    { label: dict.nav.home, href: `/${locale}` },
-    { label: dict.nav.services, href: `/${locale}/services` },
-    {
-      label: section.serviceTitles[serviceSlug] ?? serviceSlug,
-      href: `/${locale}/services/${serviceSlug}`,
-    },
-    { label: itemTitle },
-  ];
 
   /* --------------------------------------------------------
    * UI
@@ -181,19 +146,23 @@ export default async function ServiceItemPage({
     <main className="text-[#ededed] min-h-screen relative pt-20 pb-16">
       <StructuredData jsonLd={jsonLd} />
 
+      {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/40 via-[#0c0c0c]/50 to-[#141414]/60 backdrop-blur-[1px] -z-10" />
 
+      {/* BREADCRUMBS */}
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-6">
-        <Breadcrumbs crumbs={crumbs} />
+        <Breadcrumbs crumbs={uiCrumbs} />
       </div>
 
-      {/* Content */}
+      {/* CONTENT */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionWrapper parallax>
+          {/* Title */}
           <h1 className="text-3xl font-extrabold text-white mb-4 tracking-tight text-center">
             {itemTitle}
           </h1>
 
+          {/* Description */}
           {localizedDescription && (
             <p className="text-lg text-[#d1d1d1] mb-6 text-center">
               {localizedDescription}
@@ -203,7 +172,7 @@ export default async function ServiceItemPage({
           {/* PRICE */}
           <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 mb-6 text-center">
             <p className="text-xl font-bold text-[#00C2C2]">
-              {labelPrice}: {localizedPrice}
+              {section.labels.price}: {localizedPrice}
             </p>
           </div>
 
@@ -211,10 +180,10 @@ export default async function ServiceItemPage({
           {!!localizedBenefits?.length && (
             <div className="mb-8">
               <h2 className="text-xl font-semibold text-white mb-3">
-                {labelWhy}
+                {section.labels.whyItMatters}
               </h2>
               <ul className="list-disc list-inside text-[#cccccc] space-y-1">
-                {(localizedBenefits ?? []).map((b, i) => (
+                {localizedBenefits.map((b, i) => (
                   <li key={i}>{b}</li>
                 ))}
               </ul>
@@ -225,10 +194,10 @@ export default async function ServiceItemPage({
           {!!localizedDeliverables?.length && (
             <div className="mb-8">
               <h2 className="text-xl font-semibold text-white mb-3">
-                {labelWhat}
+                {section.labels.whatYouGet}
               </h2>
               <ul className="list-disc list-inside text-[#cccccc] space-y-1">
-                {(localizedDeliverables ?? []).map((d, i) => (
+                {localizedDeliverables.map((d, i) => (
                   <li key={i}>{d}</li>
                 ))}
               </ul>

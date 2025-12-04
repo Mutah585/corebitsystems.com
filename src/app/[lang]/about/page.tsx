@@ -1,10 +1,12 @@
 // src/app/[lang]/about/page.tsx
+
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
@@ -19,7 +21,7 @@ interface PageProps {
 }
 
 /* --------------------------------------------------------
- * SEO — полностью AI + локаль + авто-OG + каноникал
+ * SEO
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -43,20 +45,21 @@ export default async function AboutPage({ params }: PageProps) {
   const locale = resolveLocale(lang);
 
   const dict = await getDictionary(locale);
-
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/about`;
 
   /* --------------------------------------------------------
-   * JSON-LD V6 — FULL WebPage + auto-breadcrumbs + organization-info
+   * Breadcrumbs V8 — автогенерация: /en/about → [Home, About]
+   * ------------------------------------------------------ */
+  const breadcrumbs = buildBreadcrumbsFromPath(`/${locale}/about`);
+
+  /* --------------------------------------------------------
+   * JSON-LD — WebPage + Organization context
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.about.title, url: `/${locale}/about` },
-    ],
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
 
     specific: {
       kind: "WebPage",
@@ -75,8 +78,9 @@ export default async function AboutPage({ params }: PageProps) {
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
           foundingDate: "2019",
-          numberOfEmployees: "5-10",
-          areaServed: ["Europe", "USA"],
+          // TODO: заменить на реальные значения, мы обсуждали это позже
+          numberOfEmployees: "1",
+          areaServed: ["Worldwide"],
           knowsAbout: [
             "Web Development",
             "Mobile App Development",
