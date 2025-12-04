@@ -21,7 +21,7 @@ function resolveLocale(lang: string): Locale {
 }
 
 /* --------------------------------------------------------
- * Dynamic SEO metadata
+ * SEO metadata — AI description + OG + locale accents
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -57,15 +57,15 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/privacy`;
 
   /* --------------------------------------------------------
-   * JSON-LD — Correct type for Privacy Policy
+   * JSON-LD V6 — WebPage + mainEntity: PrivacyPolicy
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
-      { name: dict.privacyPolicy.title, url: pageUrl },
+      { name: dict.nav.home, url: `/${locale}` },
+      { name: dict.privacyPolicy.title, url: `/${locale}/privacy` },
     ],
 
     specific: {
@@ -73,15 +73,41 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
       data: {
         "@type": "WebPage",
         name: dict.privacyPolicy.title,
-        url: pageUrl,
         description: dict.privacyPolicy.sections.introduction.text,
-        dateModified: new Date().toISOString(),
+        url: pageUrl,
         inLanguage: locale,
+        datePublished: "2023-01-01",
+        dateModified: new Date().toISOString(),
+
+        primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
+
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
-        }
+        },
+
+        /* Главная сущность страницы */
+        mainEntity: {
+          "@type": "PrivacyPolicy",
+          name: dict.privacyPolicy.title,
+          description: dict.privacyPolicy.sections.introduction.text,
+          inLanguage: locale,
+
+          publisher: {
+            "@type": "Organization",
+            name: SEO_BASE.siteName,
+            url: SEO_BASE.siteUrl,
+            contactPoint: [
+              {
+                "@type": "ContactPoint",
+                email: SEO_BASE.contacts.email,
+                contactType: "customer support",
+                availableLanguage: ["en", "ru", "bg"],
+              },
+            ],
+          },
+        },
       },
     },
   });
@@ -145,7 +171,10 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
             </h2>
             <p>
               {dict.privacyPolicy.sections.rights.text}{" "}
-              <Link href="mailto:info@corebitsystems.com" className="text-[#00C2C2] underline">
+              <Link
+                href="mailto:info@corebitsystems.com"
+                className="text-[#00C2C2] underline"
+              >
                 info@corebitsystems.com
               </Link>.
             </p>

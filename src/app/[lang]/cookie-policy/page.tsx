@@ -21,11 +21,12 @@ interface PageProps {
 }
 
 /* --------------------------------------------------------
- * SEO metadata
+ * SEO metadata (AI-driven)
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
+
   const dict = await getDictionary(locale);
 
   return generateSeo({
@@ -42,13 +43,18 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function CookiePolicyPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
+
   const dict = await getDictionary(locale);
 
-  /* Localized formatted date */
+  /* Localized date */
   const localeForDate =
-    locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
+    locale === "bg"
+      ? "bg-BG"
+      : locale === "ru"
+      ? "ru-RU"
+      : "en-GB";
 
-  const lastUpdated = new Date().toLocaleDateString(localeForDate, {
+  const lastUpdatedFormatted = new Date().toLocaleDateString(localeForDate, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -57,15 +63,15 @@ export default async function CookiePolicyPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/cookie-policy`;
 
   /* --------------------------------------------------------
-   * JSON-LD — Correct WebPage Schema
+   * JSON-LD V6 — WebPage + mainEntity (CookiePolicy)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
-      { name: dict.cookiePolicy.title, url: pageUrl },
+      { name: dict.nav.home, url: `/${locale}` },
+      { name: dict.cookiePolicy.title, url: `/${locale}/cookie-policy` },
     ],
 
     specific: {
@@ -73,15 +79,26 @@ export default async function CookiePolicyPage({ params }: PageProps) {
       data: {
         "@type": "WebPage",
         name: dict.cookiePolicy.title,
-        url: pageUrl,
         description: dict.cookiePolicy.sections.whatAreCookies.text,
+        url: pageUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
+        datePublished: "2023-01-01",
+
+        primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
+
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
-        }
+        },
+
+        mainEntity: {
+          "@type": "PrivacyPolicy", // closest Schema type for Cookie Policy
+          name: dict.cookiePolicy.title,
+          about: "Cookie usage on website",
+          inLanguage: locale,
+        },
       },
     },
   });
@@ -138,7 +155,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
             </div>
           </section>
 
-          {/* Managing cookies */}
+          {/* Manage */}
           <section>
             <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
               {dict.cookiePolicy.sections.manage.title}
@@ -182,7 +199,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
         </div>
 
         <p className="text-sm text-[#999999] mt-12 text-center">
-          {dict.cookiePolicy.sections.lastUpdated}: {lastUpdated}
+          {dict.cookiePolicy.sections.lastUpdated}: {lastUpdatedFormatted}
         </p>
       </div>
     </main>

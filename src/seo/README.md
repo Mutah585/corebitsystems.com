@@ -1,175 +1,238 @@
-# Corebit Systems — SEO Architecture Documentation
+# 🚀 Corebit Systems — SEO & OG Engine (V8)  
+Premium Web · Mobile · AI Development Infrastructure
 
-This document fully describes the SEO system implemented in the project.
+---
 
-## Overview
+![Corebit Banner](https://corebitsystems.com/og/corebit-default.png)
 
-A unified, centralized SEO architecture powers all metadata, canonical URLs, hreflang, JSON-LD, and validation. The system is modular, strongly typed, and fully covered by Jest tests.
+## 🖤 About This Repository
 
-## Structure
+This repository contains the **Corebit Systems Unified SEO Architecture** — a modern, strongly‑typed, AI‑augmented engine that powers:
+
+- Automated metadata generation (V8)
+- Dynamic OpenGraph generation (V7)
+- Full JSON-LD stack (Organization, Website, Breadcrumbs, Service, Product, Article…)
+- AI subtitle creation & NLP-based tone adaptation (V8)
+- Multilingual SEO (EN / RU / BG)
+- Stable canonical URLs & hreflang logic
+- Jest-tested infrastructure
+
+---
+
+# 📦 Features
+
+### ✅ Centralized SEO system  
+Everything is controlled from **`src/seo/config.ts`** — domain, languages, robots, OG defaults, brand identity.
+
+### 🎨 OpenGraph Engine V7  
+- Dynamic accent color per section  
+- Localized AI subtitle  
+- Premium glowing Corebit style  
+- Automatic fallback logic  
+- 1200×630 export quality
+
+### 🧠 Subtitle Engine V8  
+- Multi-language NLP  
+- Tone profiles: `luxury | minimal | techPremium | corporate | human`  
+- Industry profiles: IT / SaaS / E‑commerce / Fintech  
+- CTA auto-generator  
+- Soft rewriting (brand-consistent phrasing)  
+- Sentence extraction, keyword ranking, fallback logic
+
+### 🧩 JSON‑LD Framework  
+- Deduplication engine  
+- Validation + warnings in dev mode  
+- Stable script IDs  
+- Builders for all schema types  
+- Fully typed
+
+### 🌍 Multilingual SEO  
+- Canonical normalization  
+- Hreflang auto-generation  
+- Per‑language OG accents  
+- AI-powered subtitle translation
+
+---
+
+# 🔧 Folder Structure
 
 ```
 src/seo/
-  ├── config.ts               # Base SEO config (domain, languages, robots, images)
-  ├── generateSeo.ts          # Generates Next.js Metadata
-  ├── SeoHead.tsx             # Renders JSON-LD with validation + deduplication
-  ├── jsonld/
-  │     ├── types.ts          # JSON-LD types
-  │     ├── organization.ts   # Organization schema
-  │     ├── website.ts        # Website schema
-  │     ├── breadcrumb.ts     # Breadcrumb schema
-  │     ├── service.ts        # Service schema
-  │     ├── product.ts        # Product schema
-  │     ├── article.ts        # Article schema
-  │     └── all.ts            # buildAllJsonLd (dedup, merging)
-  ├── __tests__/              # Full test suite
-  │     ├── canonical.test.ts
-  │     ├── normalizePath.test.ts
-  │     ├── stripLangFromPath.test.ts
-  │     ├── alternateLinks-edge.test.ts
-  │     ├── deduplication.test.tsx
-  │     ├── warnings.test.tsx
-  │     ├── validation.test.tsx
-  │     ├── script-id.test.tsx
-  │     └── integration.test.tsx
+│
+├── config.ts               # Base configuration (domain, languages, robots, OG)
+├── generateSeo.ts          # Metadata generator (V8)
+├── SeoHead.tsx             # JSON-LD renderer (validation + dedupe)
+│
+├── subtitle.ts             # AI Subtitle Engine (V8)
+├── og.ts                   # OpenGraph builder (V7)
+│
+├── ai/
+│   └── translate.ts        # Localized subtitle translator
+│
+├── jsonld/
+│   ├── types.ts
+│   ├── organization.ts
+│   ├── website.ts
+│   ├── breadcrumb.ts
+│   ├── service.ts
+│   ├── product.ts
+│   ├── article.ts
+│   └── all.ts              # buildAllJsonLd (merging logic)
+│
+└── tests/                  # Jest test suite
 ```
 
-## 1. config.ts — Base Configuration
+---
 
-Defines:
+# ⚙️ generateSeo() — Metadata Engine (V8)
 
-* domain
-* languages (en/ru/bg)
-* robots
-* OG images
-* social profiles
-* normalization helpers (normalizePath, stripLangFromPath)
-* canonical + alternate link generator
-
-Everything in SEO depends on this file.
-
-## 2. generateSeo.ts — Metadata Generator
-
-Exports:
+## Example
 
 ```ts
-export const generateSeo(options): Metadata
-```
-
-Handles:
-
-* title & description auto-formatting
-* canonical
-* OpenGraph
-* Twitter
-* robots
-* icons
-* alternate URLs with hreflang
-* attaches custom keys for debugging
-
-Used in Next.js layouts and pages.
-
-## 3. SeoHead.tsx — JSON-LD Renderer
-
-Purpose:
-
-* render `<script type="application/ld+json">`
-* validate schemas
-* skip invalid schemas
-* detect circular references
-* deduplicate objects
-* generate stable IDs
-* warn only in development
-
-## 4. JSON-LD Builders
-
-Each builder returns a valid JSON-LD object:
-
-* Organization
-* Website
-* BreadcrumbList
-* Service
-* Product
-* Article
-
-All builders follow strict typings.
-
-## 5. buildAllJsonLd()
-
-Combines:
-
-* base Organization
-* base Website
-* breadcrumbs
-* specific schema (service/product/article)
-* deduplication
-
-This is used to generate full JSON-LD stacks for pages.
-
-## 6. Testing System
-
-Every part of SEO has automated test coverage:
-
-* canonical URL
-* normalization
-* language stripping
-* alternate link generation
-* validation warnings
-* circular reference detection
-* script ID generation
-* integration snapshot (full JSON-LD output)
-
-Snapshots are stable and regenerated only with `npm test -u`.
-
-## 7. How to Use in Pages
-
-Example:
-
-```ts
-import { generateSeo } from '@/seo/generateSeo'
-
 export const metadata = generateSeo({
-  lang: 'en',
-  path: '/services/web-development',
-  title: 'Web Development',
-})
+  lang: locale,
+  path: `/${locale}/services/web-development`,
+  title: dict.services.serviceTitles.web,
+  description: dict.services.serviceDescriptions.web
+});
 ```
 
-JSON-LD:
+### Automatically handles:
+
+- Title formatting (`"Service | Corebit Systems"`)
+- AI subtitle generation (V8)
+- OG Image (V7)
+- Canonical URL
+- Hreflang tags
+- Twitter tags
+- Icons & manifest
+- Robots
+- Adds debug headers:
+
+```
+corebit:lang
+corebit:path
+corebit:og_accent
+```
+
+---
+
+# 🧱 JSON‑LD Engine
+
+## Example
 
 ```tsx
-import { SeoHead } from '@/seo/SeoHead'
-import { buildAllJsonLd } from '@/seo/jsonld/all'
-
-export default function Page() {
-  const jsonLd = buildAllJsonLd({
-    breadcrumbs: [
-      { name: 'Home', url: '/' },
-      { name: 'Services', url: '/services' },
-      { name: 'Web Development', url: '/services/web-development' },
-    ],
-    specific: {
-      kind: 'service',
-      data: {
-        name: 'Web Development',
-        description: 'Premium web development',
-        url: '/services/web-development'
-      }
+const jsonLd = buildAllJsonLd({
+  breadcrumbs: [
+    { name: dict.nav.home, url: `/${locale}` },
+    { name: dict.nav.services, url: `/${locale}/services` },
+    { name: serviceTitle, url: pageUrl },
+  ],
+  specific: {
+    kind: "Service",
+    data: {
+      name: serviceTitle,
+      description: serviceDescription,
+      url: pageUrl
     }
-  })
+  }
+});
 
-  return <SeoHead jsonLd={jsonLd} />
-}
+return <SeoHead jsonLd={jsonLd} />;
 ```
 
-## 8. Future Extensions
+### Features
+- Organization / Website / BreadcrumbList / Specific Schema
+- Automatic deduplication
+- Structural validation
+- Stable script IDs
+- Prevents duplicated `<script>` in Next.js
 
-* Add Spanish, Serbian, Montenegrin languages
-* Automatic OG image generator
-* Rich Snippets for reviews, FAQ
+---
 
-## 9. Editing Guidelines
+# 🎨 OpenGraph Engine (V7)
 
-* Edit domain only in `config.ts`
-* Never hardcode URLs in JSON-LD files
-* Always run `npm test` after changes
+## Example
+
+```ts
+const ogUrl = buildOgImageURL({
+  title: baseTitle,
+  subtitle: aiSubtitle,
+  lang,
+  accentKey
+});
+```
+
+### Capabilities
+
+- Accent selection by URL section
+- AI-powered subtitle
+- Multilingual support
+- Corebit Premium Turquoise Glow styling
+- 1200×630 high-quality export
+
+---
+
+# 🧠 AI Subtitle Engine (V8)
+
+```ts
+generateSmartSubtitle(title, description, {
+  lang,
+  tone,
+  industry,
+  includeCta
+});
+```
+
+### NLP Features
+
+- Sentence extraction
+- Keyword ranking
+- Stopword filtering per language
+- Industry detection
+- Automatic tone selection
+- CTA generation
+- Soft brand rewriting
+- Trim + boundary control
+
+---
+
+# 🧪 Testing System
+
+Covered by Jest:
+
+- `normalizePath`
+- `stripLangFromPath`
+- `canonical`
+- `hreflang edge cases`
+- `OG builder`
+- `JSON-LD validator`
+- `Dedupe engine`
+- `Integration snapshots`
+
+Run:
+
+```
+npm test
+```
+
+Update snapshots:
+
+```
+npm test -u
+```
+
+---
+
+# 🗺 Roadmap
+
+- Add Serbian / Montenegrin / Spanish languages
+- AI FAQ & HowTo schema generator
+- AI Blog Semantic Topic Engine
+- OG V8 (dynamic gradients + AI styling)
+
+---
+
+# 🖤 Corebit Systems  
+### Premium Web · Mobile · SaaS · AI Engineering  
+**We build what your clients use.**

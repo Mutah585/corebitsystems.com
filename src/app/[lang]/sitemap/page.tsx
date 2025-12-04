@@ -37,7 +37,7 @@ interface PageProps {
 }
 
 /* ----------------------------------------------------
- * Metadata via Corebit SEO
+ * SEO metadata
  * ---------------------------------------------------- */
 export async function generateMetadata({
   params,
@@ -50,7 +50,7 @@ export async function generateMetadata({
   return generateSeo({
     lang: validatedLang,
     path: `/${validatedLang}/sitemap`,
-    title: `${dict.sitemap.title} — Corebit Systems`,
+    title: dict.sitemap.title,
     description: dict.sitemap.title,
   });
 }
@@ -75,7 +75,7 @@ function getServiceTitle(
 }
 
 /* ----------------------------------------------------
- * Page
+ * PAGE
  * ---------------------------------------------------- */
 export default async function SitemapPage({ params }: PageProps) {
   const { lang } = await params;
@@ -94,7 +94,7 @@ export default async function SitemapPage({ params }: PageProps) {
     { name: dict.sitemap.sitemap, url: `/${validatedLang}/sitemap` },
   ];
 
-  /* Services + items */
+  /* Services and items */
   const servicesPages = Object.entries(servicesData).flatMap(
     ([slug, service]) => {
       const typedSlug = slug as ServiceSlug;
@@ -117,43 +117,42 @@ export default async function SitemapPage({ params }: PageProps) {
     }
   );
 
-  /* Navigation JSON-LD */
-  const navigationEntities = [...staticPages, ...servicesPages].map(
-    (page) => ({
-      "@type": "SiteNavigationElement",
-      name: page.name,
-      url: `${SEO_BASE.siteUrl}${page.url}`,
-    })
-  );
+  /* JSON-LD navigation */
+  const navigationEntities = [...staticPages, ...servicesPages].map((page) => ({
+    "@type": "SiteNavigationElement",
+    name: page.name,
+    url: `${SEO_BASE.siteUrl}${page.url}`,
+  }));
 
-  /* JSON-LD (WebPage) */
+  /* ----------------------------------------------------
+   * JSON-LD V6 — WebPage + SiteNavigationElement mainEntity
+   * ---------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
-    includeOrganization: true,
+    includeOrganization: false,
     includeWebsite: true,
+
     breadcrumbs: [
-      {
-        name: dict.sitemap.title,
-        url: `${SEO_BASE.siteUrl}/${validatedLang}/sitemap`,
-      },
+      { name: dict.nav.home, url: `/${validatedLang}` },
+      { name: dict.sitemap.title, url: `/${validatedLang}/sitemap` },
     ],
+
     specific: {
       kind: "WebPage",
       data: {
-        name: `${dict.sitemap.title} — Corebit Systems`,
+        "@type": "CollectionPage",
+        name: dict.sitemap.title,
         description: dict.sitemap.title,
         url: `${SEO_BASE.siteUrl}/${validatedLang}/sitemap`,
+        inLanguage: validatedLang,
+
+        datePublished: "2023-01-01",
         dateModified: new Date().toISOString(),
+
+        primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
+
+        mainEntity: navigationEntities,
       },
     },
-  });
-
-  /* Добавляем mainEntity вручную */
-  jsonLd.push({
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: `${dict.sitemap.title} — Corebit Systems`,
-    url: `${SEO_BASE.siteUrl}/${validatedLang}/sitemap`,
-    mainEntity: navigationEntities,
   });
 
   /* ----------------------------------------------------
@@ -168,8 +167,8 @@ export default async function SitemapPage({ params }: PageProps) {
           {dict.sitemap.title}
         </h1>
 
-        {/* Static pages */}
         <ul className="space-y-6 text-lg">
+          {/* Static pages */}
           {staticPages.map((item) => (
             <li key={item.url}>
               <Link

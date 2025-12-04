@@ -1,84 +1,91 @@
-// src/seo/config.ts
-
 /* --------------------------------------------------------
- * ЛОКАЛИ (SEO-уровень)
+ * LANG DEFINITIONS
  * ------------------------------------------------------ */
 export interface SEOLanguageEntry {
-  code: string;                // "en", "ru", "bg", "me"...
-  hrefLang: string;            // "en-US", "ru-RU", "bg-BG"...
+  code: "en" | "ru" | "bg";
+  hrefLang: "en-US" | "ru-RU" | "bg-BG";
   isDefault?: boolean;
-  localeLabel?: string;        // Человеческое название (нужно для будущего)
 }
 
-/* --------------------------------------------------------
- * Настраиваем доступные языки
- * ------------------------------------------------------ */
 export const SEO_LANGUAGES: readonly SEOLanguageEntry[] = [
-  { code: "en", hrefLang: "en-US", isDefault: true, localeLabel: "English" },
-  { code: "ru", hrefLang: "ru-RU", localeLabel: "Русский" },
-  { code: "bg", hrefLang: "bg-BG", localeLabel: "Български" },
-
-  // Хоть прямо завтра:
-  // { code: "me", hrefLang: "sr-ME", localeLabel: "Crnogorski" },
-  // { code: "sr", hrefLang: "sr-RS", localeLabel: "Srpski" },
-  // { code: "mk", hrefLang: "mk-MK", localeLabel: "Македонски" },
+  { code: "en", hrefLang: "en-US", isDefault: true },
+  { code: "ru", hrefLang: "ru-RU" },
+  { code: "bg", hrefLang: "bg-BG" },
 ] as const;
 
-/* Тип: "en" | "ru" | "bg" | любые будущие */
 export type SEOLang = (typeof SEO_LANGUAGES)[number]["code"];
-export type SEOHrefLang = (typeof SEO_LANGUAGES)[number]["hrefLang"] | "x-default";
+export type SEOHrefLang = SEOLanguageEntry["hrefLang"] | "x-default";
 
 /* --------------------------------------------------------
- * БАЗОВЫЕ ДАННЫЕ (многоязычные)
+ * BASE CONFIG (V8.1)
  * ------------------------------------------------------ */
 export const SEO_BASE = {
+  /* Host */
   siteUrl: "https://corebitsystems.com",
   domain: "https://corebitsystems.com",
 
-  siteName: "Corebit Systems",
+  /* Multi-language Titles */
+  defaultTitle: {
+    en: "Corebit Systems",
+    ru: "Corebit Systems",
+    bg: "Corebit Systems",
+  },
 
-  // 🔥 Описания на всех языках
+  /* Multi-language Descriptions */
   siteDescription: {
     en: "Premium web development & mobile apps. Corebit Systems builds digital products your clients actually use.",
-    ru: "Премиальная веб-разработка и мобильные приложения. Corebit Systems создаёт цифровые продукты, которыми пользуются ваши клиенты.",
-    bg: "Премиум уеб разработка и мобилни приложения. Corebit Systems създава дигитални продукти, които клиентите ви използват.",
-  } as Record<SEOLang, string>,
+    ru: "Премиальная веб-разработка и мобильные приложения. Corebit Systems создаёт цифровые продукты, которыми действительно пользуются.",
+    bg: "Премиум уеб разработка и мобилни приложения. Corebit Systems създава дигитални продукти, които клиентите ви наистина използват.",
+  },
 
-  defaultTitle: "Corebit Systems",
+  siteName: "Corebit Systems",
 
-  defaultDescription: {
-    en: "Premium web development & mobile apps. We build digital products your clients actually use.",
-    ru: "Премиальная веб-разработка и мобильные приложения. Мы создаём цифровые продукты, которыми пользуются ваши клиенты.",
-    bg: "Премиум уеб разработка и мобилни приложения. Ние създаваме дигитални продукти, които клиентите ви използват.",
-  } as Record<SEOLang, string>,
-
-  // Для OG и логотипов
+  /* Branding */
   logo: "/logo.png",
+  ogImage: "/og-corebit.jpg",
+
   favicon: "/favicon.ico",
   appleTouchIcon: "/apple-touch-icon.png",
 
-  ogImage: "/og-corebit.jpg",
-  ogImages: ["/og-corebit.jpg"],
-
+  /* Contact */
   contacts: {
     email: "info@corebitsystems.com",
   },
 
+  /* Social */
   social: {
     x: "https://x.com/corebit",
-    instagram: "https://instagram.com/corebitsystems.com",
+    instagram: "https://instagram.com/corebitsystems",
     facebook: "https://facebook.com/corebitsystems",
     linkedin: "https://linkedin.com/company/corebit-systems",
   },
 
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
+
+  /* Default OG Images */
+  ogImages: ["/og-corebit.jpg"],
+
+  /* ----------------------------------------------------
+   * NEW V8.1 — Dynamic Accent per Locale
+   * ---------------------------------------------------- */
+  localeAccentMap: {
+    en: "#00C2C2",
+    ru: "#00B8B8",
+    bg: "#00AAAA",
+  } as const,
+
+  /* ----------------------------------------------------
+   * OG Locales (for OpenGraph)
+   * ---------------------------------------------------- */
+  hlToOgLocale: {
+    en: "en_US",
+    ru: "ru_RU",
+    bg: "bg_BG",
+  } as const,
 } as const;
 
 /* --------------------------------------------------------
- * normalizePath — чистка путей
+ * PATH NORMALIZER
  * ------------------------------------------------------ */
 export const normalizePath = (input: string): string => {
   if (typeof input !== "string" || !input.trim()) return "/";
@@ -101,7 +108,7 @@ export const normalizePath = (input: string): string => {
 };
 
 /* --------------------------------------------------------
- * stripLangFromPath — убирает /en, /ru, /bg
+ * STRIP LANG FROM PATH
  * ------------------------------------------------------ */
 export const stripLangFromPath = (path: string): string => {
   let norm = normalizePath(path);
@@ -109,10 +116,8 @@ export const stripLangFromPath = (path: string): string => {
 
   while (changed) {
     changed = false;
-
     for (const lang of SEO_LANGUAGES) {
       const prefix = `/${lang.code}`;
-
       if (norm === prefix) {
         norm = "/";
         changed = true;
@@ -127,7 +132,7 @@ export const stripLangFromPath = (path: string): string => {
 };
 
 /* --------------------------------------------------------
- * Canonical
+ * CANONICAL
  * ------------------------------------------------------ */
 export const getCanonical = (path: string): string => {
   const norm = normalizePath(path);
@@ -135,7 +140,7 @@ export const getCanonical = (path: string): string => {
 };
 
 /* --------------------------------------------------------
- * Alternate links
+ * ALTERNATE LINKS
  * ------------------------------------------------------ */
 export const getAlternateLinks = (path: string) => {
   const basePath = stripLangFromPath(path);
@@ -147,7 +152,7 @@ export const getAlternateLinks = (path: string) => {
   }));
 
   links.push({
-    rel: "alternate" as const,
+    rel: "alternate",
     href: `${SEO_BASE.domain}${basePath}`,
     hrefLang: "x-default" as const,
   });

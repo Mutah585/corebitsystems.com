@@ -106,7 +106,7 @@ export interface FooterSection {
 }
 
 /* ============================================================
-   404 NOT FOUND
+   NOT FOUND 404
 ============================================================ */
 export interface NotFoundSection {
   title: string;
@@ -275,6 +275,5 @@ export interface Dictionary {
 
   projects: ProjectsSection;
 
-  /** 🔥 Terms of Service */
   terms: TermsDictionary;
 }

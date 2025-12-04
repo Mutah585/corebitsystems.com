@@ -3,30 +3,243 @@ import "server-only";
 
 import type { Locale } from "./i18n";
 import type { Dictionary } from "@/types/i18n";
+import { languages, defaultLocale } from "./i18n";
 
-// Универсальный тип для загрузчиков словарей
+/* ========================================================================
+   DICTIONARY LOADING — Strict Typed, Server-Only, Modular
+======================================================================== */
+
 type DictionaryLoader = () => Promise<Dictionary>;
 
-// Список всех словарей — только те, что реально существуют сейчас
+/**
+ * Map of available dictionaries.
+ * All languages depend strictly on existing JSON files.
+ * Super easy to extend: just drop new JSON and add entry here.
+ */
 const dictionaries: Record<Locale, DictionaryLoader> = {
   en: () =>
-    import("@/dictionaries/en.json").then(
-      (mod) => mod.default as Dictionary
-    ),
+    import("@/dictionaries/en.json").then((m) => m.default as Dictionary),
 
   ru: () =>
-    import("@/dictionaries/ru.json").then(
-      (mod) => mod.default as Dictionary
-    ),
+    import("@/dictionaries/ru.json").then((m) => m.default as Dictionary),
 
   bg: () =>
-    import("@/dictionaries/bg.json").then(
-      (mod) => mod.default as Dictionary
-    ),
+    import("@/dictionaries/bg.json").then((m) => m.default as Dictionary),
 };
 
-// Главная функция загрузки словаря
+/* ========================================================================
+   getDictionary — Strong typed, with fallback & server safety
+======================================================================== */
+
 export const getDictionary = async (locale: Locale): Promise<Dictionary> => {
-  const loader = dictionaries[locale] ?? dictionaries.en;
+  const loader = dictionaries[locale] ?? dictionaries[defaultLocale];
   return loader();
 };
+
+/* ========================================================================
+   preloadDictionaries — for Next.js warm-up (optional)
+======================================================================== */
+
+export const preloadDictionaries = (): void => {
+  Object.values(dictionaries).forEach((load) => load());
+};
+
+/* ========================================================================
+   createDictionaryTemplate — Best tool for generating new language files
+   No "any", no ESLint warnings, fully typed, fully structured.
+======================================================================== */
+
+import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
+
+export function createDictionaryTemplate(): Dictionary {
+  return {
+    home: { title: "", subtitle: "", cta: "" },
+
+    nav: {
+      home: "",
+      services: "",
+      about: "",
+      contact: "",
+    },
+
+    stats: {
+      projects: "",
+      clients: "",
+      years: "",
+      countries: "",
+    },
+
+    about: {
+      title: "",
+      text: "",
+    },
+
+    services: {
+      title: "",
+      subtitle: "",
+      pricingTitle: "",
+      learnMore: "",
+      welcomeBack: "",
+      servicesVisited: "",
+      getInTouch: "",
+      contactUs: "",
+      readyToStart: "",
+
+      serviceTitles: {} as Record<ServiceSlug, string>,
+      serviceDescriptions: {} as Record<ServiceSlug, string>,
+      serviceItems: {} as Record<ServiceItemKey, string>,
+
+      serviceDetails: {},
+      servicePrices: {},
+
+      labels: {
+        price: "",
+        whyItMatters: "",
+        whatYouGet: "",
+      },
+    },
+
+    contact: {
+      title: "",
+      subtitle: "",
+      name: "",
+      email: "",
+      message: "",
+      send: "",
+      sending: "",
+      sent: "",
+      error: "",
+    },
+
+    footer: {
+      rights: "",
+      companyDescription: "",
+      services: "",
+      navigation: "",
+      contact: "",
+      contactUs: "",
+      privacyPolicy: "",
+      termsOfService: "",
+      cookiePolicy: "",
+      sitemap: "",
+      servicesList: {
+        web: "",
+        mobile: "",
+        support: "",
+        integrations: "",
+        packages: "",
+      },
+      navList: {
+        home: "",
+        about: "",
+        services: "",
+        projects: "",
+        contact: "",
+      },
+    },
+
+    notFound: {
+      title: "",
+      descriptionMeta: "",
+      description: "",
+      button: "",
+    },
+
+    gdpr: {
+      banner: {
+        title: "",
+        description: "",
+        privacyLink: "",
+        cookieLink: "",
+        settings: "",
+        rejectAll: "",
+        acceptAll: "",
+      },
+      settings: {
+        title: "",
+        description: "",
+        back: "",
+        rejectAll: "",
+        save: "",
+        categories: {
+          necessary: { title: "", alwaysOn: "", description: "" },
+          analytics: { title: "", description: "" },
+          marketing: { title: "", description: "" },
+          preferences: { title: "", description: "" },
+        },
+      },
+    },
+
+    cookiePolicy: {
+      title: "",
+      sections: {
+        whatAreCookies: { title: "", text: "" },
+        types: {
+          title: "",
+          essentialTitle: "",
+          essential: "",
+          analyticalTitle: "",
+          analytical: "",
+          functionalTitle: "",
+          functional: "",
+        },
+        manage: { title: "", text: "" },
+        contact: { title: "", text: "" },
+        updates: { title: "", text: "" },
+        lastUpdated: "",
+      },
+    },
+
+    privacyPolicy: {
+      title: "",
+      sections: {
+        introduction: { title: "", text: "" },
+        dataCollected: { title: "", items: [] },
+        dataUsage: { title: "", items: [] },
+        dataProtection: { title: "", text: "" },
+        rights: { title: "", text: "" },
+        updates: { title: "", text: "" },
+        lastUpdated: "",
+      },
+    },
+
+    sitemap: {
+      title: "",
+      home: "",
+      about: "",
+      projects: "",
+      contact: "",
+      privacy: "",
+      terms: "",
+      cookie: "",
+      sitemap: "",
+      xml: "",
+      services: "",
+    },
+
+    projects: {
+      title: "",
+      subtitle: "",
+      labels: {
+        more: "",
+        contact: "",
+        ready: "",
+        writeUs: "",
+      },
+      demoCases: {
+        corporateSite: { title: "", description: "" },
+        mobileApp: { title: "", description: "" },
+        crmIntegration: { title: "", description: "" },
+        corebitSite: { title: "", description: "" },
+        messenger: { title: "", description: "" },
+      },
+    },
+
+    terms: {
+      title: "",
+      description: "",
+      lastUpdated: "",
+      sections: {},
+    },
+  };
+}

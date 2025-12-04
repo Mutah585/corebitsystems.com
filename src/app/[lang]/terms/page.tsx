@@ -10,7 +10,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { SEO_BASE } from "@/seo/config";
 
-import type { TermsSection } from "@/lib/dictionary/type";
+import type { TermsSection } from "@/types/i18n";
 import type { Metadata } from "next";
 
 /* --------------------------------------------------------
@@ -61,24 +61,36 @@ export default async function TermsPage({ params }: PageProps) {
   const sections = Object.values(dict.terms.sections) as TermsSection[];
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * JSON-LD (Enhanced)
    * -------------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
     includeOrganization: true,
     includeWebsite: true,
 
     breadcrumbs: [
-      { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
-      { name: dict.terms.title, url: `${SEO_BASE.siteUrl}/${locale}/terms` },
+      { name: dict.nav.home, url: `/${locale}` },
+      { name: dict.terms.title, url: `/${locale}/terms` },
     ],
 
     specific: {
       kind: "WebPage",
       data: {
+        "@type": "TermsOfService",
         name: dict.terms.title,
         description: dict.terms.description,
         url: `${SEO_BASE.siteUrl}/${locale}/terms`,
         dateModified: new Date().toISOString(),
+        inLanguage: locale,
+        isPartOf: {
+          "@type": "WebSite",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.siteUrl,
+        },
+        about: {
+          "@type": "Organization",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.siteUrl,
+        },
       },
     },
   });
@@ -91,12 +103,10 @@ export default async function TermsPage({ params }: PageProps) {
       <StructuredData jsonLd={jsonLd} />
 
       <div className="max-w-4xl mx-auto">
-        {/* Title */}
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
           {dict.terms.title}
         </h1>
 
-        {/* Content */}
         <div className="space-y-8 text-base sm:text-lg leading-relaxed text-[#cccccc]">
           {sections.map((section, i) => (
             <section key={i}>
@@ -117,7 +127,6 @@ export default async function TermsPage({ params }: PageProps) {
           ))}
         </div>
 
-        {/* Last updated */}
         <p className="text-sm text-[#999999] mt-12 text-center">
           {dict.terms.lastUpdated}: {lastUpdated}
         </p>

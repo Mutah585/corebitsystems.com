@@ -1,17 +1,18 @@
 // src/seo/generateSeo.ts
 import type { Metadata } from "next";
+
 import {
   SEO_BASE,
   SEO_LANGUAGES,
   type SEOLang,
+  normalizePath,
   getCanonical,
   getAlternateLinks,
-  normalizePath,
 } from "./config";
 
 import { buildOgImageURL } from "./og";
-import { generateSmartSubtitle } from "./subtitle";
-import { aiShortSummary } from "./ai/summary";
+import { generateSmartSubtitle, type ToneProfile } from "./subtitle";
+import { translateSubtitle } from "./ai/translate";
 
 /* --------------------------------------------------------
  * RobotsConfig
@@ -19,6 +20,26 @@ import { aiShortSummary } from "./ai/summary";
 export interface RobotsConfig {
   index?: boolean;
   follow?: boolean;
+}
+
+/* --------------------------------------------------------
+ * Options
+ * ------------------------------------------------------ */
+export interface GenerateSeoOptions {
+  lang: SEOLang;
+  path: string;
+  title?: string;
+  description?: string;
+  robotsOverride?: RobotsConfig;
+
+  /** Явный OG-акцент (иначе определяется автоматически по path) */
+  ogAccent?: string;
+
+  /** Тональность для AI-subtitle (если не указать — выводится из типа страницы) */
+  tone?: ToneProfile;
+
+  /** Включать ли CTA в subtitle (по умолчанию: false для SEO/OG) */
+  includeCtaInSubtitle?: boolean;
 }
 
 /* --------------------------------------------------------
@@ -39,38 +60,10 @@ const validatePath = (v: unknown): v is string => {
 };
 
 /* --------------------------------------------------------
- * Options
- * ------------------------------------------------------ */
-export interface GenerateSeoOptions {
-  lang: SEOLang;
-  path: string;
-  title?: string;
-  description?: string;
-  robotsOverride?: RobotsConfig;
-
-  /**
-   * Опциональный сырой текст страницы (hero, intro, section-contents),
-   * чтобы AI мог сделать короткое описание, если description не задан.
-   */
-  autoDescriptionFromContent?: string;
-}
-
-/* --------------------------------------------------------
- * Helper
- * ------------------------------------------------------ */
-const safeCreateURL = (domain: string): URL => {
-  try {
-    return new URL(domain);
-  } catch {
-    return new URL("https://example.com");
-  }
-};
-
-/* --------------------------------------------------------
  * Robots meta
  * ------------------------------------------------------ */
 const resolveRobots = (
-  override?: RobotsConfig,
+  override?: RobotsConfig
 ): Metadata["robots"] | undefined => {
   const base = SEO_BASE.robots ?? { index: true, follow: true };
 
@@ -82,7 +75,7 @@ const resolveRobots = (
 };
 
 /* --------------------------------------------------------
- * Alternates
+ * Alternates (hreflang)
  * ------------------------------------------------------ */
 const buildAlternates = (path: string): Metadata["alternates"] => {
   const links = getAlternateLinks(path);
@@ -108,16 +101,70 @@ const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
 };
 
 /* --------------------------------------------------------
- * Dynamic accent per locale (OG)
+ * Определение accentKey по path (OG V6/V7)
  * ------------------------------------------------------ */
-const OG_ACCENTS: Record<SEOLang, string> = {
-  en: "#00E2E2", // холодная бирюза
-  ru: "#00D1D1", // чуть теплее
-  bg: "#00B5F5", // сине-бирюзовый
+const inferOgAccent = (cleanPath: string, explicitAccent?: string): string => {
+  if (explicitAccent) return explicitAccent;
+
+  const segments = cleanPath.split("/").filter(Boolean);
+  // [ 'en', 'projects', ... ]
+  const section = segments[1] ?? "home";
+
+  switch (section) {
+    case "":
+      return "home";
+    case "services":
+      return segments.length > 2 ? "serviceDetail" : "services";
+    case "projects":
+      return segments.length > 2 ? "projectDetail" : "projects";
+    case "contact":
+      return "contact";
+    case "about":
+      return "about";
+    case "blog":
+      return segments.length > 2 ? "article" : "blog";
+    case "privacy":
+    case "terms":
+    case "cookie-policy":
+    case "sitemap":
+      return "legal";
+    default:
+      return "default";
+  }
 };
 
 /* --------------------------------------------------------
- * generateSeo — V5
+ * Вывод тональности по разделу (чтобы не дублировать логику в subtitle.ts)
+ * ------------------------------------------------------ */
+const inferToneByPath = (cleanPath: string): ToneProfile => {
+  const segments = cleanPath.split("/").filter(Boolean);
+  const section = segments[1] ?? "";
+
+  switch (section) {
+    case "":
+      return "techPremium"; // home
+    case "services":
+      return "techPremium";
+    case "projects":
+      return "techPremium";
+    case "about":
+      return "human";
+    case "contact":
+      return "human";
+    case "blog":
+      return "minimal";
+    case "privacy":
+    case "terms":
+    case "cookie-policy":
+    case "sitemap":
+      return "corporate";
+    default:
+      return "corporate";
+  }
+};
+
+/* --------------------------------------------------------
+ * generateSeo — V7.5 (OG V7 + Subtitle V9)
  * ------------------------------------------------------ */
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const {
@@ -126,7 +173,9 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     title,
     description,
     robotsOverride,
-    autoDescriptionFromContent,
+    ogAccent,
+    tone,
+    includeCtaInSubtitle,
   } = options;
 
   validateLang(lang);
@@ -136,37 +185,46 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const canonical = getCanonical(cleanPath);
   const alternates = buildAlternates(cleanPath);
 
+  /* --------------------------------------------------------
+   * Title / Description
+   * ------------------------------------------------------ */
   const baseTitle = title?.trim() || SEO_BASE.siteName;
+
   const fullTitle =
     baseTitle === SEO_BASE.siteName
       ? SEO_BASE.siteName
       : `${baseTitle} | ${SEO_BASE.siteName}`;
 
-  // AI description engine
-  let desc = description?.trim();
-
-  if (!desc && autoDescriptionFromContent) {
-    desc = aiShortSummary(autoDescriptionFromContent);
-  }
-
-  if (!desc) {
-    desc = SEO_BASE.siteDescription[lang] ?? SEO_BASE.siteDescription.en;
-  }
+  const desc =
+    description?.trim() ||
+    SEO_BASE.siteDescription[lang] ||
+    SEO_BASE.siteDescription.en;
 
   /* --------------------------------------------------------
-   * AI Subtitle V5 — язык задаётся явно
+   * AI Subtitle (локализованный, V9)
    * ------------------------------------------------------ */
-  const aiSubtitle = generateSmartSubtitle(baseTitle, desc, lang).slice(
-    0,
-    lang === "ru" || lang === "bg" ? 90 : 80,
-  );
 
-  const accent = OG_ACCENTS[lang] ?? "#00E2E2";
+  const subtitleTone: ToneProfile = tone ?? inferToneByPath(cleanPath);
+
+  const aiSubtitleRaw = generateSmartSubtitle(baseTitle, desc, {
+    lang,
+    tone: subtitleTone,
+    includeCta: includeCtaInSubtitle ?? false,
+  }).slice(0, 100);
+
+  // translateSubtitle безопасен: для ru/bg он фактически no-op, для en — лёгкий словарный твик
+  const aiSubtitle = translateSubtitle(lang, aiSubtitleRaw);
+
+  /* --------------------------------------------------------
+   * OG V6 / V7 — Accent Engine
+   * ------------------------------------------------------ */
+  const accentKey = inferOgAccent(cleanPath, ogAccent);
 
   const ogUrl = buildOgImageURL({
     title: baseTitle,
     subtitle: aiSubtitle,
-    accent,
+    lang,
+    accentKey,
   });
 
   const images = [
@@ -178,8 +236,11 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     },
   ];
 
+  /* --------------------------------------------------------
+   * FINAL METADATA
+   * ------------------------------------------------------ */
   return {
-    metadataBase: safeCreateURL(SEO_BASE.domain),
+    metadataBase: new URL(SEO_BASE.domain),
 
     title: fullTitle,
     description: desc,
@@ -216,6 +277,8 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     other: {
       "corebit:lang": lang,
       "corebit:path": cleanPath,
+      "corebit:og_accent": accentKey,
+      "corebit:tone": subtitleTone,
     },
   };
 };

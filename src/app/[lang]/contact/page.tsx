@@ -46,15 +46,15 @@ export default async function ContactPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/contact`;
 
   /* --------------------------------------------------------
-   * JSON-LD — Premium ContactPage Schema
+   * JSON-LD V6 — ContactPage + advanced OrganizationContact
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
-      { name: dict.contact.title, url: pageUrl },
+      { name: dict.nav.home, url: `/${locale}` },
+      { name: dict.contact.title, url: `/${locale}/contact` },
     ],
 
     specific: {
@@ -65,7 +65,10 @@ export default async function ContactPage({ params }: PageProps) {
         description: dict.contact.subtitle,
         url: pageUrl,
         inLanguage: locale,
+        datePublished: "2023-01-01",
         dateModified: new Date().toISOString(),
+
+        primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
 
         isPartOf: {
           "@type": "WebSite",
@@ -77,8 +80,18 @@ export default async function ContactPage({ params }: PageProps) {
           "@type": "Organization",
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
-          email: "info@corebitsystems.com",
+          email: SEO_BASE.contacts.email,
           telephone: "+359882905657",
+          contactPoint: [
+            {
+              "@type": "ContactPoint",
+              telephone: "+359882905657",
+              email: "info@corebitsystems.com",
+              contactType: "customer support",
+              areaServed: ["EU", "Worldwide"],
+              availableLanguage: ["en", "ru", "bg"],
+            },
+          ],
         },
       },
     },
@@ -90,7 +103,7 @@ export default async function ContactPage({ params }: PageProps) {
       <StructuredData jsonLd={jsonLd} />
 
       {/* UI */}
-      <Contact t={dict.contact} />
+      <Contact t={dict.contact} lang={locale} />
     </main>
   );
 }

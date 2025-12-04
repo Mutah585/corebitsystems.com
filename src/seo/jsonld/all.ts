@@ -1,10 +1,5 @@
 // src/seo/jsonld/all.ts
 import type { JSONLD, JSONValue } from "./types";
-import type { SEOLang } from "../config";
-
-import { SEO_LANGUAGES } from "../config";
-import { normalizePath } from "../config";
-
 import { buildOrganizationJsonLd } from "./organization";
 import { buildWebsiteJsonLd } from "./website";
 import { buildBreadcrumbJsonLd } from "./breadcrumb";
@@ -13,15 +8,15 @@ import { buildProductJsonLd } from "./product";
 import { buildArticleJsonLd } from "./article";
 
 /* --------------------------------------------------------
- * Breadcrumb types
+ * Breadcrumb
  * ------------------------------------------------------ */
 export interface BreadcrumbItem {
   name: string;
-  url: string; // relative path
+  url: string;
 }
 
 /* --------------------------------------------------------
- * Specific JSON-LD options
+ * Service
  * ------------------------------------------------------ */
 export interface ServiceJsonLdOptions {
   name: string;
@@ -29,6 +24,9 @@ export interface ServiceJsonLdOptions {
   url: string;
 }
 
+/* --------------------------------------------------------
+ * Product
+ * ------------------------------------------------------ */
 export interface ProductJsonLdOptions {
   name: string;
   description: string;
@@ -41,6 +39,9 @@ export interface ProductJsonLdOptions {
   currency?: string;
 }
 
+/* --------------------------------------------------------
+ * Article
+ * ------------------------------------------------------ */
 export interface ArticleJsonLdOptions {
   headline: string;
   description: string;
@@ -52,33 +53,45 @@ export interface ArticleJsonLdOptions {
 }
 
 /* --------------------------------------------------------
- * WebPage JSON-LD (full)
+ * WebPage / CollectionPage / ContactPage ...
  * ------------------------------------------------------ */
 export interface WebPageJsonLdOptions {
   name: string;
   description: string;
   url: string;
+
   dateModified: string;
   datePublished?: string;
 
+  /** @type расширяет: WebPage, AboutPage, ContactPage, CollectionPage */
   "@type"?: string;
+
+  /** Основной язык страницы */
   inLanguage?: string;
+
+  /** Список доступных языков страницы (V6 upgrade) */
+  availableLanguage?: string[];
+
+  /** Основное изображение */
   image?: string | string[];
+
   primaryImageOfPage?: JSONValue;
   isPartOf?: JSONValue;
   about?: JSONValue;
 
+  /** Для CollectionPage */
   hasPart?: {
     "@type": string;
     name: string;
     url: string;
   }[];
 
+  /** Main entity (Service, Article, FAQPage etc.) */
   mainEntity?: JSONValue;
 }
 
 /* --------------------------------------------------------
- * Error page JSON-LD
+ * ErrorPage
  * ------------------------------------------------------ */
 export interface ErrorPageJsonLdOptions {
   name: string;
@@ -86,7 +99,7 @@ export interface ErrorPageJsonLdOptions {
 }
 
 /* --------------------------------------------------------
- * Specific union type
+ * Specific JSON-LD union
  * ------------------------------------------------------ */
 export type SpecificJsonLdConfig =
   | { kind: "service"; data: ServiceJsonLdOptions }
@@ -96,6 +109,9 @@ export type SpecificJsonLdConfig =
   | { kind: "errorPage"; data?: ErrorPageJsonLdOptions }
   | { kind: "none" };
 
+/* --------------------------------------------------------
+ * BuildAllJsonLd options
+ * ------------------------------------------------------ */
 export interface BuildAllJsonLdOptions {
   breadcrumbs?: BreadcrumbItem[];
   includeOrganization?: boolean;
@@ -104,73 +120,43 @@ export interface BuildAllJsonLdOptions {
 }
 
 /* --------------------------------------------------------
- * Auto-breadcrumb generator (ULTRA CLEAN)
+ * INTERNAL HELPERS
  * ------------------------------------------------------ */
 
-const isSeoLang = (v: string): v is SEOLang =>
-  SEO_LANGUAGES.some((l) => l.code === v);
-
-export const buildAutoBreadcrumbItems = (path: string): BreadcrumbItem[] => {
-  const norm = normalizePath(path);
-  const segments = norm.split("/").filter(Boolean);
-
-  const items: BreadcrumbItem[] = [];
-
-  // Always include Home
-  items.push({ name: "Home", url: "/" });
-
-  if (segments.length === 0) return items;
-
-  let startIndex = 0;
-  const first = segments[0];
-
-  // skip locale in URL
-  if (first && isSeoLang(first)) {
-    startIndex = 1;
-  }
-
-  let acc = "";
-
-  for (let i = startIndex; i < segments.length; i++) {
-    const slug = segments[i];
-    acc += `/${slug}`;
-
-    const label = slug
-      .replace(/-/g, " ")
-      .replace(/\b\w/g, (c) => c.toUpperCase());
-
-    items.push({ name: label, url: acc });
-  }
-
-  return items;
+/** Уникальный ключ схемы (для дедупликации) */
+const buildSchemaKey = (schema: JSONLD): string => {
+  const type = typeof schema["@type"] === "string" ? schema["@type"] : "unknown";
+  const url = typeof schema["url"] === "string" ? schema["url"] : "";
+  return `${type}::${url}`;
 };
 
-/* --------------------------------------------------------
- * WebPage generator
- * ------------------------------------------------------ */
-const buildWebPageJsonLd = (data: WebPageJsonLdOptions): JSONLD => ({
-  "@context": "https://schema.org",
-  "@type": data["@type"] ?? "WebPage",
-  name: data.name,
-  description: data.description ?? "",
-  url: data.url,
-  inLanguage: data.inLanguage,
-  image: data.image,
-  primaryImageOfPage: data.primaryImageOfPage,
-  isPartOf: data.isPartOf,
-  about: data.about,
-  hasPart: data.hasPart,
-  mainEntity: data.mainEntity,
-  datePublished: data.datePublished,
-  dateModified: data.dateModified,
-});
+/** WebPage builder */
+const buildWebPageJsonLd = (data: WebPageJsonLdOptions): JSONLD => {
+  const base: JSONLD = {
+    "@context": "https://schema.org",
+    "@type": data["@type"] ?? "WebPage",
+    name: data.name,
+    description: data.description,
+    url: data.url,
+    dateModified: data.dateModified,
+  };
 
-/* --------------------------------------------------------
- * ErrorPage generator
- * ------------------------------------------------------ */
-const buildErrorPageJsonLd = (
-  data?: ErrorPageJsonLdOptions
-): JSONLD => ({
+  if (data.datePublished) base.datePublished = data.datePublished;
+  if (data.inLanguage) base.inLanguage = data.inLanguage;
+  if (data.availableLanguage) base.availableLanguage = data.availableLanguage;
+  if (data.image) base.image = data.image;
+
+  if (data.primaryImageOfPage) base.primaryImageOfPage = data.primaryImageOfPage;
+  if (data.isPartOf) base.isPartOf = data.isPartOf;
+  if (data.about) base.about = data.about;
+  if (data.hasPart) base.hasPart = data.hasPart;
+  if (data.mainEntity) base.mainEntity = data.mainEntity;
+
+  return base;
+};
+
+/** Error Page */
+const buildErrorPageJsonLd = (data?: ErrorPageJsonLdOptions): JSONLD => ({
   "@context": "https://schema.org",
   "@type": "WebPage",
   name: data?.name ?? "404 Not Found",
@@ -178,24 +164,7 @@ const buildErrorPageJsonLd = (
 });
 
 /* --------------------------------------------------------
- * Key for deduplication
- * ------------------------------------------------------ */
-const buildSchemaKey = (schema: JSONLD): string => {
-  const type =
-    typeof (schema as { ["@type"]?: unknown })["@type"] === "string"
-      ? String((schema as { ["@type"]?: unknown })["@type"])
-      : "unknown";
-
-  const url =
-    typeof (schema as { url?: unknown }).url === "string"
-      ? String((schema as { url?: unknown }).url)
-      : "";
-
-  return `${type}::${url}`;
-};
-
-/* --------------------------------------------------------
- * Main builder
+ * MAIN: buildAllJsonLd
  * ------------------------------------------------------ */
 export const buildAllJsonLd = (
   options: BuildAllJsonLdOptions = {}
@@ -209,53 +178,46 @@ export const buildAllJsonLd = (
 
   const result: JSONLD[] = [];
 
-  if (includeOrganization) {
-    result.push(buildOrganizationJsonLd());
-  }
+  /* ORG + WEBSITE */
+  if (includeOrganization) result.push(buildOrganizationJsonLd());
+  if (includeWebsite) result.push(buildWebsiteJsonLd());
 
-  if (includeWebsite) {
-    result.push(buildWebsiteJsonLd());
-  }
-
+  /* Breadcrumbs */
   if (breadcrumbs && breadcrumbs.length > 0) {
     result.push(buildBreadcrumbJsonLd(breadcrumbs));
   }
 
+  /* PAGE-SPECIFIC */
   if (specific && specific.kind !== "none") {
     switch (specific.kind) {
       case "service":
         result.push(buildServiceJsonLd(specific.data));
         break;
-
       case "product":
         result.push(buildProductJsonLd(specific.data));
         break;
-
       case "article":
         result.push(buildArticleJsonLd(specific.data));
         break;
-
       case "WebPage":
         result.push(buildWebPageJsonLd(specific.data));
         break;
-
       case "errorPage":
         result.push(buildErrorPageJsonLd(specific.data));
         break;
     }
   }
 
-  // dedupe
+  /* Deduplicate */
   const seen = new Set<string>();
-  const deduped: JSONLD[] = [];
+  const out: JSONLD[] = [];
 
   for (const schema of result) {
     const key = buildSchemaKey(schema);
-    if (!seen.has(key)) {
-      seen.add(key);
-      deduped.push(schema);
-    }
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(schema);
   }
 
-  return deduped;
+  return out;
 };

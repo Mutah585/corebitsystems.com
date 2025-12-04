@@ -19,7 +19,7 @@ interface PageProps {
 }
 
 /* --------------------------------------------------------
- * SEO (Server-Side)
+ * SEO — полностью AI + локаль + авто-OG + каноникал
  * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 /* --------------------------------------------------------
- * About Page
+ * PAGE
  * ------------------------------------------------------ */
 export default async function AboutPage({ params }: PageProps) {
   const { lang } = await params;
@@ -47,15 +47,15 @@ export default async function AboutPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/about`;
 
   /* --------------------------------------------------------
-   * JSON-LD (with custom WebPage + Organization Stats)
+   * JSON-LD V6 — FULL WebPage + auto-breadcrumbs + organization-info
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: "Home", url: `${SEO_BASE.siteUrl}/${locale}` },
-      { name: dict.about.title, url: pageUrl },
+      { name: dict.nav.home, url: `/${locale}` },
+      { name: dict.about.title, url: `/${locale}/about` },
     ],
 
     specific: {
@@ -65,16 +65,24 @@ export default async function AboutPage({ params }: PageProps) {
         name: dict.about.title,
         description: dict.about.text,
         url: pageUrl,
+        inLanguage: locale,
         dateModified: new Date().toISOString(),
+
+        primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
 
         about: {
           "@type": "Organization",
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
-          numberOfProjects: "50+",
-          retentionRate: "98%",
           foundingDate: "2019",
-          areaServed: "10+ countries",
+          numberOfEmployees: "5-10",
+          areaServed: ["Europe", "USA"],
+          knowsAbout: [
+            "Web Development",
+            "Mobile App Development",
+            "AI & Automation",
+            "Cloud Architecture",
+          ],
         },
       },
     },
@@ -89,7 +97,7 @@ export default async function AboutPage({ params }: PageProps) {
           {dict.about.title}
         </h1>
 
-        <p className="text-lg sm:text-xl leading-relaxed text-[#cccccc]">
+        <p className="text-lg sm:text-xl leading-relaxed text-[#cccccc] whitespace-pre-line">
           {dict.about.text}
         </p>
       </div>

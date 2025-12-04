@@ -9,7 +9,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { SEO_BASE } from "@/seo/config";
+import { SEO_BASE, getCanonical } from "@/seo/config";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: PageProps) {
     path: `/${locale}/projects`,
     title: dict.projects.title,
     description: dict.projects.subtitle,
+    ogAccent: "projects", // ← акцент явно
   });
 }
 
@@ -43,17 +44,14 @@ export default async function ProjectsPage({ params }: PageProps) {
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/projects`;
+  const pageUrl = getCanonical(`/${locale}/projects`);
 
-  /* --------------------------------------------------------
-   * JSON-LD — правильный CollectionPage
-   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
     breadcrumbs: [
-      { name: dict.nav.home, url: `${SEO_BASE.siteUrl}/${locale}` },
+      { name: dict.nav.home, url: getCanonical(`/${locale}`) },
       { name: dict.projects.title, url: pageUrl },
     ],
 
@@ -66,7 +64,7 @@ export default async function ProjectsPage({ params }: PageProps) {
         description: dict.projects.subtitle,
         dateModified: new Date().toISOString(),
         inLanguage: locale,
-
+        availableLanguage: ["en", "ru", "bg"],
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
@@ -83,7 +81,6 @@ export default async function ProjectsPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen text-corebit-light relative pt-24 pb-16">
-
       <StructuredData jsonLd={jsonLd} />
 
       {/* Background */}
