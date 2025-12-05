@@ -1,6 +1,6 @@
 /* src/app/globals.css */
 @import "tailwindcss";
-
+@import "@/styles/prism-theme.css";
 /* -------------------------------------------
    BASE RESETS
 ------------------------------------------- */

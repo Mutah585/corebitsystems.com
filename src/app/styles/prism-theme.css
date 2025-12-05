@@ -1,0 +1,77 @@
+/* src/styles/prism-theme.css */
+code[class*="language-"],
+pre[class*="language-"] {
+  color: #e5e7eb;
+  background: transparent;
+  font-family: Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.9rem;
+  text-shadow: none;
+}
+
+pre[class*="language-"] {
+  padding: 1rem 1.25rem;
+  margin: 0 0 1.5rem;
+  overflow: auto;
+  border-radius: 1rem;
+  background: rgba(10, 10, 10, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+/* токены */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: #6b7280;
+}
+
+.token.punctuation {
+  color: #9ca3af;
+}
+
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: #f97373;
+}
+
+.token.boolean,
+.token.number {
+  color: #facc15;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: #4ade80;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+  color: #60a5fa;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+  color: #38bdf8;
+}
+
+.token.function,
+.token.class-name {
+  color: #a855f7;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+  color: #f97316;
+}

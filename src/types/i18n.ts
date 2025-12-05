@@ -1,4 +1,3 @@
-// src/types/i18n.ts
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
 
 /* ============================================================
@@ -219,6 +218,14 @@ export interface TermsDictionary {
 }
 
 /* ============================================================
+   BLOG SECTION (новая)
+============================================================ */
+export interface BlogSectionDictionary {
+  title: string;
+  description: string;
+}
+
+/* ============================================================
    MAIN DICTIONARY STRUCTURE
 ============================================================ */
 export interface Dictionary {
@@ -276,4 +283,7 @@ export interface Dictionary {
   projects: ProjectsSection;
 
   terms: TermsDictionary;
+
+  /* 👇 ДОБАВЛЕНО — секция блога */
+  blog: BlogSectionDictionary;
 }

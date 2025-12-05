@@ -525,33 +525,7 @@
     "lastUpdated": "Last updated"
   },
   "blog": {
-    "section": {
-      "title": "Corebit Systems Blog",
-      "subtitle": "Principles, case studies and technology behind the products we build.",
-      "viewAllLabel": "View all posts"
-    },
-
-    "listing": {
-      "title": "Blog",
-      "subtitle": "We share insights, approaches and technologies behind our products.",
-      "searchPlaceholder": "Search articles...",
-      "noResults": "No articles found",
-      "filters": {
-        "all": "All",
-        "tags": "Tags"
-      },
-      "pagination": {
-        "prev": "Previous",
-        "next": "Next",
-        "page": "Page {{current}} of {{total}}"
-      }
-    },
-
-    "article": {
-      "read": "Read",
-      "minutes": "min read",
-      "back": "Back to blog",
-      "related": "Related articles"
-    }
+    "title": "Corebit Systems Blog",
+    "description": "Insights, principles and technology behind the digital products we build."
   }
 }
