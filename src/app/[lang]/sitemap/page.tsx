@@ -14,7 +14,7 @@ import {
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
 import type { Dictionary } from "@/types/i18n";
@@ -48,7 +48,7 @@ export async function generateMetadata({
     path: `/${validatedLang}/sitemap`,
     title: dict.sitemap.title,
     description: dict.sitemap.title,
-    ogAccent: "sitemap", // красивый фирменный акцент
+    ogAccent: "sitemap",
   });
 }
 
@@ -91,7 +91,7 @@ export default async function SitemapPage({ params }: PageProps) {
     { name: dict.sitemap.sitemap, url: `/${validatedLang}/sitemap` },
   ];
 
-  /* Services and items */
+  /* Services + items */
   const servicesPages = Object.entries(servicesData).flatMap(
     ([slug, service]) => {
       const typedSlug = slug as ServiceSlug;
@@ -114,13 +114,24 @@ export default async function SitemapPage({ params }: PageProps) {
     }
   );
 
-  /* ----------------------------------------------------
-   * Projects — placeholder until added
-   * ---------------------------------------------------- */
+  /* Projects (placeholder) */
   const projectsPages: { name: string; url: string }[] = [];
 
   /* ----------------------------------------------------
-   * JSON-LD Navigation Entities
+   * Breadcrumbs V10 — strict JSON-LD version
+   * ---------------------------------------------------- */
+  const rawCrumbs = [
+    { label: dict.nav.home, href: `/${validatedLang}` },
+    { label: dict.sitemap.title, href: `/${validatedLang}/sitemap` },
+  ];
+
+  const jsonBreadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: `${SEO_BASE.siteUrl}${c.href}`, // strict absolute URL for JSON-LD
+  }));
+
+  /* ----------------------------------------------------
+   * JSON-LD entities for sitemap
    * ---------------------------------------------------- */
   const navigationEntities = [
     ...staticPages,
@@ -133,16 +144,13 @@ export default async function SitemapPage({ params }: PageProps) {
   }));
 
   /* ----------------------------------------------------
-   * buildAllJsonLd
+   * buildAllJsonLd V8/V10
    * ---------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: true,
 
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${validatedLang}` },
-      { name: dict.sitemap.title, url: `/${validatedLang}/sitemap` },
-    ],
+    breadcrumbs: jsonBreadcrumbs,
 
     specific: {
       kind: "WebPage",

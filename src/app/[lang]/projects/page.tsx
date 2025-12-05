@@ -8,8 +8,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
+import { buildBreadcrumbs } from "@/seo/breadcrumbs";
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
 interface PageProps {
@@ -49,10 +49,21 @@ export default async function ProjectsPage({ params }: PageProps) {
   const pageUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
-   * Breadcrumbs V8 — автогенерация
-   * Ex: /en/projects → [Home, Projects]
+   * Breadcrumbs — новый движок V10
    * ------------------------------------------------------ */
-  const breadcrumbs = buildBreadcrumbsFromPath(relativePath);
+  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+
+  // JSON-LD requires: { name: string; url: string }
+  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: c.href ?? relativePath, // гарантируем string
+  }));
+
+  /* UI breadcrumbs for component */
+  const uiCrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href ?? relativePath,
+  }));
 
   /* --------------------------------------------------------
    * JSON-LD V8 — CollectionPage
@@ -82,14 +93,6 @@ export default async function ProjectsPage({ params }: PageProps) {
       },
     },
   });
-
-  /* --------------------------------------------------------
-   * UI Breadcrumbs → используем авто-крошки
-   * ------------------------------------------------------ */
-  const uiCrumbs = breadcrumbs.map((c) => ({
-    label: c.name,
-    href: c.url,
-  }));
 
   return (
     <main className="min-h-screen text-corebit-light relative pt-24 pb-16">

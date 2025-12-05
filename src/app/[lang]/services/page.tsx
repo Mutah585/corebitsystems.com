@@ -7,8 +7,8 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
+import { buildBreadcrumbs } from "@/seo/breadcrumbs";
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
 interface PageProps {
@@ -48,23 +48,30 @@ export default async function ServicesPage({ params }: PageProps) {
   const canonicalUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
-   * Breadcrumbs V8 — автогенерация
+   * Breadcrumbs V10 — новый движок
    * ------------------------------------------------------ */
-  const breadcrumbs = buildBreadcrumbsFromPath(relativePath);
+  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
 
-  const uiCrumbs = breadcrumbs.map((c) => ({
-    label: c.name,
-    href: c.url,
+  // JSON-LD needs strict {name,url}
+  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: c.href ?? relativePath,
+  }));
+
+  // UI crumbs for <Breadcrumbs />
+  const uiCrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href ?? relativePath,
   }));
 
   /* --------------------------------------------------------
-   * JSON-LD V8 — CollectionPage + hasPart(Service)
+   * JSON-LD V8 — CollectionPage with hasPart(Service)
    * ------------------------------------------------------ */
   const hasPart = Object.entries(dict.services.serviceTitles).map(
-    ([key, title]) => ({
+    ([slug, title]) => ({
       "@type": "Service",
       name: title,
-      url: `${canonicalUrl}/${key}`,
+      url: `${canonicalUrl}/${slug}`,
     })
   );
 
@@ -72,7 +79,7 @@ export default async function ServicesPage({ params }: PageProps) {
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs,
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
 
     specific: {
       kind: "WebPage",
@@ -83,7 +90,6 @@ export default async function ServicesPage({ params }: PageProps) {
         url: canonicalUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
-
         hasPart,
       },
     },

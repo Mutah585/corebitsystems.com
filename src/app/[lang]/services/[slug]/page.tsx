@@ -17,8 +17,9 @@ import {
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
+
+import { buildBreadcrumbs } from "@/seo/breadcrumbs"; // ✅ Новый движок
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
 /* --------------------------------------------------------
@@ -84,13 +85,18 @@ export default async function ServicePage({
   const canonicalUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
-   * Breadcrumbs — AUTO
+   * BREADCRUMBS V10 — новый движок
    * ------------------------------------------------------ */
-  const breadcrumbs = buildBreadcrumbsFromPath(relativePath);
+  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
 
-  const uiCrumbs = breadcrumbs.map((c) => ({
-    label: c.name,
-    href: c.url,
+  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: c.href ?? relativePath,
+  }));
+
+  const uiCrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href ?? relativePath,
   }));
 
   /* --------------------------------------------------------
@@ -100,7 +106,7 @@ export default async function ServicePage({
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs,
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
 
     specific: {
       kind: "service",
@@ -123,6 +129,7 @@ export default async function ServicePage({
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0b0b]/25 via-[#0d0d0d]/35 to-[#151515]/45 backdrop-blur-[1px]" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
         {/* Breadcrumbs */}
         <div className="pt-4 sm:pt-6 md:pt-7 mb-6">
           <Breadcrumbs crumbs={uiCrumbs} />

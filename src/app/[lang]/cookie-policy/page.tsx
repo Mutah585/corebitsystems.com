@@ -7,8 +7,8 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
+import { buildBreadcrumbs } from "@/seo/breadcrumbs"; // ✅ новый движок
 
 /* --------------------------------------------------------
  * Locale resolver
@@ -49,11 +49,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
 
   /* Localized date */
   const localeForDate =
-    locale === "bg"
-      ? "bg-BG"
-      : locale === "ru"
-      ? "ru-RU"
-      : "en-GB";
+    locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
 
   const lastUpdatedFormatted = new Date().toLocaleDateString(localeForDate, {
     year: "numeric",
@@ -61,12 +57,17 @@ export default async function CookiePolicyPage({ params }: PageProps) {
     day: "numeric",
   });
 
+  const pagePath = `/${locale}/cookie-policy`;
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/cookie-policy`;
 
   /* --------------------------------------------------------
-   * Breadcrumbs V8 — автогенерация
+   * Breadcrumbs V10.1 — через новый движок
    * ------------------------------------------------------ */
-  const breadcrumbs = buildBreadcrumbsFromPath(`/${locale}/cookie-policy`);
+  const rawCrumbs = buildBreadcrumbs(locale, pagePath, dict);
+  const breadcrumbs = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: c.href ?? pagePath,
+  }));
 
   /* --------------------------------------------------------
    * JSON-LD V8 — WebPage + mainEntity (CookiePolicy)
@@ -171,7 +172,8 @@ export default async function CookiePolicyPage({ params }: PageProps) {
                 rel="noopener noreferrer"
               >
                 aboutcookies.org
-              </Link>.
+              </Link>
+              .
             </p>
           </section>
 
@@ -187,7 +189,8 @@ export default async function CookiePolicyPage({ params }: PageProps) {
                 className="text-[#00C2C2] underline"
               >
                 {SEO_BASE.contacts.email}
-              </Link>.
+              </Link>
+              .
             </p>
           </section>
 

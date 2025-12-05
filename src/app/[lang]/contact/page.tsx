@@ -1,29 +1,29 @@
 // src/app/[lang]/contact/page.tsx
 
 import Contact from "@/components/Contact";
+
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
+import { buildBreadcrumbs } from "@/seo/breadcrumbs"; // ✅ новый движок
 import { SEO_BASE } from "@/seo/config";
 
-/* --------------------------------------------------------
- * Locale helper
- * ------------------------------------------------------ */
-function resolveLocale(lang: string): Locale {
-  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
-}
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
 }
 
+function resolveLocale(lang: string): Locale {
+  return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
+}
+
 /* --------------------------------------------------------
  * SEO
- * ------------------------------------------------------ */
+ * -------------------------------------------------------- */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
@@ -38,30 +38,40 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 /* --------------------------------------------------------
- * Contact Page
- * ------------------------------------------------------ */
+ * PAGE
+ * -------------------------------------------------------- */
 export default async function ContactPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/contact`;
+  const relativePath = `/${locale}/contact`;
+  const pageUrl = `${SEO_BASE.siteUrl}${relativePath}`;
 
   /* --------------------------------------------------------
-   * Breadcrumbs V8 — автогенерация
-   * Пример:
-   *   /en/contact → [Home, Contact]
-   * ------------------------------------------------------ */
-  const breadcrumbs = buildBreadcrumbsFromPath(`/${locale}/contact`);
+   * Breadcrumbs autogen (V10)
+   * -------------------------------------------------------- */
+  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+
+  // JSON-LD строго требует url: string
+  const jsonCrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: c.href ?? pageUrl,
+  }));
+
+  // UI допускает отсутствие ссылки
+  const uiCrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href,
+  }));
 
   /* --------------------------------------------------------
-   * JSON-LD — ContactPage + Organization contactPoint
-   * ------------------------------------------------------ */
+   * JSON-LD — ContactPage
+   * -------------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-
-    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
+    breadcrumbs: jsonCrumbs,
 
     specific: {
       kind: "WebPage",
@@ -100,6 +110,11 @@ export default async function ContactPage({ params }: PageProps) {
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light relative pt-24 pb-16 px-4 sm:px-6 lg:px-8">
       <StructuredData jsonLd={jsonLd} />
+
+      {/* UI breadcrumbs */}
+      <div className="max-w-7xl mx-auto mb-10">
+        <Breadcrumbs crumbs={uiCrumbs} />
+      </div>
 
       <Contact t={dict.contact} lang={locale} />
     </main>

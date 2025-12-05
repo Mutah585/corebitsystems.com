@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import SectionWrapper from "@/components/layout/SectionWrapper";
+import Breadcrumbs from "@/components/Breadcrumbs";
+
 import {
   getServiceItem,
   serviceItemsData,
@@ -13,16 +15,15 @@ import {
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
-import Breadcrumbs from "@/components/Breadcrumbs";
-
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
+
+import { buildBreadcrumbs } from "@/seo/breadcrumbs"; // ✅ V10 ENGINE
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
 /* --------------------------------------------------------
- * Validators
+ * Helpers
  * ------------------------------------------------------ */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
@@ -63,7 +64,7 @@ export async function generateMetadata({
     path: `/${locale}/services/${slug}/${item}`,
     title: itemTitle,
     description: data.description,
-    ogAccent: "serviceItem", // ← важно для OG
+    ogAccent: "serviceItem",
   });
 }
 
@@ -94,40 +95,41 @@ export default async function ServiceItemPage({
    * Localized content
    * ------------------------------------------------------ */
   const itemTitle = section.serviceItems[itemKey] ?? data.title;
-
   const localizedDescription =
     section.serviceDetails?.[itemKey]?.description ?? data.description;
-
   const localizedBenefits =
     section.serviceDetails?.[itemKey]?.benefits ?? data.benefits;
-
   const localizedDeliverables =
     section.serviceDetails?.[itemKey]?.deliverables ?? data.deliverables;
-
   const localizedPrice =
     section.servicePrices?.[itemKey] ?? data.price;
 
   /* --------------------------------------------------------
-   * URLs & Breadcrumbs
+   * Paths & Breadcrumbs V10
    * ------------------------------------------------------ */
   const relativePath = `/${locale}/services/${serviceSlug}/${itemKey}`;
   const canonicalUrl = getCanonical(relativePath);
 
-  const breadcrumbs = buildBreadcrumbsFromPath(relativePath);
+  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
 
-  const uiCrumbs = breadcrumbs.map((b) => ({
-    label: b.name,
-    href: b.url,
+  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: c.href ?? relativePath,
+  }));
+
+  const uiCrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href ?? relativePath,
   }));
 
   /* --------------------------------------------------------
-   * JSON-LD — Service Page (correct schema)
+   * JSON-LD — Service Schema
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
 
-    breadcrumbs,
+    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
 
     specific: {
       kind: "service",
@@ -146,23 +148,21 @@ export default async function ServiceItemPage({
     <main className="text-[#ededed] min-h-screen relative pt-20 pb-16">
       <StructuredData jsonLd={jsonLd} />
 
-      {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/40 via-[#0c0c0c]/50 to-[#141414]/60 backdrop-blur-[1px] -z-10" />
 
-      {/* BREADCRUMBS */}
+      {/* Breadcrumbs */}
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-6">
         <Breadcrumbs crumbs={uiCrumbs} />
       </div>
 
-      {/* CONTENT */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionWrapper parallax>
-          {/* Title */}
-          <h1 className="text-3xl font-extrabold text-white mb-4 tracking-tight text-center">
+          {/* TITLE */}
+          <h1 className="text-3xl font-extrabold text-white mb-4 text-center">
             {itemTitle}
           </h1>
 
-          {/* Description */}
+          {/* DESCRIPTION */}
           {localizedDescription && (
             <p className="text-lg text-[#d1d1d1] mb-6 text-center">
               {localizedDescription}

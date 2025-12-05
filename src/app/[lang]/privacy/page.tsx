@@ -6,9 +6,10 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
+
+import { buildBreadcrumbs } from "@/seo/breadcrumbs";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -55,12 +56,18 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
     day: "numeric",
   });
 
-  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/privacy`;
+  const pagePath = `/${locale}/privacy`;
+  const pageUrl = `${SEO_BASE.siteUrl}${pagePath}`;
 
   /* --------------------------------------------------------
-   * Breadcrumbs — авто
+   * Breadcrumbs — авто через новый движок
    * ------------------------------------------------------ */
-  const breadcrumbs = buildBreadcrumbsFromPath(`/${locale}/privacy`);
+  const rawCrumbs = buildBreadcrumbs(locale, pagePath, dict);
+
+  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: c.href ?? pagePath, // 👈 всегда string, без undefined
+  }));
 
   /* --------------------------------------------------------
    * JSON-LD V8 — WebPage + PrivacyPolicy
@@ -140,9 +147,11 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
               {dict.privacyPolicy.sections.dataCollected.title}
             </h2>
             <ul className="list-disc list-inside space-y-2">
-              {dict.privacyPolicy.sections.dataCollected.items.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
+              {dict.privacyPolicy.sections.dataCollected.items.map(
+                (item, idx) => (
+                  <li key={idx}>{item}</li>
+                )
+              )}
             </ul>
           </section>
 
@@ -178,7 +187,8 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
                 className="text-[#00C2C2] underline"
               >
                 {SEO_BASE.contacts.email}
-              </Link>.
+              </Link>
+              .
             </p>
           </section>
 

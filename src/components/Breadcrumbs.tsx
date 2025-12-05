@@ -19,7 +19,7 @@ export interface BreadcrumbsProps {
 
 export default function Breadcrumbs({ crumbs = [], className = "" }: BreadcrumbsProps) {
   if (!crumbs.length) return null
-
+  
   // JSON-LD (идеальный, без дублей)
   const jsonLD = {
   "@context": "https://schema.org",
@@ -28,7 +28,7 @@ export default function Breadcrumbs({ crumbs = [], className = "" }: Breadcrumbs
     "@type": "ListItem",
     position: i + 1,
     name: c.label,
-    item: c.href ? `${SEO_BASE.canonicalUrl}${c.href}` : undefined,
+    item: c.href ? `${SEO_BASE.domain}${c.href}` : undefined,
   })),
 } as const;
 

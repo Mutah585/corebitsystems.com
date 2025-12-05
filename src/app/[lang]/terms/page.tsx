@@ -2,13 +2,15 @@
 import Link from "next/link";
 
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { SEO_BASE } from "@/seo/config";
+
+import { buildBreadcrumbs } from "@/seo/breadcrumbs";
 
 import type { TermsSection } from "@/types/i18n";
 import type { Metadata } from "next";
@@ -49,6 +51,9 @@ export default async function TermsPage({ params }: PageProps) {
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
+  const relativePath = `/${locale}/terms`;
+  const pageUrl = `${SEO_BASE.siteUrl}${relativePath}`;
+
   /* Localized date */
   const localeDate =
     locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
@@ -61,19 +66,23 @@ export default async function TermsPage({ params }: PageProps) {
 
   const sections = Object.values(dict.terms.sections) as TermsSection[];
 
-  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/terms`;
+  /* --------------------------------------------------------
+   * Breadcrumbs V10 — autogen
+   * -------------------------------------------------------- */
+  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+
+  const jsonCrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: c.href ?? pageUrl,
+  }));
 
   /* --------------------------------------------------------
-   * JSON-LD — V8 Legal Page
+   * JSON-LD — V10 Legal Page
    * -------------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.terms.title, url: `/${locale}/terms` },
-    ],
+    breadcrumbs: jsonCrumbs,
 
     specific: {
       kind: "WebPage",
@@ -108,11 +117,13 @@ export default async function TermsPage({ params }: PageProps) {
     <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12">
       <StructuredData jsonLd={jsonLd} />
 
+      {/* TITLE */}
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
           {dict.terms.title}
         </h1>
 
+        {/* CONTENT */}
         <div className="space-y-8 text-base sm:text-lg leading-relaxed text-[#cccccc]">
           {sections.map((section, i) => (
             <section key={i}>

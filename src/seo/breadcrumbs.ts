@@ -1,55 +1,74 @@
 // src/seo/breadcrumbs.ts
+import type { Dictionary } from "@/types/i18n";
 
-import type { BreadcrumbItem } from "@/seo/jsonld/all";
+/** UI-тип крошек */
+export interface BreadcrumbUI {
+  label: string;
+  href?: string;
+}
+
+/** JSON-LD-тип */
+export interface BreadcrumbJSON {
+  name: string;
+  url: string;
+}
 
 /**
- * Автогенерация хлебных крошек по URL.
- * Пример:
- *   /ru/services/web-development
- *
- * Возвращает:
- * [
- *   { name: "Services", url: "/ru/services" },
- *   { name: "Web Development", url: "/ru/services/web-development" }
- * ]
- *
- * ❗ Не работает на главной странице.
+ * Универсальный движок A
  */
-export function buildBreadcrumbsFromPath(path: string): BreadcrumbItem[] {
-  if (!path || path === "/") return [];
+export function buildBreadcrumbs(
+  locale: string,
+  path: string,
+  dict: Dictionary
+): BreadcrumbUI[] {
+  if (!path || path === `/${locale}`) return [];
 
-  // Удаляем query и hash
   const clean = path.split("?")[0].split("#")[0];
-
   const segments = clean.split("/").filter(Boolean);
 
-  // Пример: ["ru"] → главная → нет хлебных крошек
   if (segments.length <= 1) return [];
 
-  const lang = segments[0];
-  const crumbs: BreadcrumbItem[] = [];
+  const crumbs: BreadcrumbUI[] = [];
 
-  let currentPath = "";
+  /** Безопасный резолвер названий */
+  const safe = <T>(value: T | undefined, fallback: string) =>
+    value ?? fallback;
+
+  const resolveLabel = (seg: string): string => {
+    switch (seg) {
+      case "about":
+        return safe(dict.about?.title, "About");
+      case "contact":
+        return safe(dict.contact?.title, "Contact");
+      case "projects":
+        return safe(dict.projects?.title, "Projects");
+      case "services":
+        return safe(dict.services?.title, "Services");
+      case "cookie-policy":
+        return safe(dict.cookiePolicy?.title, "Cookie Policy");
+      case "privacy":
+        return "Privacy Policy"; // 🔥 Безопасный fallback
+      case "terms":
+        return safe(dict.terms?.title, "Terms");
+      case "sitemap":
+        return safe(dict.sitemap?.title, "Sitemap");
+      default:
+        return seg
+          .replace(/-/g, " ")
+          .replace(/\b\w/g, (s) => s.toUpperCase());
+    }
+  };
+
+  let current = "";
 
   for (let i = 1; i < segments.length; i++) {
-    currentPath += `/${segments[i]}`;
+    current += `/${segments[i]}`;
 
     crumbs.push({
-      name: formatSegmentName(segments[i]),
-      url: `/${lang}${currentPath}`,
+      label: resolveLabel(segments[i]),
+      href: `/${locale}${current}`,
     });
   }
 
   return crumbs;
-}
-
-/**
- * Форматирование сегмента:
- * "web-development" → "Web Development"
- */
-function formatSegmentName(segment: string): string {
-  return segment
-    .split("-")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
 }
