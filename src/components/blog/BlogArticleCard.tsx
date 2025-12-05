@@ -1,4 +1,3 @@
-// src/components/blog/BlogArticleCard.tsx
 "use client";
 
 import Link from "next/link";
@@ -47,10 +46,8 @@ export default function BlogArticleCard({
           hover:-translate-y-[4px]
         "
       >
-        {/* COVER AREA */}
+        {/* COVER */}
         <div className="relative w-full h-44 overflow-hidden rounded-t-2xl">
-
-          {/* Video cover */}
           {post.coverVideo ? (
             <video
               src={post.coverVideo}
@@ -65,7 +62,6 @@ export default function BlogArticleCard({
               "
             />
           ) : post.coverImage ? (
-            /* Image cover */
             <Image
               src={post.coverImage}
               alt={localized.title}
@@ -77,12 +73,11 @@ export default function BlogArticleCard({
               "
             />
           ) : (
-            /* Fallback: gradient background */
             <div className="w-full h-full bg-gradient-to-br from-[#0d0d0d] to-[#1a1a1a]" />
           )}
         </div>
 
-        {/* INNER CONTENT */}
+        {/* CONTENT */}
         <div
           className="
             flex flex-col h-full p-6 
@@ -91,12 +86,10 @@ export default function BlogArticleCard({
             group-hover:-translate-y-[2px]
           "
         >
-          {/* DATE */}
           <span className="text-xs text-neutral-500 mb-3">
             {formattedDate} · {post.readingTimeMinutes} min
           </span>
 
-          {/* TITLE */}
           <h3
             className="
               text-xl font-semibold text-white leading-snug mb-4
@@ -106,7 +99,6 @@ export default function BlogArticleCard({
             {localized.title}
           </h3>
 
-          {/* DESCRIPTION */}
           <p
             className="
               text-neutral-400 text-sm leading-relaxed
@@ -117,7 +109,6 @@ export default function BlogArticleCard({
             {localized.description}
           </p>
 
-          {/* TAGS */}
           <div className="flex flex-wrap gap-2 min-h-[36px] max-h-[36px] mb-6 items-center">
             {post.tags.slice(0, 3).map((tag) => (
               <span
@@ -134,7 +125,6 @@ export default function BlogArticleCard({
             ))}
           </div>
 
-          {/* CTA + BADGE */}
           <div className="mt-auto flex items-center justify-between pt-2">
             <span
               className="

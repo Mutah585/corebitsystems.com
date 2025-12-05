@@ -1,4 +1,3 @@
-// src/components/blog/BlogCardSkeleton.tsx
 "use client";
 
 export default function BlogCardSkeleton() {

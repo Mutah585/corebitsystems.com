@@ -16,7 +16,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { buildBreadcrumbsFromPath } from "@/seo/breadcrumbs";
+import { buildBreadcrumbs } from "@/seo/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
@@ -73,28 +73,30 @@ export default async function HomePage({
   };
 
   /**
-   * Главная страница → хлебные крошки не нужны.
-   * buildBreadcrumbsFromPath("/ru") вернёт []
-   */
-  const breadcrumbs = buildBreadcrumbsFromPath(`/${lang}`);
+ * Главная страница — breadcrumbs не нужны.
+ * buildBreadcrumbs(...) вернёт []
+ */
+const breadcrumbs = buildBreadcrumbs(lang, `/${lang}`, dict);
 
-  const jsonLd = buildAllJsonLd({
-    includeOrganization: false,
-    includeWebsite: false,
-    // breadcrumbs НЕ передаём, если массив пустой (SEO best practice)
-    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
-    specific: {
-      kind: "WebPage",
-      data: {
-        "@type": "WebPage",
-        name: dict.home.title,
-        description: dict.home.subtitle,
-        url: `${SEO_BASE.siteUrl}/${lang}`,
-        dateModified: new Date().toISOString(),
-        inLanguage: lang,
-      },
+const jsonLd = buildAllJsonLd({
+  includeOrganization: false,
+  includeWebsite: false,
+  breadcrumbs: breadcrumbs.length ? breadcrumbs.map((c) => ({
+    name: c.label,
+    url: c.href!,
+  })) : undefined,
+  specific: {
+    kind: "WebPage",
+    data: {
+      "@type": "WebPage",
+      name: dict.home.title,
+      description: dict.home.subtitle,
+      url: `${SEO_BASE.siteUrl}/${lang}`,
+      dateModified: new Date().toISOString(),
+      inLanguage: lang,
     },
-  });
+  },
+});
 
   const blogPosts = getAllPosts();
 
