@@ -1,3 +1,4 @@
+// src/components/blog/CodeHighlightClient.tsx
 "use client";
 
 import { useEffect } from "react";

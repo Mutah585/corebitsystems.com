@@ -1,11 +1,18 @@
 // src/app/[lang]/blog/categories/page.tsx
+import Link from "next/link";
+
 import { getCategoriesWithCounts } from "@/lib/blog/mockPosts";
 import { getDictionary } from "@/lib/dictionary";
+
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SeoHead, StructuredData } from "@/seo/SeoHead";
+
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { SEO_BASE } from "@/seo/config";
+
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { buildBreadcrumbs } from "@/seo/breadcrumbs";
 
 interface PageProps {
   params: { lang: string };
@@ -37,7 +44,6 @@ export default async function CategoriesPage({ params }: PageProps) {
   const dict = await getDictionary(lang);
 
   const categories = getCategoriesWithCounts();
-
   const pageUrl = `${SEO_BASE.siteUrl}/${lang}/blog/categories`;
 
   /* JSON-LD */
@@ -60,19 +66,32 @@ export default async function CategoriesPage({ params }: PageProps) {
     },
   });
 
+  /* AUTO-BREADCRUMBS */
+  const autoCrumbs = buildBreadcrumbs(lang, `/${lang}/blog/categories`, dict);
+  const crumbs = [
+    { label: dict.nav.home, href: `/${lang}` },
+    ...autoCrumbs,
+  ];
+
   return (
     <>
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="min-h-screen pt-24 max-w-6xl mx-auto px-6">
+      {/* BREADCRUMBS */}
+      <div className="max-w-6xl mx-auto px-6 pt-10">
+        <Breadcrumbs crumbs={crumbs} />
+      </div>
+
+      {/* PAGE CONTENT */}
+      <div className="min-h-screen pt-16 max-w-6xl mx-auto px-6">
         <h1 className="text-5xl font-light text-[#00C2C2] mb-12">
           Categories
         </h1>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {categories.map((c) => (
-            <a
+            <Link
               key={c.category}
               href={`/${lang}/blog/category/${c.category}`}
               className="
@@ -85,10 +104,11 @@ export default async function CategoriesPage({ params }: PageProps) {
               <h2 className="text-2xl font-light text-white group-hover:text-[#00C2C2] transition">
                 {c.category}
               </h2>
+
               <p className="text-neutral-400 mt-2 text-sm">
                 {c.count} articles
               </p>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

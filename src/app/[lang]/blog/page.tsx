@@ -1,5 +1,6 @@
 // src/app/[lang]/blog/page.tsx
 
+import Link from "next/link";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 
@@ -7,52 +8,87 @@ import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { StructuredData, SeoHead } from "@/seo/SeoHead";
 
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { buildBreadcrumbs } from "@/seo/breadcrumbs";
+
 import BlogSection from "@/components/blog/BlogSection";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
 
-import { getAllPostsPreview, getAllCategories } from "@/lib/blog/mockPosts";
+import {
+  getAllPostsPreview,
+  getAllCategories,
+} from "@/lib/blog/mockPosts";
+
 import { blogUI } from "@/components/blog/blogUI";
+import { SEO_BASE } from "@/seo/config";
 
 interface PageProps {
   params: { lang: string };
-  searchParams?: { category?: string };
+  searchParams?: { category?: string | string[] };
 }
 
-/* Locale resolver */
+/* --------------------------------------------------------
+ * Locale resolver
+ * ------------------------------------------------------ */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
-/* SEO */
+/* --------------------------------------------------------
+ * SEO metadata
+ * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const locale = resolveLocale(params.lang);
   const dict = await getDictionary(locale);
 
+  const title = dict.blog?.title || blogUI[locale].listing.title;
+  const description =
+    dict.blog?.description || blogUI[locale].listing.subtitle;
+
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog`,
-    title: dict.blog.title,
-    description: dict.blog.description,
-    ogAccent: "#00C2C2",
+    title,
+    description,
+    ogAccent: "blog",
   });
 }
 
-/* PAGE */
-export default async function BlogIndexPage({ params, searchParams }: PageProps) {
+/* --------------------------------------------------------
+ * PAGE — Blog Index (main blog page)
+ * ------------------------------------------------------ */
+export default async function BlogIndexPage({
+  params,
+  searchParams,
+}: PageProps) {
   const locale = resolveLocale(params.lang);
   const dict = await getDictionary(locale);
-
   const ui = blogUI[locale];
 
-  const category = searchParams?.category || null;
+  /* CATEGORY SELECTION */
+  const rawCategory = searchParams?.category;
+  const category =
+    typeof rawCategory === "string" && rawCategory.trim().length > 0
+      ? rawCategory
+      : null;
 
-  const allPosts = getAllPostsPreview();
+  /* POSTS */
+  const allPosts = getAllPostsPreview().slice().sort((a, b) => {
+    const ad = new Date(a.date).getTime();
+    const bd = new Date(b.date).getTime();
+    return bd - ad;
+  });
+
   const categories = getAllCategories();
-
   const filteredPosts = category
     ? allPosts.filter((p) => p.category === category)
     : allPosts;
 
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
+
+  /* --------------------------------------------------------
+   * JSON-LD
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: [
       { name: dict.nav.home, url: `/${locale}` },
@@ -61,40 +97,112 @@ export default async function BlogIndexPage({ params, searchParams }: PageProps)
     specific: {
       kind: "WebPage",
       data: {
+        "@type": "CollectionPage",
         name: dict.blog.title,
         description: dict.blog.description,
-        url: `https://corebitsystems.com/${locale}/blog`,
+        url: pageUrl,
         dateModified: new Date().toISOString(),
         inLanguage: locale,
+        availableLanguage: locales as string[],
+        hasPart: filteredPosts.map((post) => ({
+          "@type": "Article",
+          name: post.localeData[locale].title,
+          url: `${pageUrl}/${post.slug}`,
+        })),
       },
     },
   });
+
+  /* AUTO-BREADCRUMBS (Home → Blog) */
+  const auto = buildBreadcrumbs(locale, `/${locale}/blog`, dict);
+
+  const crumbs = [
+    { label: dict.nav.home, href: `/${locale}` },
+    ...auto, // includes Blog
+  ];
 
   return (
     <>
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="min-h-screen pt-24 max-w-7xl mx-auto px-6 lg:px-8">
-        {/* HEADER */}
-        <div className="mb-14">
-          <h1 className="text-6xl font-light tracking-tight text-[#00C2C2]">
-            {ui.section.title}
-          </h1>
-          <p className="text-neutral-300 text-lg mt-4 max-w-2xl">
-            {ui.section.subtitle}
-          </p>
-        </div>
+      {/* BREADCRUMBS */}
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 relative z-10">
+        <Breadcrumbs crumbs={crumbs} />
+      </div>
 
-        {/* CATEGORY FILTER */}
-        <BlogCategoryFilter
-          categories={categories}
-          activeCategory={category}
-          locale={locale}
+      <div
+        className="
+          relative min-h-screen 
+          pt-20 pb-44 
+          max-w-7xl mx-auto 
+          px-6 lg:px-10
+        "
+      >
+        {/* BACKGROUND GLOW — unified with all blog pages */}
+        <div
+          className="
+            pointer-events-none absolute inset-0
+            bg-gradient-to-b 
+            from-[#00C2C2]/10 via-transparent to-transparent
+            blur-3xl opacity-60
+          "
         />
 
-        {/* POSTS */}
-        <BlogSection posts={filteredPosts} locale={locale} />
+        {/* HEADER */}
+        <header className="relative mb-16 flex flex-col gap-4">
+          <h1
+            className="
+              text-5xl md:text-6xl 
+              font-light tracking-tight 
+              text-[#00C2C2]
+              drop-shadow-[0_0_22px_rgba(0,194,194,0.35)]
+            "
+          >
+            {ui.section.title}
+          </h1>
+
+          <p
+            className="
+              text-neutral-300 
+              text-lg md:text-xl 
+              mt-3 max-w-3xl leading-relaxed
+            "
+          >
+            {ui.section.subtitle}
+          </p>
+        </header>
+
+        {/* CATEGORY FILTER */}
+        {categories.length > 0 && (
+          <div className="relative mb-16">
+            <BlogCategoryFilter
+              categories={categories}
+              activeCategory={category}
+              locale={locale}
+            />
+          </div>
+        )}
+
+        {/* POSTS LIST */}
+        <div className="relative">
+          {filteredPosts.length > 0 ? (
+            <BlogSection posts={filteredPosts} locale={locale} />
+          ) : (
+            <div
+              className="
+                mt-20 rounded-3xl 
+                border border-white/10 
+                bg-white/[0.02] 
+                px-6 py-14 text-center
+              "
+            >
+              <p className="text-neutral-400 text-base">
+                {ui.listing.noResults}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

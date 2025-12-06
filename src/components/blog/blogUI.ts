@@ -20,6 +20,12 @@ export const blogUI = {
         page: "Page {{current}} of {{total}}"
       }
     },
+
+    /* 🔥 ADD THIS */
+    tags: {
+      listing: "Posts tagged with #{tag}"
+    },
+
     article: {
       read: "Read",
       minutes: "min read",
@@ -50,6 +56,12 @@ export const blogUI = {
         page: "Страница {{current}} из {{total}}"
       }
     },
+
+    /* 🔥 ADD THIS */
+    tags: {
+      listing: "Статьи с тегом #{tag}"
+    },
+
     article: {
       read: "Читать",
       minutes: "мин",
@@ -80,6 +92,12 @@ export const blogUI = {
         page: "Страница {{current}} от {{total}}"
       }
     },
+
+    /* 🔥 ADD THIS */
+    tags: {
+      listing: "Статии с таг #{tag}"
+    },
+
     article: {
       read: "Прочети",
       minutes: "мин",

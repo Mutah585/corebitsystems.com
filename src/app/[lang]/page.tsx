@@ -7,8 +7,8 @@ import Services from "@/components/Services";
 import Contact from "@/components/Contact";
 import GDPRBanner from "@/components/GDPRBanner";
 
-import BlogSection from "@/components/blog/BlogSection";
-import { getAllPosts } from "@/lib/blog/mockPosts";
+import HomeBlogSection from "@/components/blog/HomeBlogSection";
+import { getAllPosts, getAllPostsPreview } from "@/lib/blog/mockPosts";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -26,9 +26,7 @@ function normalizeLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
-async function getLocale(
-  params: Promise<{ lang: string }>
-): Promise<Locale> {
+async function getLocale(params: Promise<{ lang: string }>): Promise<Locale> {
   const { lang } = await params;
   return normalizeLocale(lang);
 }
@@ -73,32 +71,34 @@ export default async function HomePage({
   };
 
   /**
- * Главная страница — breadcrumbs не нужны.
- * buildBreadcrumbs(...) вернёт []
- */
-const breadcrumbs = buildBreadcrumbs(lang, `/${lang}`, dict);
+   * Главная страница — breadcrumbs не нужны.
+   * buildBreadcrumbs(...) вернёт []
+   */
+  const breadcrumbs = buildBreadcrumbs(lang, `/${lang}`, dict);
 
-const jsonLd = buildAllJsonLd({
-  includeOrganization: false,
-  includeWebsite: false,
-  breadcrumbs: breadcrumbs.length ? breadcrumbs.map((c) => ({
-    name: c.label,
-    url: c.href!,
-  })) : undefined,
-  specific: {
-    kind: "WebPage",
-    data: {
-      "@type": "WebPage",
-      name: dict.home.title,
-      description: dict.home.subtitle,
-      url: `${SEO_BASE.siteUrl}/${lang}`,
-      dateModified: new Date().toISOString(),
-      inLanguage: lang,
+  const jsonLd = buildAllJsonLd({
+    includeOrganization: false,
+    includeWebsite: false,
+    breadcrumbs: breadcrumbs.length
+      ? breadcrumbs.map((c) => ({
+          name: c.label,
+          url: c.href!,
+        }))
+      : undefined,
+    specific: {
+      kind: "WebPage",
+      data: {
+        "@type": "WebPage",
+        name: dict.home.title,
+        description: dict.home.subtitle,
+        url: `${SEO_BASE.siteUrl}/${lang}`,
+        dateModified: new Date().toISOString(),
+        inLanguage: lang,
+      },
     },
-  },
-});
+  });
 
-  const blogPosts = getAllPosts();
+  const blogPosts = getAllPosts(); // если нужно где-то ещё — пусть будет
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light relative">
@@ -108,7 +108,13 @@ const jsonLd = buildAllJsonLd({
       <Stats t={dict.stats} lang={lang} />
       <About t={dict.about} lang={lang} />
       <Services t={dict.services} lang={lang} />
-      <BlogSection posts={blogPosts} locale={lang} />
+
+      {/* BLOG PREVIEW SECTION (3 поста) */}
+      <HomeBlogSection
+        posts={getAllPostsPreview().slice(0, 3)}
+        locale={lang}
+      />
+
       <Contact t={dict.contact} lang={lang} />
       <GDPRBanner t={dict.gdpr} lang={lang} />
     </main>

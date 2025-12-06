@@ -1,3 +1,4 @@
+// src/lib/services.ts
 /* ---------- Types ---------- */
 
 export type ServiceSlug =
