@@ -1,102 +1,85 @@
-// src/components/blog/ShareWidget.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Share2, Twitter, Linkedin } from "lucide-react";
 
-interface ShareWidgetProps {
+interface Props {
   url: string;
   title: string;
 }
 
-export default function ShareWidget({ url, title }: ShareWidgetProps) {
-  const [copied, setCopied] = useState(false);
+export default function ShareWidget({ url, title }: Props) {
+  const [canShare, setCanShare] = useState(false);
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (e) {
-      console.error("Failed to copy", e);
+  useEffect(() => {
+    // Выполняется только на клиенте
+    if (navigator && "share" in navigator) {
+      setCanShare(true);
     }
-  };
-
-  const encodedUrl = encodeURIComponent(url);
-  const encodedTitle = encodeURIComponent(title);
-
-  const twitterHref = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`;
-  const linkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+  }, []);
 
   const handleWebShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ url, title });
-      } catch {
-        // user cancelled, ignore
-      }
+    try {
+      await navigator.share({
+        title,
+        url,
+      });
+    } catch (err) {
+      console.error("Share failed:", err);
     }
   };
 
   return (
     <div
       className="
-        mt-8 mb-10 flex flex-wrap items-center gap-3
-        border border-white/10 rounded-2xl px-4 py-3
-        bg-black/40 backdrop-blur-xl
+        mt-8 mb-12 flex items-center gap-4
+        text-neutral-300 text-sm
       "
     >
-      <span className="text-xs uppercase tracking-wide text-neutral-400 mr-2">
-        Share
-      </span>
+      {/* Twitter */}
+      <a
+        href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="
+          text-xs px-3 py-1 rounded-full border border-neutral-700 
+          hover:border-[#00C2C2]/50 hover:text-[#00C2C2]
+          transition-all duration-300
+        "
+      >
+        <Twitter size={14} className="inline-block mr-1" />
+        Tweet
+      </a>
 
-      {typeof navigator !== "undefined" && navigator.share && (
+      {/* LinkedIn */}
+      <a
+        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="
+          text-xs px-3 py-1 rounded-full border border-neutral-700 
+          hover:border-[#00C2C2]/50 hover:text-[#00C2C2]
+          transition-all duration-300
+        "
+      >
+        <Linkedin size={14} className="inline-block mr-1" />
+        Share
+      </a>
+
+      {/* Web Share API (mobile) */}
+      {canShare && (
         <button
           onClick={handleWebShare}
           className="
             text-xs px-3 py-1 rounded-full border border-[#00C2C2]/40 
-            text-[#00C2C2] hover:bg-[#00C2C2]/10 transition
+            text-[#00C2C2]
+            hover:bg-[#00C2C2]/10 transition-all duration-300
           "
         >
-          Native
+          <Share2 size={14} className="inline-block mr-1" />
+          Share
         </button>
       )}
-
-      <a
-        href={twitterHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="
-          text-xs px-3 py-1 rounded-full border border-neutral-700 
-          text-neutral-300 hover:border-[#00C2C2]/50 hover:text-[#00C2C2]
-          transition
-        "
-      >
-        X / Twitter
-      </a>
-
-      <a
-        href={linkedInHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="
-          text-xs px-3 py-1 rounded-full border border-neutral-700 
-          text-neutral-300 hover:border-[#00C2C2]/50 hover:text-[#00C2C2]
-          transition
-        "
-      >
-        LinkedIn
-      </a>
-
-      <button
-        onClick={handleCopy}
-        className="
-          text-xs px-3 py-1 rounded-full border border-neutral-700 
-          text-neutral-300 hover:border-[#00C2C2]/50 hover:text-[#00C2C2]
-          transition
-        "
-      >
-        {copied ? "Copied" : "Copy link"}
-      </button>
     </div>
   );
 }

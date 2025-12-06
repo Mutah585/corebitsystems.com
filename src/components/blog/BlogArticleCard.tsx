@@ -1,4 +1,3 @@
-// src/components/blog/BlogArticleCard.tsx
 "use client";
 
 import Link from "next/link";
@@ -35,6 +34,7 @@ export default function BlogArticleCard({
         delay: index * 0.08,
       }}
     >
+      {/* Внешняя карточка — ТОЛЬКО Link, без вложенных <a> */}
       <Link
         href={href}
         className="
@@ -49,7 +49,6 @@ export default function BlogArticleCard({
       >
         {/* COVER */}
         <div className="relative w-full h-44 overflow-hidden rounded-t-2xl">
-          {/* OG если есть */}
           {post.coverOg ? (
             <Image
               src={post.coverOg}
