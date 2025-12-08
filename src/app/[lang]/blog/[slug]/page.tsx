@@ -154,7 +154,7 @@ export default async function ArticlePage({
           <div className="relative w-full">
             <div
               className="
-                relative h-[260px] md:h-[320px] lg:h-[360px]
+                relative h-[280px] md:h-[340px] lg:h-[380px]
                 rounded-[32px] overflow-hidden
                 border border-white/10 bg-black/40
                 shadow-[0_30px_120px_rgba(0,0,0,0.9)]
