@@ -24,11 +24,11 @@ import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
 
 interface PageProps {
-  params: { lang: string };
-  searchParams?: {
+  params: Promise<{ lang: string }>;
+  searchParams?: Promise<{
     category?: string | string[];
     page?: string | string[];
-  };
+  }>;
 }
 
 /* --------------------------------------------------------
@@ -39,10 +39,12 @@ function resolveLocale(lang: string): Locale {
 }
 
 /* --------------------------------------------------------
- * SEO metadata
+ * SEO metadata (Next 15: params must be awaited!)
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: PageProps) {
-  const locale = resolveLocale(params.lang);
+export async function generateMetadata(props: PageProps) {
+  const { lang } = await props.params;
+
+  const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
   const title = dict.blog?.title || blogUI[locale].listing.title;
@@ -61,23 +63,23 @@ export async function generateMetadata({ params }: PageProps) {
 /* --------------------------------------------------------
  * PAGE — Blog Index (main blog page) + pagination
  * ------------------------------------------------------ */
-export default async function BlogIndexPage({
-  params,
-  searchParams,
-}: PageProps) {
-  const locale = resolveLocale(params.lang);
+export default async function BlogIndexPage(props: PageProps) {
+  const { lang } = await props.params;
+  const search = props.searchParams ? await props.searchParams : undefined;
+
+  const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
   const ui = blogUI[locale];
 
   /* CATEGORY SELECTION */
-  const rawCategory = searchParams?.category;
+  const rawCategory = search?.category;
   const category =
     typeof rawCategory === "string" && rawCategory.trim().length > 0
       ? rawCategory
       : null;
 
   /* PAGE SELECTION */
-  const rawPage = searchParams?.page;
+  const rawPage = search?.page;
   const pageParam =
     typeof rawPage === "string"
       ? rawPage
@@ -122,7 +124,7 @@ export default async function BlogIndexPage({
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
 
   /* --------------------------------------------------------
-   * JSON-LD (CollectionPage с текущей страницей)
+   * JSON-LD (CollectionPage)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: [
@@ -153,7 +155,7 @@ export default async function BlogIndexPage({
 
   const crumbs = [
     { label: dict.nav.home, href: `/${locale}` },
-    ...auto, // includes Blog
+    ...auto,
   ];
 
   return (
@@ -174,7 +176,7 @@ export default async function BlogIndexPage({
           px-6 lg:px-10
         "
       >
-        {/* BACKGROUND GLOW — unified with all blog pages */}
+        {/* BACKGROUND GLOW */}
         <div
           className="
             pointer-events-none absolute inset-0
