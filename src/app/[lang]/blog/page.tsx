@@ -15,10 +15,7 @@ import BlogSection from "@/components/blog/BlogSection";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
 import BlogPagination from "@/components/blog/BlogPagination";
 
-import {
-  getAllPostsPreview,
-  getAllCategories,
-} from "@/lib/blog/mockPosts";
+import { getAllPostsPreview, getAllCategories } from "@/lib/blog/mockPosts";
 
 import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
@@ -39,7 +36,7 @@ function resolveLocale(lang: string): Locale {
 }
 
 /* --------------------------------------------------------
- * SEO metadata (Next 15: params must be awaited!)
+ * SEO metadata
  * ------------------------------------------------------ */
 export async function generateMetadata(props: PageProps) {
   const { lang } = await props.params;
@@ -47,21 +44,17 @@ export async function generateMetadata(props: PageProps) {
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const title = dict.blog?.title || blogUI[locale].listing.title;
-  const description =
-    dict.blog?.description || blogUI[locale].listing.subtitle;
-
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog`,
-    title,
-    description,
+    title: dict.blog?.title || blogUI[locale].listing.title,
+    description: dict.blog?.description || blogUI[locale].listing.subtitle,
     ogAccent: "blog",
   });
 }
 
 /* --------------------------------------------------------
- * PAGE — Blog Index (main blog page) + pagination
+ * PAGE — Blog Index
  * ------------------------------------------------------ */
 export default async function BlogIndexPage(props: PageProps) {
   const { lang } = await props.params;
@@ -88,20 +81,14 @@ export default async function BlogIndexPage(props: PageProps) {
       : undefined;
 
   let currentPage = pageParam ? parseInt(pageParam, 10) : 1;
-  if (!Number.isFinite(currentPage) || currentPage < 1) {
-    currentPage = 1;
-  }
+  if (!Number.isFinite(currentPage) || currentPage < 1) currentPage = 1;
 
   const PER_PAGE = 9;
 
   /* POSTS */
   const allPostsSorted = getAllPostsPreview()
     .slice()
-    .sort((a, b) => {
-      const ad = new Date(a.date).getTime();
-      const bd = new Date(b.date).getTime();
-      return bd - ad;
-    });
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const categories = getAllCategories();
 
@@ -109,33 +96,23 @@ export default async function BlogIndexPage(props: PageProps) {
     ? allPostsSorted.filter((p) => p.category === category)
     : allPostsSorted;
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredPosts.length / PER_PAGE)
-  );
-
-  if (currentPage > totalPages) {
-    currentPage = totalPages;
-  }
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PER_PAGE));
+  if (currentPage > totalPages) currentPage = totalPages;
 
   const start = (currentPage - 1) * PER_PAGE;
   const pagePosts = filteredPosts.slice(start, start + PER_PAGE);
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
 
-  /* --------------------------------------------------------
-   * AUTO-BREADCRUMBS (Home → Blog)
-   * ------------------------------------------------------ */
+  /* AUTO-BREADCRUMBS */
   const crumbs = buildBreadcrumbs(locale, `/${locale}/blog`, dict);
 
-  /* --------------------------------------------------------
-   * JSON-LD (CollectionPage) — теперь использует auto-crumbs!!!
-   * ------------------------------------------------------ */
+  /* JSON-LD */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
-  name: c.label,
-  url: c.href ?? pageUrl, // ALWAYS a string
-})),
+      name: c.label,
+      url: c.href ?? pageUrl,
+    })),
     specific: {
       kind: "WebPage",
       data: {
@@ -173,7 +150,7 @@ export default async function BlogIndexPage(props: PageProps) {
           px-6 lg:px-10
         "
       >
-        {/* BACKGROUND GLOW */}
+        {/* BACKGROUND */}
         <div
           className="
             pointer-events-none absolute inset-0
@@ -183,8 +160,8 @@ export default async function BlogIndexPage(props: PageProps) {
           "
         />
 
-        {/* HEADER */}
-        <header className="relative mb-16 flex flex-col gap-4">
+        {/* MAIN HEADER (Блог Corebit Systems + subtitle) */}
+        <header className="relative mb-14 flex flex-col gap-4">
           <h1
             className="
               text-5xl md:text-6xl 
@@ -200,16 +177,16 @@ export default async function BlogIndexPage(props: PageProps) {
             className="
               text-neutral-300 
               text-lg md:text-xl 
-              mt-3 max-w-3xl leading-relaxed
+              max-w-3xl leading-relaxed
             "
           >
             {ui.section.subtitle}
           </p>
         </header>
 
-        {/* CATEGORY FILTER */}
+        {/* CATEGORY FILTER — содержит кнопку «Все теги» */}
         {categories.length > 0 && (
-          <div className="relative mb-16">
+          <div className="relative mb-12">
             <BlogCategoryFilter
               categories={categories}
               activeCategory={category}
@@ -218,11 +195,52 @@ export default async function BlogIndexPage(props: PageProps) {
           </div>
         )}
 
+        {/* ------------------------------------------ */}
+        {/* TITLE ROW: "Все статьи" + "Все категории" */}
+        {/* ------------------------------------------ */}
+        <div className="relative flex items-center justify-between mb-12">
+          <h2
+            className="
+              text-4xl md:text-5xl 
+              font-light tracking-tight 
+              text-white
+            "
+          >
+            {locale === "ru"
+              ? "Все статьи"
+              : locale === "bg"
+              ? "Всички статии"
+              : "All articles"}
+          </h2>
+
+          <Link
+            href={`/${locale}/blog/categories`}
+            className="
+              group inline-flex items-center gap-2
+              px-6 py-3 rounded-full text-sm font-medium
+              border border-[#00C2C2]/40 text-[#00C2C2]
+              bg-[#00C2C2]/10 backdrop-blur-md
+              hover:text-[#00E2E2]
+              hover:border-[#00E2E2]/60
+              hover:bg-[#00E2E2]/10
+              hover:shadow-[0_0_26px_rgba(0,226,226,0.25)]
+              transition-all duration-500
+            "
+          >
+            {locale === "ru"
+              ? "Все категории"
+              : locale === "bg"
+              ? "Всички категории"
+              : "All categories"} →
+          </Link>
+        </div>
+
         {/* POSTS + PAGINATION */}
         <div className="relative">
           {pagePosts.length > 0 ? (
             <>
               <BlogSection posts={pagePosts} locale={locale} />
+
               <BlogPagination
                 locale={locale}
                 currentPage={currentPage}

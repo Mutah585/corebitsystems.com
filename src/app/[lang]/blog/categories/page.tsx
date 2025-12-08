@@ -1,3 +1,5 @@
+// src/app/[lang]/blog/categories/page.tsx
+
 import Link from "next/link";
 
 import { getCategoriesWithCounts } from "@/lib/blog/mockPosts";
@@ -14,13 +16,6 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 /* --------------------------------------------------------
- * Types
- * ------------------------------------------------------ */
-interface PageProps {
-  params: { lang: string };
-}
-
-/* --------------------------------------------------------
  * Locale resolver
  * ------------------------------------------------------ */
 function resolveLocale(l: string): Locale {
@@ -30,7 +25,7 @@ function resolveLocale(l: string): Locale {
 /* --------------------------------------------------------
  * SEO Metadata
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: PageProps) {
+export async function generateMetadata({ params }: { params: { lang: string } }) {
   const lang = resolveLocale(params.lang);
 
   return generateSeo({
@@ -45,37 +40,28 @@ export async function generateMetadata({ params }: PageProps) {
 /* --------------------------------------------------------
  * PAGE — Categories Index
  * ------------------------------------------------------ */
-export default async function CategoriesPage({ params }: PageProps) {
+export default async function CategoriesPage({ params }: { params: { lang: string } }) {
   const lang = resolveLocale(params.lang);
   const dict = await getDictionary(lang);
 
   const categories = getCategoriesWithCounts();
   const pageUrl = `${SEO_BASE.siteUrl}/${lang}/blog/categories`;
 
-  /* --------------------------------------------------------
-   * AUTO-BREADCRUMBS
-   * ------------------------------------------------------ */
-  const crumbs = buildBreadcrumbs(
-    lang,
-    `/${lang}/blog/categories`,
-    dict
-  );
+  /* AUTO-BREADCRUMBS */
+  const crumbs = buildBreadcrumbs(lang, `/${lang}/blog/categories`, dict);
 
-  /* --------------------------------------------------------
-   * JSON-LD (auto breadcrumbs)
-   * ------------------------------------------------------ */
+  /* JSON-LD */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
       url: c.href ?? pageUrl,
     })),
-
     specific: {
       kind: "WebPage",
       data: {
         "@type": "WebPage",
-        name: dict.blog.title,
-        description: dict.blog.description,
+        name: "Blog Categories",
+        description: "Browse all blog categories.",
         url: pageUrl,
         dateModified: new Date().toISOString(),
         inLanguage: lang,
@@ -93,7 +79,7 @@ export default async function CategoriesPage({ params }: PageProps) {
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
-      {/* MAIN CONTENT WRAPPER */}
+      {/* MAIN CONTENT */}
       <div
         className="
           relative min-h-screen
@@ -102,7 +88,7 @@ export default async function CategoriesPage({ params }: PageProps) {
           px-6 lg:px-10
         "
       >
-        {/* BACKGROUND NEON GLOW */}
+        {/* Background glow */}
         <div
           className="
             pointer-events-none absolute inset-0
@@ -122,7 +108,11 @@ export default async function CategoriesPage({ params }: PageProps) {
               drop-shadow-[0_0_22px_rgba(0,194,194,0.35)]
             "
           >
-            {dict.blog.title}
+            {lang === "ru"
+              ? "Категории"
+              : lang === "bg"
+              ? "Категории"
+              : "Categories"}
           </h1>
 
           <p
@@ -132,44 +122,93 @@ export default async function CategoriesPage({ params }: PageProps) {
               mt-4 max-w-2xl leading-relaxed
             "
           >
-            {dict.blog.description}
+            {lang === "ru"
+              ? "Все категории статей блога"
+              : lang === "bg"
+              ? "Всички категории в блога"
+              : "All blog categories"}
           </p>
         </header>
 
-        {/* GRID OF CATEGORIES */}
+        {/* GRID OF PREMIUM CATEGORY CARDS */}
         <div className="relative grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {categories.map((c) => (
             <Link
               key={c.category}
               href={`/${lang}/blog/category/${c.category}`}
               className="
-                group p-6 rounded-2xl 
-                border border-white/10 
-                bg-white/[0.04] backdrop-blur-xl 
-                shadow-[0_10px_35px_rgba(0,0,0,0.35)]
-                hover:border-[#00C2C2]/60 hover:shadow-[0_15px_45px_rgba(0,194,194,0.35)]
-                transition-all duration-300
+                group relative p-7 rounded-[28px] border border-white/10 
+                bg-white/[0.02] backdrop-blur-xl overflow-hidden
+                transition-all duration-700 ease-out
+
+                hover:-translate-y-[6px]
+                [transform-style:preserve-3d]
+                hover:[transform:perspective(1100px)_rotateX(4deg)_rotateY(4deg)]
               "
             >
-              <h2
+              {/* Shine sweep */}
+              <div
                 className="
-                  text-2xl font-light
-                  text-white
-                  group-hover:text-[#00C2C2]
-                  transition-colors duration-300
+                  absolute inset-0 pointer-events-none 
+                  bg-gradient-to-br from-white/5 via-transparent to-transparent
+                  opacity-0 group-hover:opacity-30
+                  transition duration-700
                 "
-              >
-                {c.category}
-              </h2>
+              />
 
-              <p className="text-neutral-400 mt-3 text-sm">
-                {c.count}{" "}
-                {lang === "ru"
-                  ? "статей"
-                  : lang === "bg"
-                  ? "статии"
-                  : "articles"}
-              </p>
+              {/* Bottom hologram strip */}
+              <div className="absolute bottom-0 inset-x-0 h-[40px] opacity-[0.25] group-hover:opacity-[0.45] transition-opacity duration-700 overflow-hidden rounded-b-[28px]">
+                <div
+                  className="
+                    absolute inset-0 
+                    bg-gradient-to-t from-[#00C2C2]/25 via-black/40 to-transparent
+                  "
+                />
+              </div>
+
+              {/* Glow frame */}
+              <div
+                className="
+                  absolute -inset-px rounded-[28px]
+                  border border-[#00C2C2]/35 opacity-0 
+                  group-hover:opacity-100
+                  transition duration-[900ms]
+                "
+              />
+
+              {/* CONTENT */}
+              <div className="relative space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-[22px] text-white font-light">
+                    {c.category}
+                  </span>
+
+                  <span className="text-neutral-400 text-[15px]">
+                    {c.count}{" "}
+                    {lang === "ru"
+                      ? "статей"
+                      : lang === "bg"
+                      ? "статии"
+                      : "articles"}
+                  </span>
+                </div>
+
+                {/* Divider */}
+                <div className="w-full h-px bg-gradient-to-r from-white/10 via-white/5 to-transparent" />
+
+                {/* CTA */}
+                <div className="flex justify-end">
+                  <span
+                    className="
+                      inline-flex items-center gap-1 text-[13px]
+                      text-neutral-500 group-hover:text-[#00C2C2]
+                      transition-colors
+                    "
+                  >
+                    {dict.blog.open} →
+                  </span>
+                </div>
+              </div>
             </Link>
           ))}
         </div>
