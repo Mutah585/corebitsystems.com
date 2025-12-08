@@ -7,10 +7,15 @@ export default async function BlogPageWrapped({
 }: {
   params: { lang: string; page: string };
 }) {
+  const { lang, page } = params;
+
+  const numericPage =
+    Number.isFinite(Number(page)) && Number(page) > 0 ? page : "1";
+
   return (
     <BlogPage
-      params={{ lang: params.lang }}
-      searchParams={{ page: params.page }}
+      params={Promise.resolve({ lang })}
+      searchParams={Promise.resolve({ page: numericPage })}
     />
   );
 }

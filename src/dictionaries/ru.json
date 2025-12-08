@@ -472,7 +472,12 @@
     "lastUpdated": "Последнее обновление"
   },
   "blog": {
-  "title": "Блог",
-  "description": "Статьи и материалы от Corebit Systems."
-}
+    "title": "Блог",
+    "description": "Принципы, подходы и технологии Corebit Systems.",
+    "allTags": "Все теги",
+    "category": "Категория",
+    "minutes": "мин",
+    "open": "Открыть",
+    "articlesLower": "статей"
+  }
 }

@@ -466,6 +466,11 @@
   },
   "blog": {
     "title": "Блог",
-    "description": "Статии и материали от Corebit Systems."
+    "description": "Принципи, идеи и технологии на Corebit Systems.",
+    "allTags": "Всички тагове",
+    "category": "Категория",
+    "minutes": "мин",
+    "open": "Отвори",
+    "articlesLower": "статии"
   }
 }

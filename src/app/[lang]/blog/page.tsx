@@ -9,7 +9,7 @@ import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { StructuredData, SeoHead } from "@/seo/SeoHead";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { buildBreadcrumbs } from "@/seo/breadcrumbs";
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import BlogSection from "@/components/blog/BlogSection";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
@@ -124,13 +124,18 @@ export default async function BlogIndexPage(props: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
 
   /* --------------------------------------------------------
-   * JSON-LD (CollectionPage)
+   * AUTO-BREADCRUMBS (Home → Blog)
+   * ------------------------------------------------------ */
+  const crumbs = buildBreadcrumbs(locale, `/${locale}/blog`, dict);
+
+  /* --------------------------------------------------------
+   * JSON-LD (CollectionPage) — теперь использует auto-crumbs!!!
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.blog.title, url: `/${locale}/blog` },
-    ],
+    breadcrumbs: crumbs.map((c) => ({
+  name: c.label,
+  url: c.href ?? pageUrl, // ALWAYS a string
+})),
     specific: {
       kind: "WebPage",
       data: {
@@ -149,14 +154,6 @@ export default async function BlogIndexPage(props: PageProps) {
       },
     },
   });
-
-  /* AUTO-BREADCRUMBS (Home → Blog) */
-  const auto = buildBreadcrumbs(locale, `/${locale}/blog`, dict);
-
-  const crumbs = [
-    { label: dict.nav.home, href: `/${locale}` },
-    ...auto,
-  ];
 
   return (
     <>

@@ -24,19 +24,23 @@ export default function BlogSection({ posts, locale }: BlogSectionProps) {
   if (!posts.length) return null;
 
   return (
-    <section className="mt-10">
+    <section className="mt-14">
+
+      {/* HEADER — now clean without “All Tags” button */}
+      <div className="flex items-center justify-between mb-10">
+        <h2 className="text-2xl md:text-3xl font-light tracking-tight text-white">
+          Все статьи
+        </h2>
+      </div>
+
+      {/* POSTS GRID */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
         {!loaded
           ? Array.from({ length: posts.length || 3 }).map((_, i) => (
               <BlogCardSkeleton key={i} />
             ))
           : posts.map((post, i) => (
-              <BlogCard
-                key={post.slug}
-                post={post}
-                locale={locale}
-                index={i}
-              />
+              <BlogCard key={post.slug} post={post} locale={locale} index={i} />
             ))}
       </div>
     </section>

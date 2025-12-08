@@ -223,6 +223,13 @@ export interface TermsDictionary {
 export interface BlogSectionDictionary {
   title: string;
   description: string;
+
+  allTags: string;
+  category: string;
+
+  minutes: string;
+  open: string;
+  articlesLower: string;
 }
 
 /* ============================================================

@@ -241,5 +241,14 @@ export function createDictionaryTemplate(): Dictionary {
       lastUpdated: "",
       sections: {},
     },
+    blog: {
+      title: "",
+      description: "",
+      allTags: "",
+      category: "",
+      minutes: "",
+      open: "",
+      articlesLower: "",
+    },
   };
 }

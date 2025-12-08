@@ -1,10 +1,10 @@
-import { SEO_BASE } from "@/seo/config";
+// src/lib/breadcrumbs.ts
 import type { Dictionary } from "@/types/i18n";
 import { servicesData } from "@/lib/services";
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
 
 /* --------------------------------------------------------
- * Тип крошки (UI)
+ * Тип UI-крошки
  * ------------------------------------------------------ */
 export interface CorebitCrumb {
   label: string;
@@ -23,21 +23,33 @@ function isServiceItem(slug: ServiceSlug, key: string): key is ServiceItemKey {
 }
 
 /* --------------------------------------------------------
- * AUTO–CRUMB ENGINE V10.1
- * Полностью локализован и знает структуру сайта
+ * Форматирование slug → “Nice Title”
+ * ------------------------------------------------------ */
+function formatSegment(s: string): string {
+  return s
+    .split("-")
+    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+    .join(" ");
+}
+
+/* --------------------------------------------------------
+ * COREBIT AUTO-BREADCRUMB ENGINE V10.1
+ * Полностью локализован, знает структуру сайта
  * ------------------------------------------------------ */
 export function buildBreadcrumbs(
   locale: string,
   path: string,
   dict: Dictionary
 ): CorebitCrumb[] {
+  if (!path) return [];
+
   const clean = path.split("?")[0].split("#")[0];
-  const segments = clean.split("/").filter(Boolean);
+  const parts = clean.split("/").filter(Boolean);
 
-  if (segments.length <= 1) return [];
+  if (parts.length <= 1) return [];
 
-  const lang = segments[0];
-  const section = segments[1];
+  const lang = parts[0];
+  const section = parts[1];
 
   const crumbs: CorebitCrumb[] = [];
 
@@ -47,6 +59,45 @@ export function buildBreadcrumbs(
     href: `/${lang}`,
   });
 
+  /* -------------------------------- BLOG -------------------------------- */
+  if (section === "blog") {
+    crumbs.push({
+      label: dict.blog.title,
+      href: `/${lang}/blog`,
+    });
+
+    const second = parts[2];
+    const third = parts[3];
+
+    // /blog — просто блог
+    if (!second) return crumbs;
+
+    // /blog/tags
+    if (second === "tags") {
+      crumbs.push({
+        label: dict.blog.allTags,
+        href: `/${lang}/blog/tags`,
+      });
+      return crumbs;
+    }
+
+    // /blog/tag/<TAG>
+    if (second === "tag" && third) {
+      crumbs.push({
+        label: `${dict.blog.category}: #${third}`,
+        href: `/${lang}/blog/tag/${third}`,
+      });
+      return crumbs;
+    }
+
+    // /blog/<article-slug>
+    crumbs.push({
+      label: formatSegment(second),
+    });
+
+    return crumbs;
+  }
+
   /* -------------------------------- SERVICES ----------------------------- */
   if (section === "services") {
     crumbs.push({
@@ -54,17 +105,14 @@ export function buildBreadcrumbs(
       href: `/${lang}/services`,
     });
 
-    const serviceSlug = segments[2];
+    const serviceSlug = parts[2];
     if (serviceSlug) {
-      let serviceTitle: string;
+      let serviceTitle = formatSegment(serviceSlug);
 
       if (isServiceSlug(serviceSlug)) {
-        // локализованное название
         serviceTitle =
           dict.services.serviceTitles[serviceSlug] ||
           servicesData[serviceSlug].title;
-      } else {
-        serviceTitle = formatSegment(serviceSlug);
       }
 
       crumbs.push({
@@ -72,17 +120,13 @@ export function buildBreadcrumbs(
         href: `/${lang}/services/${serviceSlug}`,
       });
 
-      /* ITEM уровня услуги */
-      const itemSlug = segments[3];
+      const itemSlug = parts[3];
       if (itemSlug && isServiceSlug(serviceSlug)) {
-        let itemTitle: string;
+        let itemTitle = formatSegment(itemSlug);
 
         if (isServiceItem(serviceSlug, itemSlug)) {
           itemTitle =
-            dict.services.serviceItems[itemSlug] ||
-            formatSegment(itemSlug);
-        } else {
-          itemTitle = formatSegment(itemSlug);
+            dict.services.serviceItems[itemSlug] || formatSegment(itemSlug);
         }
 
         crumbs.push({
@@ -101,7 +145,7 @@ export function buildBreadcrumbs(
       href: `/${lang}/projects`,
     });
 
-    const projectSlug = segments[2];
+    const projectSlug = parts[2];
     if (projectSlug) {
       crumbs.push({
         label: formatSegment(projectSlug),
@@ -111,32 +155,15 @@ export function buildBreadcrumbs(
     return crumbs;
   }
 
-  /* -------------------------------- BLOG --------------------------------- */
-  if (section === "blog") {
-    crumbs.push({
-      label: dict.nav.blog,
-      href: `/${lang}/blog`,
-    });
-
-    const articleSlug = segments[2];
-    if (articleSlug) {
-      crumbs.push({
-        label: formatSegment(articleSlug),
-      });
-    }
-
-    return crumbs;
-  }
-
-  /* ------------------------------ STATIC PAGES --------------------------- */
+  /* -------------------------------- STATIC PAGES ------------------------- */
 
   const staticPages: Record<string, string> = {
     about: dict.nav.about,
     contact: dict.nav.contact,
-    privacy: dict.nav.privacy,
-    terms: dict.nav.terms,
-    "cookie-policy": dict.nav.cookie,
     sitemap: dict.sitemap.title,
+    privacy: dict.nav.privacy ?? "Privacy Policy",
+    terms: dict.nav.terms ?? "Terms",
+    "cookie-policy": dict.nav.cookie ?? "Cookies",
   };
 
   if (section in staticPages) {
@@ -147,36 +174,4 @@ export function buildBreadcrumbs(
   }
 
   return crumbs;
-}
-
-/* --------------------------------------------------------
- * JSON-LD generator
- * ------------------------------------------------------ */
-export function buildBreadcrumbsJsonLd(
-  locale: string,
-  path: string,
-  dict: Dictionary
-) {
-  const crumbs = buildBreadcrumbs(locale, path, dict);
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((c, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: c.label,
-      item: c.href ? `${SEO_BASE.domain}${c.href}` : undefined,
-    })),
-  };
-}
-
-/* --------------------------------------------------------
- * Format "web-development" → "Web Development"
- * ------------------------------------------------------ */
-function formatSegment(s: string): string {
-  return s
-    .split("-")
-    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-    .join(" ");
 }

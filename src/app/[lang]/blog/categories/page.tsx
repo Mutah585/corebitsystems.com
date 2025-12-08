@@ -1,4 +1,3 @@
-// src/app/[lang]/blog/categories/page.tsx
 import Link from "next/link";
 
 import { getCategoriesWithCounts } from "@/lib/blog/mockPosts";
@@ -12,7 +11,7 @@ import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { SEO_BASE } from "@/seo/config";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { buildBreadcrumbs } from "@/seo/breadcrumbs";
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 /* --------------------------------------------------------
  * Types
@@ -54,32 +53,35 @@ export default async function CategoriesPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}/${lang}/blog/categories`;
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * AUTO-BREADCRUMBS
+   * ------------------------------------------------------ */
+  const crumbs = buildBreadcrumbs(
+    lang,
+    `/${lang}/blog/categories`,
+    dict
+  );
+
+  /* --------------------------------------------------------
+   * JSON-LD (auto breadcrumbs)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${lang}` },
-      { name: dict.blog.title, url: `/${lang}/blog` },
-      { name: "Categories", url: `/${lang}/blog/categories` },
-    ],
+    breadcrumbs: crumbs.map((c) => ({
+      name: c.label,
+      url: c.href ?? pageUrl,
+    })),
+
     specific: {
       kind: "WebPage",
       data: {
         "@type": "WebPage",
-        name: "Blog Categories",
-        description: "Browse all blog categories.",
+        name: dict.blog.title,
+        description: dict.blog.description,
         url: pageUrl,
         dateModified: new Date().toISOString(),
         inLanguage: lang,
       },
     },
   });
-
-  /* --------------------------------------------------------
-   * Auto-breadcrumbs (Home → Blog → Categories)
-   * ------------------------------------------------------ */
-  const autoCrumbs = buildBreadcrumbs(lang, `/${lang}/blog/categories`, dict);
-  const crumbs = [{ label: dict.nav.home, href: `/${lang}` }, ...autoCrumbs];
 
   return (
     <>
@@ -100,7 +102,7 @@ export default async function CategoriesPage({ params }: PageProps) {
           px-6 lg:px-10
         "
       >
-        {/* BACKGROUND NEON GLOW (как на ArticlePage) */}
+        {/* BACKGROUND NEON GLOW */}
         <div
           className="
             pointer-events-none absolute inset-0
@@ -120,7 +122,7 @@ export default async function CategoriesPage({ params }: PageProps) {
               drop-shadow-[0_0_22px_rgba(0,194,194,0.35)]
             "
           >
-            Categories
+            {dict.blog.title}
           </h1>
 
           <p
@@ -130,11 +132,7 @@ export default async function CategoriesPage({ params }: PageProps) {
               mt-4 max-w-2xl leading-relaxed
             "
           >
-            {lang === "ru"
-              ? "Все категории статей блога"
-              : lang === "bg"
-              ? "Всички категории на блога"
-              : "All blog categories"}
+            {dict.blog.description}
           </p>
         </header>
 
@@ -165,7 +163,12 @@ export default async function CategoriesPage({ params }: PageProps) {
               </h2>
 
               <p className="text-neutral-400 mt-3 text-sm">
-                {c.count} {lang === "ru" ? "статей" : "articles"}
+                {c.count}{" "}
+                {lang === "ru"
+                  ? "статей"
+                  : lang === "bg"
+                  ? "статии"
+                  : "articles"}
               </p>
             </Link>
           ))}

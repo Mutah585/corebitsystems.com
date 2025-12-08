@@ -1,5 +1,3 @@
-// src/app/[lang]/blog/category/[category]/page.tsx
-
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -11,7 +9,7 @@ import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { StructuredData, SeoHead } from "@/seo/SeoHead";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { buildBreadcrumbs } from "@/seo/breadcrumbs";
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import BlogSection from "@/components/blog/BlogSection";
 import { filterByCategory } from "@/lib/blog/mockPosts";
@@ -41,7 +39,7 @@ export async function generateMetadata({ params }: PageProps) {
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/category/${category}`,
-    title: `${category}`,
+    title: category,
     description: `Articles related to ${category}`,
     ogAccent: "#00C2C2",
   });
@@ -63,14 +61,23 @@ export default async function CategoryPage({ params }: PageProps) {
   const pageUrl = `https://corebitsystems.com/${locale}/blog/category/${category}`;
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * AUTO-BREADCRUMBS
+   * ------------------------------------------------------ */
+  const crumbs = buildBreadcrumbs(
+    locale,
+    `/${locale}/blog/category/${category}`,
+    dict
+  );
+
+  /* --------------------------------------------------------
+   * JSON-LD — uses auto breadcrumbs!
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
-    breadcrumbs: [
-      { name: dict.nav.home, url: `/${locale}` },
-      { name: dict.blog.title, url: `/${locale}/blog` },
-      { name: category, url: `/${locale}/blog/category/${category}` },
-    ],
+    breadcrumbs: crumbs.map((c) => ({
+      name: c.label,
+      url: c.href ?? pageUrl,
+    })),
+
     specific: {
       kind: "WebPage",
       data: {
@@ -90,20 +97,8 @@ export default async function CategoryPage({ params }: PageProps) {
   });
 
   /* --------------------------------------------------------
-   * AUTO-BREADCRUMBS
+   * RENDER
    * ------------------------------------------------------ */
-  const autoCrumbs = buildBreadcrumbs(
-    locale,
-    `/${locale}/blog/category/${category}`,
-    dict
-  );
-
-  const crumbs = [
-    { label: dict.nav.home, href: `/${locale}` },
-    { label: dict.blog.title, href: `/${locale}/blog` },
-    ...autoCrumbs.slice(1), // чтобы не дублировать blog → подменяем авто
-  ];
-
   return (
     <>
       <SeoHead />
