@@ -13,6 +13,7 @@ import { buildBreadcrumbs } from "@/seo/breadcrumbs";
 
 import BlogSection from "@/components/blog/BlogSection";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
+import BlogPagination from "@/components/blog/BlogPagination";
 
 import {
   getAllPostsPreview,
@@ -24,7 +25,10 @@ import { SEO_BASE } from "@/seo/config";
 
 interface PageProps {
   params: { lang: string };
-  searchParams?: { category?: string | string[] };
+  searchParams?: {
+    category?: string | string[];
+    page?: string | string[];
+  };
 }
 
 /* --------------------------------------------------------
@@ -55,7 +59,7 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 /* --------------------------------------------------------
- * PAGE — Blog Index (main blog page)
+ * PAGE — Blog Index (main blog page) + pagination
  * ------------------------------------------------------ */
 export default async function BlogIndexPage({
   params,
@@ -72,22 +76,53 @@ export default async function BlogIndexPage({
       ? rawCategory
       : null;
 
+  /* PAGE SELECTION */
+  const rawPage = searchParams?.page;
+  const pageParam =
+    typeof rawPage === "string"
+      ? rawPage
+      : Array.isArray(rawPage)
+      ? rawPage[0]
+      : undefined;
+
+  let currentPage = pageParam ? parseInt(pageParam, 10) : 1;
+  if (!Number.isFinite(currentPage) || currentPage < 1) {
+    currentPage = 1;
+  }
+
+  const PER_PAGE = 9;
+
   /* POSTS */
-  const allPosts = getAllPostsPreview().slice().sort((a, b) => {
-    const ad = new Date(a.date).getTime();
-    const bd = new Date(b.date).getTime();
-    return bd - ad;
-  });
+  const allPostsSorted = getAllPostsPreview()
+    .slice()
+    .sort((a, b) => {
+      const ad = new Date(a.date).getTime();
+      const bd = new Date(b.date).getTime();
+      return bd - ad;
+    });
 
   const categories = getAllCategories();
+
   const filteredPosts = category
-    ? allPosts.filter((p) => p.category === category)
-    : allPosts;
+    ? allPostsSorted.filter((p) => p.category === category)
+    : allPostsSorted;
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredPosts.length / PER_PAGE)
+  );
+
+  if (currentPage > totalPages) {
+    currentPage = totalPages;
+  }
+
+  const start = (currentPage - 1) * PER_PAGE;
+  const pagePosts = filteredPosts.slice(start, start + PER_PAGE);
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * JSON-LD (CollectionPage с текущей страницей)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: [
@@ -104,7 +139,7 @@ export default async function BlogIndexPage({
         dateModified: new Date().toISOString(),
         inLanguage: locale,
         availableLanguage: locales as string[],
-        hasPart: filteredPosts.map((post) => ({
+        hasPart: pagePosts.map((post) => ({
           "@type": "Article",
           name: post.localeData[locale].title,
           url: `${pageUrl}/${post.slug}`,
@@ -184,10 +219,18 @@ export default async function BlogIndexPage({
           </div>
         )}
 
-        {/* POSTS LIST */}
+        {/* POSTS + PAGINATION */}
         <div className="relative">
-          {filteredPosts.length > 0 ? (
-            <BlogSection posts={filteredPosts} locale={locale} />
+          {pagePosts.length > 0 ? (
+            <>
+              <BlogSection posts={pagePosts} locale={locale} />
+              <BlogPagination
+                locale={locale}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                category={category}
+              />
+            </>
           ) : (
             <div
               className="

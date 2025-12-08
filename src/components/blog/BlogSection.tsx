@@ -1,3 +1,4 @@
+// src/components/blog/BlogSection.tsx
 "use client";
 
 import { useEffect, useState } from "react";
