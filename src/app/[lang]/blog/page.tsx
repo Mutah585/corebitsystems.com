@@ -150,7 +150,7 @@ export default async function BlogIndexPage(props: PageProps) {
           px-6 lg:px-10
         "
       >
-        {/* BACKGROUND */}
+        {/* BG */}
         <div
           className="
             pointer-events-none absolute inset-0
@@ -160,7 +160,7 @@ export default async function BlogIndexPage(props: PageProps) {
           "
         />
 
-        {/* MAIN HEADER (Блог Corebit Systems + subtitle) */}
+        {/* MAIN HEADER */}
         <header className="relative mb-14 flex flex-col gap-4">
           <h1
             className="
@@ -184,7 +184,7 @@ export default async function BlogIndexPage(props: PageProps) {
           </p>
         </header>
 
-        {/* CATEGORY FILTER — содержит кнопку «Все теги» */}
+        {/* CATEGORY FILTER */}
         {categories.length > 0 && (
           <div className="relative mb-12">
             <BlogCategoryFilter
@@ -195,15 +195,22 @@ export default async function BlogIndexPage(props: PageProps) {
           </div>
         )}
 
-        {/* ------------------------------------------ */}
-        {/* TITLE ROW: "Все статьи" + "Все категории" */}
-        {/* ------------------------------------------ */}
-        <div className="relative flex items-center justify-between mb-12">
+        {/* ------------------------------------------------ */}
+        {/* TITLE ROW: "Все статьи" + Button "Все категории" */}
+        {/* ------------------------------------------------ */}
+
+        <div
+          className="
+            relative mb-12
+            flex items-center justify-between
+            whitespace-nowrap gap-3
+          "
+        >
           <h2
             className="
-              text-4xl md:text-5xl 
-              font-light tracking-tight 
-              text-white
+              text-3xl sm:text-4xl md:text-5xl
+              font-light tracking-tight text-white
+              leading-none
             "
           >
             {locale === "ru"
@@ -217,9 +224,11 @@ export default async function BlogIndexPage(props: PageProps) {
             href={`/${locale}/blog/categories`}
             className="
               group inline-flex items-center gap-2
-              px-6 py-3 rounded-full text-sm font-medium
+              px-4 py-2 sm:px-6 sm:py-3
+              rounded-full text-sm font-medium
               border border-[#00C2C2]/40 text-[#00C2C2]
               bg-[#00C2C2]/10 backdrop-blur-md
+              shrink-0 whitespace-nowrap
               hover:text-[#00E2E2]
               hover:border-[#00E2E2]/60
               hover:bg-[#00E2E2]/10
@@ -231,7 +240,8 @@ export default async function BlogIndexPage(props: PageProps) {
               ? "Все категории"
               : locale === "bg"
               ? "Всички категории"
-              : "All categories"} →
+              : "All categories"}{" "}
+            →
           </Link>
         </div>
 

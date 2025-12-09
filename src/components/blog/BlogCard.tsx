@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 
 import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/lib/blog/mockPosts";
@@ -22,7 +22,7 @@ interface BlogCardProps {
   post: BlogPostPreview;
   locale: Locale;
   index?: number;
-  isMobile?: boolean; // добавлено
+  isMobile?: boolean;
 }
 
 export default function BlogCard({
@@ -43,34 +43,6 @@ export default function BlogCard({
     { year: "numeric", month: "short", day: "numeric" }
   );
 
-  /* --------------------------------------------------------
-      3D TILT & SPECULAR — отключаются на мобилках
-  -------------------------------------------------------- */
-  const mvX = useMotionValue(0);
-  const mvY = useMotionValue(0);
-
-  const rotateX = useTransform(mvY, [-60, 60], [12, -12]);
-  const rotateY = useTransform(mvX, [-60, 60], [-12, 12]);
-  const cardScale = useTransform(mvX, [-40, 40], [1.015, 1.015]);
-  const imageScale = useTransform(mvX, [-40, 40], [1.06, 1.06]);
-
-  const highlightX = useTransform(mvX, [-150, 150], [40, -40]);
-  const highlightY = useTransform(mvY, [-150, 150], [40, -40]);
-
-  const onMove = (e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mvX.set(e.clientX - (rect.left + rect.width / 2));
-    mvY.set(e.clientY - (rect.top + rect.height / 2));
-  };
-
-  const onLeave = () => {
-    mvX.set(0);
-    mvY.set(0);
-  };
-
-  /* --------------------------------------------------------
-      MAIN CARD
-  -------------------------------------------------------- */
   return (
     <motion.div
       initial={{ opacity: 0, y: 28 }}
@@ -81,49 +53,19 @@ export default function BlogCard({
         ease: "easeOut",
         delay: index * 0.08,
       }}
-      onMouseMove={isMobile ? undefined : onMove}
-      onMouseLeave={isMobile ? undefined : onLeave}
-      style={isMobile ? undefined : { rotateX, rotateY, scale: cardScale }}
+      whileHover={
+        isMobile
+          ? undefined
+          : {
+              scale: 1.02,
+              y: -4,
+              transition: { duration: 0.35, ease: "easeOut" },
+            }
+      }
       className="
-        relative transition-all duration-500 transform-gpu
+        relative transform-gpu transition-transform duration-500
       "
     >
-      {/* ----------------------------------------
-          OUTLINE GLOW (desktop only)
-      ---------------------------------------- */}
-      {!isMobile && (
-        <div
-          className="
-            absolute inset-0 rounded-3xl pointer-events-none
-            opacity-0 group-hover:opacity-100
-            transition-all duration-700 ease-out
-            bg-[radial-gradient(circle_at_50%_50%,rgba(0,226,226,0.25),transparent_70%)]
-            shadow-[0_0_22px_rgba(0,226,226,0.15)]
-            z-[2]
-          "
-        />
-      )}
-
-      {/* ----------------------------------------
-          SPECULAR HIGHLIGHT (desktop only)
-      ---------------------------------------- */}
-      {!isMobile && (
-        <motion.div
-          style={{
-            x: highlightX,
-            y: highlightY,
-          }}
-          className="
-            absolute inset-0 pointer-events-none rounded-3xl
-            opacity-0 group-hover:opacity-30
-            transition-opacity duration-500
-            bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.22),transparent_55%)]
-            mix-blend-overlay
-            z-[3]
-          "
-        />
-      )}
-
       {/* ----------------------------------------
           CARD BODY
       ---------------------------------------- */}
@@ -132,40 +74,79 @@ export default function BlogCard({
           group block rounded-3xl overflow-hidden relative
           bg-white/[0.03] border border-white/10
           backdrop-blur-2xl
-          shadow-[0_18px_40px_rgba(0,0,0,0.55)]
           transition-all duration-700 ease-out
-          hover:shadow-[0_28px_80px_rgba(0,0,0,0.90)]
-          hover:border-[#00E2E2]/20
-          flex flex-col h-full
-          cursor-pointer
-          z-[5]
+          flex flex-col h-full cursor-pointer
         "
       >
+        {/* FIX: плотная подложка, чтобы вообще не было “теней” от фона */}
+        <div className="absolute inset-0 rounded-3xl bg-black/60 pointer-events-none z-[0]" />
+
+        {/* NEON OUTLINE + RUNNER */}
+        {!isMobile && (
+          <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden z-[4]">
+            {/* базовый мягкий контур */}
+            <div className="absolute inset-0 rounded-3xl border border-[#00E2E2]/18" />
+
+            {/* бегущий неоновый “лазер” */}
+            <motion.div
+              initial={{ x: "-130%", opacity: 0 }}
+              animate={{
+                x: ["-130%", "130%"],
+                opacity: [0, 1, 0],
+              }}
+              transition={{
+                duration: 3.4,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              className="
+                absolute -inset-[2px] rounded-[1.9rem]
+              "
+            >
+              <div
+                className="
+                  w-full h-full rounded-[1.9rem]
+                  border-[2px] border-transparent
+                  border-t-[#00F0F0] border-l-[#00F0F0]
+                  shadow-[0_0_22px_rgba(0,240,240,0.45)]
+                  opacity-70
+                "
+              />
+            </motion.div>
+          </div>
+        )}
+
         {/* IMAGE */}
         <div
           className="
             relative w-full 
             h-40 sm:h-48 md:h-52 
-            overflow-hidden rounded-t-3xl
+            overflow-hidden rounded-t-3xl z-[1]
           "
         >
-          {/* Gradient overlay */}
+          {/* лёгкий градиент сверху */}
           {!isMobile && (
             <div
               className="
                 absolute inset-0 rounded-t-3xl pointer-events-none
-                bg-gradient-to-br from-[#00C2C2]/30 via-transparent to-[#008b8b]/20
-                opacity-40 group-hover:opacity-60 transition-opacity duration-500
+                bg-gradient-to-br from-[#00C2C2]/26 via-transparent to-[#008b8b]/22
+                opacity-60 group-hover:opacity-80 transition-opacity duration-500
                 mix-blend-screen
                 z-[2]
               "
             />
           )}
 
-          {/* Cover image */}
           <motion.div
             className="w-full h-full"
-            style={isMobile ? undefined : { scale: imageScale }}
+            whileHover={
+              isMobile
+                ? undefined
+                : {
+                    scale: 1.06,
+                    transition: { duration: 0.6, ease: "easeOut" },
+                  }
+            }
           >
             <Image
               src={cover}
@@ -174,8 +155,7 @@ export default function BlogCard({
               className="
                 object-cover object-center
                 transition-all duration-700
-                group-hover:scale-[1.12]
-                saturate-[1.15] contrast-[1.1]
+                saturate-[1.15] contrast-[1.08]
               "
             />
           </motion.div>
@@ -192,11 +172,12 @@ export default function BlogCard({
         {/* CONTENT */}
         <div
           className="
+            relative z-[2]
             flex flex-col flex-1 p-6
-            bg-[rgba(8,8,8,0.9)] backdrop-blur-xl
+            bg-[rgba(8,8,8,0.96)] backdrop-blur-xl
             border-t border-white/5
             transition-all duration-500
-            group-hover:bg-[rgba(12,12,12,0.95)]
+            group-hover:bg-[rgba(10,10,10,0.98)]
           "
         >
           {/* DATE */}
@@ -215,7 +196,7 @@ export default function BlogCard({
               px-2 py-[2px]
               bg-[#00C2C2]/5
               hover:text-[#00E2E2]
-              hover:border-[#00E2E2]/40
+              hover:border-[#00E2E2]/50
               transition-all
             "
           >
@@ -223,18 +204,29 @@ export default function BlogCard({
           </Link>
 
           {/* TITLE */}
-          <Link
-            href={postHref}
-            className="
-              block
-              text-xl font-semibold leading-snug text-white
-              min-h-[58px] mb-4
-              transition-colors duration-300
-              group-hover:text-[#00E2E2]
-            "
+          <motion.div
+            whileHover={
+              isMobile
+                ? undefined
+                : {
+                    x: 2,
+                    transition: { duration: 0.35, ease: "easeOut" },
+                  }
+            }
           >
-            {localized.title}
-          </Link>
+            <Link
+              href={postHref}
+              className="
+                block
+                text-xl font-semibold leading-snug text-white
+                min-h-[58px] mb-4
+                transition-colors duration-300
+                group-hover:text-[#00E2E2]
+              "
+            >
+              {localized.title}
+            </Link>
+          </motion.div>
 
           {/* DESCRIPTION */}
           <p
@@ -269,17 +261,27 @@ export default function BlogCard({
 
           {/* FOOTER CTA */}
           <div className="mt-auto flex items-center justify-between">
-            <Link
-              href={postHref}
-              className="
-                inline-flex items-center gap-1 text-[#00C2C2] text-sm
-                opacity-80 hover:opacity-100
-                transition-all duration-300
-                hover:translate-x-[3px]
-              "
+            <motion.div
+              whileHover={
+                isMobile
+                  ? undefined
+                  : {
+                      x: 3,
+                      transition: { duration: 0.3, ease: "easeOut" },
+                    }
+              }
             >
-              {ui.article.read} →
-            </Link>
+              <Link
+                href={postHref}
+                className="
+                  inline-flex items-center gap-1 text-[#00C2C2] text-sm
+                  opacity-80 hover:opacity-100
+                  transition-all duration-300
+                "
+              >
+                {ui.article.read} →
+              </Link>
+            </motion.div>
 
             <span
               className="
