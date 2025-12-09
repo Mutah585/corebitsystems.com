@@ -9,7 +9,7 @@ import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
-import { buildBreadcrumbs } from "@/seo/breadcrumbs";
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 interface PageProps {
   params: Promise<{ lang: string }>;

@@ -10,7 +10,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { SEO_BASE } from "@/seo/config";
 
-import { buildBreadcrumbs } from "@/seo/breadcrumbs";
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import type { TermsSection } from "@/types/i18n";
 import type { Metadata } from "next";

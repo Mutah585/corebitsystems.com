@@ -19,7 +19,7 @@ import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 
-import { buildBreadcrumbs } from "@/seo/breadcrumbs"; // ✅ Новый движок
+import { buildBreadcrumbs } from "@/lib/breadcrumbs"; // ✅ Новый движок
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
 /* --------------------------------------------------------

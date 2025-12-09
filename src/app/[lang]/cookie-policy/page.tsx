@@ -8,7 +8,7 @@ import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
-import { buildBreadcrumbs } from "@/seo/breadcrumbs"; // ✅ новый движок
+import { buildBreadcrumbs } from "@/lib/breadcrumbs"; // ✅ новый движок
 
 /* --------------------------------------------------------
  * Locale resolver

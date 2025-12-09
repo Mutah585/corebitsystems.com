@@ -8,7 +8,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
-import { buildBreadcrumbs } from "@/seo/breadcrumbs"; // ✅ новый движок
+import { buildBreadcrumbs } from "@/lib/breadcrumbs"; // ✅ новый движок
 import { SEO_BASE } from "@/seo/config";
 
 import Breadcrumbs from "@/components/Breadcrumbs";

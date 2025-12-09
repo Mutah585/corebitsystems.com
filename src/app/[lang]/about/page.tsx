@@ -9,7 +9,7 @@ import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 
-import { buildBreadcrumbs } from "@/seo/breadcrumbs"; // ✅ новый движок
+import { buildBreadcrumbs } from "@/lib/breadcrumbs"; // ✅ новый движок
 import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------

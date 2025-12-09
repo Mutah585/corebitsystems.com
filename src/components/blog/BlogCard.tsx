@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/lib/blog/mockPosts";
 import { blogUI } from "@/components/blog/blogUI";
 
-/** Унифицированная логика cover (как в ArticlePage) */
+/** Унифицированная логика cover */
 function getCover(post: BlogPostPreview): string {
   return (
     post.manualCover ||
@@ -22,9 +22,15 @@ interface BlogCardProps {
   post: BlogPostPreview;
   locale: Locale;
   index?: number;
+  isMobile?: boolean; // добавлено
 }
 
-export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
+export default function BlogCard({
+  post,
+  locale,
+  index = 0,
+  isMobile = false,
+}: BlogCardProps) {
   const localized = post.localeData[locale];
   const ui = blogUI[locale];
   const cover = getCover(post);
@@ -37,16 +43,19 @@ export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
     { year: "numeric", month: "short", day: "numeric" }
   );
 
-  /* ----------------------------------------------
-      3D Tilt Motion
-  ---------------------------------------------- */
+  /* --------------------------------------------------------
+      3D TILT & SPECULAR — отключаются на мобилках
+  -------------------------------------------------------- */
   const mvX = useMotionValue(0);
   const mvY = useMotionValue(0);
 
-  const rotateX = useTransform(mvY, [-60, 60], [10, -10]);
-  const rotateY = useTransform(mvX, [-60, 60], [-10, 10]);
-  const cardScale = useTransform(mvX, [-40, 40], [1.01, 1.01]);
+  const rotateX = useTransform(mvY, [-60, 60], [12, -12]);
+  const rotateY = useTransform(mvX, [-60, 60], [-12, 12]);
+  const cardScale = useTransform(mvX, [-40, 40], [1.015, 1.015]);
   const imageScale = useTransform(mvX, [-40, 40], [1.06, 1.06]);
+
+  const highlightX = useTransform(mvX, [-150, 150], [40, -40]);
+  const highlightY = useTransform(mvY, [-150, 150], [40, -40]);
 
   const onMove = (e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -59,6 +68,9 @@ export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
     mvY.set(0);
   };
 
+  /* --------------------------------------------------------
+      MAIN CARD
+  -------------------------------------------------------- */
   return (
     <motion.div
       initial={{ opacity: 0, y: 28 }}
@@ -69,11 +81,52 @@ export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
         ease: "easeOut",
         delay: index * 0.08,
       }}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      style={{ rotateX, rotateY, scale: cardScale }}
-      className="relative transform-gpu transition-all duration-500"
+      onMouseMove={isMobile ? undefined : onMove}
+      onMouseLeave={isMobile ? undefined : onLeave}
+      style={isMobile ? undefined : { rotateX, rotateY, scale: cardScale }}
+      className="
+        relative transition-all duration-500 transform-gpu
+      "
     >
+      {/* ----------------------------------------
+          OUTLINE GLOW (desktop only)
+      ---------------------------------------- */}
+      {!isMobile && (
+        <div
+          className="
+            absolute inset-0 rounded-3xl pointer-events-none
+            opacity-0 group-hover:opacity-100
+            transition-all duration-700 ease-out
+            bg-[radial-gradient(circle_at_50%_50%,rgba(0,226,226,0.25),transparent_70%)]
+            shadow-[0_0_22px_rgba(0,226,226,0.15)]
+            z-[2]
+          "
+        />
+      )}
+
+      {/* ----------------------------------------
+          SPECULAR HIGHLIGHT (desktop only)
+      ---------------------------------------- */}
+      {!isMobile && (
+        <motion.div
+          style={{
+            x: highlightX,
+            y: highlightY,
+          }}
+          className="
+            absolute inset-0 pointer-events-none rounded-3xl
+            opacity-0 group-hover:opacity-30
+            transition-opacity duration-500
+            bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.22),transparent_55%)]
+            mix-blend-overlay
+            z-[3]
+          "
+        />
+      )}
+
+      {/* ----------------------------------------
+          CARD BODY
+      ---------------------------------------- */}
       <div
         className="
           group block rounded-3xl overflow-hidden relative
@@ -81,26 +134,39 @@ export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
           backdrop-blur-2xl
           shadow-[0_18px_40px_rgba(0,0,0,0.55)]
           transition-all duration-700 ease-out
-          hover:shadow-[0_28px_80px_rgba(0,0,0,0.85)]
+          hover:shadow-[0_28px_80px_rgba(0,0,0,0.90)]
+          hover:border-[#00E2E2]/20
           flex flex-col h-full
           cursor-pointer
+          z-[5]
         "
       >
-        {/* IMAGE WRAPPER */}
-        <div className="relative w-full h-52 overflow-hidden rounded-t-3xl">
-
-          {/* Neon gradient overlay */}
-          <div
-            className="
-              absolute inset-0 rounded-t-3xl pointer-events-none
-              bg-gradient-to-br from-[#00C2C2]/30 via-transparent to-[#008b8b]/20
-              opacity-40 group-hover:opacity-60 transition-opacity duration-500
-              mix-blend-screen
-            "
-          />
+        {/* IMAGE */}
+        <div
+          className="
+            relative w-full 
+            h-40 sm:h-48 md:h-52 
+            overflow-hidden rounded-t-3xl
+          "
+        >
+          {/* Gradient overlay */}
+          {!isMobile && (
+            <div
+              className="
+                absolute inset-0 rounded-t-3xl pointer-events-none
+                bg-gradient-to-br from-[#00C2C2]/30 via-transparent to-[#008b8b]/20
+                opacity-40 group-hover:opacity-60 transition-opacity duration-500
+                mix-blend-screen
+                z-[2]
+              "
+            />
+          )}
 
           {/* Cover image */}
-          <motion.div className="w-full h-full" style={{ scale: imageScale }}>
+          <motion.div
+            className="w-full h-full"
+            style={isMobile ? undefined : { scale: imageScale }}
+          >
             <Image
               src={cover}
               alt={localized.title}
@@ -118,7 +184,7 @@ export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
             className="
               absolute inset-0 bg-gradient-to-t
               from-black/60 via-black/10 to-transparent
-              pointer-events-none
+              pointer-events-none z-[3]
             "
           />
         </div>
@@ -138,7 +204,7 @@ export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
             {formattedDate} · {post.readingTimeMinutes} {ui.article.minutes}
           </span>
 
-          {/* CATEGORY — clickable */}
+          {/* CATEGORY */}
           <Link
             href={categoryHref}
             className="
@@ -156,7 +222,7 @@ export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
             {post.category}
           </Link>
 
-          {/* TITLE — main CTA */}
+          {/* TITLE */}
           <Link
             href={postHref}
             className="
@@ -175,6 +241,7 @@ export default function BlogCard({ post, locale, index = 0 }: BlogCardProps) {
             className="
               text-neutral-400 text-sm leading-relaxed
               min-h-[64px] mb-5
+              line-clamp-3 md:line-clamp-none
             "
           >
             {localized.description}
