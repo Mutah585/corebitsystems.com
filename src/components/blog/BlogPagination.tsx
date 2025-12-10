@@ -10,15 +10,23 @@ interface BlogPaginationProps {
   currentPage: number;
   totalPages: number;
   category?: string | null;
+  query?: string | null;   // <— добавили поддержку поиска
 }
 
 /* -------------------------------------------------------------
-   PURE FUNCTION — always outside
+   BUILD HREF (category + query + page)
 ------------------------------------------------------------- */
-function buildHref(locale: string, page: number, category?: string | null) {
+function buildHref(
+  locale: string,
+  page: number,
+  category?: string | null,
+  query?: string | null
+) {
   const params = new URLSearchParams();
+
   if (page > 1) params.set("page", String(page));
   if (category) params.set("category", category);
+  if (query) params.set("q", query);
 
   return params.toString()
     ? `/${locale}/blog?${params}`
@@ -30,10 +38,11 @@ export default function BlogPagination({
   currentPage,
   totalPages,
   category,
+  query,
 }: BlogPaginationProps) {
-
+  
   /* -------------------------------------------------------------
-     HOOKS — ALWAYS FIRST, ALWAYS EXECUTED
+     HOOKS
   ------------------------------------------------------------- */
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef<Record<number, HTMLAnchorElement | null>>({});
@@ -45,7 +54,6 @@ export default function BlogPagination({
     const active = pageRefs.current[currentPage];
     if (!active) return;
 
-    // Auto-center active page on mobile
     const boxW = box.offsetWidth;
     const target = active.offsetLeft - boxW / 2 + active.offsetWidth / 2;
 
@@ -56,20 +64,13 @@ export default function BlogPagination({
   }, [currentPage]);
 
   /* -------------------------------------------------------------
-     EARLY EXIT — ONLY AFTER HOOKS
+     NO PAGINATION NEEDED
   ------------------------------------------------------------- */
-  if (totalPages <= 1) {
-    return null;
-  }
+  if (totalPages <= 1) return null;
 
-  /* -------------------------------------------------------------
-     DESKTOP PAGE LIST
-  ------------------------------------------------------------- */
   const desktopPages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
-  /* -------------------------------------------------------------
-     MOBILE PAGE LIST
-  ------------------------------------------------------------- */
+  /* MOBILE PAGES */
   let mobilePages: (number | "...")[] = [];
 
   if (totalPages <= 7) {
@@ -120,8 +121,9 @@ export default function BlogPagination({
           {/* PREV */}
           {prev ? (
             <Link
-              href={buildHref(locale, prev, category)}
-              className="w-8 h-8 flex items-center justify-center rounded-full text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10 transition"
+              href={buildHref(locale, prev, category, query)}
+              className="w-8 h-8 flex items-center justify-center rounded-full 
+              text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10 transition"
             >
               ←
             </Link>
@@ -137,9 +139,10 @@ export default function BlogPagination({
               return (
                 <Link
                   key={p}
-                  href={buildHref(locale, p, category)}
+                  href={buildHref(locale, p, category, query)}
                   className={`
-                    min-w-[36px] h-9 px-3 flex items-center justify-center rounded-full text-sm transition-all
+                    min-w-[36px] h-9 px-3 flex items-center justify-center rounded-full 
+                    text-sm transition-all
                     ${
                       isActive
                         ? "bg-[#00C2C2]/30 border border-[#00C2C2] text-[#00E2E2]"
@@ -156,8 +159,9 @@ export default function BlogPagination({
           {/* NEXT */}
           {next ? (
             <Link
-              href={buildHref(locale, next, category)}
-              className="w-8 h-8 flex items-center justify-center rounded-full text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10 transition"
+              href={buildHref(locale, next, category, query)}
+              className="w-8 h-8 flex items-center justify-center rounded-full 
+              text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10 transition"
             >
               →
             </Link>
@@ -182,8 +186,9 @@ export default function BlogPagination({
             {/* PREV */}
             {prev ? (
               <Link
-                href={buildHref(locale, prev, category)}
-                className="w-8 h-8 flex items-center justify-center rounded-full text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10 transition"
+                href={buildHref(locale, prev, category, query)}
+                className="w-8 h-8 flex items-center justify-center rounded-full 
+                text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10 transition"
               >
                 ←
               </Link>
@@ -191,7 +196,7 @@ export default function BlogPagination({
               <div className="w-8 h-8 opacity-20" />
             )}
 
-            {/* MOBILE PAGES */}
+            {/* MOBILE PAGE LIST */}
             {mobilePages.map((p, i) =>
               p === "..." ? (
                 <span key={`dots-${i}`} className="text-neutral-500 px-1">
@@ -200,12 +205,13 @@ export default function BlogPagination({
               ) : (
                 <Link
                   key={p}
-                  href={buildHref(locale, p as number, category)}
+                  href={buildHref(locale, p as number, category, query)}
                   ref={(el) => {
                     pageRefs.current[p as number] = el;
                   }}
                   className={`
-                    min-w-[34px] h-9 px-3 flex items-center justify-center rounded-full text-sm
+                    min-w-[34px] h-9 px-3 flex items-center justify-center rounded-full 
+                    text-sm
                     ${
                       p === currentPage
                         ? "bg-[#00C2C2]/30 border border-[#00C2C2] text-[#00E2E2]"
@@ -221,8 +227,9 @@ export default function BlogPagination({
             {/* NEXT */}
             {next ? (
               <Link
-                href={buildHref(locale, next, category)}
-                className="w-8 h-8 flex items-center justify-center rounded-full text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10 transition"
+                href={buildHref(locale, next, category, query)}
+                className="w-8 h-8 flex items-center justify-center rounded-full 
+                text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10 transition"
               >
                 →
               </Link>
@@ -231,6 +238,7 @@ export default function BlogPagination({
             )}
           </div>
         </div>
+
       </div>
     </motion.nav>
   );

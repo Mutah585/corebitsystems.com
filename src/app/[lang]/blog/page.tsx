@@ -14,6 +14,7 @@ import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import BlogSection from "@/components/blog/BlogSection";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
 import BlogPagination from "@/components/blog/BlogPagination";
+import BlogSearchBar from "@/components/blog/BlogSearchBar";
 
 import { getAllPostsPreview, getAllCategories } from "@/lib/blog/mockPosts";
 
@@ -25,6 +26,7 @@ interface PageProps {
   searchParams?: Promise<{
     category?: string | string[];
     page?: string | string[];
+    q?: string | string[];
   }>;
 }
 
@@ -51,6 +53,41 @@ export async function generateMetadata(props: PageProps) {
     description: dict.blog?.description || blogUI[locale].listing.subtitle,
     ogAccent: "blog",
   });
+}
+
+/* --------------------------------------------------------
+ * Helpers
+ * ------------------------------------------------------ */
+
+function normalize(str: string) {
+  return str
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function matchesQuery(
+  post: ReturnType<typeof getAllPostsPreview>[number],
+  q: string
+) {
+  const query = normalize(q);
+
+  const ru = post.localeData["ru"];
+  const en = post.localeData["en"];
+  const bg = post.localeData["bg"];
+
+  const strings = [
+    ru?.title,
+    ru?.description,
+    en?.title,
+    en?.description,
+    bg?.title,
+    bg?.description,
+  ]
+    .filter(Boolean)
+    .map((s) => normalize(s as string));
+
+  return strings.some((text) => text.includes(query));
 }
 
 /* --------------------------------------------------------
@@ -83,6 +120,12 @@ export default async function BlogIndexPage(props: PageProps) {
   let currentPage = pageParam ? parseInt(pageParam, 10) : 1;
   if (!Number.isFinite(currentPage) || currentPage < 1) currentPage = 1;
 
+  /* QUERY (SEARCH) */
+  const rawQ = search?.q;
+  const queryParam =
+    typeof rawQ === "string" ? rawQ : Array.isArray(rawQ) ? rawQ[0] : "";
+  const query = queryParam.trim();
+
   const PER_PAGE = 9;
 
   /* POSTS */
@@ -92,15 +135,28 @@ export default async function BlogIndexPage(props: PageProps) {
 
   const categories = getAllCategories();
 
-  const filteredPosts = category
+  // 1) фильтр по категории
+  let filteredPosts = category
     ? allPostsSorted.filter((p) => p.category === category)
     : allPostsSorted;
 
-  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PER_PAGE));
-  if (currentPage > totalPages) currentPage = totalPages;
+  // 2) фильтр по поисковому запросу
+  if (query) {
+    filteredPosts = filteredPosts.filter((post) => matchesQuery(post, query));
+  }
+
+  const totalFiltered = filteredPosts.length;
+
+  const totalPages =
+    totalFiltered > 0 ? Math.ceil(totalFiltered / PER_PAGE) : 0;
+
+  if (currentPage > totalPages && totalPages > 0) {
+    currentPage = totalPages;
+  }
 
   const start = (currentPage - 1) * PER_PAGE;
-  const pagePosts = filteredPosts.slice(start, start + PER_PAGE);
+  const pagePosts =
+    totalFiltered > 0 ? filteredPosts.slice(start, start + PER_PAGE) : [];
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
 
@@ -132,6 +188,32 @@ export default async function BlogIndexPage(props: PageProps) {
     },
   });
 
+  /* TEXTS FOR EMPTY STATE */
+  const emptyText =
+    locale === "ru"
+      ? {
+          title: query ? "Ничего не найдено" : "Пока нет статей",
+          desc: query
+            ? "Попробуйте изменить ключевые слова или категорию."
+            : "Мы уже работаем над контентом — скоро здесь появятся новые публикации.",
+          btn: "Сбросить фильтры",
+        }
+      : locale === "bg"
+      ? {
+          title: query ? "Няма резултати" : "Все още няма статии",
+          desc: query
+            ? "Пробвайте с други думи или категория."
+            : "Работим по ново съдържание — скоро тук ще има интересни публикации.",
+          btn: "Изчисти филтрите",
+        }
+      : {
+          title: query ? "No results found" : "No posts yet",
+          desc: query
+            ? "Try different keywords or category."
+            : "We're working on premium content — fresh articles will appear here soon.",
+          btn: "Clear filters",
+        };
+
   return (
     <>
       <SeoHead />
@@ -142,6 +224,7 @@ export default async function BlogIndexPage(props: PageProps) {
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
+      {/* MAIN CONTAINER */}
       <div
         className="
           relative min-h-screen 
@@ -195,22 +278,19 @@ export default async function BlogIndexPage(props: PageProps) {
           </div>
         )}
 
-        {/* ------------------------------------------------ */}
-        {/* TITLE ROW: "Все статьи" + Button "Все категории" */}
-        {/* ------------------------------------------------ */}
-
+        {/* TITLE + SEARCH + CATEGORIES BUTTON */}
         <div
           className="
             relative mb-12
             flex items-center justify-between
-            whitespace-nowrap gap-3
+            gap-6 flex-wrap
           "
         >
+          {/* H2 */}
           <h2
             className="
               text-3xl sm:text-4xl md:text-5xl
-              font-light tracking-tight text-white
-              leading-none
+              font-light tracking-tight text-white leading-none
             "
           >
             {locale === "ru"
@@ -220,57 +300,75 @@ export default async function BlogIndexPage(props: PageProps) {
               : "All articles"}
           </h2>
 
+          {/* SEARCH */}
+<div className="flex-1 min-w-[260px] max-w-xl relative">
+  <BlogSearchBar locale={locale} initialQuery={query} />
+</div>
+
+          {/* BUTTON — All categories */}
           <Link
             href={`/${locale}/blog/categories`}
             className="
-              group inline-flex items-center gap-2
-              px-4 py-2 sm:px-6 sm:py-3
-              rounded-full text-sm font-medium
-              border border-[#00C2C2]/40 text-[#00C2C2]
-              bg-[#00C2C2]/10 backdrop-blur-md
-              shrink-0 whitespace-nowrap
-              hover:text-[#00E2E2]
-              hover:border-[#00E2E2]/60
-              hover:bg-[#00E2E2]/10
-              hover:shadow-[0_0_26px_rgba(0,226,226,0.25)]
-              transition-all duration-500
+              px-6 py-2.5 rounded-full border border-[#00C2C2]/40 
+              text-[#00E2E2] bg-[#00C2C2]/10 
+              hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
+              transition-all duration-300
+              shadow-[0_0_12px_rgba(0,194,194,0.25)]
+              whitespace-nowrap
             "
           >
             {locale === "ru"
-              ? "Все категории"
+              ? "Все категории →"
               : locale === "bg"
-              ? "Всички категории"
-              : "All categories"}{" "}
-            →
+              ? "Всички категории →"
+              : "All categories →"}
           </Link>
         </div>
 
-        {/* POSTS + PAGINATION */}
+        {/* CONTENT */}
         <div className="relative">
-          {pagePosts.length > 0 ? (
-            <>
-              <BlogSection posts={pagePosts} locale={locale} />
-
-              <BlogPagination
-                locale={locale}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                category={category}
-              />
-            </>
-          ) : (
+          {totalFiltered === 0 ? (
             <div
               className="
                 mt-20 rounded-3xl 
                 border border-white/10 
                 bg-white/[0.02] 
                 px-6 py-14 text-center
+                max-w-xl mx-auto
               "
             >
-              <p className="text-neutral-400 text-base">
-                {ui.listing.noResults}
-              </p>
+              <h3 className="text-2xl text-white mb-4">{emptyText.title}</h3>
+              <p className="text-neutral-400 mb-8">{emptyText.desc}</p>
+
+              {(query || category) && (
+                <Link
+                  href={`/${locale}/blog`}
+                  className="
+                    inline-flex items-center gap-2
+                    px-6 py-2.5 rounded-full
+                    border border-[#00C2C2]/40 bg-[#00C2C2]/10 text-[#00E2E2]
+                    hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
+                    transition-all duration-300
+                  "
+                >
+                  ← {emptyText.btn}
+                </Link>
+              )}
             </div>
+          ) : (
+            <>
+              <BlogSection posts={pagePosts} locale={locale} />
+
+              {/* Пагинация корректна, потому что считает только filteredPosts */}
+              {totalPages > 1 && (
+                <BlogPagination
+                  locale={locale}
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  category={category}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

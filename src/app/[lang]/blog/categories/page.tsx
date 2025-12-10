@@ -25,8 +25,9 @@ function resolveLocale(l: string): Locale {
 /* --------------------------------------------------------
  * SEO Metadata
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: { params: { lang: string } }) {
-  const lang = resolveLocale(params.lang);
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: rawLang } = await params;
+  const lang = resolveLocale(rawLang);
 
   return generateSeo({
     lang,
@@ -40,10 +41,11 @@ export async function generateMetadata({ params }: { params: { lang: string } })
 /* --------------------------------------------------------
  * PAGE — Categories Index
  * ------------------------------------------------------ */
-export default async function CategoriesPage({ params }: { params: { lang: string } }) {
-  const lang = resolveLocale(params.lang);
-  const dict = await getDictionary(lang);
+export default async function CategoriesPage({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: rawLang } = await params;
+  const lang = resolveLocale(rawLang);
 
+  const dict = await getDictionary(lang);
   const categories = getCategoriesWithCounts();
   const pageUrl = `${SEO_BASE.siteUrl}/${lang}/blog/categories`;
 
@@ -130,7 +132,7 @@ export default async function CategoriesPage({ params }: { params: { lang: strin
           </p>
         </header>
 
-        {/* GRID OF PREMIUM CATEGORY CARDS */}
+        {/* GRID OF CATEGORY CARDS */}
         <div className="relative grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {categories.map((c) => (
             <Link
@@ -140,43 +142,20 @@ export default async function CategoriesPage({ params }: { params: { lang: strin
                 group relative p-7 rounded-[28px] border border-white/10 
                 bg-white/[0.02] backdrop-blur-xl overflow-hidden
                 transition-all duration-700 ease-out
-
                 hover:-translate-y-[6px]
                 [transform-style:preserve-3d]
                 hover:[transform:perspective(1100px)_rotateX(4deg)_rotateY(4deg)]
               "
             >
-              {/* Shine sweep */}
               <div
                 className="
-                  absolute inset-0 pointer-events-none 
+                  absolute inset-0 pointer-events-none
                   bg-gradient-to-br from-white/5 via-transparent to-transparent
                   opacity-0 group-hover:opacity-30
                   transition duration-700
                 "
               />
 
-              {/* Bottom hologram strip */}
-              <div className="absolute bottom-0 inset-x-0 h-[40px] opacity-[0.25] group-hover:opacity-[0.45] transition-opacity duration-700 overflow-hidden rounded-b-[28px]">
-                <div
-                  className="
-                    absolute inset-0 
-                    bg-gradient-to-t from-[#00C2C2]/25 via-black/40 to-transparent
-                  "
-                />
-              </div>
-
-              {/* Glow frame */}
-              <div
-                className="
-                  absolute -inset-px rounded-[28px]
-                  border border-[#00C2C2]/35 opacity-0 
-                  group-hover:opacity-100
-                  transition duration-[900ms]
-                "
-              />
-
-              {/* CONTENT */}
               <div className="relative space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="text-[22px] text-white font-light">
@@ -193,10 +172,8 @@ export default async function CategoriesPage({ params }: { params: { lang: strin
                   </span>
                 </div>
 
-                {/* Divider */}
                 <div className="w-full h-px bg-gradient-to-r from-white/10 via-white/5 to-transparent" />
 
-                {/* CTA */}
                 <div className="flex justify-end">
                   <span
                     className="

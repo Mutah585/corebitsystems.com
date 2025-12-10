@@ -33,7 +33,7 @@ function formatSegment(s: string): string {
 }
 
 /* --------------------------------------------------------
- * COREBIT AUTO-BREADCRUMB ENGINE V10.1
+ * COREBIT AUTO-BREADCRUMB ENGINE V10.2
  * Полностью локализован, знает структуру сайта
  * ------------------------------------------------------ */
 export function buildBreadcrumbs(
@@ -61,6 +61,7 @@ export function buildBreadcrumbs(
 
   /* -------------------------------- BLOG -------------------------------- */
   if (section === "blog") {
+    // Базовый уровень: страница блога
     crumbs.push({
       label: dict.blog.title,
       href: `/${lang}/blog`,
@@ -69,11 +70,42 @@ export function buildBreadcrumbs(
     const second = parts[2];
     const third = parts[3];
 
-    // /blog — просто блог
+    // /[lang]/blog — просто блог
     if (!second) return crumbs;
 
-    // /blog/tags
-    if (second === "tags") {
+    // Лейбл для категорий (локализованный)
+    const categoriesLabel =
+      locale === "ru"
+        ? "Категории"
+        : locale === "bg"
+        ? "Категории"
+        : "Categories";
+
+    /* ---------- /blog/categories ---------- */
+    if (second === "categories" && !third) {
+      crumbs.push({
+        label: categoriesLabel,
+        href: `/${lang}/blog/categories`,
+      });
+      return crumbs;
+    }
+
+    /* ---------- /blog/category/<CATEGORY> ---------- */
+    if (second === "category" && third) {
+      crumbs.push({
+        label: categoriesLabel,
+        href: `/${lang}/blog/categories`,
+      });
+
+      crumbs.push({
+        label: third,
+      });
+
+      return crumbs;
+    }
+
+    /* ---------- /blog/tags ---------- */
+    if (second === "tags" && !third) {
       crumbs.push({
         label: dict.blog.allTags,
         href: `/${lang}/blog/tags`,
@@ -81,16 +113,21 @@ export function buildBreadcrumbs(
       return crumbs;
     }
 
-    // /blog/tag/<TAG>
+    /* ---------- /blog/tag/<TAG> ---------- */
     if (second === "tag" && third) {
       crumbs.push({
-        label: `${dict.blog.category}: #${third}`,
-        href: `/${lang}/blog/tag/${third}`,
+        label: dict.blog.allTags,
+        href: `/${lang}/blog/tags`,
       });
+
+      crumbs.push({
+        label: `#${third}`,
+      });
+
       return crumbs;
     }
 
-    // /blog/<article-slug>
+    /* ---------- /blog/<article-slug> (fallback) ---------- */
     crumbs.push({
       label: formatSegment(second),
     });

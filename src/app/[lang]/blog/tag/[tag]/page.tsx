@@ -1,3 +1,5 @@
+// src/app/[lang]/blog/tag/[tag]/page.tsx
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -19,7 +21,7 @@ import { blogUI } from "@/components/blog/blogUI";
  * Types
  * ------------------------------------------------------ */
 interface PageProps {
-  params: { lang: string; tag: string };
+  params: Promise<{ lang: string; tag: string }>;
 }
 
 /* --------------------------------------------------------
@@ -32,28 +34,30 @@ function resolveLocale(l: string): Locale {
 /* --------------------------------------------------------
  * SEO
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: PageProps) {
-  const locale = resolveLocale(params.lang);
-  const tag = params.tag;
+export async function generateMetadata(props: PageProps) {
+  const { lang, tag } = await props.params;
+
+  const locale = resolveLocale(lang);
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/tag/${tag}`,
     title: `#${tag}`,
     description: `Articles tagged with ${tag}`,
-    ogAccent: "#00C2C2",
+    ogAccent: "blog",
   });
 }
 
 /* --------------------------------------------------------
  * PAGE
  * ------------------------------------------------------ */
-export default async function TagPage({ params }: PageProps) {
-  const locale = resolveLocale(params.lang);
+export default async function TagPage(props: PageProps) {
+  const { lang, tag } = await props.params;
+
+  const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
   const ui = blogUI[locale];
 
-  const tag = params.tag;
   const posts = filterByTag(tag);
 
   if (!posts.length) return notFound();
@@ -61,16 +65,12 @@ export default async function TagPage({ params }: PageProps) {
   const pageUrl = `https://corebitsystems.com/${locale}/blog/tag/${tag}`;
 
   /* --------------------------------------------------------
-   * AUTO BREADCRUMBS
+   * BREADCRUMBS
    * ------------------------------------------------------ */
-  const crumbs = buildBreadcrumbs(
-    locale,
-    `/${locale}/blog/tag/${tag}`,
-    dict
-  );
+  const crumbs = buildBreadcrumbs(locale, `/${locale}/blog/tag/${tag}`, dict);
 
   /* --------------------------------------------------------
-   * JSON-LD (AUTO!)
+   * JSON-LD
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({

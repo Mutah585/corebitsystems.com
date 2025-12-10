@@ -1,3 +1,5 @@
+// src/app/[lang]/blog/category/[category]/page.tsx
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -19,7 +21,7 @@ import { blogUI } from "@/components/blog/blogUI";
  * Types
  * ------------------------------------------------------ */
 interface PageProps {
-  params: { lang: string; category: string };
+  params: Promise<{ lang: string; category: string }>;
 }
 
 /* --------------------------------------------------------
@@ -32,28 +34,30 @@ function resolveLocale(l: string): Locale {
 /* --------------------------------------------------------
  * SEO
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: PageProps) {
-  const locale = resolveLocale(params.lang);
-  const category = params.category;
+export async function generateMetadata(props: PageProps) {
+  const { lang, category } = await props.params;
+
+  const locale = resolveLocale(lang);
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/category/${category}`,
     title: category,
     description: `Articles related to ${category}`,
-    ogAccent: "#00C2C2",
+    ogAccent: "blog",
   });
 }
 
 /* --------------------------------------------------------
  * PAGE
  * ------------------------------------------------------ */
-export default async function CategoryPage({ params }: PageProps) {
-  const locale = resolveLocale(params.lang);
+export default async function CategoryPage(props: PageProps) {
+  const { lang, category } = await props.params;
+
+  const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
   const ui = blogUI[locale];
 
-  const category = params.category;
   const posts = filterByCategory(category);
 
   if (!posts.length) return notFound();
@@ -61,7 +65,7 @@ export default async function CategoryPage({ params }: PageProps) {
   const pageUrl = `https://corebitsystems.com/${locale}/blog/category/${category}`;
 
   /* --------------------------------------------------------
-   * AUTO-BREADCRUMBS
+   * BREADCRUMBS
    * ------------------------------------------------------ */
   const crumbs = buildBreadcrumbs(
     locale,
@@ -70,7 +74,7 @@ export default async function CategoryPage({ params }: PageProps) {
   );
 
   /* --------------------------------------------------------
-   * JSON-LD — uses auto breadcrumbs!
+   * JSON-LD
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
@@ -118,7 +122,7 @@ export default async function CategoryPage({ params }: PageProps) {
           px-6 lg:px-10
         "
       >
-        {/* Background glow */}
+        {/* BG */}
         <div
           className="
             pointer-events-none absolute inset-0
