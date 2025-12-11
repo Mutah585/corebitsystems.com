@@ -7,14 +7,14 @@ import type { Locale } from "@/lib/i18n";
 
 interface BlogPaginationProps {
   locale: Locale;
-  currentPage: number;
-  totalPages: number;
+  currentPage: number;     // из Strapi: meta.pagination.page
+  totalPages: number;      // из Strapi: meta.pagination.pageCount
   category?: string | null;
-  query?: string | null;   // <— добавили поддержку поиска
+  query?: string | null;
 }
 
 /* -------------------------------------------------------------
-   BUILD HREF (category + query + page)
+   UNIVERSAL HREF BUILDER — works for Strapi + local
 ------------------------------------------------------------- */
 function buildHref(
   locale: string,
@@ -24,7 +24,9 @@ function buildHref(
 ) {
   const params = new URLSearchParams();
 
+  // STRAPI-COMPATIBLE
   if (page > 1) params.set("page", String(page));
+
   if (category) params.set("category", category);
   if (query) params.set("q", query);
 
@@ -40,13 +42,10 @@ export default function BlogPagination({
   category,
   query,
 }: BlogPaginationProps) {
-  
-  /* -------------------------------------------------------------
-     HOOKS
-  ------------------------------------------------------------- */
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const pageRefs = useRef<Record<number, HTMLAnchorElement | null>>({});
 
+  /* AUTO-CENTER ACTIVE PAGE */
   useEffect(() => {
     const box = scrollRef.current;
     if (!box) return;
@@ -63,21 +62,18 @@ export default function BlogPagination({
     });
   }, [currentPage]);
 
-  /* -------------------------------------------------------------
-     NO PAGINATION NEEDED
-  ------------------------------------------------------------- */
+  /* HIDE IF NO PAGINATION */
   if (totalPages <= 1) return null;
 
   const desktopPages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
-  /* MOBILE PAGES */
+  /* MOBILE RANGE */
   let mobilePages: (number | "...")[] = [];
 
   if (totalPages <= 7) {
     mobilePages = desktopPages;
   } else {
     mobilePages.push(1);
-
     if (currentPage > 4) mobilePages.push("...");
 
     for (
@@ -89,16 +85,12 @@ export default function BlogPagination({
     }
 
     if (currentPage < totalPages - 3) mobilePages.push("...");
-
     mobilePages.push(totalPages);
   }
 
   const prev = currentPage > 1 ? currentPage - 1 : null;
   const next = currentPage < totalPages ? currentPage + 1 : null;
 
-  /* -------------------------------------------------------------
-     RENDER
-  ------------------------------------------------------------- */
   return (
     <motion.nav
       initial={{ opacity: 0, y: 16 }}
@@ -108,7 +100,7 @@ export default function BlogPagination({
     >
       <div className="flex flex-col items-center w-full max-w-[1100px] px-4">
 
-        {/* ---------------- DESKTOP ---------------- */}
+        {/* DESKTOP */}
         <div
           className="
             hidden md:flex items-center justify-center gap-2
@@ -133,27 +125,23 @@ export default function BlogPagination({
 
           {/* PAGE NUMBERS */}
           <div className="flex items-center gap-2">
-            {desktopPages.map((p) => {
-              const isActive = p === currentPage;
-
-              return (
-                <Link
-                  key={p}
-                  href={buildHref(locale, p, category, query)}
-                  className={`
-                    min-w-[36px] h-9 px-3 flex items-center justify-center rounded-full 
-                    text-sm transition-all
-                    ${
-                      isActive
-                        ? "bg-[#00C2C2]/30 border border-[#00C2C2] text-[#00E2E2]"
-                        : "text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10"
-                    }
-                  `}
-                >
-                  {p}
-                </Link>
-              );
-            })}
+            {desktopPages.map((p) => (
+              <Link
+                key={p}
+                href={buildHref(locale, p, category, query)}
+                className={`
+                  min-w-[36px] h-9 px-3 flex items-center justify-center rounded-full 
+                  text-sm transition-all
+                  ${
+                    p === currentPage
+                      ? "bg-[#00C2C2]/30 border border-[#00C2C2] text-[#00E2E2]"
+                      : "text-neutral-300 hover:text-[#00E2E2] hover:bg-white/10"
+                  }
+                `}
+              >
+                {p}
+              </Link>
+            ))}
           </div>
 
           {/* NEXT */}
@@ -170,7 +158,7 @@ export default function BlogPagination({
           )}
         </div>
 
-        {/* ---------------- MOBILE ---------------- */}
+        {/* MOBILE */}
         <div className="md:hidden w-full flex justify-center mt-6">
           <div
             ref={scrollRef}
@@ -183,7 +171,6 @@ export default function BlogPagination({
               overflow-x-auto no-scrollbar whitespace-nowrap
             "
           >
-            {/* PREV */}
             {prev ? (
               <Link
                 href={buildHref(locale, prev, category, query)}
@@ -196,7 +183,6 @@ export default function BlogPagination({
               <div className="w-8 h-8 opacity-20" />
             )}
 
-            {/* MOBILE PAGE LIST */}
             {mobilePages.map((p, i) =>
               p === "..." ? (
                 <span key={`dots-${i}`} className="text-neutral-500 px-1">
@@ -224,7 +210,6 @@ export default function BlogPagination({
               )
             )}
 
-            {/* NEXT */}
             {next ? (
               <Link
                 href={buildHref(locale, next, category, query)}

@@ -12,7 +12,8 @@ const BASE_ACCENT: Record<SEOLang, string> = {
 
 /**
  * Accent-карты по типу страницы (+ override по языкам)
- * Ключи: home, services, serviceDetail, projects, projectDetail, blog, article, about, contact, legal, error, default
+ * Ключи: home, services, serviceDetail, projects, projectDetail, blog,
+ * article, about, contact, legal, error, default
  */
 const ACCENT_MAP: Record<string, Partial<Record<SEOLang, string>>> = {
   home: {
@@ -75,7 +76,7 @@ const ACCENT_MAP: Record<string, Partial<Record<SEOLang, string>>> = {
 
 /**
  * Выбор итогового цвета акцента:
- * 1) по accentKey (если есть карта)
+ * 1) по accentKey
  * 2) по языку из BASE_ACCENT
  */
 function resolveAccentColor(lang: SEOLang, accentKey?: string): string {
@@ -93,29 +94,28 @@ export interface BuildOgImageOptions {
   title: string;
   subtitle: string;
   lang: SEOLang;
-  /**
-   * Семантический ключ для акцента:
-   * "home" | "services" | "serviceDetail" | "projects" | "projectDetail" |
-   * "blog" | "article" | "about" | "contact" | "legal" | "error" | "default"
-   */
   accentKey?: string;
+
+  /** OG-V8: категория/тег для article/blog */
+  tag?: string;
 }
 
 /**
- * OG V7 URL builder — многоязычный, с акцентами.
+ * OG V8 URL builder — многоязычный, с акцентами и тегами.
  *
  * API /api/og получает:
  *  - title
  *  - subtitle
  *  - accent (HEX)
  *  - lang
- *  - tag (accentKey)
+ *  - tag (человекочитаемый чип категории)
  */
 export function buildOgImageURL({
   title,
   subtitle,
   lang,
   accentKey,
+  tag,     // <--- добавлено в OG-V8
 }: BuildOgImageOptions): string {
   const safeTitle = (title || "Corebit Systems").trim().slice(0, 80);
   const safeSubtitle =
@@ -130,9 +130,8 @@ export function buildOgImageURL({
     subtitle: safeSubtitle,
     accent,
     lang,
-    tag: accentKey || "default",
+    tag: tag || accentKey || "default", // <--- теперь tag передаётся корректно
   });
 
-  // относительный путь — Next сам прикрутит metadataBase
   return `/api/og?${params.toString()}`;
 }

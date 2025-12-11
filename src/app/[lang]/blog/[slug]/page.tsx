@@ -52,9 +52,15 @@ export async function generateMetadata(props: {
   return generateSeo({
     lang: resolved,
     path: `/${resolved}/blog/${post.slug}`,
+
     title: localized.title,
     description: localized.description,
-    ogAccent: "#00C2C2",
+
+    /** OG-V8: передаём категорию статьи */
+    ogTag: post.category,
+
+    /** Цвет можно убрать — accentKey article определяется автоматически */
+    // ogAccent: "#00C2C2",
   });
 }
 

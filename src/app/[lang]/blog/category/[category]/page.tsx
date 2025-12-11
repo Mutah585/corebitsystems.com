@@ -16,6 +16,7 @@ import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import BlogSection from "@/components/blog/BlogSection";
 import { filterByCategory } from "@/lib/blog/mockPosts";
 import { blogUI } from "@/components/blog/blogUI";
+import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
  * Types
@@ -42,9 +43,11 @@ export async function generateMetadata(props: PageProps) {
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/category/${category}`,
+
     title: category,
     description: `Articles related to ${category}`,
-    ogAccent: "blog",
+
+    ogTag: category,
   });
 }
 
@@ -62,7 +65,7 @@ export default async function CategoryPage(props: PageProps) {
 
   if (!posts.length) return notFound();
 
-  const pageUrl = `https://corebitsystems.com/${locale}/blog/category/${category}`;
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog/category/${category}`;
 
   /* --------------------------------------------------------
    * BREADCRUMBS
@@ -74,7 +77,7 @@ export default async function CategoryPage(props: PageProps) {
   );
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * JSON-LD — improved CollectionPage
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
@@ -91,10 +94,18 @@ export default async function CategoryPage(props: PageProps) {
         url: pageUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
+
+        // semantic context
+        about: {
+          "@type": "Thing",
+          name: category,
+        },
+
+        // must match expected type: { @type, name, url }
         hasPart: posts.map((p) => ({
           "@type": "Article",
           name: p.localeData[locale].title,
-          url: `${pageUrl}/${p.slug}`,
+          url: `${SEO_BASE.siteUrl}/${locale}/blog/${p.slug}`,
         })),
       },
     },

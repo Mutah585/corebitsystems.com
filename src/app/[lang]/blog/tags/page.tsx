@@ -67,9 +67,7 @@ export default async function TagsPage(props: {
     });
   });
 
-  const tags = Object.entries(tagMap).sort(([a], [b]) =>
-    a.localeCompare(b)
-  );
+  const tags = Object.entries(tagMap).sort(([a], [b]) => a.localeCompare(b));
 
   /* --------------------------------------------
    * AUTO-BREADCRUMBS
@@ -77,7 +75,7 @@ export default async function TagsPage(props: {
   const crumbs = buildBreadcrumbs(locale, `/${locale}/blog/tags`, dict);
 
   /* --------------------------------------------
-   * JSON-LD (AUTO V10)
+   * JSON-LD (valid CollectionPage structure)
    * -------------------------------------------- */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
@@ -88,10 +86,31 @@ export default async function TagsPage(props: {
     specific: {
       kind: "WebPage",
       data: {
+        "@type": "CollectionPage",
         name: dict.blog.allTags,
-        description: dict.blog.description || "All tags in the blog.",
+        description:
+          dict.blog.description ||
+          "Browse all tags used in the Corebit Systems Blog.",
         url: pageUrl,
         dateModified: new Date().toISOString(),
+        inLanguage: locale,
+
+        // semantic meaning
+        about: {
+          "@type": "Thing",
+          name: "Blog Tags Index",
+        },
+
+        /**
+         * hasPart — list of tag pages
+         * format must be:
+         * { "@type": "WebPage", name, url }
+         */
+        hasPart: tags.map(([tag]) => ({
+          "@type": "WebPage",
+          name: `#${tag}`,
+          url: `${SEO_BASE.siteUrl}/${locale}/blog/tag/${tag}`,
+        })),
       },
     },
   });

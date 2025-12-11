@@ -16,6 +16,7 @@ import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import BlogSection from "@/components/blog/BlogSection";
 import { filterByTag } from "@/lib/blog/mockPosts";
 import { blogUI } from "@/components/blog/blogUI";
+import { SEO_BASE } from "@/seo/config";
 
 /* --------------------------------------------------------
  * Types
@@ -42,9 +43,15 @@ export async function generateMetadata(props: PageProps) {
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/tag/${tag}`,
+
+    // TITLE & DESCRIPTION
     title: `#${tag}`,
     description: `Articles tagged with ${tag}`,
-    ogAccent: "blog",
+
+    /** OG-V8: выводим тег в чипе на OG-картинке */
+    ogTag: `#${tag}`,
+
+    /** accentKey определяется автоматически как "blog" */
   });
 }
 
@@ -62,7 +69,7 @@ export default async function TagPage(props: PageProps) {
 
   if (!posts.length) return notFound();
 
-  const pageUrl = `https://corebitsystems.com/${locale}/blog/tag/${tag}`;
+  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog/tag/${tag}`;
 
   /* --------------------------------------------------------
    * BREADCRUMBS
@@ -70,7 +77,7 @@ export default async function TagPage(props: PageProps) {
   const crumbs = buildBreadcrumbs(locale, `/${locale}/blog/tag/${tag}`, dict);
 
   /* --------------------------------------------------------
-   * JSON-LD
+   * JSON-LD (FULL, VALID)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
@@ -87,10 +94,25 @@ export default async function TagPage(props: PageProps) {
         url: pageUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
+
+        /** Semantic meaning (valid) */
+        about: {
+          "@type": "Thing",
+          name: tag,
+        },
+
+        /**
+         * must match EXACT type:
+         * {
+         *   "@type": string;
+         *   name: string;
+         *   url: string;
+         * }[]
+         */
         hasPart: posts.map((p) => ({
           "@type": "Article",
           name: p.localeData[locale].title,
-          url: `${pageUrl}/${p.slug}`,
+          url: `${SEO_BASE.siteUrl}/${locale}/blog/${p.slug}`,
         })),
       },
     },

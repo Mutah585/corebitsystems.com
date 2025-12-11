@@ -25,7 +25,11 @@ function resolveLocale(l: string): Locale {
 /* --------------------------------------------------------
  * SEO Metadata
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang: rawLang } = await params;
   const lang = resolveLocale(rawLang);
 
@@ -41,7 +45,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 /* --------------------------------------------------------
  * PAGE — Categories Index
  * ------------------------------------------------------ */
-export default async function CategoriesPage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function CategoriesPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang: rawLang } = await params;
   const lang = resolveLocale(rawLang);
 
@@ -52,21 +60,40 @@ export default async function CategoriesPage({ params }: { params: Promise<{ lan
   /* AUTO-BREADCRUMBS */
   const crumbs = buildBreadcrumbs(lang, `/${lang}/blog/categories`, dict);
 
-  /* JSON-LD */
+  /* JSON-LD (strict, valid, corrected) */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
       url: c.href ?? pageUrl,
     })),
+
     specific: {
       kind: "WebPage",
       data: {
-        "@type": "WebPage",
+        "@type": "CollectionPage",
         name: "Blog Categories",
         description: "Browse all blog categories.",
         url: pageUrl,
         dateModified: new Date().toISOString(),
         inLanguage: lang,
+
+        // semantic meaning
+        about: {
+          "@type": "Thing",
+          name: "Blog Categories Collection",
+        },
+
+        /**
+         * hasPart MUST use valid structure:
+         *   @type: WebPage | Article | CollectionPage
+         *   name: string
+         *   url: string
+         */
+        hasPart: categories.map((c) => ({
+          "@type": "WebPage",
+          name: c.category,
+          url: `${SEO_BASE.siteUrl}/${lang}/blog/category/${c.category}`,
+        })),
       },
     },
   });

@@ -31,17 +31,22 @@ export interface GenerateSeoOptions {
 
   title?: string;
   description?: string;
+
+  /** авто-описание из контента */
   autoDescriptionFromContent?: string;
 
   robotsOverride?: RobotsConfig;
 
-  /** Явный OG-accent override */
+  /** Явный цвет для OG */
   ogAccent?: string;
+
+  /** Новый параметр для OG-V8: категория/тег */
+  ogTag?: string;
 
   /** Тональность subtitle */
   tone?: ToneProfile;
 
-  /** Добавлять ли CTA в subtitle */
+  /** Вставлять CTA в subtitle */
   includeCtaInSubtitle?: boolean;
 }
 
@@ -73,7 +78,7 @@ const resolveRobots = (
   const index = override?.index ?? base.index ?? true;
   const follow = override?.follow ?? base.follow ?? true;
 
-  if (index && follow) return undefined; // default → no robots tag
+  if (index && follow) return undefined;
   return { index, follow };
 };
 
@@ -144,7 +149,7 @@ const inferToneByPath = (cleanPath: string): ToneProfile => {
 
   switch (section) {
     case "":
-      return "techPremium"; // home
+      return "techPremium";
     case "services":
     case "projects":
       return "techPremium";
@@ -164,7 +169,8 @@ const inferToneByPath = (cleanPath: string): ToneProfile => {
 };
 
 /* --------------------------------------------------------
- * generateSeo — Corebit SEO V8.3
+ * generateSeo — Corebit SEO V8.4
+ * с OG-tag поддержкой
  * ------------------------------------------------------ */
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const {
@@ -175,6 +181,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     autoDescriptionFromContent,
     robotsOverride,
     ogAccent,
+    ogTag,            // <--- новое поле
     tone,
     includeCtaInSubtitle,
   } = options;
@@ -204,7 +211,6 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     SEO_BASE.siteDescription[lang] ||
     SEO_BASE.siteDescription.en;
 
-  // Auto-description V8
   if (autoDescriptionFromContent) {
     desc = generateSmartSubtitle(autoDescriptionFromContent).slice(0, 160);
   }
@@ -223,7 +229,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const subtitle = translateSubtitle(lang, aiSubtitleRaw);
 
   /* --------------------------------------------------------
-   * OG V7 — Accent Engine
+   * OG V8 — Accent + Tag support
    * ------------------------------------------------------ */
   const accentKey = inferOgAccent(cleanPath, ogAccent);
 
@@ -232,6 +238,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     subtitle,
     lang,
     accentKey,
+    tag: ogTag || "",    // <--- добавили tag
   });
 
   const images = [
@@ -286,6 +293,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       "corebit:path": cleanPath,
       "corebit:og_accent": accentKey,
       "corebit:tone": subtitleTone,
+      ...(ogTag ? { "corebit:tag": ogTag } : {}),
     },
   };
 };
