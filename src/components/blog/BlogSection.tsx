@@ -11,13 +11,14 @@ import BlogCardSkeleton from "@/components/blog/BlogCardSkeleton";
 interface BlogSectionProps {
   posts: BlogPostPreview[];
   locale: Locale;
+  query?: string; // 👈 добавили сюда
 }
 
-export default function BlogSection({ posts, locale }: BlogSectionProps) {
+export default function BlogSection({ posts, locale, query }: BlogSectionProps) {
   const [loaded, setLoaded] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
-  /* Detect mobile */
+  // Detect mobile (для выключения тяжелых hover-эффектов)
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     handleResize();
@@ -25,24 +26,18 @@ export default function BlogSection({ posts, locale }: BlogSectionProps) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  /* Skeleton delay */
+  // Skeleton delay
   useEffect(() => {
     const t = setTimeout(() => setLoaded(true), 300);
     return () => clearTimeout(t);
   }, []);
-
-  if (!posts.length) {
-    return null;
-  }
 
   return (
     <section className="mt-14 px-4 sm:px-0">
       <div
         className="
           grid
-          grid-cols-1
-          sm:grid-cols-2
-          lg:grid-cols-3
+          grid-cols-1 sm:grid-cols-2 lg:grid-cols-3
           gap-6 sm:gap-8 lg:gap-10
         "
       >
@@ -57,6 +52,7 @@ export default function BlogSection({ posts, locale }: BlogSectionProps) {
                 locale={locale}
                 index={i}
                 isMobile={isMobile}
+                highlightQuery={query} // 👈 вот здесь прокидываем
               />
             ))}
       </div>

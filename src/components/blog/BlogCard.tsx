@@ -1,5 +1,7 @@
+// src/components/blog/BlogCard.tsx
 "use client";
 
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -18,11 +20,55 @@ function getCover(post: BlogPostPreview): string {
   );
 }
 
+/* -------------------------------------------------------------
+   HIGHLIGHT QUERY (подсветка совпадений)
+------------------------------------------------------------- */
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function highlightText(text: string, query?: string): React.ReactNode {
+  if (!query || !query.trim()) return text;
+
+  const regex = new RegExp(escapeRegExp(query), "gi");
+  const parts = text.split(regex);
+  const matches = text.match(regex);
+
+  if (!matches) return text;
+
+  const out: React.ReactNode[] = [];
+
+  parts.forEach((part, i) => {
+    out.push(part);
+
+    if (i < parts.length - 1) {
+      out.push(
+        <span
+          key={`h-${i}`}
+          className="
+            px-1 py-[1px] rounded-md
+            bg-[#00C2C2]/25 
+            text-[#00E2E2]
+            shadow-[0_0_10px_rgba(0,226,226,0.35)]
+          "
+        >
+          {matches[i]}
+        </span>
+      );
+    }
+  });
+
+  return out;
+}
+
 interface BlogCardProps {
   post: BlogPostPreview;
   locale: Locale;
   index?: number;
   isMobile?: boolean;
+
+  /** строка для подсветки совпадений */
+  highlightQuery?: string;
 }
 
 export default function BlogCard({
@@ -30,6 +76,7 @@ export default function BlogCard({
   locale,
   index = 0,
   isMobile = false,
+  highlightQuery,
 }: BlogCardProps) {
   const localized = post.localeData[locale];
   const ui = blogUI[locale];
@@ -78,10 +125,10 @@ export default function BlogCard({
           flex flex-col h-full cursor-pointer
         "
       >
-        {/* FIX: плотная подложка, чтобы вообще не было “теней” от фона */}
+        {/* Плотная подложка, чтобы фон не пробивался */}
         <div className="absolute inset-0 rounded-3xl bg-black/60 pointer-events-none z-[0]" />
 
-        {/* NEON OUTLINE + RUNNER */}
+        {/* NEON OUTLINE + RUNNER — тот самый эффект, который пропал */}
         {!isMobile && (
           <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden z-[4]">
             {/* базовый мягкий контур */}
@@ -99,9 +146,7 @@ export default function BlogCard({
                 repeat: Infinity,
                 ease: "linear",
               }}
-              className="
-                absolute -inset-[2px] rounded-[1.9rem]
-              "
+              className="absolute -inset-[2px] rounded-[1.9rem]"
             >
               <div
                 className="
@@ -203,7 +248,7 @@ export default function BlogCard({
             {post.category}
           </Link>
 
-          {/* TITLE */}
+          {/* TITLE (с подсветкой) */}
           <motion.div
             whileHover={
               isMobile
@@ -224,11 +269,11 @@ export default function BlogCard({
                 group-hover:text-[#00E2E2]
               "
             >
-              {localized.title}
+              {highlightText(localized.title, highlightQuery)}
             </Link>
           </motion.div>
 
-          {/* DESCRIPTION */}
+          {/* DESCRIPTION (с подсветкой) */}
           <p
             className="
               text-neutral-400 text-sm leading-relaxed
@@ -236,7 +281,7 @@ export default function BlogCard({
               line-clamp-3 md:line-clamp-none
             "
           >
-            {localized.description}
+            {highlightText(localized.description, highlightQuery)}
           </p>
 
           {/* TAGS */}

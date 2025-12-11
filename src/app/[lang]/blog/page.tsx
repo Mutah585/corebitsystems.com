@@ -357,7 +357,7 @@ export default async function BlogIndexPage(props: PageProps) {
             </div>
           ) : (
             <>
-              <BlogSection posts={pagePosts} locale={locale} />
+              <BlogSection posts={pagePosts} locale={locale} query={query} />
 
               {/* Пагинация корректна, потому что считает только filteredPosts */}
               {totalPages > 1 && (
