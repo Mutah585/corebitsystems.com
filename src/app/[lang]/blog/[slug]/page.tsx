@@ -9,6 +9,7 @@ import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import { generateSmartSubtitle } from "@/seo/subtitle";
 
 import {
   getBlogPostBySlug,
@@ -54,17 +55,12 @@ export async function generateMetadata(props: {
   return generateSeo({
     lang: resolved,
     path: `/${resolved}/blog/${post.slug}`,
-
     title: localized.title,
     description: localized.description,
-
-    /** OG-V8: передаём категорию статьи */
     ogTag: post.category,
-
-    /** Цвет можно убрать — accentKey article определяется автоматически */
-    // ogAccent: "#00C2C2",
   });
 }
+
 
 /* --------------------------------------------------------
  * PAGE

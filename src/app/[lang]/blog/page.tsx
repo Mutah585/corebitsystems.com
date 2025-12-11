@@ -13,14 +13,20 @@ import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import BlogSection from "@/components/blog/BlogSection";
 import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
-import BlogPagination from "@/components/blog/BlogPagination";
 import BlogSearchBar from "@/components/blog/BlogSearchBar";
+import BlogPagination from "@/components/blog/BlogPagination";
 
-import { getAllPostsPreview, getAllCategories } from "@/lib/blog/mockPosts";
+import {
+  getAllPostsPreview,
+  getAllCategories,
+} from "@/lib/blog/mockPosts";
 
 import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
 
+/* --------------------------------------------------------
+ * TYPES
+ * ------------------------------------------------------ */
 interface PageProps {
   params: Promise<{ lang: string }>;
   searchParams?: Promise<{
@@ -30,10 +36,7 @@ interface PageProps {
   }>;
 }
 
-/* --------------------------------------------------------
- * Constants
- * ------------------------------------------------------ */
-const PER_PAGE = 9; // 👈 вынесли наверх, чтобы использовать и в SEO, и в странице
+const PER_PAGE = 9;
 
 /* --------------------------------------------------------
  * Locale resolver
@@ -43,7 +46,7 @@ function resolveLocale(lang: string): Locale {
 }
 
 /* --------------------------------------------------------
- * Helpers (search normalization)
+ * Search normalization
  * ------------------------------------------------------ */
 function normalize(str: string) {
   return str
@@ -86,20 +89,20 @@ export async function generateMetadata(props: PageProps) {
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  // CATEGORY
+  /* --- CATEGORY --- */
   const rawCategory = search?.category;
   const category =
     typeof rawCategory === "string" && rawCategory.trim().length > 0
       ? rawCategory
       : null;
 
-  // SEARCH QUERY
+  /* --- SEARCH QUERY --- */
   const rawQ = search?.q;
   const queryParam =
     typeof rawQ === "string" ? rawQ : Array.isArray(rawQ) ? rawQ[0] : "";
   const query = queryParam.trim();
 
-  // PAGE
+  /* --- PAGE NUMBER --- */
   const rawPage = search?.page;
   const pageParam =
     typeof rawPage === "string"
@@ -111,7 +114,7 @@ export async function generateMetadata(props: PageProps) {
   let currentPage = pageParam ? parseInt(pageParam, 10) : 1;
   if (!Number.isFinite(currentPage) || currentPage < 1) currentPage = 1;
 
-  // ----- POSTS / FILTERED COUNT (для totalPages) -----
+  /* --- FILTER POSTS --- */
   const allPostsSorted = getAllPostsPreview()
     .slice()
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -121,7 +124,7 @@ export async function generateMetadata(props: PageProps) {
     : allPostsSorted;
 
   if (query) {
-    filteredPosts = filteredPosts.filter((post) => matchesQuery(post, query));
+    filteredPosts = filteredPosts.filter((p) => matchesQuery(p, query));
   }
 
   const totalFiltered = filteredPosts.length;
@@ -132,11 +135,11 @@ export async function generateMetadata(props: PageProps) {
     currentPage = totalPages;
   }
 
+  /* --- prev/next --- */
   const prevPage = currentPage > 1 ? currentPage - 1 : null;
   const nextPage =
     totalPages > 0 && currentPage < totalPages ? currentPage + 1 : null;
 
-  // HREF builder (повторяет логику BlogPagination, но даёт полный URL)
   const buildPageHref = (page: number): string => {
     const params = new URLSearchParams();
 
@@ -153,17 +156,34 @@ export async function generateMetadata(props: PageProps) {
   const prevHref = prevPage ? buildPageHref(prevPage) : undefined;
   const nextHref = nextPage ? buildPageHref(nextPage) : undefined;
 
-  // ----- OG TAG LOGIC -----
-  let ogTag: string | undefined = undefined;
+  /* --------------------------------------------------------
+   * OG TAG (multilingual)
+   * ------------------------------------------------------ */
+  let ogTag: string | undefined;
 
   if (category) {
-    ogTag = category; // категория в OG-чипе
+    ogTag = category;
   } else if (query) {
-    ogTag = `Search: ${query}`;
+    ogTag =
+      locale === "ru"
+        ? `Поиск: ${query}`
+        : locale === "bg"
+        ? `Търсене: ${query}`
+        : `Search: ${query}`;
   } else {
-    ogTag = "Blog";
+    ogTag =
+      locale === "ru"
+        ? "Блог"
+        : locale === "bg"
+        ? "Блог"
+        : "Blog";
   }
 
+  ogTag = ogTag ?? undefined;
+
+  /* --------------------------------------------------------
+   * BASE META
+   * ------------------------------------------------------ */
   const baseMeta = generateSeo({
     lang: locale,
     path: `/${locale}/blog`,
@@ -171,19 +191,13 @@ export async function generateMetadata(props: PageProps) {
     title: dict.blog?.title || blogUI[locale].listing.title,
     description: dict.blog?.description || blogUI[locale].listing.subtitle,
 
-    /** OG-V8: передаём чип категории/поиска */
     ogTag,
 
-    /** Search pages → noindex (по желанию, я включил) */
     robotsOverride: query
-      ? {
-          index: false,
-          follow: true,
-        }
+      ? { index: false, follow: true }
       : undefined,
   });
 
-  // добавляем rel="prev/next" поверх базового alternates
   const mergedAlternates = {
     ...(baseMeta.alternates ?? {}),
     ...(prevHref ? { prev: prevHref } : {}),
@@ -207,14 +221,14 @@ export default async function BlogIndexPage(props: PageProps) {
   const dict = await getDictionary(locale);
   const ui = blogUI[locale];
 
-  /* CATEGORY SELECTION */
+  /* CATEGORY */
   const rawCategory = search?.category;
   const category =
     typeof rawCategory === "string" && rawCategory.trim().length > 0
       ? rawCategory
       : null;
 
-  /* PAGE SELECTION */
+  /* PAGE NUMBER */
   const rawPage = search?.page;
   const pageParam =
     typeof rawPage === "string"
@@ -226,7 +240,7 @@ export default async function BlogIndexPage(props: PageProps) {
   let currentPage = pageParam ? parseInt(pageParam, 10) : 1;
   if (!Number.isFinite(currentPage) || currentPage < 1) currentPage = 1;
 
-  /* QUERY (SEARCH) */
+  /* QUERY */
   const rawQ = search?.q;
   const queryParam =
     typeof rawQ === "string" ? rawQ : Array.isArray(rawQ) ? rawQ[0] : "";
@@ -239,14 +253,12 @@ export default async function BlogIndexPage(props: PageProps) {
 
   const categories = getAllCategories();
 
-  // 1) фильтр по категории
   let filteredPosts = category
     ? allPostsSorted.filter((p) => p.category === category)
     : allPostsSorted;
 
-  // 2) фильтр по поисковому запросу
   if (query) {
-    filteredPosts = filteredPosts.filter((post) => matchesQuery(post, query));
+    filteredPosts = filteredPosts.filter((p) => matchesQuery(p, query));
   }
 
   const totalFiltered = filteredPosts.length;
@@ -263,15 +275,14 @@ export default async function BlogIndexPage(props: PageProps) {
     totalFiltered > 0 ? filteredPosts.slice(start, start + PER_PAGE) : [];
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
-
   const isSearch = Boolean(query);
 
-  /* AUTO-BREADCRUMBS */
+  /* BREADCRUMBS */
   const crumbs = await buildBreadcrumbs(
-  locale,
-  `/${locale}/blog`,
-  dict
-);
+    locale,
+    `/${locale}/blog`,
+    dict
+  );
 
   /* JSON-LD */
   const jsonLd = buildAllJsonLd({
@@ -298,7 +309,7 @@ export default async function BlogIndexPage(props: PageProps) {
     },
   });
 
-  /* TEXTS FOR EMPTY STATE */
+  /* EMPTY STATE TEXTS */
   const emptyText =
     locale === "ru"
       ? {
@@ -324,19 +335,16 @@ export default async function BlogIndexPage(props: PageProps) {
           btn: "Clear filters",
         };
 
+  /* RENDER */
   return (
     <>
-      {/* rel="prev/next" + остальной SEO */}
       <SeoHead />
-      {/* StructuredData как было */}
       <StructuredData jsonLd={jsonLd} />
 
-      {/* BREADCRUMBS */}
       <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 relative z-10">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
-      {/* MAIN CONTAINER */}
       <div
         className="
           relative min-h-screen 
@@ -345,7 +353,6 @@ export default async function BlogIndexPage(props: PageProps) {
           px-6 lg:px-10
         "
       >
-        {/* BG */}
         <div
           className="
             pointer-events-none absolute inset-0
@@ -355,7 +362,6 @@ export default async function BlogIndexPage(props: PageProps) {
           "
         />
 
-        {/* MAIN HEADER */}
         <header className="relative mb-14 flex flex-col gap-4">
           <h1
             className="
@@ -379,7 +385,6 @@ export default async function BlogIndexPage(props: PageProps) {
           </p>
         </header>
 
-        {/* CATEGORY FILTER */}
         {categories.length > 0 && (
           <div className="relative mb-12">
             <BlogCategoryFilter
@@ -390,7 +395,6 @@ export default async function BlogIndexPage(props: PageProps) {
           </div>
         )}
 
-        {/* TITLE + SEARCH + CATEGORIES BUTTON */}
         <div
           className="
             relative mb-12
@@ -398,7 +402,6 @@ export default async function BlogIndexPage(props: PageProps) {
             gap-6 flex-wrap
           "
         >
-          {/* H2 */}
           <h2
             className="
               text-3xl sm:text-4xl md:text-5xl
@@ -412,12 +415,10 @@ export default async function BlogIndexPage(props: PageProps) {
               : "All articles"}
           </h2>
 
-          {/* SEARCH */}
           <div className="flex-1 min-w-[260px] max-w-xl relative">
             <BlogSearchBar locale={locale} initialQuery={query} />
           </div>
 
-          {/* BUTTON — All categories */}
           <Link
             href={`/${locale}/blog/categories`}
             className="
@@ -437,7 +438,6 @@ export default async function BlogIndexPage(props: PageProps) {
           </Link>
         </div>
 
-        {/* CONTENT */}
         <div className="relative">
           {totalFiltered === 0 ? (
             <div
@@ -471,14 +471,13 @@ export default async function BlogIndexPage(props: PageProps) {
             <>
               <BlogSection posts={pagePosts} locale={locale} query={query} />
 
-              {/* Пагинация — теперь с query */}
               {totalPages > 1 && (
                 <BlogPagination
                   locale={locale}
                   currentPage={currentPage}
                   totalPages={totalPages}
                   category={category}
-                  query={query} // 👈 добавили
+                  query={query}
                 />
               )}
             </>

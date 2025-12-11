@@ -13,7 +13,6 @@ import { blogUI } from "@/components/blog/blogUI";
    TYPES FOR STRAPI SUPPORT
 ------------------------------------------------------------- */
 
-// Тип поста из Strapi (минимальный набор, который нам нужен)
 export interface StrapiBlogPost {
   id: number;
   attributes: {
@@ -25,21 +24,8 @@ export interface StrapiBlogPost {
     category: string;
     tags: string[];
 
-    cover?: {
-      data?: {
-        attributes?: {
-          url: string;
-        };
-      };
-    };
-
-    ogImage?: {
-      data?: {
-        attributes?: {
-          url: string;
-        };
-      };
-    };
+    cover?: { data?: { attributes?: { url: string } } };
+    ogImage?: { data?: { attributes?: { url: string } } };
 
     localizations?: {
       data: Array<{
@@ -54,7 +40,6 @@ export interface StrapiBlogPost {
   };
 }
 
-// Универсальный тип
 type CombinedPost = BlogPostPreview | StrapiBlogPost;
 
 /* -------------------------------------------------------------
@@ -72,12 +57,9 @@ function isStrapi(post: CombinedPost): post is StrapiBlogPost {
 function getSlug(post: CombinedPost, locale: Locale): string {
   if (isStrapi(post)) {
     const base = post.attributes.slug;
-
-    // Если в Strapi локализации включены
     const loc = post.attributes.localizations?.data?.find(
       (l) => l.attributes.locale === locale
     );
-
     return loc?.attributes.slug ?? base;
   }
   return post.slug;
@@ -86,11 +68,9 @@ function getSlug(post: CombinedPost, locale: Locale): string {
 function getTitle(post: CombinedPost, locale: Locale): string {
   if (isStrapi(post)) {
     const base = post.attributes.title;
-
     const loc = post.attributes.localizations?.data?.find(
       (l) => l.attributes.locale === locale
     );
-
     return loc?.attributes.title ?? base;
   }
   return post.localeData[locale]?.title ?? post.slug;
@@ -99,11 +79,9 @@ function getTitle(post: CombinedPost, locale: Locale): string {
 function getDescription(post: CombinedPost, locale: Locale): string {
   if (isStrapi(post)) {
     const base = post.attributes.description;
-
     const loc = post.attributes.localizations?.data?.find(
       (l) => l.attributes.locale === locale
     );
-
     return loc?.attributes.description ?? base;
   }
   return post.localeData[locale]?.description ?? "";
@@ -111,11 +89,11 @@ function getDescription(post: CombinedPost, locale: Locale): string {
 
 function getCover(post: CombinedPost): string {
   if (isStrapi(post)) {
-    const cover =
-      post.attributes.cover?.data?.attributes?.url ??
-      post.attributes.ogImage?.data?.attributes?.url;
-
-    return cover ?? "/blog/default-cover.jpg";
+    return (
+      post.attributes.cover?.data?.attributes?.url ||
+      post.attributes.ogImage?.data?.attributes?.url ||
+      "/blog/default-cover.jpg"
+    );
   }
 
   return (
@@ -126,27 +104,28 @@ function getCover(post: CombinedPost): string {
   );
 }
 
-function getDate(post: CombinedPost): string {
+function getDate(post: CombinedPost) {
   return isStrapi(post) ? post.attributes.date : post.date;
 }
 
-function getReadingTime(post: CombinedPost): number {
+function getReadingTime(post: CombinedPost) {
   return isStrapi(post)
     ? post.attributes.readingTimeMinutes
     : post.readingTimeMinutes;
 }
 
-function getCategory(post: CombinedPost): string {
+function getCategory(post: CombinedPost) {
   return isStrapi(post) ? post.attributes.category : post.category;
 }
 
-function getTags(post: CombinedPost): string[] {
+function getTags(post: CombinedPost) {
   return isStrapi(post) ? post.attributes.tags : post.tags;
 }
 
 /* -------------------------------------------------------------
-   HIGHLIGHT QUERY
+   HIGHLIGHTING
 ------------------------------------------------------------- */
+
 function escapeRegExp(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -157,24 +136,17 @@ function highlightText(text: string, query?: string): React.ReactNode {
   const regex = new RegExp(escapeRegExp(query), "gi");
   const parts = text.split(regex);
   const matches = text.match(regex);
-
   if (!matches) return text;
 
   const out: React.ReactNode[] = [];
 
-  parts.forEach((part, i) => {
-    out.push(part);
-
+  parts.forEach((p, i) => {
+    out.push(p);
     if (i < parts.length - 1) {
       out.push(
         <span
           key={`h-${i}`}
-          className="
-            px-1 py-[1px] rounded-md
-            bg-[#00C2C2]/25 
-            text-[#00E2E2]
-            shadow-[0_0_10px_rgba(0,226,226,0.35)]
-          "
+          className="px-1 py-[1px] rounded-md bg-[#00C2C2]/25 text-[#00E2E2] shadow-[0_0_10px_rgba(0,226,226,0.35)]"
         >
           {matches[i]}
         </span>
@@ -188,6 +160,7 @@ function highlightText(text: string, query?: string): React.ReactNode {
 /* -------------------------------------------------------------
    PROPS
 ------------------------------------------------------------- */
+
 interface BlogCardProps {
   post: CombinedPost;
   locale: Locale;
@@ -231,60 +204,37 @@ export default function BlogCard({
       initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{
-        duration: 0.55,
-        ease: "easeOut",
-        delay: index * 0.08,
-      }}
+      transition={{ duration: 0.55, ease: "easeOut", delay: index * 0.08 }}
       whileHover={
         isMobile
           ? undefined
-          : {
-              scale: 1.02,
-              y: -4,
-              transition: { duration: 0.35, ease: "easeOut" },
-            }
+          : { scale: 1.02, y: -4, transition: { duration: 0.35 } }
       }
-      className="relative transform-gpu transition-transform duration-500"
-      itemScope
-      itemType="https://schema.org/Article"
+      className="relative transform-gpu transition duration-500"
     >
-      {/* SEO Microdata */}
-      <meta itemProp="headline" content={title} />
-      <meta itemProp="description" content={description} />
-      <meta itemProp="image" content={cover} />
-      <meta itemProp="url" content={postHref} />
-      <meta itemProp="datePublished" content={published} />
-      <meta itemProp="author" content="Corebit Systems" />
-
-      {/* CARD */}
       <div
         className="
           group block rounded-3xl overflow-hidden relative
           bg-white/[0.03] border border-white/10
           backdrop-blur-2xl
-          transition-all duration-700 ease-out
-          flex flex-col h-full cursor-pointer
+          flex flex-col h-full
         "
       >
         {/* IMAGE */}
-        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
+        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl">
           <motion.div
             className="w-full h-full"
             whileHover={
               isMobile
                 ? undefined
-                : {
-                    scale: 1.06,
-                    transition: { duration: 0.6, ease: "easeOut" },
-                  }
+                : { scale: 1.06, transition: { duration: 0.6 } }
             }
           >
             <Image
               src={cover}
               alt={title}
               fill
-              className="object-cover object-center transition-all duration-700"
+              className="object-cover object-center"
             />
           </motion.div>
         </div>
@@ -292,11 +242,9 @@ export default function BlogCard({
         {/* CONTENT */}
         <div
           className="
-            relative z-[2]
             flex flex-col flex-1 p-6
             bg-[rgba(8,8,8,0.96)] backdrop-blur-xl
             border-t border-white/5
-            transition-all duration-500
           "
         >
           {/* DATE */}
@@ -308,29 +256,27 @@ export default function BlogCard({
           <Link
             href={categoryHref}
             className="
-              mb-3 inline-block
-              text-[11px] uppercase tracking-wider
-              text-[#00C2C2]/90
-              border border-[#00C2C2]/40 rounded-full
-              px-2 py-[2px] bg-[#00C2C2]/5
+              mb-3 inline-block text-[11px] uppercase tracking-wider
+              text-[#00C2C2]/90 border border-[#00C2C2]/40
+              rounded-full px-2 py-[2px] bg-[#00C2C2]/5
             "
           >
             {category}
           </Link>
 
-          {/* TITLE */}
+          {/* TITLE — фиксированная высота */}
           <Link
             href={postHref}
             className="
-              block text-xl font-semibold leading-snug text-white
-              mb-4 transition-colors duration-300
+              block text-xl font-semibold text-white leading-snug
+              mb-4 min-h-[56px] line-clamp-2
             "
           >
             {highlightText(title, highlightQuery)}
           </Link>
 
-          {/* DESCRIPTION */}
-          <p className="text-neutral-400 text-sm leading-relaxed mb-5">
+          {/* DESCRIPTION — фиксированная высота */}
+          <p className="text-neutral-400 text-sm leading-relaxed mb-5 min-h-[60px] line-clamp-3">
             {highlightText(description, highlightQuery)}
           </p>
 
@@ -352,16 +298,18 @@ export default function BlogCard({
             ))}
           </div>
 
-          {/* FOOTER */}
+          {/* FOOTER FIXED POSITIONING */}
           <div className="mt-auto flex items-center justify-between">
-            <Link
-              href={postHref}
-              className="inline-flex items-center gap-1 text-[#00C2C2] text-sm"
-            >
+            <Link href={postHref} className="text-[#00C2C2] text-sm">
               {ui.article.read} →
             </Link>
 
-            <span className="rounded-full border border-[#00C2C2]/40 bg-[#00C2C2]/10 px-3 py-1 text-[10px] uppercase tracking-wider text-[#00E2E2]">
+            <span
+              className="
+                rounded-full border border-[#00C2C2]/40 bg-[#00C2C2]/10
+                px-3 py-1 text-[10px] uppercase tracking-wider text-[#00E2E2]
+              "
+            >
               Corebit Systems
             </span>
           </div>

@@ -40,18 +40,29 @@ export async function generateMetadata(props: PageProps) {
 
   const locale = resolveLocale(lang);
 
+  const title =
+    locale === "ru"
+      ? `Тег: ${tag}`
+      : locale === "bg"
+      ? `Таг: ${tag}`
+      : `Tag: ${tag}`;
+
+  const description =
+    locale === "ru"
+      ? `Статьи с тегом «${tag}».`
+      : locale === "bg"
+      ? `Статии с таг „${tag}“.`
+      : `Articles tagged with “${tag}”.`;
+
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/tag/${tag}`,
 
-    // TITLE & DESCRIPTION
-    title: `#${tag}`,
-    description: `Articles tagged with ${tag}`,
+    title,
+    description,
 
-    /** OG-V8: выводим тег в чипе на OG-картинке */
-    ogTag: `#${tag}`,
-
-    /** accentKey определяется автоматически как "blog" */
+    ogTag: tag,      // корректно для OG
+    ogAccent: "blog" // тема блога
   });
 }
 
@@ -74,7 +85,7 @@ export default async function TagPage(props: PageProps) {
   /* --------------------------------------------------------
    * BREADCRUMBS
    * ------------------------------------------------------ */
-  const crumbs = buildBreadcrumbs(locale, `/${locale}/blog/tag/${tag}`, dict);
+  const crumbs = await buildBreadcrumbs(locale, `/${locale}/blog/tag/${tag}`, dict);
 
   /* --------------------------------------------------------
    * JSON-LD (FULL, VALID)

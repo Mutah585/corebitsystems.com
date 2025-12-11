@@ -40,14 +40,30 @@ export async function generateMetadata(props: PageProps) {
 
   const locale = resolveLocale(lang);
 
+  const title =
+    locale === "ru"
+      ? `Категория: ${category}`
+      : locale === "bg"
+      ? `Категория: ${category}`
+      : `Category: ${category}`;
+
+  const description =
+    locale === "ru"
+      ? `Статьи в категории «${category}».`
+      : locale === "bg"
+      ? `Статии в категория „${category}“.`
+      : `Articles in category "${category}".`;
+
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/category/${category}`,
 
-    title: category,
-    description: `Articles related to ${category}`,
+    title,
+    description,
 
-    ogTag: category,
+    /* OG V8.5 */
+    ogTag: category,        // тег категории появится в OG-картинке
+    ogAccent: "blog",       // блоговая тема
   });
 }
 
@@ -70,7 +86,7 @@ export default async function CategoryPage(props: PageProps) {
   /* --------------------------------------------------------
    * BREADCRUMBS
    * ------------------------------------------------------ */
-  const crumbs = buildBreadcrumbs(
+  const crumbs = await buildBreadcrumbs(
     locale,
     `/${locale}/blog/category/${category}`,
     dict

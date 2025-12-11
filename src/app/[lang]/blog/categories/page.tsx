@@ -36,8 +36,21 @@ export async function generateMetadata({
   return generateSeo({
     lang,
     path: `/${lang}/blog/categories`,
-    title: "Blog Categories",
-    description: "Browse all blog categories.",
+
+    title: lang === "ru"
+      ? "Категории блога"
+      : lang === "bg"
+      ? "Категории"
+      : "Blog Categories",
+
+    description:
+      lang === "ru"
+        ? "Все категории статей блога."
+        : lang === "bg"
+        ? "Всички категории в блога."
+        : "Browse all blog categories.",
+
+    ogTag: "blog",
     ogAccent: "blog",
   });
 }
@@ -58,7 +71,11 @@ export default async function CategoriesPage({
   const pageUrl = `${SEO_BASE.siteUrl}/${lang}/blog/categories`;
 
   /* AUTO-BREADCRUMBS */
-  const crumbs = buildBreadcrumbs(lang, `/${lang}/blog/categories`, dict);
+  const crumbs = await buildBreadcrumbs(
+  lang,
+  `/${lang}/blog/categories`,
+  dict
+);
 
   /* JSON-LD (strict, valid, corrected) */
   const jsonLd = buildAllJsonLd({

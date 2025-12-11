@@ -35,18 +35,19 @@ export interface GenerateSeoOptions {
   /** авто-описание из контента */
   autoDescriptionFromContent?: string;
 
+  /** robots override */
   robotsOverride?: RobotsConfig;
 
   /** Явный цвет для OG */
   ogAccent?: string;
 
-  /** Новый параметр для OG-V8: категория/тег */
+  /** OG-V8 tag label */
   ogTag?: string;
 
-  /** Тональность subtitle */
+  /** тональность subtitle */
   tone?: ToneProfile;
 
-  /** Вставлять CTA в subtitle */
+  /** добавлять CTA */
   includeCtaInSubtitle?: boolean;
 }
 
@@ -78,12 +79,14 @@ const resolveRobots = (
   const index = override?.index ?? base.index ?? true;
   const follow = override?.follow ?? base.follow ?? true;
 
+  // если оба true — robots не нужен
   if (index && follow) return undefined;
+
   return { index, follow };
 };
 
 /* --------------------------------------------------------
- * Hreflang builder
+ * Hreflangs
  * ------------------------------------------------------ */
 const buildAlternates = (path: string): Metadata["alternates"] => {
   const links = getAlternateLinks(path);
@@ -100,7 +103,7 @@ const buildAlternates = (path: string): Metadata["alternates"] => {
 };
 
 /* --------------------------------------------------------
- * Locale maps for OG
+ * SEO_LANG_TO_LOCALE (OpenGraph locale)
  * ------------------------------------------------------ */
 const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
   en: "en_US",
@@ -109,13 +112,13 @@ const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
 };
 
 /* --------------------------------------------------------
- * Accent infer (OG V7)
+ * Accent inference for OG
  * ------------------------------------------------------ */
 const inferOgAccent = (cleanPath: string, explicit?: string): string => {
   if (explicit) return explicit;
 
   const segments = cleanPath.split("/").filter(Boolean);
-  const section = segments[1] ?? "home";
+  const section = segments[1] || "";
 
   switch (section) {
     case "":
@@ -141,7 +144,7 @@ const inferOgAccent = (cleanPath: string, explicit?: string): string => {
 };
 
 /* --------------------------------------------------------
- * Infer subtitle tone
+ * Tone detector
  * ------------------------------------------------------ */
 const inferToneByPath = (cleanPath: string): ToneProfile => {
   const segments = cleanPath.split("/").filter(Boolean);
@@ -169,8 +172,7 @@ const inferToneByPath = (cleanPath: string): ToneProfile => {
 };
 
 /* --------------------------------------------------------
- * generateSeo — Corebit SEO V8.4
- * с OG-tag поддержкой
+ * generateSeo — Corebit SEO V8.5 Ultra
  * ------------------------------------------------------ */
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const {
@@ -181,7 +183,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     autoDescriptionFromContent,
     robotsOverride,
     ogAccent,
-    ogTag,            // <--- новое поле
+    ogTag,
     tone,
     includeCtaInSubtitle,
   } = options;
@@ -204,7 +206,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       : `${baseTitle} | ${SEO_BASE.siteName}`;
 
   /* --------------------------------------------------------
-   * Description
+   * Description (with autoContent support)
    * ------------------------------------------------------ */
   let desc =
     description?.trim() ||
@@ -212,7 +214,11 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     SEO_BASE.siteDescription.en;
 
   if (autoDescriptionFromContent) {
-    desc = generateSmartSubtitle(autoDescriptionFromContent).slice(0, 160);
+    desc = generateSmartSubtitle(
+  autoDescriptionFromContent,
+  undefined,
+  { lang }
+).slice(0, 160);
   }
 
   /* --------------------------------------------------------
@@ -229,7 +235,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const subtitle = translateSubtitle(lang, aiSubtitleRaw);
 
   /* --------------------------------------------------------
-   * OG V8 — Accent + Tag support
+   * OG Image (V8)
    * ------------------------------------------------------ */
   const accentKey = inferOgAccent(cleanPath, ogAccent);
 
@@ -238,12 +244,13 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     subtitle,
     lang,
     accentKey,
-    tag: ogTag || "",    // <--- добавили tag
+    tag: ogTag ?? undefined,
   });
 
   const images = [
     {
       url: ogUrl,
+      secure_url: ogUrl,
       width: 1200,
       height: 630,
       alt: baseTitle,

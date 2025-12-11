@@ -32,12 +32,29 @@ export async function generateMetadata(props: {
   const { lang } = await props.params;
   const locale = resolveLocale(lang);
 
+  const title =
+    locale === "ru"
+      ? "Теги блога"
+      : locale === "bg"
+      ? "Тагове в блога"
+      : "Blog Tags";
+
+  const description =
+    locale === "ru"
+      ? "Все теги и темы, используемые в блоге Corebit Systems."
+      : locale === "bg"
+      ? "Всички тагове и теми, използвани в блога на Corebit Systems."
+      : "Browse all tags and topics in the Corebit Systems Blog.";
+
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/tags`,
-    title: "Blog Tags",
-    description: "Browse all tags and topics in the Corebit Systems Blog.",
-    ogAccent: "#00C2C2",
+
+    title,
+    description,
+
+    ogAccent: "blog", // правильно для OG V8.5
+    ogTag: "tags",    // чип на OG-картинке
   });
 }
 
@@ -72,7 +89,7 @@ export default async function TagsPage(props: {
   /* --------------------------------------------
    * AUTO-BREADCRUMBS
    * -------------------------------------------- */
-  const crumbs = buildBreadcrumbs(locale, `/${locale}/blog/tags`, dict);
+  const crumbs = await buildBreadcrumbs(locale, `/${locale}/blog/tags`, dict);
 
   /* --------------------------------------------
    * JSON-LD (valid CollectionPage structure)
