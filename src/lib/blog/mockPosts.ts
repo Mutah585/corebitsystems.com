@@ -166,26 +166,19 @@ function buildLongContent(locale: Locale, theme: CoreTheme): string {
       en: {
         intro:
           "Modern businesses compete not only on product, but on clarity, speed and perceived quality.",
-        body:
-          "A premium operations structure reduces friction and supports predictable growth.",
-        deep:
-          "Companies win when every interaction becomes a fulfilled promise.",
+        body: "A premium operations structure reduces friction and supports predictable growth.",
+        deep: "Companies win when every interaction becomes a fulfilled promise.",
       },
       ru: {
         intro:
           "Современный бизнес конкурирует не только продуктом, но скоростью и качеством взаимодействия.",
-        body:
-          "Премиальные процессы уменьшают трение и дают предсказуемый рост.",
-        deep:
-          "Побеждают компании, которые выполняют каждое микрообещание клиенту.",
+        body: "Премиальные процессы уменьшают трение и дают предсказуемый рост.",
+        deep: "Побеждают компании, которые выполняют каждое микрообещание клиенту.",
       },
       bg: {
-        intro:
-          "Съвременният бизнес печели чрез яснота, скорост и качество.",
-        body:
-          "Премиум процесите намаляват триенето и създават предвидим растеж.",
-        deep:
-          "Успехът идва при компании, които изпълняват всяко малко обещание.",
+        intro: "Съвременният бизнес печели чрез яснота, скорост и качество.",
+        body: "Премиум процесите намаляват триенето и създават предвидим растеж.",
+        deep: "Успехът идва при компании, които изпълняват всяко малко обещание.",
       },
     },
 
@@ -335,7 +328,11 @@ function createAutoPostConfig(index: number): AutoPostConfig {
  * LOCALIZED TITLES
  * ------------------------------------------------------ */
 
-function getLocalizedTitle(locale: Locale, theme: CoreTheme, index: number): string {
+function getLocalizedTitle(
+  locale: Locale,
+  theme: CoreTheme,
+  index: number
+): string {
   const n = index + 1;
 
   const dict: Record<CoreTheme, Record<Locale, string>> = {
@@ -435,12 +432,14 @@ function createAutoPost(index: number): BlogPost {
 
   const day = (index % 28) + 1;
   const month = 3 + Math.floor(index / 28);
-  const dateIso = `2025-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const dateIso = `2025-${String(month).padStart(2, "0")}-${String(
+    day
+  ).padStart(2, "0")}`;
 
   const readingTimeMinutes = 12 + (index % 6);
 
-  const coverImage = `/blog/covers/${theme}-${(index % 5) + 1}.png`;
-  const coverOg = `/api/article-cover?slug=${encodeURIComponent(slug)}&lang=en`;
+  const coverImage = undefined;
+  const coverOg = undefined;
 
   const locales: Locale[] = ["en", "ru", "bg"];
   const localeData = {} as Record<Locale, LocalizedContentV2>;
@@ -477,8 +476,8 @@ function createAutoPost(index: number): BlogPost {
  * POSTS ARRAY
  * ------------------------------------------------------ */
 
-const posts: BlogPost[] = Array.from({ length: AUTO_POST_COUNT }).map(
-  (_, i) => createAutoPost(i)
+const posts: BlogPost[] = Array.from({ length: AUTO_POST_COUNT }).map((_, i) =>
+  createAutoPost(i)
 );
 
 /* --------------------------------------------------------

@@ -8,9 +8,10 @@ import { motion } from "framer-motion";
 import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/lib/blog/mockPosts";
 import { blogUI } from "@/components/blog/blogUI";
+import { getCoverV3, type CoverResult } from "@/lib/blog/getCoverV3";
 
 /* -------------------------------------------------------------
-   TYPES FOR STRAPI SUPPORT
+   STRAPI SUPPORT TYPES
 ------------------------------------------------------------- */
 
 export interface StrapiBlogPost {
@@ -54,64 +55,34 @@ function isStrapi(post: CombinedPost): post is StrapiBlogPost {
    NORMALIZED GETTERS
 ------------------------------------------------------------- */
 
-function getSlug(post: CombinedPost, locale: Locale): string {
+function getSlug(post: CombinedPost, locale: Locale) {
   if (isStrapi(post)) {
-    const base = post.attributes.slug;
     const loc = post.attributes.localizations?.data?.find(
       (l) => l.attributes.locale === locale
     );
-    return loc?.attributes.slug ?? base;
+    return loc?.attributes.slug ?? post.attributes.slug;
   }
   return post.slug;
 }
 
-function getTitle(post: CombinedPost, locale: Locale): string {
+function getTitle(post: CombinedPost, locale: Locale) {
   if (isStrapi(post)) {
-    const base = post.attributes.title;
     const loc = post.attributes.localizations?.data?.find(
       (l) => l.attributes.locale === locale
     );
-    return loc?.attributes.title ?? base;
+    return loc?.attributes.title ?? post.attributes.title;
   }
   return post.localeData[locale]?.title ?? post.slug;
 }
 
-function getDescription(post: CombinedPost, locale: Locale): string {
+function getDescription(post: CombinedPost, locale: Locale) {
   if (isStrapi(post)) {
-    const base = post.attributes.description;
     const loc = post.attributes.localizations?.data?.find(
       (l) => l.attributes.locale === locale
     );
-    return loc?.attributes.description ?? base;
+    return loc?.attributes.description ?? post.attributes.description;
   }
   return post.localeData[locale]?.description ?? "";
-}
-
-function getCover(post: CombinedPost): string {
-  if (isStrapi(post)) {
-    return (
-      post.attributes.cover?.data?.attributes?.url ||
-      post.attributes.ogImage?.data?.attributes?.url ||
-      "/blog/default-cover.jpg"
-    );
-  }
-
-  return (
-    post.manualCover ||
-    post.coverImage ||
-    post.coverOg ||
-    "/blog/default-cover.jpg"
-  );
-}
-
-function getDate(post: CombinedPost) {
-  return isStrapi(post) ? post.attributes.date : post.date;
-}
-
-function getReadingTime(post: CombinedPost) {
-  return isStrapi(post)
-    ? post.attributes.readingTimeMinutes
-    : post.readingTimeMinutes;
 }
 
 function getCategory(post: CombinedPost) {
@@ -120,6 +91,16 @@ function getCategory(post: CombinedPost) {
 
 function getTags(post: CombinedPost) {
   return isStrapi(post) ? post.attributes.tags : post.tags;
+}
+
+function getReadingTime(post: CombinedPost) {
+  return isStrapi(post)
+    ? post.attributes.readingTimeMinutes
+    : post.readingTimeMinutes;
+}
+
+function getDate(post: CombinedPost) {
+  return isStrapi(post) ? post.attributes.date : post.date;
 }
 
 /* -------------------------------------------------------------
@@ -131,7 +112,7 @@ function escapeRegExp(s: string) {
 }
 
 function highlightText(text: string, query?: string): React.ReactNode {
-  if (!query || !query.trim()) return text;
+  if (!query?.trim()) return text;
 
   const regex = new RegExp(escapeRegExp(query), "gi");
   const parts = text.split(regex);
@@ -145,7 +126,7 @@ function highlightText(text: string, query?: string): React.ReactNode {
     if (i < parts.length - 1) {
       out.push(
         <span
-          key={`h-${i}`}
+          key={i}
           className="px-1 py-[1px] rounded-md bg-[#00C2C2]/25 text-[#00E2E2] shadow-[0_0_10px_rgba(0,226,226,0.35)]"
         >
           {matches[i]}
@@ -185,11 +166,13 @@ export default function BlogCard({
   const slug = getSlug(post, locale);
   const title = getTitle(post, locale);
   const description = getDescription(post, locale);
-  const cover = getCover(post);
   const category = getCategory(post);
   const tags = getTags(post);
   const published = getDate(post);
   const readingTime = getReadingTime(post);
+
+  /** NEW — proper image or gradient */
+  const cover: CoverResult = getCoverV3(post);
 
   const postHref = `/${locale}/blog/${slug}`;
   const categoryHref = `/${locale}/blog/category/${category}`;
@@ -206,45 +189,104 @@ export default function BlogCard({
       viewport={{ once: true }}
       transition={{ duration: 0.55, ease: "easeOut", delay: index * 0.08 }}
       whileHover={
-        isMobile
-          ? undefined
-          : { scale: 1.02, y: -4, transition: { duration: 0.35 } }
+        isMobile ? undefined : { scale: 1.02, y: -4, transition: { duration: 0.35 } }
       }
       className="relative transform-gpu transition duration-500"
     >
+      {/* CARD BODY */}
       <div
         className="
           group block rounded-3xl overflow-hidden relative
           bg-white/[0.03] border border-white/10
           backdrop-blur-2xl
-          flex flex-col h-full
+          flex flex-col h-full cursor-pointer
         "
       >
-        {/* IMAGE */}
-        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl">
+        {/* DARK OVERLAY */}
+        <div className="absolute inset-0 rounded-3xl bg-black/60 pointer-events-none z-[0]" />
+
+        {/* NEON RUNNING BORDER */}
+        {!isMobile && (
+          <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden z-[4]">
+            <div className="absolute inset-0 rounded-3xl border border-[#00E2E2]/18" />
+
+            <motion.div
+              initial={{ x: "-130%", opacity: 0 }}
+              animate={{
+                x: ["-130%", "130%"],
+                opacity: [0, 1, 0],
+              }}
+              transition={{
+                duration: 3.4,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              className="absolute -inset-[2px] rounded-[1.9rem]"
+            >
+              <div
+                className="
+                  w-full h-full rounded-[1.9rem]
+                  border-[2px] border-transparent
+                  border-t-[#00F0F0] border-l-[#00F0F0]
+                  shadow-[0_0_22px_rgba(0,240,240,0.45)]
+                  opacity-70
+                "
+              />
+            </motion.div>
+          </div>
+        )}
+
+        {/* IMAGE or GRADIENT */}
+        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
+          {!isMobile && (
+            <div
+              className="
+                absolute inset-0 rounded-t-3xl pointer-events-none
+                bg-gradient-to-br from-[#00C2C2]/26 via-transparent to-[#008b8b]/22
+                opacity-60 group-hover:opacity-80 transition-opacity duration-500
+                mix-blend-screen z-[2]
+              "
+            />
+          )}
+
           <motion.div
             className="w-full h-full"
             whileHover={
-              isMobile
-                ? undefined
-                : { scale: 1.06, transition: { duration: 0.6 } }
+              isMobile ? undefined : { scale: 1.06, transition: { duration: 0.6 } }
             }
           >
-            <Image
-              src={cover}
-              alt={title}
-              fill
-              className="object-cover object-center"
-            />
+            {cover.type === "image" ? (
+              <Image
+                src={cover.value}
+                alt={title}
+                fill
+                className="object-cover object-center saturate-[1.15] contrast-[1.08]"
+              />
+            ) : (
+              <div
+                className="w-full h-full"
+                style={{ background: cover.value }}
+              />
+            )}
           </motion.div>
+
+          <div
+            className="
+              absolute inset-0 bg-gradient-to-t
+              from-black/60 via-black/10 to-transparent
+              pointer-events-none z-[3]
+            "
+          />
         </div>
 
         {/* CONTENT */}
         <div
           className="
+            relative z-[2]
             flex flex-col flex-1 p-6
             bg-[rgba(8,8,8,0.96)] backdrop-blur-xl
             border-t border-white/5
+            transition-all duration-500
           "
         >
           {/* DATE */}
@@ -257,25 +299,22 @@ export default function BlogCard({
             href={categoryHref}
             className="
               mb-3 inline-block text-[11px] uppercase tracking-wider
-              text-[#00C2C2]/90 border border-[#00C2C2]/40
-              rounded-full px-2 py-[2px] bg-[#00C2C2]/5
+              text-[#00C2C2]/90 border border-[#00C2C2]/40 rounded-full
+              px-2 py-[2px] bg-[#00C2C2]/5
             "
           >
             {category}
           </Link>
 
-          {/* TITLE — фиксированная высота */}
+          {/* TITLE */}
           <Link
             href={postHref}
-            className="
-              block text-xl font-semibold text-white leading-snug
-              mb-4 min-h-[56px] line-clamp-2
-            "
+            className="block text-xl font-semibold text-white leading-snug mb-4 min-h-[56px]"
           >
             {highlightText(title, highlightQuery)}
           </Link>
 
-          {/* DESCRIPTION — фиксированная высота */}
+          {/* DESCRIPTION */}
           <p className="text-neutral-400 text-sm leading-relaxed mb-5 min-h-[60px] line-clamp-3">
             {highlightText(description, highlightQuery)}
           </p>
@@ -289,8 +328,7 @@ export default function BlogCard({
                 className="
                   h-[26px] px-3 rounded-full flex items-center
                   text-[11px] uppercase tracking-wide
-                  border border-neutral-700/60 bg-neutral-900/70
-                  text-neutral-400
+                  border border-neutral-700/60 bg-neutral-900/70 text-neutral-400
                 "
               >
                 #{tag}
@@ -298,7 +336,7 @@ export default function BlogCard({
             ))}
           </div>
 
-          {/* FOOTER FIXED POSITIONING */}
+          {/* FOOTER */}
           <div className="mt-auto flex items-center justify-between">
             <Link href={postHref} className="text-[#00C2C2] text-sm">
               {ui.article.read} →
