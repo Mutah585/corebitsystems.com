@@ -1,6 +1,5 @@
 // src/lib/blog/mockPosts.ts
-// Auto-generated scalable blog data for Corebit Systems
-// 100 long-form posts, 3 locales, fully compatible with CombinedPost + SEO V8 + BlogCard + BlogSection
+// Fully localized, stable, scalable blog generator for Corebit Systems
 
 import type { Locale } from "@/lib/i18n";
 
@@ -84,32 +83,78 @@ const TAGS_BY_THEME: Record<CoreTheme, string[]> = {
 };
 
 /* --------------------------------------------------------
- * SEO SUMMARY GENERATOR
+ * LOCALIZED SEO SUMMARY
  * ------------------------------------------------------ */
 
-function generateSeoSummary(key: string): string {
-  switch (key) {
-    case "business":
-      return "Strategic, premium-level insights for growing businesses in the digital era.";
-    case "ai":
-      return "How AI and automation reshape operations, marketing and decision-making.";
-    case "design":
-      return "Premium UI/UX principles for products that feel expensive and effortless.";
-    case "seo":
-      return "Modern SEO focused on intent, structure, UX and long-term trust signals.";
-    case "ecommerce":
-      return "High-conversion e-commerce strategies based on clarity, trust and speed.";
-    case "automation":
-      return "Automation of workflows, onboarding and CRM for predictable business growth.";
-    case "devops":
-      return "DevOps foundations enabling teams to ship fast and scale safely.";
-    default:
-      return "Premium long-form content by Corebit Systems.";
-  }
+function generateSeoSummary(theme: CoreTheme, locale: Locale): string {
+  const dict: Record<CoreTheme, Record<Locale, string>> = {
+    business: {
+      en: "Strategic insights for modern business growth.",
+      ru: "Стратегические материалы о цифровом росте бизнеса.",
+      bg: "Стратегически материали за дигитален растеж.",
+    },
+    ai: {
+      en: "How AI reshapes operations and teams.",
+      ru: "Как ИИ ускоряет процессы без увеличения штата.",
+      bg: "Как ИИ ускорява бизнеса без по-големи екипи.",
+    },
+    design: {
+      en: "Premium UI/UX principles for modern products.",
+      ru: "Принципы премиального UI/UX и минимализма.",
+      bg: "Премиум принципи за UI/UX и изчистен дизайн.",
+    },
+    seo: {
+      en: "Modern SEO based on clarity and structure.",
+      ru: "Современное SEO, сосредоточенное на структуре и намерении.",
+      bg: "Модерно SEO, фокусирано върху структура и намерение.",
+    },
+    ecommerce: {
+      en: "High-conversion e-commerce strategies.",
+      ru: "Стратегии для создания конверсионных e-commerce систем.",
+      bg: "Стратегии за конверсионни e-commerce системи.",
+    },
+    automation: {
+      en: "Automation that turns chaos into systems.",
+      ru: "Автоматизация, превращающая хаос в систему.",
+      bg: "Автоматизация, която превръща хаоса в процес.",
+    },
+    devops: {
+      en: "DevOps fundamentals for scalable teams.",
+      ru: "Фундамент DevOps для стабильного роста.",
+      bg: "DevOps основи за стабилен растеж.",
+    },
+  };
+
+  return dict[theme][locale];
 }
 
 /* --------------------------------------------------------
- * LONG-FORM CONTENT GENERATOR
+ * LOCALIZED H2 TITLES FOR TOC
+ * ------------------------------------------------------ */
+
+const SECTION_TITLES: Record<
+  Locale,
+  { context: string; architecture: string; deep: string }
+> = {
+  en: {
+    context: "Context",
+    architecture: "Practical Architecture",
+    deep: "Deep Case Analysis",
+  },
+  ru: {
+    context: "Контекст",
+    architecture: "Практическая архитектура",
+    deep: "Глубокий разбор кейсов",
+  },
+  bg: {
+    context: "Контекст",
+    architecture: "Практична архитектура",
+    deep: "Дълбок анализ на случаи",
+  },
+};
+
+/* --------------------------------------------------------
+ * GENERATE CONTENT HTML (FULLY LOCALIZED)
  * ------------------------------------------------------ */
 
 function buildLongContent(locale: Locale, theme: CoreTheme): string {
@@ -120,193 +165,158 @@ function buildLongContent(locale: Locale, theme: CoreTheme): string {
     business: {
       en: {
         intro:
-          "Modern businesses compete not only on product, but on clarity, speed and perceived quality across every digital touchpoint.",
+          "Modern businesses compete not only on product, but on clarity, speed and perceived quality.",
         body:
-          "A premium approach to operations means fewer manual steps, more predictable results and a structure where each process is intentional and minimal.",
+          "A premium operations structure reduces friction and supports predictable growth.",
         deep:
-          "The companies that win are the ones that remove friction, deliver consistency and treat every interaction as a small promise kept.",
+          "Companies win when every interaction becomes a fulfilled promise.",
       },
       ru: {
         intro:
-          "Современный бизнес конкурирует не только продуктом, но скоростью, прозрачностью и ощущением качества на каждом цифровом касании.",
+          "Современный бизнес конкурирует не только продуктом, но скоростью и качеством взаимодействия.",
         body:
-          "Премиальный подход к процессам означает меньше ручной рутины, более предсказуемый результат и структуру, где каждый шаг логичен.",
+          "Премиальные процессы уменьшают трение и дают предсказуемый рост.",
         deep:
-          "Выигрывают компании, которые устраняют трение, обеспечивают стабильность и каждый раз выполняют своё обещание клиенту.",
+          "Побеждают компании, которые выполняют каждое микрообещание клиенту.",
       },
       bg: {
         intro:
-          "Съвременният бизнес се конкурира не само с продукта, но и с бързината, яснотата и усещането за качество във всяка дигитална точка.",
+          "Съвременният бизнес печели чрез яснота, скорост и качество.",
         body:
-          "Премиум подходът означава по-малко ръчна работа, повече предвидимост и добре подредени процеси.",
+          "Премиум процесите намаляват триенето и създават предвидим растеж.",
         deep:
-          "Успешните компании са тези, които премахват триенето и доставят последователно качество.",
+          "Успехът идва при компании, които изпълняват всяко малко обещание.",
       },
     },
+
     ai: {
       en: {
-        intro: "AI is now infrastructure — quiet, reliable and deeply integrated.",
-        body:
-          "It becomes a digital assistant that drafts, checks, analyses and accelerates decision-making.",
-        deep:
-          "Small companies benefit the most, gaining capabilities that previously required huge teams.",
+        intro: "AI is now silent infrastructure for teams.",
+        body: "It drafts, analyses and accelerates decisions.",
+        deep: "Small companies gain enterprise-level capabilities.",
       },
       ru: {
-        intro: "ИИ стал частью ежедневной инфраструктуры бизнеса.",
-        body:
-          "Он помогает анализировать, структурировать данные, освобождать время и снижать стоимость операций.",
-        deep:
-          "Особенно сильно выигрывают малые компании — они получают доступ к технологиям корпоративного уровня.",
+        intro: "ИИ стал тихой инфраструктурой для бизнеса.",
+        body: "Он анализирует данные и ускоряет принятие решений.",
+        deep: "Малые компании получают возможности корпораций.",
       },
       bg: {
-        intro: "AI вече е част от ежедневната инфраструктура.",
-        body:
-          "Той анализира, подрежда информация и ускорява вземането на решения.",
-        deep:
-          "Малките бизнеси получават възможности, достъпни преди само за корпорации.",
+        intro: "AI вече е тиха инфраструктура за бизнеса.",
+        body: "Той анализира и ускорява решенията.",
+        deep: "Малкият бизнес получава корпоративни възможности.",
       },
     },
+
     design: {
       en: {
-        intro:
-          "Premium design is not decoration — it is the art of removing the unnecessary.",
-        body:
-          "Clean structure, rhythm and typography create an interface that feels expensive.",
-        deep:
-          "Every hover, transition and micro-interaction expresses attention to detail.",
+        intro: "Premium design is about removing noise.",
+        body: "Structure and typography create perceived value.",
+        deep: "Every micro-interaction reflects craftsmanship.",
       },
       ru: {
-        intro:
-          "Премиальный дизайн — это редактирование, а не украшательства.",
-        body:
-          "Структура, ритм и типографика создают ощущение дорогого продукта.",
-        deep:
-          "Каждый переход и наведение — жест уважения к пользователю.",
+        intro: "Премиальный дизайн — это искусство убирать лишнее.",
+        body: "Структура и типографика создают ощущение дороговизны.",
+        deep: "Микровзаимодействия показывают внимание к деталям.",
       },
       bg: {
-        intro:
-          "Премиум дизайнът е умението да премахнеш излишното.",
-        body:
-          "Подредената структура и типография създават усещане за висок клас.",
-        deep:
-          "Всеки детайл говори за отношение към качеството.",
+        intro: "Премиум дизайнът е изкуството да махнеш излишното.",
+        body: "Структурата създава усещане за висока стойност.",
+        deep: "Малки детайли издават майсторство.",
       },
     },
+
     seo: {
       en: {
-        intro: "Modern SEO is about intent, clarity and user experience.",
-        body:
-          "Search engines reward structure, performance, accessibility and honest value.",
-        deep:
-          "Schema, clean HTML and strong IA amplify the site’s visibility.",
+        intro: "Modern SEO focuses on intent and structure.",
+        body: "Clarity, performance and semantics drive ranking.",
+        deep: "Schema strengthens visibility across search.",
       },
       ru: {
-        intro: "Современное SEO — это намерения пользователя, структура и опыт.",
-        body:
-          "Поисковые системы поощряют быстрые, понятные и честные сайты.",
-        deep:
-          "Чистый HTML, микроразметка и архитектура усиливают любой контент.",
+        intro: "Современное SEO — это намерения и структура.",
+        body: "Чёткость и скорость — фундамент доверия.",
+        deep: "Микроразметка усиливает видимость контента.",
       },
       bg: {
-        intro: "Модерното SEO е за потребителско намерение и структура.",
-        body:
-          "Търсачките награждават бързи и ясни сайтове с висока стойност.",
-        deep:
-          "Schema и чист HTML подсилват съдържанието.",
+        intro: "Модерното SEO се базира на намерение и структура.",
+        body: "Яснотата и скоростта носят доверие.",
+        deep: "Schema повишава видимостта в търсачките.",
       },
     },
+
     ecommerce: {
       en: {
-        intro: "In e-commerce, hesitation kills conversion.",
-        body:
-          "Premium stores design product pages like landing pages: clarity, trust and flow.",
-        deep:
-          "Checkout becomes a trust test — fewer surprises = more sales.",
+        intro: "Hesitation kills conversion.",
+        body: "Premium stores guide the user with clarity.",
+        deep: "Checkout is a trust test — fewer surprises = more sales.",
       },
       ru: {
-        intro: "В e-commerce любое сомнение убивает конверсию.",
-        body:
-          "Сильные магазины делают карточку товара как лендинг.",
-        deep:
-          "Чекаут — тест доверия. Чем меньше неожиданностей, тем выше продажи.",
+        intro: "Сомнение убивает конверсию.",
+        body: "Премиальные магазины ведут клиента максимально понятно.",
+        deep: "Чекаут — тест доверия.",
       },
       bg: {
-        intro: "В e-commerce всяко колебание струва пари.",
-        body:
-          "Добри магазини изграждат продуктови страници като лендинги.",
-        deep:
-          "Плащането е тест за доверие.",
+        intro: "Колебанието убива конверсията.",
+        body: "Премиум магазините водят потребителя ясно.",
+        deep: "Плащането е тест за доверие.",
       },
     },
+
     automation: {
       en: {
-        intro:
-          "Automation turns chaos into predictable systems.",
-        body:
-          "Onboarding, billing and communication run smoother when structured.",
-        deep:
-          "Clients feel the stability instantly.",
+        intro: "Automation turns chaos into systems.",
+        body: "Processes become predictable and efficient.",
+        deep: "Clients feel stability instantly.",
       },
       ru: {
         intro: "Автоматизация превращает хаос в систему.",
-        body:
-          "Онбординг, счета и коммуникация работают предсказуемо.",
-        deep:
-          "Клиент чувствует стабильность сразу.",
+        body: "Процессы становятся предсказуемыми.",
+        deep: "Клиенты сразу чувствуют стабильность.",
       },
       bg: {
-        intro: "Автоматизацията превръща хаоса в предвидим процес.",
-        body:
-          "Упорядочените стъпки намаляват грешките.",
-        deep:
-          "Клиентът усеща спокойствие.",
+        intro: "Автоматизацията превръща хаоса в процес.",
+        body: "Процесите стават предвидими.",
+        deep: "Клиентите усещат стабилност.",
       },
     },
+
     devops: {
       en: {
-        intro:
-          "DevOps enables fast teams to grow safely.",
-        body:
-          "Automation, monitoring and reproducible environments reduce incidents.",
-        deep:
-          "Strong foundations free teams to focus on features.",
+        intro: "DevOps enables safe, fast growth.",
+        body: "Automation reduces incidents and speeds delivery.",
+        deep: "Strong foundations let teams focus on features.",
       },
       ru: {
-        intro: "DevOps — фундамент стабильного роста.",
-        body:
-          "Мониторинг, автоматизация и предсказуемые окружения уменьшают аварии.",
-        deep:
-          "Сильная база освобождает время для продукта.",
+        intro: "DevOps обеспечивает безопасный рост.",
+        body: "Автоматизация уменьшает аварии.",
+        deep: "Фундамент освобождает время для продукта.",
       },
       bg: {
-        intro: "DevOps е основа за стабилен растеж.",
-        body:
-          "Автоматизацията и наблюдението намаляват инцидентите.",
-        deep:
-          "Добрата основа позволява по-бърза работа.",
+        intro: "DevOps осигурява бърз и безопасен растеж.",
+        body: "Автоматизацията намалява инцидентите.",
+        deep: "Силната база освобождава фокус за функции.",
       },
     },
   };
 
   const t = base[theme][locale];
+  const titles = SECTION_TITLES[locale];
+
   let html = "";
 
-  const sections = [
-    { h2: "Context", text: t.intro },
-    { h2: "Practical Architecture", text: t.body },
-    { h2: "Deep Case Analysis", text: t.deep },
-  ];
+  html += `<h2>${titles.context}</h2>`;
+  for (let i = 0; i < 5; i++) html += `<p>${t.intro}</p>`;
 
-  for (const s of sections) {
-    html += `<h2>${s.h2}</h2>`;
-    for (let i = 0; i < 5; i++) html += `<p>${s.text}</p>`;
-  }
+  html += `<h2>${titles.architecture}</h2>`;
+  for (let i = 0; i < 5; i++) html += `<p>${t.body}</p>`;
+
+  html += `<h2>${titles.deep}</h2>`;
+  for (let i = 0; i < 5; i++) html += `<p>${t.deep}</p>`;
 
   return html;
 }
 
 /* --------------------------------------------------------
- * AUTO CONFIG FOR 100 POSTS
+ * AUTO POSTS GENERATION
  * ------------------------------------------------------ */
 
 const AUTO_POST_COUNT = 100;
@@ -327,101 +337,92 @@ function createAutoPostConfig(index: number): AutoPostConfig {
 
 function getLocalizedTitle(locale: Locale, theme: CoreTheme, index: number): string {
   const n = index + 1;
-  switch (theme) {
-    case "business":
-      return locale === "ru"
-        ? `Стратегия цифрового роста #${n}`
-        : locale === "bg"
-        ? `Стратегии за дигитален растеж #${n}`
-        : `Digital Business Growth #${n}`;
-    case "ai":
-      return locale === "ru"
-        ? `Практический ИИ для компаний #${n}`
-        : locale === "bg"
-        ? `Практически ИИ за бизнес #${n}`
-        : `Practical AI for Teams #${n}`;
-    case "design":
-      return locale === "ru"
-        ? `Премиальный UI/UX #${n}`
-        : locale === "bg"
-        ? `Премиум UI/UX #${n}`
-        : `Premium UI/UX #${n}`;
-    case "seo":
-      return locale === "ru"
-        ? `Современное SEO #${n}`
-        : locale === "bg"
-        ? `Модерно SEO #${n}`
-        : `Modern SEO #${n}`;
-    case "ecommerce":
-      return locale === "ru"
-        ? `E-commerce системы #${n}`
-        : locale === "bg"
-        ? `E-commerce системи #${n}`
-        : `E-commerce Systems #${n}`;
-    case "automation":
-      return locale === "ru"
-        ? `Автоматизация процессов #${n}`
-        : locale === "bg"
-        ? `Автоматизация на процеси #${n}`
-        : `Process Automation #${n}`;
-    case "devops":
-      return locale === "ru"
-        ? `DevOps практика #${n}`
-        : locale === "bg"
-        ? `DevOps практика #${n}`
-        : `DevOps Practice #${n}`;
-  }
+
+  const dict: Record<CoreTheme, Record<Locale, string>> = {
+    business: {
+      en: `Digital Business Growth #${n}`,
+      ru: `Стратегия цифрового роста #${n}`,
+      bg: `Стратегии за дигитален растеж #${n}`,
+    },
+    ai: {
+      en: `Practical AI for Teams #${n}`,
+      ru: `Практический ИИ для компаний #${n}`,
+      bg: `Практически ИИ за бизнес #${n}`,
+    },
+    design: {
+      en: `Premium UI/UX #${n}`,
+      ru: `Премиальный UI/UX #${n}`,
+      bg: `Премиум UI/UX #${n}`,
+    },
+    seo: {
+      en: `Modern SEO #${n}`,
+      ru: `Современное SEO #${n}`,
+      bg: `Модерно SEO #${n}`,
+    },
+    ecommerce: {
+      en: `E-commerce Systems #${n}`,
+      ru: `E-commerce системы #${n}`,
+      bg: `E-commerce системи #${n}`,
+    },
+    automation: {
+      en: `Process Automation #${n}`,
+      ru: `Автоматизация процессов #${n}`,
+      bg: `Автоматизация на процеси #${n}`,
+    },
+    devops: {
+      en: `DevOps Practice #${n}`,
+      ru: `DevOps практика #${n}`,
+      bg: `DevOps практика #${n}`,
+    },
+  };
+
+  return dict[theme][locale];
 }
 
 /* --------------------------------------------------------
- * LOCALIZED DESCRIPTIONS
+ * DESCRIPTION LOCALIZATION
  * ------------------------------------------------------ */
 
 function getLocalizedDescription(locale: Locale, theme: CoreTheme): string {
-  switch (theme) {
-    case "business":
-      return locale === "ru"
-        ? "Практический взгляд на цифровой рост и системное развитие бизнеса."
-        : locale === "bg"
-        ? "Практичен поглед към дигиталния растеж и структуриране на процеси."
-        : "A practical look at digital growth and operational structure.";
-    case "ai":
-      return locale === "ru"
-        ? "Как ИИ помогает бизнесу ускоряться без увеличения штата."
-        : locale === "bg"
-        ? "Как ИИ ускорява бизнеса без да разширява екипа."
-        : "How AI accelerates work without bloating headcount.";
-    case "design":
-      return locale === "ru"
-        ? "Принципы премиального UI/UX и минималистичного интерфейса."
-        : locale === "bg"
-        ? "Принципи за премиум UI/UX и изчистен дизайн."
-        : "Principles for premium, minimal UI/UX.";
-    case "seo":
-      return locale === "ru"
-        ? "SEO, ориентированное на ценность и структуру."
-        : locale === "bg"
-        ? "SEO, фокусирано върху стойността и структурата."
-        : "SEO focused on value, structure and user intent.";
-    case "ecommerce":
-      return locale === "ru"
-        ? "Как создавать конверсионные e-commerce системы."
-        : locale === "bg"
-        ? "Как се изграждат конверсионни e-commerce системи."
-        : "How to build conversion-focused e-commerce systems.";
-    case "automation":
-      return locale === "ru"
-        ? "Автоматизация онбординга, счетов и коммуникаций."
-        : locale === "bg"
-        ? "Автоматизация на процеси, онбординг и фактуриране."
-        : "Automation for onboarding, billing and communication.";
-    case "devops":
-      return locale === "ru"
-        ? "Фундамент DevOps, позволяющий быстро расти."
-        : locale === "bg"
-        ? "DevOps основа за стабилен и бърз растеж."
-        : "DevOps foundations for fast, reliable growth.";
-  }
+  const dict: Record<CoreTheme, Record<Locale, string>> = {
+    business: {
+      en: "A practical look at digital growth and operational clarity.",
+      ru: "Практический взгляд на цифровой рост и процессы.",
+      bg: "Практичен поглед към дигиталния растеж и процесите.",
+    },
+    ai: {
+      en: "How AI accelerates teams without increasing headcount.",
+      ru: "Как ИИ ускоряет работу без расширения штата.",
+      bg: "Как ИИ ускорява работата без да разширява екипа.",
+    },
+    design: {
+      en: "Principles for premium, clean UI/UX.",
+      ru: "Принципы премиального и чистого UI/UX.",
+      bg: "Премиум принципи за изчистен UI/UX.",
+    },
+    seo: {
+      en: "SEO focused on value, clarity and structure.",
+      ru: "SEO, основанное на ценности, структуре и прозрачности.",
+      bg: "SEO, фокусирано върху стойност и структура.",
+    },
+    ecommerce: {
+      en: "How to build high-conversion e-commerce systems.",
+      ru: "Как создавать конверсионные e-commerce системы.",
+      bg: "Как се изграждат конверсионни e-commerce системи.",
+    },
+    automation: {
+      en: "Automation for onboarding, billing and communication.",
+      ru: "Автоматизация онбординга, счётов и коммуникаций.",
+      bg: "Автоматизация на онбординг, фактуриране и комуникация.",
+    },
+    devops: {
+      en: "DevOps foundations for scalable teams.",
+      ru: "Фундамент DevOps для стабильного роста.",
+      bg: "DevOps основи за стабилен растеж.",
+    },
+  };
+
+  return dict[theme][locale];
 }
 
 /* --------------------------------------------------------
@@ -433,7 +434,7 @@ function createAutoPost(index: number): BlogPost {
   const { slug, category, theme, tags } = cfg;
 
   const day = (index % 28) + 1;
-  const month = 3 + Math.floor(index / 28); // distribute months
+  const month = 3 + Math.floor(index / 28);
   const dateIso = `2025-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
   const readingTimeMinutes = 12 + (index % 6);
@@ -449,7 +450,7 @@ function createAutoPost(index: number): BlogPost {
       title: getLocalizedTitle(locale, theme, index),
       description: getLocalizedDescription(locale, theme),
       contentHtml: buildLongContent(locale, theme),
-      seoSummary: generateSeoSummary(theme),
+      seoSummary: generateSeoSummary(theme, locale),
     };
   }
 
@@ -473,15 +474,15 @@ function createAutoPost(index: number): BlogPost {
 }
 
 /* --------------------------------------------------------
- * POSTS ARRAY — 100 AUTO POSTS
+ * POSTS ARRAY
  * ------------------------------------------------------ */
 
-const posts: BlogPost[] = Array.from({ length: AUTO_POST_COUNT }).map((_, i) =>
-  createAutoPost(i)
+const posts: BlogPost[] = Array.from({ length: AUTO_POST_COUNT }).map(
+  (_, i) => createAutoPost(i)
 );
 
 /* --------------------------------------------------------
- * API
+ * API EXPORTS
  * ------------------------------------------------------ */
 
 export function getAllPosts(): BlogPost[] {
@@ -497,7 +498,12 @@ export function getBlogPostBySlug(slug: string): BlogPost | undefined {
 }
 
 export function getCover(post: BlogPostPreview): string {
-  return post.manualCover || post.coverImage || post.coverOg || "/blog/default-cover.jpg";
+  return (
+    post.manualCover ||
+    post.coverImage ||
+    post.coverOg ||
+    "/blog/default-cover.jpg"
+  );
 }
 
 /* --------------------------------------------------------
@@ -541,7 +547,7 @@ export function getTagsWithCounts() {
 export const getPostsByTag = filterByTag;
 
 /* --------------------------------------------------------
- * STRAPI SEED HELPER
+ * STRAPI SEEDING
  * ------------------------------------------------------ */
 
 export function toStrapiSeed() {

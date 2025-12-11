@@ -267,7 +267,11 @@ export default async function BlogIndexPage(props: PageProps) {
   const isSearch = Boolean(query);
 
   /* AUTO-BREADCRUMBS */
-  const crumbs = buildBreadcrumbs(locale, `/${locale}/blog`, dict);
+  const crumbs = await buildBreadcrumbs(
+  locale,
+  `/${locale}/blog`,
+  dict
+);
 
   /* JSON-LD */
   const jsonLd = buildAllJsonLd({

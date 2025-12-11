@@ -32,7 +32,9 @@ import { buildBreadcrumbs } from "@/lib/breadcrumbs";
  * Locale
  * ------------------------------------------------------ */
 function resolveLocale(l: string): Locale {
-  return locales.includes(l as Locale) ? (l as Locale) : defaultLocale;
+  const short = l.split("-")[0] as Locale; // "ru-RU" → "ru", "bg-BG" → "bg"
+
+  return locales.includes(short) ? short : defaultLocale;
 }
 
 /* --------------------------------------------------------
@@ -99,7 +101,7 @@ export default async function ArticlePage(props: {
   /* --------------------------------------------------------
    * AUTO-BREADCRUMBS
    * ------------------------------------------------------ */
-  const crumbs = buildBreadcrumbs(
+  const crumbs = await buildBreadcrumbs(
     resolvedLang,
     `/${resolvedLang}/blog/${post.slug}`,
     dict

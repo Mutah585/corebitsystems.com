@@ -3,17 +3,11 @@ import type { Dictionary } from "@/types/i18n";
 import { servicesData } from "@/lib/services";
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
 
-/* --------------------------------------------------------
- * Тип UI-крошки
- * ------------------------------------------------------ */
 export interface CorebitCrumb {
   label: string;
   href?: string;
 }
 
-/* --------------------------------------------------------
- * Хелперы проверки типов
- * ------------------------------------------------------ */
 function isServiceSlug(v: string): v is ServiceSlug {
   return v in servicesData;
 }
@@ -22,9 +16,6 @@ function isServiceItem(slug: ServiceSlug, key: string): key is ServiceItemKey {
   return key in servicesData[slug];
 }
 
-/* --------------------------------------------------------
- * Форматирование slug → “Nice Title”
- * ------------------------------------------------------ */
 function formatSegment(s: string): string {
   return s
     .split("-")
@@ -33,14 +24,13 @@ function formatSegment(s: string): string {
 }
 
 /* --------------------------------------------------------
- * COREBIT AUTO-BREADCRUMB ENGINE V10.2
- * Полностью локализован, знает структуру сайта
+ * COREBIT AUTO-BREADCRUMB ENGINE V10.4 — SAFE VERSION
  * ------------------------------------------------------ */
-export function buildBreadcrumbs(
+export async function buildBreadcrumbs(
   locale: string,
   path: string,
   dict: Dictionary
-): CorebitCrumb[] {
+): Promise<CorebitCrumb[]> {
   if (!path) return [];
 
   const clean = path.split("?")[0].split("#")[0];
@@ -53,15 +43,14 @@ export function buildBreadcrumbs(
 
   const crumbs: CorebitCrumb[] = [];
 
-  /* -------------------------------- HOME -------------------------------- */
+  /* ---------------- HOME ---------------- */
   crumbs.push({
     label: dict.nav.home,
     href: `/${lang}`,
   });
 
-  /* -------------------------------- BLOG -------------------------------- */
+  /* ---------------- BLOG ---------------- */
   if (section === "blog") {
-    // Базовый уровень: страница блога
     crumbs.push({
       label: dict.blog.title,
       href: `/${lang}/blog`,
@@ -70,18 +59,12 @@ export function buildBreadcrumbs(
     const second = parts[2];
     const third = parts[3];
 
-    // /[lang]/blog — просто блог
     if (!second) return crumbs;
 
-    // Лейбл для категорий (локализованный)
     const categoriesLabel =
-      locale === "ru"
-        ? "Категории"
-        : locale === "bg"
-        ? "Категории"
-        : "Categories";
+      locale === "ru" || locale === "bg" ? "Категории" : "Categories";
 
-    /* ---------- /blog/categories ---------- */
+    /* /blog/categories */
     if (second === "categories" && !third) {
       crumbs.push({
         label: categoriesLabel,
@@ -90,21 +73,18 @@ export function buildBreadcrumbs(
       return crumbs;
     }
 
-    /* ---------- /blog/category/<CATEGORY> ---------- */
+    /* /blog/category/<CATEGORY> */
     if (second === "category" && third) {
       crumbs.push({
         label: categoriesLabel,
         href: `/${lang}/blog/categories`,
       });
 
-      crumbs.push({
-        label: third,
-      });
-
+      crumbs.push({ label: third });
       return crumbs;
     }
 
-    /* ---------- /blog/tags ---------- */
+    /* /blog/tags */
     if (second === "tags" && !third) {
       crumbs.push({
         label: dict.blog.allTags,
@@ -113,7 +93,7 @@ export function buildBreadcrumbs(
       return crumbs;
     }
 
-    /* ---------- /blog/tag/<TAG> ---------- */
+    /* /blog/tag/<TAG> */
     if (second === "tag" && third) {
       crumbs.push({
         label: dict.blog.allTags,
@@ -127,7 +107,27 @@ export function buildBreadcrumbs(
       return crumbs;
     }
 
-    /* ---------- /blog/<article-slug> (fallback) ---------- */
+    /* ---- ARTICLE SLUG ---- */
+    try {
+      const { getAllPostsPreview } = await import("@/lib/blog/mockPosts");
+      const posts = getAllPostsPreview();
+
+      const post = posts.find((p) => p.slug === second);
+
+      if (post) {
+        const localized =
+          post.localeData?.[locale as keyof typeof post.localeData]?.title ??
+          post.localeData?.en?.title ??
+          formatSegment(second);
+
+        crumbs.push({ label: localized });
+        return crumbs;
+      }
+    } catch (_) {
+      // ignore, fallback below
+    }
+
+    /* fallback unknown slug */
     crumbs.push({
       label: formatSegment(second),
     });
@@ -135,7 +135,7 @@ export function buildBreadcrumbs(
     return crumbs;
   }
 
-  /* -------------------------------- SERVICES ----------------------------- */
+  /* ---------------- SERVICES ---------------- */
   if (section === "services") {
     crumbs.push({
       label: dict.nav.services,
@@ -148,7 +148,7 @@ export function buildBreadcrumbs(
 
       if (isServiceSlug(serviceSlug)) {
         serviceTitle =
-          dict.services.serviceTitles[serviceSlug] ||
+          dict.services.serviceTitles[serviceSlug] ??
           servicesData[serviceSlug].title;
       }
 
@@ -163,19 +163,17 @@ export function buildBreadcrumbs(
 
         if (isServiceItem(serviceSlug, itemSlug)) {
           itemTitle =
-            dict.services.serviceItems[itemSlug] || formatSegment(itemSlug);
+            dict.services.serviceItems[itemSlug] ?? formatSegment(itemSlug);
         }
 
-        crumbs.push({
-          label: itemTitle,
-        });
+        crumbs.push({ label: itemTitle });
       }
     }
 
     return crumbs;
   }
 
-  /* -------------------------------- PROJECTS ----------------------------- */
+  /* ---------------- PROJECTS ---------------- */
   if (section === "projects") {
     crumbs.push({
       label: dict.nav.projects,
@@ -192,8 +190,7 @@ export function buildBreadcrumbs(
     return crumbs;
   }
 
-  /* -------------------------------- STATIC PAGES ------------------------- */
-
+  /* ---------------- STATIC PAGES ---------------- */
   const staticPages: Record<string, string> = {
     about: dict.nav.about,
     contact: dict.nav.contact,
@@ -210,5 +207,5 @@ export function buildBreadcrumbs(
     });
   }
 
-  return crumbs;
+  return crumbs; // ALWAYS RETURN ARRAY
 }
