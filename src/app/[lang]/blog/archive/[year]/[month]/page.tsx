@@ -55,12 +55,48 @@ export async function generateMetadata(props: {
   const { lang, year, month } = await props.params;
   const locale = resolveLocale(lang);
 
+  const monthIndex = Number(month) - 1;
+
+  const monthNames: Record<Locale, string[]> = {
+    ru: [
+      "Январь","Февраль","Март","Апрель","Май","Июнь",
+      "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+    ],
+    bg: [
+      "Януари","Февруари","Март","Април","Май","Юни",
+      "Юли","Август","Септември","Октомври","Ноември","Декември"
+    ],
+    en: [
+      "January","February","March","April","May","June",
+      "July","August","September","October","November","December"
+    ],
+  };
+
+  const monthName = monthNames[locale][monthIndex];
+
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/archive/${year}/${month}`,
-    title: `Archive: ${month}.${year}`,
-    description: `Articles published in ${month}.${year}`,
-    ogAccent: "blog",
+
+    /* ---------- TITLE ---------- */
+    title:
+      locale === "ru"
+        ? `Архив: ${monthName} ${year}`
+        : locale === "bg"
+        ? `Архив: ${monthName} ${year}`
+        : `Archive: ${monthName} ${year}`,
+
+    /* ---------- DESCRIPTION ---------- */
+    description:
+      locale === "ru"
+        ? `Статьи блога Corebit Systems за ${monthName.toLowerCase()} ${year} года.`
+        : locale === "bg"
+        ? `Статиите на Corebit Systems от ${monthName.toLowerCase()} ${year}.`
+        : `Articles from ${monthName} ${year} on the Corebit Systems blog.`,
+
+    /* ---------- NEW OG ENGINE ---------- */
+    ogTag: "archive-month",
+    ogAccent: "archiveMonth",
   });
 }
 
@@ -121,29 +157,35 @@ export default async function ArchiveMonthPage(props: {
 
   /* ---------------- EMPTY STATE ---------------- */
   if (filtered.length === 0) {
-    return (
-      <>
-        <SeoHead />
+  return (
+    <>
+      <SeoHead />
 
-        <div className="max-w-4xl mx-auto px-6 pt-24 pb-32 text-center">
-          <h1 className="text-4xl font-light text-white mb-6">
-            {dict.blog.emptyArchive}
-          </h1>
+      <div className="max-w-4xl mx-auto px-6 pt-24 pb-32 text-center">
+        <h1 className="text-4xl font-light text-white mb-6">
+          {
+            locale === "ru"
+              ? "Нет статей за этот месяц"
+              : locale === "bg"
+              ? "Няма статии за този месец"
+              : "No articles for this month"
+          }
+        </h1>
 
-          <p className="text-neutral-400 mb-10 text-lg">
-            {monthLabel} {year}
-          </p>
+        <p className="text-neutral-400 mb-10 text-lg">
+          {monthLabel} {year}
+        </p>
 
-          <Link
-            href={`/${locale}/blog/archive/${year}`}
-            className="text-[#00C2C2] hover:text-[#00E2E2] transition text-lg"
-          >
-            ← {dict.blog.archiveByYear}
-          </Link>
-        </div>
-      </>
-    );
-  }
+        <Link
+          href={`/${locale}/blog/archive/${year}`}
+          className="text-[#00C2C2] hover:text-[#00E2E2] transition text-lg"
+        >
+          ← {dict.blog.archiveByYear}
+        </Link>
+      </div>
+    </>
+  );
+}
 
   return (
     <>
