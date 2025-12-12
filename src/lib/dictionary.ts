@@ -242,12 +242,33 @@ export function createDictionaryTemplate(): Dictionary {
       sections: {},
     },
     blog: {
-      title: "",
-      description: "",
-      allTags: "",
-      category: "",
-      minutes: "",
+      // Основные надписи
+      all: "",
+      categories: "",
       open: "",
+      minutes: "",
+
+      // Поиск
+      searchPlaceholder: "",
+      noResults: "",
+      clearSearch: "",
+
+      // Архив
+      archive: "",
+      archiveByYear: "",
+      year: "",
+      years: "",
+
+      // Пустые состояния
+      emptyCategory: "",
+      emptyTag: "",
+      emptyArchive: "",
+
+      // Навигация
+      backToBlog: "",
+      read: "",
+
+      // 👇 ОБЯЗАТЕЛЬНО — ЭТОГО НЕ ХВАТАЛО
       articlesLower: "",
     },
   };

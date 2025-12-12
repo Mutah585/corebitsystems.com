@@ -465,12 +465,27 @@
     "lastUpdated": "Последна актуализация"
   },
   "blog": {
-    "title": "Блог",
-    "description": "Принципи, идеи и технологии на Corebit Systems.",
-    "allTags": "Всички тагове",
-    "category": "Категория",
-    "minutes": "мин",
-    "open": "Отвори",
-    "articlesLower": "статии"
-  }
+  "all": "Всички статии",
+  "categories": "Категории",
+  "open": "Отвори",
+  "minutes": "мин",
+
+  "searchPlaceholder": "Търси в статиите...",
+  "noResults": "Няма намерени статии",
+  "clearSearch": "Изчисти търсенето",
+
+  "archive": "Архив",
+  "archiveByYear": "Архив по години",
+  "year": "Година",
+  "years": "Години",
+
+  "emptyCategory": "В тази категория няма статии",
+  "emptyTag": "Няма статии с този таг",
+  "emptyArchive": "Няма статии за тази година",
+
+  "backToBlog": "Назад към блога",
+  "read": "Прочети",
+
+  "articlesLower": "статии"
+}
 }

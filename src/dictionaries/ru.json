@@ -472,12 +472,27 @@
     "lastUpdated": "Последнее обновление"
   },
   "blog": {
-    "title": "Блог",
-    "description": "Принципы, подходы и технологии Corebit Systems.",
-    "allTags": "Все теги",
-    "category": "Категория",
-    "minutes": "мин",
-    "open": "Открыть",
-    "articlesLower": "статей"
-  }
+  "all": "Все статьи",
+  "categories": "Категории",
+  "open": "Открыть",
+  "minutes": "мин",
+
+  "searchPlaceholder": "Поиск статей...",
+  "noResults": "Статей не найдено",
+  "clearSearch": "Очистить поиск",
+
+  "archive": "Архив",
+  "archiveByYear": "Архив по годам",
+  "year": "Год",
+  "years": "Годы",
+
+  "emptyCategory": "В этой категории пока нет статей",
+  "emptyTag": "Пока нет статей с этим тегом",
+  "emptyArchive": "Нет статей за этот год",
+
+  "backToBlog": "Назад к блогу",
+  "read": "Читать",
+
+  "articlesLower": "статей"
+}
 }

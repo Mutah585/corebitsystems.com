@@ -525,12 +525,27 @@
     "lastUpdated": "Last updated"
   },
   "blog": {
-    "title": "Blog",
-    "description": "Insights, principles and technology behind Corebit Systems.",
-    "allTags": "All Tags",
-    "category": "Category",
-    "minutes": "min",
-    "open": "Open",
-    "articlesLower": "articles"
-  }
+  "all": "All articles",
+  "categories": "Categories",
+  "open": "Open",
+  "minutes": "min",
+
+  "searchPlaceholder": "Search articles...",
+  "noResults": "No articles found",
+  "clearSearch": "Clear search",
+
+  "archive": "Archive",
+  "archiveByYear": "Archive by year",
+  "year": "Year",
+  "years": "Years",
+
+  "emptyCategory": "No articles in this category yet",
+  "emptyTag": "No articles with this tag yet",
+  "emptyArchive": "No articles available for this year",
+
+  "backToBlog": "Back to blog",
+  "read": "Read",
+
+  "articlesLower": "articles"
+}
 }

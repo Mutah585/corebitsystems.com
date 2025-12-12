@@ -185,7 +185,11 @@ export interface ProjectsSection {
   };
 
   demoCases: Record<
-    "corporateSite" | "mobileApp" | "crmIntegration" | "corebitSite" | "messenger",
+    | "corporateSite"
+    | "mobileApp"
+    | "crmIntegration"
+    | "corebitSite"
+    | "messenger",
     {
       title: string;
       description: string;
@@ -221,15 +225,34 @@ export interface TermsDictionary {
    BLOG SECTION (новая)
 ============================================================ */
 export interface BlogSectionDictionary {
-  title: string;
-  description: string;
+  // Основные надписи
+  all: string; // "All articles"
+  categories: string; // "Categories"
+  open: string; // "Open"
+  minutes: string; // "min"
 
-  allTags: string;
-  category: string;
+  // Поиск
+  searchPlaceholder: string; // "Search articles..."
+  noResults: string; // "No articles found"
+  clearSearch: string; // "Clear search"
 
-  minutes: string;
-  open: string;
-  articlesLower: string;
+  // Архив
+  archive: string; // "Archive"
+  archiveByYear: string; // "Archive by year"
+  year: string; // "Year"
+  years: string; // "Years"
+
+  // Пустые состояния
+  emptyCategory: string; // "No articles in this category yet"
+  emptyTag: string; // "No articles with this tag yet"
+  emptyArchive: string; // "No articles for this year"
+
+  // Навигация и вспомогательные тексты
+  backToBlog: string; // "Back to blog"
+  read: string; // "Read"
+
+  // 👇 ЭТО У НАС НЕ ХВАТАЛО!
+  articlesLower: string; // "articles" (нижний регистр), используется в архиве
 }
 
 /* ============================================================
