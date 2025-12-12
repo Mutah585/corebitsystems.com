@@ -8,6 +8,16 @@ export interface CorebitCrumb {
   href?: string;
 }
 
+/* --------------------------------------------------------
+ * Extended type for blog dictionary (strict safe)
+ * ------------------------------------------------------ */
+interface SafeBlogDict {
+  title?: string;
+  archive?: string;
+  allTags?: string;
+  [key: string]: unknown;
+}
+
 function isServiceSlug(v: string): v is ServiceSlug {
   return v in servicesData;
 }
@@ -24,7 +34,7 @@ function formatSegment(s: string): string {
 }
 
 /* --------------------------------------------------------
- * COREBIT AUTO-BREADCRUMB ENGINE V10.4 — SAFE VERSION
+ * COREBIT AUTO-BREADCRUMB ENGINE V10.8 — FINAL STRICT VERSION
  * ------------------------------------------------------ */
 export async function buildBreadcrumbs(
   locale: string,
@@ -51,20 +61,44 @@ export async function buildBreadcrumbs(
 
   /* ---------------- BLOG ---------------- */
   if (section === "blog") {
+    // 🔥 FIX: безопасная конвертация без ошибок TypeScript
+    const blogDict = dict.blog as unknown as SafeBlogDict;
+
+    const blogTitle =
+      blogDict.title ??
+      (locale === "ru" ? "Блог" : locale === "bg" ? "Блог" : "Blog");
+
+    const archiveLabel =
+      blogDict.archive ??
+      (locale === "ru"
+        ? "Архив"
+        : locale === "bg"
+        ? "Архив"
+        : "Archive");
+
+    const allTagsLabel =
+      blogDict.allTags ??
+      (locale === "ru"
+        ? "Все теги"
+        : locale === "bg"
+        ? "Всички тагове"
+        : "All tags");
+
+    const categoriesLabel =
+      locale === "ru" || locale === "bg" ? "Категории" : "Categories";
+
     crumbs.push({
-      label: dict.blog.title,
+      label: blogTitle,
       href: `/${lang}/blog`,
     });
 
     const second = parts[2];
     const third = parts[3];
+    const fourth = parts[4];
 
     if (!second) return crumbs;
 
-    const categoriesLabel =
-      locale === "ru" || locale === "bg" ? "Категории" : "Categories";
-
-    /* /blog/categories */
+    /* ---------------- BLOG: CATEGORIES ---------------- */
     if (second === "categories" && !third) {
       crumbs.push({
         label: categoriesLabel,
@@ -84,10 +118,10 @@ export async function buildBreadcrumbs(
       return crumbs;
     }
 
-    /* /blog/tags */
+    /* ---------------- BLOG: TAGS ---------------- */
     if (second === "tags" && !third) {
       crumbs.push({
-        label: dict.blog.allTags,
+        label: allTagsLabel,
         href: `/${lang}/blog/tags`,
       });
       return crumbs;
@@ -96,18 +130,101 @@ export async function buildBreadcrumbs(
     /* /blog/tag/<TAG> */
     if (second === "tag" && third) {
       crumbs.push({
-        label: dict.blog.allTags,
+        label: allTagsLabel,
         href: `/${lang}/blog/tags`,
       });
 
       crumbs.push({
         label: `#${third}`,
       });
+      return crumbs;
+    }
+
+    /* --------------------------------------------------------
+     * ARCHIVE SECTION
+     * ------------------------------------------------------ */
+    if (second === "archive") {
+      const year = third;
+      const month = fourth;
+
+      // /blog/archive
+      if (!year) {
+        crumbs.push({
+          label: archiveLabel,
+          href: `/${lang}/blog/archive`,
+        });
+        return crumbs;
+      }
+
+      // /blog/archive/<year>
+      crumbs.push({
+        label: archiveLabel,
+        href: `/${lang}/blog/archive`,
+      });
+
+      crumbs.push({
+        label: year,
+        href: `/${lang}/blog/archive/${year}`,
+      });
+
+      // /blog/archive/<year>/<month>
+      if (month) {
+        const monthNum = Number(month);
+
+        const monthNames: Record<string, string[]> = {
+          ru: [
+            "Январь",
+            "Февраль",
+            "Март",
+            "Апрель",
+            "Май",
+            "Июнь",
+            "Июль",
+            "Август",
+            "Сентябрь",
+            "Октябрь",
+            "Ноябрь",
+            "Декабрь",
+          ],
+          bg: [
+            "Януари",
+            "Февруари",
+            "Март",
+            "Април",
+            "Май",
+            "Юни",
+            "Юли",
+            "Август",
+            "Септември",
+            "Октомври",
+            "Ноември",
+            "Декември",
+          ],
+          en: [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+          ],
+        };
+
+        crumbs.push({
+          label: monthNames[locale]?.[monthNum - 1] ?? month,
+        });
+      }
 
       return crumbs;
     }
 
-    /* ---- ARTICLE SLUG ---- */
+    /* ---------------- BLOG: ARTICLE SLUG ---------------- */
     try {
       const { getAllPostsPreview } = await import("@/lib/blog/mockPosts");
       const posts = getAllPostsPreview();
@@ -123,11 +240,11 @@ export async function buildBreadcrumbs(
         crumbs.push({ label: localized });
         return crumbs;
       }
-    } catch (_) {
-      // ignore, fallback below
+    } catch {
+      // ignore
     }
 
-    /* fallback unknown slug */
+    // fallback unknown slug
     crumbs.push({
       label: formatSegment(second),
     });
@@ -163,7 +280,8 @@ export async function buildBreadcrumbs(
 
         if (isServiceItem(serviceSlug, itemSlug)) {
           itemTitle =
-            dict.services.serviceItems[itemSlug] ?? formatSegment(itemSlug);
+            dict.services.serviceItems[itemSlug] ??
+            formatSegment(itemSlug);
         }
 
         crumbs.push({ label: itemTitle });
@@ -200,12 +318,12 @@ export async function buildBreadcrumbs(
     "cookie-policy": dict.nav.cookie ?? "Cookies",
   };
 
-  if (section in staticPages) {
+  if (staticPages[section]) {
     crumbs.push({
       label: staticPages[section],
       href: `/${lang}/${section}`,
     });
   }
 
-  return crumbs; // ALWAYS RETURN ARRAY
+  return crumbs;
 }
