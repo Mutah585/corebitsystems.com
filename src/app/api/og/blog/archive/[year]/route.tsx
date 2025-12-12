@@ -1,36 +1,36 @@
 // src/app/api/og/blog/archive/[year]/route.tsx
 import { ImageResponse } from "next/og";
+import type { NextRequest } from "next/server";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 export const runtime = "edge";
 
-/* -----------------------------------------
- * SAFE LOCALE CHECK
- * -------------------------------------- */
+/* Safe locale check */
 function isLocale(x: string): x is Locale {
   return locales.includes(x as Locale);
 }
 
+/* ---------------------------------------------------------
+ * FIXED GET SIGNATURE — full Next.js route validator support
+ * --------------------------------------------------------- */
 export async function GET(
-  req: Request,
-  props: { params: { year: string; lang: string } }
+  request: NextRequest,
+  context: { params: { year: string } }
 ) {
-  const { year, lang } = props.params;
+  const { year } = context.params;
 
-  const locale: Locale = isLocale(lang) ? lang : defaultLocale;
-  const dict = await getDictionary(locale);
+  // language now comes from query: /api/.../2025?lang=ru
+  const queryLang = request.nextUrl.searchParams.get("lang") ?? defaultLocale;
+  const locale: Locale = isLocale(queryLang) ? queryLang : defaultLocale;
 
-  /* -----------------------------------------
-   * TITLE + SUBTITLE BY LOCALE
-   * -------------------------------------- */
+  await getDictionary(locale);
+
+  /* TITLE */
   const title =
-    locale === "ru"
-      ? `Архив ${year}`
-      : locale === "bg"
-      ? `Архив ${year}`
-      : `Archive ${year}`;
+    locale === "en" ? `Archive ${year}` : `Архив ${year}`;
 
+  /* SUBTITLE */
   const subtitle =
     locale === "ru"
       ? "Архив блога Corebit Systems"
@@ -38,9 +38,7 @@ export async function GET(
       ? "Архив на блога Corebit Systems"
       : "Corebit Systems Blog Archive";
 
-  /* -----------------------------------------
-   * OG IMAGE (1200×630)
-   * -------------------------------------- */
+  /* OG IMAGE */
   return new ImageResponse(
     (
       <div
@@ -51,13 +49,13 @@ export async function GET(
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "linear-gradient(135deg, #001018 0%, #001F29 100%)",
+          background: "linear-gradient(135deg, #001018, #001F29)",
           color: "white",
           fontFamily: "Geist, sans-serif",
           position: "relative",
         }}
       >
-        {/* Glow background */}
+        {/* Glow */}
         <div
           style={{
             position: "absolute",
@@ -68,7 +66,7 @@ export async function GET(
           }}
         />
 
-        {/* Main Title */}
+        {/* Title */}
         <div
           style={{
             fontSize: "92px",

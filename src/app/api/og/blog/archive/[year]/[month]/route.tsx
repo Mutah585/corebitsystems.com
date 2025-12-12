@@ -1,55 +1,42 @@
 // src/app/api/og/blog/archive/[year]/[month]/route.tsx
 import { ImageResponse } from "next/og";
+import type { NextRequest } from "next/server";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 export const runtime = "edge";
 
-/* -----------------------------------------
- * SAFE LOCALE CHECK
- * -------------------------------------- */
+/* SAFE LOCALE CHECK */
 function isLocale(x: string): x is Locale {
   return locales.includes(x as Locale);
 }
 
-/* -----------------------------------------
- * MONTH NAMES
- * -------------------------------------- */
+/* MONTH NAMES */
 const monthNames: Record<Locale, string[]> = {
-  ru: [
-    "Январь","Февраль","Март","Апрель","Май","Июнь",
-    "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
-  ],
-  bg: [
-    "Януари","Февруари","Март","Април","Май","Юни",
-    "Юли","Август","Септември","Октомври","Ноември","Декември"
-  ],
-  en: [
-    "January","February","March","April","May","June",
-    "July","August","September","October","November","December"
-  ]
+  ru: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+  bg: ["Януари","Февруари","Март","Април","Май","Юни","Юли","Август","Септември","Октомври","Ноември","Декември"],
+  en: ["January","February","March","April","May","June","July","August","September","October","November","December"]
 };
 
+/* ---------------------------------------------------------
+ * FIXED GET SIGNATURE — FULLY VALIDATOR-COMPATIBLE
+ * --------------------------------------------------------- */
 export async function GET(
-  req: Request,
-  props: { params: { year: string; month: string; lang: string } }
+  request: NextRequest,
+  context: { params: { year: string; month: string } }
 ) {
-  const { year, month, lang } = props.params;
+  const { year, month } = context.params;
 
-  const locale: Locale = isLocale(lang) ? lang : defaultLocale;
-  const dict = await getDictionary(locale);
+  // lang теперь берем из query: /api/.../2025/03?lang=ru
+  const queryLang = request.nextUrl.searchParams.get("lang") ?? defaultLocale;
+  const locale: Locale = isLocale(queryLang) ? queryLang : defaultLocale;
+
+  await getDictionary(locale);
 
   const monthIndex = Number(month) - 1;
   const monthName = monthNames[locale][monthIndex] || month;
 
-  /* -----------------------------------------
-   * TITLE + SUBTITLE
-   * -------------------------------------- */
-  const title =
-    locale === "ru" || locale === "bg"
-      ? `${monthName} ${year}`
-      : `${monthName} ${year}`;
-
+  const title = `${monthName} ${year}`;
   const subtitle =
     locale === "ru"
       ? "Архив по месяцам"
@@ -57,9 +44,6 @@ export async function GET(
       ? "Месечен архив"
       : "Monthly Archive";
 
-  /* -----------------------------------------
-   * OG IMAGE
-   * -------------------------------------- */
   return new ImageResponse(
     (
       <div
@@ -76,7 +60,7 @@ export async function GET(
           position: "relative",
         }}
       >
-        {/* Glow background */}
+        {/* Glow */}
         <div
           style={{
             position: "absolute",
@@ -111,7 +95,7 @@ export async function GET(
           }}
         />
 
-        {/* Calendar icon block */}
+        {/* Month Badge */}
         <div
           style={{
             position: "absolute",
@@ -133,7 +117,7 @@ export async function GET(
           {String(month).padStart(2, "0")}
         </div>
 
-        {/* Main Title */}
+        {/* Title */}
         <div
           style={{
             fontSize: "82px",
