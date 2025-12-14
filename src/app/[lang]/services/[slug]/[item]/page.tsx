@@ -110,7 +110,7 @@ export default async function ServiceItemPage({
   const relativePath = `/${locale}/services/${serviceSlug}/${itemKey}`;
   const canonicalUrl = getCanonical(relativePath);
 
-  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
   const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
     name: c.label,

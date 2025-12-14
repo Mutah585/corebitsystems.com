@@ -8,6 +8,7 @@
   "nav": {
     "home": "Home",
     "services": "Services",
+    "blog": "Blog",
     "about": "About",
     "contact": "Contact"
   },

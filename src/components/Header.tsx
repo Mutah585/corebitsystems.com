@@ -11,6 +11,7 @@ interface HeaderProps {
     nav: {
       home: string;
       services: string;
+      blog: string; // ✅ ADDED
       about: string;
       contact: string;
     };
@@ -41,6 +42,7 @@ export default function Header({ dict, lang }: HeaderProps) {
     () => [
       { name: dict.nav.home, path: "/" },
       { name: dict.nav.services, path: "/services" },
+      { name: dict.nav.blog, path: "/blog" }, // ✅ ADDED
       { name: dict.nav.about, path: "/about" },
       { name: dict.nav.contact, path: "/contact" },
     ],
@@ -86,7 +88,7 @@ export default function Header({ dict, lang }: HeaderProps) {
       document.body.style.top = "";
       document.body.style.width = "";
       if (scrollY) {
-        window.scrollTo(0, parseInt(scrollY || '0') * -1);
+        window.scrollTo(0, parseInt(scrollY || "0") * -1);
       }
     }
   }, [menuOpen]);
@@ -244,7 +246,7 @@ export default function Header({ dict, lang }: HeaderProps) {
           <div className="md:hidden relative z-50">
             <button
               type="button"
-              onClick={() => setMenuOpen(prev => !prev)}
+              onClick={() => setMenuOpen((prev) => !prev)}
               className="relative w-12 h-12 flex items-center justify-center group"
             >
               <div className="absolute inset-0 bg-[#00C2C2]/20 rounded-full scale-0 group-hover:scale-110 transition-all duration-300" />

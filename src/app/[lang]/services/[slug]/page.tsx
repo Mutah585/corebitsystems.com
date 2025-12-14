@@ -87,7 +87,7 @@ export default async function ServicePage({
   /* --------------------------------------------------------
    * BREADCRUMBS V10 — новый движок
    * ------------------------------------------------------ */
-  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
   const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
     name: c.label,
