@@ -477,6 +477,9 @@
   "open": "Открыть",
   "minutes": "мин",
 
+  "allTags": "Все теги",
+  "description": "Просмотрите все теги и темы, используемые в блоге Corebit Systems",
+
   "searchPlaceholder": "Поиск статей...",
   "noResults": "Статей не найдено",
   "clearSearch": "Очистить поиск",

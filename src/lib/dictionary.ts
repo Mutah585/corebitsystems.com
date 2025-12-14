@@ -248,6 +248,9 @@ export function createDictionaryTemplate(): Dictionary {
       open: "",
       minutes: "",
 
+      allTags: "",
+      description: "",
+
       // Поиск
       searchPlaceholder: "",
       noResults: "",

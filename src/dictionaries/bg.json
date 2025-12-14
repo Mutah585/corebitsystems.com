@@ -465,28 +465,31 @@
     "lastUpdated": "Последна актуализация"
   },
   "blog": {
-  "all": "Всички статии",
-  "categories": "Категории",
-  "open": "Отвори",
-  "minutes": "мин",
+    "all": "Всички статии",
+    "categories": "Категории",
+    "open": "Отвори",
+    "minutes": "мин",
 
-  "searchPlaceholder": "Търси в статиите...",
-  "noResults": "Няма намерени статии",
-  "clearSearch": "Изчисти търсенето",
+    "allTags": "Всички тагове",
+    "description": "Разгледайте всички тагове и теми, използвани в блога на Corebit Systems",
 
-  "archive": "Архив",
-  "archiveHint": "Избор по тема или по дата на публикуване",
-  "archiveByYear": "Архив по години",
-  "year": "Година",
-  "years": "Години",
+    "searchPlaceholder": "Търси в статиите...",
+    "noResults": "Няма намерени статии",
+    "clearSearch": "Изчисти търсенето",
 
-  "emptyCategory": "В тази категория няма статии",
-  "emptyTag": "Няма статии с този таг",
-  "emptyArchive": "Няма статии за тази година",
+    "archive": "Архив",
+    "archiveHint": "Избор по тема или по дата на публикуване",
+    "archiveByYear": "Архив по години",
+    "year": "Година",
+    "years": "Години",
 
-  "backToBlog": "Назад към блога",
-  "read": "Прочети",
+    "emptyCategory": "В тази категория няма статии",
+    "emptyTag": "Няма статии с този таг",
+    "emptyArchive": "Няма статии за тази година",
 
-  "articlesLower": "статии"
-}
+    "backToBlog": "Назад към блога",
+    "read": "Прочети",
+
+    "articlesLower": "статии"
+  }
 }

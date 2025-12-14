@@ -530,6 +530,9 @@
   "open": "Open",
   "minutes": "min",
 
+  "allTags": "All tags",
+  "description": "Browse all tags used in the Corebit Systems Blog",
+
   "searchPlaceholder": "Search articles...",
   "noResults": "No articles found",
   "clearSearch": "Clear search",

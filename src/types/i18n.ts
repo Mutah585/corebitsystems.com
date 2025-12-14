@@ -231,6 +231,8 @@ export interface BlogSectionDictionary {
   open: string; // "Open"
   minutes: string; // "min"
 
+  allTags: string;        // "All tags"
+  description: string;   // SEO / description for tags page
   // Поиск
   searchPlaceholder: string; // "Search articles..."
   noResults: string; // "No articles found"
