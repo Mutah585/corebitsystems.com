@@ -72,7 +72,51 @@ export function createDictionaryTemplate(): Dictionary {
 
     about: {
       title: "",
+      intro: "",
+
+      sections: {
+        approach: {
+          title: "",
+          text: "",
+        },
+
+        services: {
+          title: "",
+          text: "",
+        },
+
+        engineering: {
+          title: "",
+          text: "",
+        },
+
+        partnership: {
+          title: "",
+          text: "",
+        },
+
+        global: {
+          title: "",
+          text: "",
+        },
+
+        whyUs: {
+          title: "",
+          items: [],
+        },
+
+        cta: {
+          title: "",
+          text: "",
+        },
+      },
+    },
+
+    aboutPreview: {
+      eyebrow: "",
+      title: "",
       text: "",
+      cta: "",
     },
 
     services: {

@@ -106,7 +106,7 @@ export default async function HomePage({
 
       <Hero t={heroT} lang={lang} />
       <Stats t={dict.stats} lang={lang} />
-      <About t={dict.about} lang={lang} />
+      <About t={dict.aboutPreview} lang={lang} />
       <HomeServicesSection locale={lang} dict={dict.services} />
 
       {/* BLOG PREVIEW SECTION (3 поста) */}

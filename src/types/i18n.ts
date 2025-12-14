@@ -286,9 +286,46 @@ export interface Dictionary {
   };
 
   about: {
-    title: string;
-    text: string;
+  title: string;
+  intro: string;
+  sections: {
+    approach: {
+      title: string;
+      text: string;
+    };
+    services: {
+      title: string;
+      text: string;
+    };
+    engineering: {
+      title: string;
+      text: string;
+    };
+    partnership: {
+      title: string;
+      text: string;
+    };
+    global: {
+      title: string;
+      text: string;
+    };
+    whyUs: {
+      title: string;
+      items: string[];
+    };
+    cta: {
+      title: string;
+      text: string;
+    };
   };
+}
+  
+  aboutPreview: {
+  eyebrow: string;
+  title: string;
+  text: string;
+  cta: string;
+};
 
   services: ServicesSection;
 
