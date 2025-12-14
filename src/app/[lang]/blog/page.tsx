@@ -215,35 +215,44 @@ export default async function BlogIndexPage(props: PageProps) {
           </div>
 
           {/* ACTION BUTTONS */}
-          <div className="flex gap-3 flex-wrap">
-            <Link
-              href={`/${locale}/blog/categories`}
-              className="
-                px-6 py-2.5 rounded-full border border-[#00C2C2]/40
-                text-[#00E2E2] bg-[#00C2C2]/10
-                hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
-                transition-all duration-300
-                shadow-[0_0_12px_rgba(0,194,194,0.25)]
-              "
-            >
-              {locale === "ru"
-                ? "Все категории →"
-                : locale === "bg"
-                ? "Всички категории →"
-                : "All categories →"}
-            </Link>
+          <div className="relative flex items-center">
+            <div className="flex gap-3 flex-wrap">
+              <Link
+                href={`/${locale}/blog/categories`}
+                className="
+        px-6 py-2.5 rounded-full border border-[#00C2C2]/40
+        text-[#00E2E2] bg-[#00C2C2]/10
+        hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
+        transition-all duration-300
+        shadow-[0_0_12px_rgba(0,194,194,0.25)]
+      "
+              >
+                {locale === "ru"
+                  ? "Все категории →"
+                  : locale === "bg"
+                  ? "Всички категории →"
+                  : "All categories →"}
+              </Link>
 
-            <Link
-              href={`/${locale}/blog/archive`}
-              className="
-                px-6 py-2.5 rounded-full border border-white/20
-                text-white/80 bg-white/[0.03]
-                hover:text-[#00C2C2] hover:border-[#00C2C2]/40 hover:bg-white/[0.06]
-                transition-all duration-300
-              "
-            >
-              {dict.blog.archive} →
-            </Link>
+              <Link
+                href={`/${locale}/blog/archive`}
+                className="
+        px-6 py-2.5 rounded-full border border-white/20
+        text-white/80 bg-white/[0.03]
+        hover:text-[#00C2C2] hover:border-[#00C2C2]/40 hover:bg-white/[0.06]
+        transition-all duration-300
+      "
+              >
+                {dict.blog.archive} →
+              </Link>
+            </div>
+
+            {/* ARCHIVE HINT — не влияет на layout */}
+            <div className="absolute top-full right-0 mt-1">
+              <div className="text-white/55 text-[11px] leading-relaxed">
+                {dict.blog.archiveHint}
+              </div>
+            </div>
           </div>
         </div>
 

@@ -255,6 +255,7 @@ export function createDictionaryTemplate(): Dictionary {
 
       // Архив
       archive: "",
+      archiveHint: "",
       archiveByYear: "",
       year: "",
       years: "",

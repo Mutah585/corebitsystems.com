@@ -238,6 +238,7 @@ export interface BlogSectionDictionary {
 
   // Архив
   archive: string; // "Archive"
+  archiveHint: string; // "Navigate by topic or by publication date"
   archiveByYear: string; // "Archive by year"
   year: string; // "Year"
   years: string; // "Years"
