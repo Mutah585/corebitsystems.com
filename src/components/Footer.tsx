@@ -30,6 +30,7 @@ interface FooterProps {
       home: string;
       about: string;
       services: string;
+      blog: string; // ✅ ADDED
       projects: string;
       contact: string;
     };
@@ -138,7 +139,7 @@ export default function Footer({ dict, lang }: FooterProps) {
                   className="block text-[#cccccc] hover:text-[#00C2C2] transition-all duration-300 transform hover:translate-x-2 group"
                 >
                   <span className="flex items-center">
-                    <div className="w-1.5 h-1.5 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-100 mr-3 transition-opacity duration-300"></div>
+                    <div className="w-1.5 h-1.5 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-100 mr-3 transition-opacity duration-300" />
                     {service.label}
                   </span>
                 </Link>
@@ -156,6 +157,7 @@ export default function Footer({ dict, lang }: FooterProps) {
                 { name: dict.navList.home, href: "/" },
                 { name: dict.navList.about, href: "/about" },
                 { name: dict.navList.services, href: "/services" },
+                { name: dict.navList.blog, href: "/blog" }, // ✅ ADDED
                 { name: dict.navList.projects, href: "/projects" },
                 { name: dict.navList.contact, href: "/contact" },
               ].map((link) => (
