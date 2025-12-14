@@ -57,6 +57,11 @@ export async function generateMetadata(props: {
 
   const monthIndex = Number(month) - 1;
 
+  // ✅ SAFE GUARD — предотвращает падение metadata
+  if (Number.isNaN(monthIndex) || monthIndex < 0 || monthIndex > 11) {
+    return {};
+  }
+
   const monthNames: Record<Locale, string[]> = {
     ru: [
       "Январь","Февраль","Март","Апрель","Май","Июнь",
@@ -78,7 +83,6 @@ export async function generateMetadata(props: {
     lang: locale,
     path: `/${locale}/blog/archive/${year}/${month}`,
 
-    /* ---------- TITLE ---------- */
     title:
       locale === "ru"
         ? `Архив: ${monthName} ${year}`
@@ -86,7 +90,6 @@ export async function generateMetadata(props: {
         ? `Архив: ${monthName} ${year}`
         : `Archive: ${monthName} ${year}`,
 
-    /* ---------- DESCRIPTION ---------- */
     description:
       locale === "ru"
         ? `Статьи блога Corebit Systems за ${monthName.toLowerCase()} ${year} года.`
@@ -94,7 +97,6 @@ export async function generateMetadata(props: {
         ? `Статиите на Corebit Systems от ${monthName.toLowerCase()} ${year}.`
         : `Articles from ${monthName} ${year} on the Corebit Systems blog.`,
 
-    /* ---------- NEW OG ENGINE ---------- */
     ogTag: "archive-month",
     ogAccent: "archiveMonth",
   });
@@ -126,11 +128,9 @@ export default async function ArchiveMonthPage(props: {
   const shortNames = monthNamesShort[locale];
   const monthLabel = fullNames[monthNum - 1];
 
-  /* Breadcrumbs */
   const pagePath = `/${locale}/blog/archive/${year}/${month}`;
   const crumbs = await buildBreadcrumbs(locale, pagePath, dict);
 
-  /* JSON-LD */
   const pageUrl = `${SEO_BASE.siteUrl}${pagePath}`;
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
@@ -138,77 +138,65 @@ export default async function ArchiveMonthPage(props: {
       url: c.href ? `${SEO_BASE.siteUrl}${c.href}` : pageUrl,
     })),
     specific: {
-  kind: "WebPage",
-  data: {
-    "@type": "CollectionPage",
-    name: `${monthLabel} ${year}`,
-    description:
-      locale === "ru"
-        ? `Статьи блога Corebit Systems, опубликованные в ${monthLabel} ${year}.`
-        : locale === "bg"
-        ? `Статиите на Corebit Systems, публикувани през ${monthLabel} ${year}.`
-        : `Corebit Systems blog articles published in ${monthLabel} ${year}.`,
-    url: pageUrl,
-    inLanguage: locale,
-    dateModified: new Date().toISOString(),
-  },
-},
+      kind: "WebPage",
+      data: {
+        "@type": "CollectionPage",
+        name: `${monthLabel} ${year}`,
+        description:
+          locale === "ru"
+            ? `Статьи блога Corebit Systems, опубликованные в ${monthLabel} ${year}.`
+            : locale === "bg"
+            ? `Статиите на Corebit Systems, публикувани през ${monthLabel} ${year}.`
+            : `Corebit Systems blog articles published in ${monthLabel} ${year}.`,
+        url: pageUrl,
+        inLanguage: locale,
+        dateModified: new Date().toISOString(),
+      },
+    },
   });
 
   /* ---------------- EMPTY STATE ---------------- */
   if (filtered.length === 0) {
-  return (
-    <>
-      <SeoHead />
+    return (
+      <>
+        <SeoHead />
 
-      <div className="max-w-4xl mx-auto px-6 pt-24 pb-32 text-center">
-        <h1 className="text-4xl font-light text-white mb-6">
-          {
-            locale === "ru"
+        <div className="max-w-4xl mx-auto px-6 pt-24 pb-32 text-center">
+          <h1 className="text-4xl font-light text-white mb-6">
+            {locale === "ru"
               ? "Нет статей за этот месяц"
               : locale === "bg"
               ? "Няма статии за този месец"
-              : "No articles for this month"
-          }
-        </h1>
+              : "No articles for this month"}
+          </h1>
 
-        <p className="text-neutral-400 mb-10 text-lg">
-          {monthLabel} {year}
-        </p>
+          <p className="text-neutral-400 mb-10 text-lg">
+            {monthLabel} {year}
+          </p>
 
-        <Link
-          href={`/${locale}/blog/archive/${year}`}
-          className="text-[#00C2C2] hover:text-[#00E2E2] transition text-lg"
-        >
-          ← {dict.blog.archiveByYear}
-        </Link>
-      </div>
-    </>
-  );
-}
+          <Link
+            href={`/${locale}/blog/archive/${year}`}
+            className="text-[#00C2C2] hover:text-[#00E2E2] transition text-lg"
+          >
+            ← {dict.blog.archiveByYear}
+          </Link>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      {/* Breadcrumbs */}
       <div className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-10">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
       <main className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 py-20 relative">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#00C2C2]/10 via-transparent to-transparent blur-3xl opacity-60" />
 
-        {/* Background Glow */}
-        <div
-          className="
-            pointer-events-none absolute inset-0
-            bg-gradient-to-b from-[#00C2C2]/10 via-transparent to-transparent
-            blur-3xl opacity-60
-          "
-        />
-
-        {/* HEADER */}
         <div className="relative text-center mb-14">
           <h1 className="text-4xl md:text-5xl font-light text-white mb-3">
             {monthLabel} {year}
@@ -218,7 +206,6 @@ export default async function ArchiveMonthPage(props: {
           </p>
         </div>
 
-        {/* MONTH NAVIGATION (Holographic Chips) */}
         <div className="flex flex-wrap gap-4 justify-center mb-16">
           {shortNames.map((label, i) => {
             const m = i + 1;
@@ -231,13 +218,11 @@ export default async function ArchiveMonthPage(props: {
                 className={`
                   px-4 py-2 rounded-full text-sm font-light tracking-wide
                   transition-all
-
                   ${
                     isActive
                       ? "text-[#00C2C2] border border-[#00C2C2]/40 bg-white/[0.03]"
                       : "text-neutral-400 hover:text-white border border-white/10 hover:border-[#00C2C2]/40 hover:bg-white/[0.03]"
                   }
-
                   backdrop-blur-md
                 `}
               >
@@ -247,14 +232,12 @@ export default async function ArchiveMonthPage(props: {
           })}
         </div>
 
-        {/* POSTS GRID */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-10 relative z-[2]">
           {filtered.map((post, i) => (
             <BlogCard key={post.slug} post={post} locale={locale} index={i} />
           ))}
         </div>
 
-        {/* Back to year */}
         <div className="text-center mt-16">
           <Link
             href={`/${locale}/blog/archive/${year}`}

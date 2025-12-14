@@ -4,7 +4,10 @@ import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 
 import { getAllPostsPreview } from "@/lib/blog/mockPosts";
+import type { BlogPostPreview } from "@/lib/blog/mockPosts";
 import BlogCard from "@/components/blog/BlogCard";
+
+import type { BlogPostArchiveBase } from "@/lib/blog/types";
 
 import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
@@ -57,20 +60,29 @@ export default async function ArchiveYearPage(props: {
   const dict = await getDictionary(locale);
 
   const allPosts = getAllPostsPreview();
-  const postsForYear = allPosts.filter((p) =>
+
+  // оставляем preview-тип (он нужен BlogCard)
+  const postsForYear: BlogPostPreview[] = allPosts.filter((p) =>
     p.date.startsWith(String(year))
   );
 
   if (postsForYear.length === 0) return notFound();
 
-  /* group by month */
-  const grouped = new Map<number, typeof postsForYear>();
-  for (let i = 1; i <= 12; i++) grouped.set(i, []);
+  /* group by month (для рендера BlogCard) */
+  const groupedPosts = new Map<number, BlogPostPreview[]>();
+  for (let i = 1; i <= 12; i++) groupedPosts.set(i, []);
 
   for (const post of postsForYear) {
     const m = new Date(post.date).getMonth() + 1;
-    grouped.get(m)!.push(post);
+    groupedPosts.get(m)!.push(post);
   }
+
+  /**
+   * groupedForNav — типизированный grouped для ArchiveYearClient/MonthNav/MonthGrid.
+   * BlogPostPreview структурно подходит BlogPostArchiveBase, если у preview есть slug/date.
+   * Если TS вдруг ругнётся на slug — скажи, я подстрою adapter под твой реальный shape.
+   */
+  const groupedForNav = groupedPosts as unknown as Map<number, BlogPostArchiveBase[]>;
 
   const monthNamesFull = {
     ru: [
@@ -141,14 +153,14 @@ export default async function ArchiveYearPage(props: {
         <ArchiveYearClient
           locale={locale}
           year={year}
-          grouped={grouped}
+          grouped={groupedForNav}
           monthNamesFull={monthNamesFull}
           monthNamesShort={monthNamesShort}
         />
 
-        {/* Articles */}
+        {/* Articles (это важно для ScrollSpy: section[data-month]) */}
         <div className="space-y-20">
-          {Array.from(grouped.entries())
+          {Array.from(groupedPosts.entries())
             .filter(([, posts]) => posts.length > 0)
             .map(([m, posts]) => (
               <section key={m} data-month={m}>

@@ -7,11 +7,14 @@ import type { Locale } from "@/lib/i18n";
 import { MonthNav } from "./MonthNav";
 import { MonthGrid } from "./MonthGrid";
 import { ArchiveMonthRail } from "./ArchiveMonthRail";
+import { ArchiveYearStats } from "./ArchiveYearStats";
+import { ArchiveYearEmpty } from "./ArchiveYearEmpty";
+import type { BlogPostArchiveBase } from "@/lib/blog/types";
 
 interface ArchiveYearClientProps {
   locale: Locale;
   year: string;
-  grouped: Map<number, unknown[]>;
+  grouped: Map<number, BlogPostArchiveBase[]>;
   monthNamesFull: string[];
   monthNamesShort: string[];
 }
@@ -34,7 +37,7 @@ export function ArchiveYearClient({
   );
 
   /* -------------------------------------------------------------
-   * Месяцы, в которых есть статьи (КЛЮЧЕВО)
+   * Месяцы, в которых есть статьи
    * ------------------------------------------------------------- */
   const monthsWithPosts = useMemo(() => {
     return Array.from(grouped.entries())
@@ -43,40 +46,56 @@ export function ArchiveYearClient({
   }, [grouped]);
 
   /* -------------------------------------------------------------
-   * ScrollSpy — отслеживаем реальные секции
+   * Количество статей за год (mini-stats)
+   * ------------------------------------------------------------- */
+  const postsCount = useMemo(() => {
+    return Array.from(grouped.values()).reduce(
+      (sum, posts) => sum + posts.length,
+      0
+    );
+  }, [grouped]);
+
+  /* -------------------------------------------------------------
+   * Empty year flag
+   * ------------------------------------------------------------- */
+  const isEmptyYear = postsCount === 0;
+
+  /* -------------------------------------------------------------
+   * ScrollSpy — только если есть контент
    * ------------------------------------------------------------- */
   useEffect(() => {
-  const sections = Array.from(
-    document.querySelectorAll<HTMLElement>("section[data-month]")
-  );
+    if (isEmptyYear) return;
 
-  if (sections.length === 0) return;
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("section[data-month]")
+    );
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
+    if (sections.length === 0) return;
 
-        const el = entry.target as HTMLElement; // ✅ СУЖЕНИЕ ТИПА
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
 
-        const monthAttr = el.dataset.month;
-        if (!monthAttr) continue;
+          const el = entry.target as HTMLElement;
+          const monthAttr = el.dataset.month;
+          if (!monthAttr) continue;
 
-        const month = Number(monthAttr);
-        if (!Number.isNaN(month)) {
-          setActiveMonth(month);
+          const month = Number(monthAttr);
+          if (!Number.isNaN(month)) {
+            setActiveMonth(month);
+          }
         }
+      },
+      {
+        rootMargin: "-35% 0px -55% 0px",
+        threshold: 0.01,
       }
-    },
-    {
-      rootMargin: "-35% 0px -55% 0px",
-      threshold: 0.01,
-    }
-  );
+    );
 
-  sections.forEach((section) => observer.observe(section));
-  return () => observer.disconnect();
-}, []);
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [isEmptyYear]);
 
   /* -------------------------------------------------------------
    * RENDER
@@ -92,6 +111,13 @@ export function ArchiveYearClient({
         activeMonth={activeMonth}
       />
 
+      {/* Mini-stats по году */}
+      <ArchiveYearStats
+        year={year}
+        monthsCount={monthsWithPosts.length}
+        postsCount={postsCount}
+      />
+
       {/* Правая панель (аналог TOC) */}
       <ArchiveMonthRail
         months={months}
@@ -100,14 +126,18 @@ export function ArchiveYearClient({
         monthNamesShort={monthNamesShort}
       />
 
-      {/* Контент */}
-      <MonthGrid
-        locale={locale}
-        year={year}
-        grouped={grouped}
-        fullNames={monthNamesFull}
-        activeMonth={activeMonth}
-      />
+      {/* Контент или empty-state */}
+      {isEmptyYear ? (
+        <ArchiveYearEmpty year={year} />
+      ) : (
+        <MonthGrid
+          locale={locale}
+          year={year}
+          grouped={grouped}
+          fullNames={monthNamesFull}
+          activeMonth={activeMonth}
+        />
+      )}
     </>
   );
 }

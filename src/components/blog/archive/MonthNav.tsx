@@ -3,11 +3,12 @@
 
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
+import type { BlogPostArchiveBase } from "@/lib/blog/types";
 
 interface MonthNavProps {
   locale: Locale;
   year: string;
-  grouped: Map<number, unknown[]>;
+  grouped: Map<number, BlogPostArchiveBase[]>;
   shortNames: string[];
   activeMonth: number | null;
 }

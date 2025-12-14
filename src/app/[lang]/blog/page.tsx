@@ -16,10 +16,7 @@ import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
 import BlogSearchBar from "@/components/blog/BlogSearchBar";
 import BlogPagination from "@/components/blog/BlogPagination";
 
-import {
-  getAllPostsPreview,
-  getAllCategories,
-} from "@/lib/blog/mockPosts";
+import { getAllPostsPreview, getAllCategories } from "@/lib/blog/mockPosts";
 
 import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
@@ -89,125 +86,28 @@ export async function generateMetadata(props: PageProps) {
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  /* --- CATEGORY --- */
   const rawCategory = search?.category;
   const category =
     typeof rawCategory === "string" && rawCategory.trim().length > 0
       ? rawCategory
       : null;
 
-  /* --- SEARCH QUERY --- */
   const rawQ = search?.q;
-  const queryParam =
-    typeof rawQ === "string" ? rawQ : Array.isArray(rawQ) ? rawQ[0] : "";
-  const query = queryParam.trim();
+  const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
-  /* --- PAGE NUMBER --- */
-  const rawPage = search?.page;
-  const pageParam =
-    typeof rawPage === "string"
-      ? rawPage
-      : Array.isArray(rawPage)
-      ? rawPage[0]
-      : undefined;
-
-  let currentPage = pageParam ? parseInt(pageParam, 10) : 1;
-  if (!Number.isFinite(currentPage) || currentPage < 1) currentPage = 1;
-
-  /* --- FILTER POSTS --- */
-  const allPostsSorted = getAllPostsPreview()
-    .slice()
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  let filteredPosts = category
-    ? allPostsSorted.filter((p) => p.category === category)
-    : allPostsSorted;
-
-  if (query) {
-    filteredPosts = filteredPosts.filter((p) => matchesQuery(p, query));
-  }
-
-  const totalFiltered = filteredPosts.length;
-  const totalPages =
-    totalFiltered > 0 ? Math.ceil(totalFiltered / PER_PAGE) : 0;
-
-  if (currentPage > totalPages && totalPages > 0) {
-    currentPage = totalPages;
-  }
-
-  /* --- prev/next --- */
-  const prevPage = currentPage > 1 ? currentPage - 1 : null;
-  const nextPage =
-    totalPages > 0 && currentPage < totalPages ? currentPage + 1 : null;
-
-  const buildPageHref = (page: number): string => {
-    const params = new URLSearchParams();
-
-    if (page > 1) params.set("page", String(page));
-    if (category) params.set("category", category);
-    if (query) params.set("q", query);
-
-    const qs = params.toString();
-    return qs
-      ? `${SEO_BASE.siteUrl}/${locale}/blog?${qs}`
-      : `${SEO_BASE.siteUrl}/${locale}/blog`;
-  };
-
-  const prevHref = prevPage ? buildPageHref(prevPage) : undefined;
-  const nextHref = nextPage ? buildPageHref(nextPage) : undefined;
-
-  /* --------------------------------------------------------
-   * OG TAG (multilingual)
-   * ------------------------------------------------------ */
-  let ogTag: string | undefined;
-
-  if (category) {
-    ogTag = category;
-  } else if (query) {
-    ogTag =
-      locale === "ru"
-        ? `Поиск: ${query}`
-        : locale === "bg"
-        ? `Търсене: ${query}`
-        : `Search: ${query}`;
-  } else {
-    ogTag =
-      locale === "ru"
-        ? "Блог"
-        : locale === "bg"
-        ? "Блог"
-        : "Blog";
-  }
-
-  ogTag = ogTag ?? undefined;
-
-  /* --------------------------------------------------------
-   * BASE META
-   * ------------------------------------------------------ */
   const baseMeta = generateSeo({
     lang: locale,
     path: `/${locale}/blog`,
 
-    title: dict.blog?.title || blogUI[locale].listing.title,
-    description: dict.blog?.description || blogUI[locale].listing.subtitle,
+    title: blogUI[locale].listing.title,
+    description: blogUI[locale].listing.subtitle,
 
-    ogTag,
+    ogTag: locale === "ru" ? "Блог" : locale === "bg" ? "Блог" : "Blog",
 
-    robotsOverride: query
-      ? { index: false, follow: true }
-      : undefined,
+    robotsOverride: query ? { index: false, follow: true } : undefined,
   });
 
-  const mergedAlternates = {
-    ...(baseMeta.alternates ?? {}),
-    ...(prevHref ? { prev: prevHref } : {}),
-    ...(nextHref ? { next: nextHref } : {}),
-  };
-
-  return {
-    ...baseMeta,
-    alternates: mergedAlternates,
-  };
+  return baseMeta;
 }
 
 /* --------------------------------------------------------
@@ -221,32 +121,19 @@ export default async function BlogIndexPage(props: PageProps) {
   const dict = await getDictionary(locale);
   const ui = blogUI[locale];
 
-  /* CATEGORY */
   const rawCategory = search?.category;
   const category =
     typeof rawCategory === "string" && rawCategory.trim().length > 0
       ? rawCategory
       : null;
 
-  /* PAGE NUMBER */
   const rawPage = search?.page;
-  const pageParam =
-    typeof rawPage === "string"
-      ? rawPage
-      : Array.isArray(rawPage)
-      ? rawPage[0]
-      : undefined;
-
-  let currentPage = pageParam ? parseInt(pageParam, 10) : 1;
+  let currentPage = typeof rawPage === "string" ? parseInt(rawPage, 10) : 1;
   if (!Number.isFinite(currentPage) || currentPage < 1) currentPage = 1;
 
-  /* QUERY */
   const rawQ = search?.q;
-  const queryParam =
-    typeof rawQ === "string" ? rawQ : Array.isArray(rawQ) ? rawQ[0] : "";
-  const query = queryParam.trim();
+  const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
-  /* POSTS */
   const allPostsSorted = getAllPostsPreview()
     .slice()
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -262,7 +149,6 @@ export default async function BlogIndexPage(props: PageProps) {
   }
 
   const totalFiltered = filteredPosts.length;
-
   const totalPages =
     totalFiltered > 0 ? Math.ceil(totalFiltered / PER_PAGE) : 0;
 
@@ -275,118 +161,37 @@ export default async function BlogIndexPage(props: PageProps) {
     totalFiltered > 0 ? filteredPosts.slice(start, start + PER_PAGE) : [];
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
-  const isSearch = Boolean(query);
 
-  /* BREADCRUMBS */
-  const crumbs = await buildBreadcrumbs(
-    locale,
-    `/${locale}/blog`,
-    dict
-  );
+  const crumbs = await buildBreadcrumbs(locale, `/${locale}/blog`, dict);
 
-  /* JSON-LD */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
       url: c.href ?? pageUrl,
     })),
-    specific: {
-      kind: "WebPage",
-      data: {
-        "@type": isSearch ? "SearchResultsPage" : "CollectionPage",
-        name: dict.blog.title,
-        description: dict.blog.description,
-        url: pageUrl,
-        dateModified: new Date().toISOString(),
-        inLanguage: locale,
-        availableLanguage: locales as string[],
-        hasPart: pagePosts.map((post) => ({
-          "@type": "Article",
-          name: post.localeData[locale].title,
-          url: `${pageUrl}/${post.slug}`,
-        })),
-      },
-    },
   });
 
-  /* EMPTY STATE TEXTS */
-  const emptyText =
-    locale === "ru"
-      ? {
-          title: query ? "Ничего не найдено" : "Пока нет статей",
-          desc: query
-            ? "Попробуйте изменить ключевые слова или категорию."
-            : "Мы уже работаем над контентом — скоро здесь появятся новые публикации.",
-          btn: "Сбросить фильтры",
-        }
-      : locale === "bg"
-      ? {
-          title: query ? "Няма резултати" : "Все още няма статии",
-          desc: query
-            ? "Пробвайте с други думи или категория."
-            : "Работим по ново съдържание — скоро тук ще има интересни публикации.",
-          btn: "Изчисти филтрите",
-        }
-      : {
-          title: query ? "No results found" : "No posts yet",
-          desc: query
-            ? "Try different keywords or category."
-            : "We're working on premium content — fresh articles will appear here soon.",
-          btn: "Clear filters",
-        };
-
-  /* RENDER */
   return (
     <>
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 relative z-10">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-10">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
-      <div
-        className="
-          relative min-h-screen 
-          pt-20 pb-44 
-          max-w-7xl mx-auto 
-          px-6 lg:px-10
-        "
-      >
-        <div
-          className="
-            pointer-events-none absolute inset-0
-            bg-gradient-to-b 
-            from-[#00C2C2]/10 via-transparent to-transparent
-            blur-3xl opacity-60
-          "
-        />
-
-        <header className="relative mb-14 flex flex-col gap-4">
-          <h1
-            className="
-              text-5xl md:text-6xl 
-              font-light tracking-tight 
-              text-[#00C2C2]
-              drop-shadow-[0_0_22px_rgba(0,194,194,0.35)]
-            "
-          >
+      <main className="relative max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-44">
+        <header className="mb-14 space-y-4">
+          <h1 className="text-5xl md:text-6xl font-light text-[#00C2C2]">
             {ui.section.title}
           </h1>
-
-          <p
-            className="
-              text-neutral-300 
-              text-lg md:text-xl 
-              max-w-3xl leading-relaxed
-            "
-          >
+          <p className="text-neutral-300 text-lg md:text-xl max-w-3xl">
             {ui.section.subtitle}
           </p>
         </header>
 
         {categories.length > 0 && (
-          <div className="relative mb-12">
+          <div className="mb-12">
             <BlogCategoryFilter
               categories={categories}
               activeCategory={category}
@@ -395,19 +200,9 @@ export default async function BlogIndexPage(props: PageProps) {
           </div>
         )}
 
-        <div
-          className="
-            relative mb-12
-            flex items-center justify-between
-            gap-6 flex-wrap
-          "
-        >
-          <h2
-            className="
-              text-3xl sm:text-4xl md:text-5xl
-              font-light tracking-tight text-white leading-none
-            "
-          >
+        {/* HEADER CONTROLS */}
+        <div className="mb-12 flex flex-wrap items-center justify-between gap-6">
+          <h2 className="text-3xl md:text-4xl font-light text-white">
             {locale === "ru"
               ? "Все статьи"
               : locale === "bg"
@@ -415,75 +210,55 @@ export default async function BlogIndexPage(props: PageProps) {
               : "All articles"}
           </h2>
 
-          <div className="flex-1 min-w-[260px] max-w-xl relative">
+          <div className="flex-1 min-w-[260px] max-w-xl">
             <BlogSearchBar locale={locale} initialQuery={query} />
           </div>
 
-          <Link
-            href={`/${locale}/blog/categories`}
-            className="
-              px-6 py-2.5 rounded-full border border-[#00C2C2]/40 
-              text-[#00E2E2] bg-[#00C2C2]/10 
-              hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
-              transition-all duration-300
-              shadow-[0_0_12px_rgba(0,194,194,0.25)]
-              whitespace-nowrap
-            "
-          >
-            {locale === "ru"
-              ? "Все категории →"
-              : locale === "bg"
-              ? "Всички категории →"
-              : "All categories →"}
-          </Link>
-        </div>
-
-        <div className="relative">
-          {totalFiltered === 0 ? (
-            <div
+          {/* ACTION BUTTONS */}
+          <div className="flex gap-3 flex-wrap">
+            <Link
+              href={`/${locale}/blog/categories`}
               className="
-                mt-20 rounded-3xl 
-                border border-white/10 
-                bg-white/[0.02] 
-                px-6 py-14 text-center
-                max-w-xl mx-auto
+                px-6 py-2.5 rounded-full border border-[#00C2C2]/40
+                text-[#00E2E2] bg-[#00C2C2]/10
+                hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
+                transition-all duration-300
+                shadow-[0_0_12px_rgba(0,194,194,0.25)]
               "
             >
-              <h3 className="text-2xl text-white mb-4">{emptyText.title}</h3>
-              <p className="text-neutral-400 mb-8">{emptyText.desc}</p>
+              {locale === "ru"
+                ? "Все категории →"
+                : locale === "bg"
+                ? "Всички категории →"
+                : "All categories →"}
+            </Link>
 
-              {(query || category) && (
-                <Link
-                  href={`/${locale}/blog`}
-                  className="
-                    inline-flex items-center gap-2
-                    px-6 py-2.5 rounded-full
-                    border border-[#00C2C2]/40 bg-[#00C2C2]/10 text-[#00E2E2]
-                    hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
-                    transition-all duration-300
-                  "
-                >
-                  ← {emptyText.btn}
-                </Link>
-              )}
-            </div>
-          ) : (
-            <>
-              <BlogSection posts={pagePosts} locale={locale} query={query} />
-
-              {totalPages > 1 && (
-                <BlogPagination
-                  locale={locale}
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  category={category}
-                  query={query}
-                />
-              )}
-            </>
-          )}
+            <Link
+              href={`/${locale}/blog/archive`}
+              className="
+                px-6 py-2.5 rounded-full border border-white/20
+                text-white/80 bg-white/[0.03]
+                hover:text-[#00C2C2] hover:border-[#00C2C2]/40 hover:bg-white/[0.06]
+                transition-all duration-300
+              "
+            >
+              {dict.blog.archive} →
+            </Link>
+          </div>
         </div>
-      </div>
+
+        <BlogSection posts={pagePosts} locale={locale} query={query} />
+
+        {totalPages > 1 && (
+          <BlogPagination
+            locale={locale}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            category={category}
+            query={query}
+          />
+        )}
+      </main>
     </>
   );
 }
