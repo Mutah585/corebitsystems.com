@@ -51,7 +51,7 @@ export default async function ContactPage({ params }: PageProps) {
   /* --------------------------------------------------------
    * Breadcrumbs autogen (V10)
    * -------------------------------------------------------- */
-  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
   // JSON-LD строго требует url: string
   const jsonCrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({

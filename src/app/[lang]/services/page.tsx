@@ -1,12 +1,12 @@
 // src/app/[lang]/services/page.tsx
-import Services from "@/components/Services";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import Services from "@/components/services/Services";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
-import { StructuredData } from "@/seo/SeoHead";
+import { StructuredData, SeoHead } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE, getCanonical } from "@/seo/config";
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 /* --------------------------------------------------------
- * SERVICES PAGE
+ * PAGE — Services (aligned with Blog)
  * ------------------------------------------------------ */
 export default async function ServicesPage({ params }: PageProps) {
   const { lang } = await params;
@@ -48,24 +48,17 @@ export default async function ServicesPage({ params }: PageProps) {
   const canonicalUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
-   * Breadcrumbs V10 — новый движок
+   * Breadcrumbs
    * ------------------------------------------------------ */
-  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
+  const crumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
-  // JSON-LD needs strict {name,url}
-  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+  const breadcrumbs: BreadcrumbItem[] = crumbs.map((c) => ({
     name: c.label,
-    url: c.href ?? relativePath,
-  }));
-
-  // UI crumbs for <Breadcrumbs />
-  const uiCrumbs = rawCrumbs.map((c) => ({
-    label: c.label,
-    href: c.href ?? relativePath,
+    url: c.href ?? canonicalUrl,
   }));
 
   /* --------------------------------------------------------
-   * JSON-LD V8 — CollectionPage with hasPart(Service)
+   * JSON-LD — CollectionPage with Service items
    * ------------------------------------------------------ */
   const hasPart = Object.entries(dict.services.serviceTitles).map(
     ([slug, title]) => ({
@@ -76,11 +69,7 @@ export default async function ServicesPage({ params }: PageProps) {
   );
 
   const jsonLd = buildAllJsonLd({
-    includeOrganization: false,
-    includeWebsite: false,
-
-    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
-
+    breadcrumbs,
     specific: {
       kind: "WebPage",
       data: {
@@ -96,27 +85,28 @@ export default async function ServicesPage({ params }: PageProps) {
   });
 
   return (
-    <main className="min-h-screen text-corebit-light relative pt-20 pb-16">
+    <>
+      <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      {/* Background */}
-      <div
-        className="
-          absolute inset-0 -z-10
-          bg-gradient-to-b 
-          from-[#0b0b0b]/25
-          via-[#0e0e0e]/35
-          to-[#151515]/45
-          backdrop-blur-[1px]
-        "
-      />
-
-      {/* Breadcrumbs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 mb-6">
-        <Breadcrumbs crumbs={uiCrumbs} />
+      {/* Breadcrumbs — exactly like Blog */}
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
+        <Breadcrumbs crumbs={crumbs} />
       </div>
 
-      <Services t={dict.services} lang={locale} />
-    </main>
+      {/* Main content — exactly like Blog */}
+      <main className="relative max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-44">
+        <header className="mb-14 space-y-4">
+          <h1 className="text-5xl md:text-6xl font-light text-[#00C2C2]">
+            {dict.services.title}
+          </h1>
+          <p className="text-neutral-300 text-lg md:text-xl max-w-3xl">
+            {dict.services.subtitle}
+          </p>
+        </header>
+
+        <Services t={dict.services} lang={locale} />
+      </main>
+    </>
   );
 }

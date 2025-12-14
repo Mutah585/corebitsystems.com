@@ -3,7 +3,7 @@
 import Hero from "@/components/Hero";
 import Stats from "@/components/Stats";
 import About from "@/components/About";
-import Services from "@/components/Services";
+import HomeServicesSection from "@/components/services/HomeServicesSection";
 import Contact from "@/components/Contact";
 import GDPRBanner from "@/components/GDPRBanner";
 
@@ -74,7 +74,7 @@ export default async function HomePage({
    * Главная страница — breadcrumbs не нужны.
    * buildBreadcrumbs(...) вернёт []
    */
-  const breadcrumbs = buildBreadcrumbs(lang, `/${lang}`, dict);
+  const breadcrumbs = await buildBreadcrumbs(lang, `/${lang}`, dict);
 
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
@@ -107,13 +107,10 @@ export default async function HomePage({
       <Hero t={heroT} lang={lang} />
       <Stats t={dict.stats} lang={lang} />
       <About t={dict.about} lang={lang} />
-      <Services t={dict.services} lang={lang} />
+      <HomeServicesSection locale={lang} dict={dict.services} />
 
       {/* BLOG PREVIEW SECTION (3 поста) */}
-      <HomeBlogSection
-        posts={getAllPostsPreview().slice(0, 3)}
-        locale={lang}
-      />
+      <HomeBlogSection posts={getAllPostsPreview().slice(0, 3)} locale={lang} />
 
       <Contact t={dict.contact} lang={lang} />
       <GDPRBanner t={dict.gdpr} lang={lang} />

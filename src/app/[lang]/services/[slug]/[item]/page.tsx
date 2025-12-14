@@ -1,8 +1,6 @@
 // src/app/[lang]/services/[slug]/[item]/page.tsx
-import { notFound } from "next/navigation";
-import Link from "next/link";
 
-import SectionWrapper from "@/components/layout/SectionWrapper";
+import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 import {
@@ -17,10 +15,10 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import { buildBreadcrumbs } from "@/lib/breadcrumbs"; // ✅ V10 ENGINE
-import { SEO_BASE, getCanonical } from "@/seo/config";
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
+import { getCanonical } from "@/seo/config";
 
 /* --------------------------------------------------------
  * Helpers
@@ -35,37 +33,6 @@ function isValidServiceSlug(slug: string): slug is ServiceSlug {
 
 function isValidItemKey(slug: ServiceSlug, key: string): key is ServiceItemKey {
   return Object.prototype.hasOwnProperty.call(serviceItemsData[slug], key);
-}
-
-/* --------------------------------------------------------
- * Metadata
- * ------------------------------------------------------ */
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string; item: string; lang: string }>;
-}) {
-  const { slug, item, lang } = await params;
-
-  if (!isValidServiceSlug(slug) || !isValidItemKey(slug, item))
-    return { title: "Service Not Found | Corebit Systems" };
-
-  const locale = resolveLocale(lang);
-  const dict = await getDictionary(locale);
-
-  const data = getServiceItem(slug, item as ServiceItemKey);
-  if (!data) return { title: "Service Not Found | Corebit Systems" };
-
-  const itemTitle =
-    dict.services.serviceItems[item as ServiceItemKey] ?? data.title;
-
-  return generateSeo({
-    lang: locale,
-    path: `/${locale}/services/${slug}/${item}`,
-    title: itemTitle,
-    description: data.description,
-    ogAccent: "serviceItem",
-  });
 }
 
 /* --------------------------------------------------------
@@ -89,121 +56,100 @@ export default async function ServiceItemPage({
   if (!data) notFound();
 
   const itemKey = item as ServiceItemKey;
-  const serviceSlug = slug as ServiceSlug;
 
-  /* --------------------------------------------------------
-   * Localized content
-   * ------------------------------------------------------ */
-  const itemTitle = section.serviceItems[itemKey] ?? data.title;
-  const localizedDescription =
+  const title = section.serviceItems[itemKey] ?? data.title;
+  const description =
     section.serviceDetails?.[itemKey]?.description ?? data.description;
-  const localizedBenefits =
+  const benefits =
     section.serviceDetails?.[itemKey]?.benefits ?? data.benefits;
-  const localizedDeliverables =
+  const deliverables =
     section.serviceDetails?.[itemKey]?.deliverables ?? data.deliverables;
-  const localizedPrice =
-    section.servicePrices?.[itemKey] ?? data.price;
+  const price = section.servicePrices?.[itemKey] ?? data.price;
 
-  /* --------------------------------------------------------
-   * Paths & Breadcrumbs V10
-   * ------------------------------------------------------ */
-  const relativePath = `/${locale}/services/${serviceSlug}/${itemKey}`;
+  const relativePath = `/${locale}/services/${slug}/${itemKey}`;
   const canonicalUrl = getCanonical(relativePath);
 
-  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
+  const crumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
-  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
-    name: c.label,
-    url: c.href ?? relativePath,
-  }));
-
-  const uiCrumbs = rawCrumbs.map((c) => ({
-    label: c.label,
-    href: c.href ?? relativePath,
-  }));
-
-  /* --------------------------------------------------------
-   * JSON-LD — Service Schema
-   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-
-    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
-
+    breadcrumbs: crumbs.map((c) => ({
+      name: c.label,
+      url: c.href ?? relativePath,
+    })),
     specific: {
       kind: "service",
       data: {
-        name: itemTitle,
-        description: localizedDescription,
+        name: title,
+        description,
         url: canonicalUrl,
       },
     },
   });
 
-  /* --------------------------------------------------------
-   * UI
-   * ------------------------------------------------------ */
   return (
-    <main className="text-[#ededed] min-h-screen relative pt-20 pb-16">
+    <main className="min-h-screen relative pt-16 pb-28 text-[#ededed]">
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/40 via-[#0c0c0c]/50 to-[#141414]/60 backdrop-blur-[1px] -z-10" />
+      {/* BACKGROUND */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0a0a0a]/45 via-[#0c0c0c]/55 to-[#141414]/65 backdrop-blur-[1px]" />
 
-      {/* Breadcrumbs */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-6">
-        <Breadcrumbs crumbs={uiCrumbs} />
+      {/* BREADCRUMBS */}
+      <div className="max-w-7xl mx-auto px-6 pt-6 mb-8">
+        <Breadcrumbs crumbs={crumbs} />
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionWrapper parallax>
-          {/* TITLE */}
-          <h1 className="text-3xl font-extrabold text-white mb-4 text-center">
-            {itemTitle}
+      {/* CONTENT */}
+      <div className="max-w-5xl mx-auto px-6">
+        {/* HEADER */}
+        <div className="text-center">
+          <h1 className="text-4xl md:text-5xl font-semibold text-white tracking-tight">
+            {title}
           </h1>
 
-          {/* DESCRIPTION */}
-          {localizedDescription && (
-            <p className="text-lg text-[#d1d1d1] mb-6 text-center">
-              {localizedDescription}
+          {description && (
+            <p className="mt-4 text-lg text-[#d1d1d1] max-w-3xl mx-auto">
+              {description}
             </p>
           )}
 
           {/* PRICE */}
-          <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 mb-6 text-center">
-            <p className="text-xl font-bold text-[#00C2C2]">
-              {section.labels.price}: {localizedPrice}
-            </p>
+          <div className="mt-10 mb-14 inline-flex items-center justify-center px-10 py-4 rounded-2xl border border-[#00C2C2]/30 bg-[#00C2C2]/10 backdrop-blur-xl">
+            <span className="text-xl font-semibold text-[#00C2C2]">
+              {section.labels.price}: {price}
+            </span>
           </div>
+        </div>
 
-          {/* BENEFITS */}
-          {!!localizedBenefits?.length && (
-            <div className="mb-8">
-              <h2 className="text-xl font-semibold text-white mb-3">
+        {/* DETAILS GRID */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-14">
+          {!!benefits?.length && (
+            <div>
+              <h2 className="text-xl font-semibold text-white mb-4">
                 {section.labels.whyItMatters}
               </h2>
-              <ul className="list-disc list-inside text-[#cccccc] space-y-1">
-                {localizedBenefits.map((b, i) => (
-                  <li key={i}>{b}</li>
+              <ul className="space-y-2 text-[#cccccc]">
+                {benefits.map((b, i) => (
+                  <li key={i}>• {b}</li>
                 ))}
               </ul>
             </div>
           )}
 
-          {/* DELIVERABLES */}
-          {!!localizedDeliverables?.length && (
-            <div className="mb-8">
-              <h2 className="text-xl font-semibold text-white mb-3">
+          {!!deliverables?.length && (
+            <div>
+              <h2 className="text-xl font-semibold text-white mb-4">
                 {section.labels.whatYouGet}
               </h2>
-              <ul className="list-disc list-inside text-[#cccccc] space-y-1">
-                {localizedDeliverables.map((d, i) => (
-                  <li key={i}>{d}</li>
+              <ul className="space-y-2 text-[#cccccc]">
+                {deliverables.map((d, i) => (
+                  <li key={i}>• {d}</li>
                 ))}
               </ul>
             </div>
           )}
-        </SectionWrapper>
+        </div>
       </div>
     </main>
   );

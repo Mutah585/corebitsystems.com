@@ -190,7 +190,7 @@ export default async function ArchiveMonthPage(props: {
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-10">
+      <div className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 

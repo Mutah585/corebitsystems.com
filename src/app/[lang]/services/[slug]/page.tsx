@@ -1,4 +1,5 @@
 // src/app/[lang]/services/[slug]/page.tsx
+
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -19,7 +20,7 @@ import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 
-import { buildBreadcrumbs } from "@/lib/breadcrumbs"; // ✅ Новый движок
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
 /* --------------------------------------------------------
@@ -43,7 +44,9 @@ export async function generateMetadata({
 }) {
   const { lang, slug } = await params;
 
-  if (!isServiceSlug(slug)) return { title: "Service Not Found | Corebit Systems" };
+  if (!isServiceSlug(slug)) {
+    return { title: "Service Not Found | Corebit Systems" };
+  }
 
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
@@ -85,7 +88,7 @@ export default async function ServicePage({
   const canonicalUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
-   * BREADCRUMBS V10 — новый движок
+   * Breadcrumbs
    * ------------------------------------------------------ */
   const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
@@ -100,14 +103,12 @@ export default async function ServicePage({
   }));
 
   /* --------------------------------------------------------
-   * JSON-LD — Service Schema.org
+   * JSON-LD
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-
     breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
-
     specific: {
       kind: "service",
       data: {
@@ -122,33 +123,33 @@ export default async function ServicePage({
    * UI
    * ------------------------------------------------------ */
   return (
-    <main className="min-h-screen text-corebit-light relative pt-20 pb-20">
+    <main className="min-h-screen text-corebit-light relative pt-16 pb-24">
       <StructuredData jsonLd={jsonLd} />
 
-      {/* Background */}
+      {/* BACKGROUND */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0b0b]/25 via-[#0d0d0d]/35 to-[#151515]/45 backdrop-blur-[1px]" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-        {/* Breadcrumbs */}
-        <div className="pt-4 sm:pt-6 md:pt-7 mb-6">
+        {/* BREADCRUMBS */}
+        <div className="pt-6 mb-4">
           <Breadcrumbs crumbs={uiCrumbs} />
         </div>
 
-        {/* TITLE */}
-        <SectionWrapper parallax className="max-w-4xl mx-auto text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-[#00C2C2] tracking-tight">
+        {/* HERO TITLE */}
+        <div className="max-w-4xl mx-auto text-center mt-8 mb-10">
+          <h1 className="text-4xl md:text-5xl font-semibold text-[#00C2C2] tracking-tight">
             {title}
           </h1>
 
-          <p className="mt-4 text-lg text-[#cfcfcf] mx-auto max-w-2xl">
+          <p className="mt-3 text-base md:text-lg text-[#cfcfcf] mx-auto max-w-2xl">
             {description}
           </p>
-        </SectionWrapper>
+        </div>
 
-        {/* PRICING GRID */}
+        {/* PRICING */}
         <SectionWrapper parallax>
-          <h2 className="text-2xl font-semibold text-center text-white mb-8">
+          <h2 className="text-xl md:text-2xl font-medium text-center text-white mb-8">
             {section.pricingTitle}
           </h2>
 
@@ -158,7 +159,6 @@ export default async function ServicePage({
                 const key = item.name as ServiceItemKey;
 
                 const price = section.servicePrices?.[key] ?? item.price;
-
                 const details =
                   section.serviceDetails?.[key]?.deliverables ??
                   section.serviceDetails?.[key]?.benefits ??
@@ -179,7 +179,7 @@ export default async function ServicePage({
                   >
                     <div className="absolute top-3 right-3 w-2 h-2 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-100 transition" />
 
-                    <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
+                    <h3 className="text-lg font-semibold text-white mb-3 tracking-tight">
                       {section.serviceItems[key]}
                     </h3>
 
@@ -201,7 +201,12 @@ export default async function ServicePage({
                         stroke="currentColor"
                         viewBox="0 0 24 24"
                       >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
                       </svg>
                     </div>
                   </Link>

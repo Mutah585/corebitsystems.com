@@ -63,7 +63,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         <Header dict={dict} lang={locale} />
         <LanguageSwitcher currentLang={locale} />
 
-        <main className="relative z-10 min-h-screen pt-24">{children}</main>
+        <main className="relative z-10 min-h-screen pt-0">{children}</main>
 
         <Footer dict={dict.footer} lang={locale} />
       </RootClientWrapper>

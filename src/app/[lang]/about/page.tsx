@@ -57,7 +57,7 @@ export default async function AboutPage({ params }: PageProps) {
   /* --------------------------------------------------------
    * Breadcrumbs V10 — один вызов
    * ------------------------------------------------------ */
-  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
   const jsonBreadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
   name: c.label,

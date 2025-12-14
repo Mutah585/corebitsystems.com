@@ -58,6 +58,7 @@ export function createDictionaryTemplate(): Dictionary {
     nav: {
       home: "",
       services: "",
+      blog: "",
       about: "",
       contact: "",
     },
@@ -133,6 +134,7 @@ export function createDictionaryTemplate(): Dictionary {
         home: "",
         about: "",
         services: "",
+        blog: "",
         projects: "",
         contact: "",
       },

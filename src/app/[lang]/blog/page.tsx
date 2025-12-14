@@ -176,7 +176,7 @@ export default async function BlogIndexPage(props: PageProps) {
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-10">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 

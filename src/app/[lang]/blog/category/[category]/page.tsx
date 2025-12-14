@@ -136,7 +136,7 @@ export default async function CategoryPage(props: PageProps) {
       <StructuredData jsonLd={jsonLd} />
 
       {/* BREADCRUMBS */}
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 relative z-10">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24 relative z-10">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 

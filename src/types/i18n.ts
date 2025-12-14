@@ -100,6 +100,7 @@ export interface FooterSection {
     home: string;
     about: string;
     services: string;
+    blog: string;
     projects: string;
     contact: string;
   };
@@ -272,6 +273,7 @@ export interface Dictionary {
   nav: Record<string, string> & {
     home: string;
     services: string;
+    blog: string;
     about: string;
     contact: string;
   };
