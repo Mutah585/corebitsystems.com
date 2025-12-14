@@ -1,3 +1,4 @@
+// src/types/i18n.ts
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
 
 /* ============================================================

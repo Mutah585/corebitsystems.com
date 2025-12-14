@@ -1,7 +1,11 @@
 // src/types/blog.ts
+
 import type { Locale } from "@/lib/i18n";
 
-// локальные данные для Strapi
+/* ============================================================
+   STRAPI LOCALIZATION
+============================================================ */
+
 export interface StrapiLocalization {
   locale: Locale;
   title?: string;
@@ -9,7 +13,10 @@ export interface StrapiLocalization {
   slug?: string;
 }
 
-// Статья из Strapi
+/* ============================================================
+   STRAPI BLOG POST
+============================================================ */
+
 export interface StrapiBlogPost {
   id: number;
 
@@ -49,5 +56,17 @@ export interface StrapiBlogPost {
   };
 }
 
-// Объединённый тип
-export type CombinedPost = StrapiBlogPost | import("@/lib/blog/mockPosts").BlogPostPreview;
+/* ============================================================
+   BLOG POST PREVIEW (from mockPosts)
+   ⚠️ type-only import to avoid circular deps
+============================================================ */
+
+export type BlogPostPreview =
+  import("@/lib/blog/mockPosts").BlogPostPreview;
+
+/* ============================================================
+   COMBINED BLOG POST
+   (used during transition mock → Strapi)
+============================================================ */
+
+export type CombinedPost = StrapiBlogPost | BlogPostPreview;

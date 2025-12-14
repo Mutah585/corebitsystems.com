@@ -2,21 +2,27 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import type { BlogSectionDictionary } from "@/types/i18n";
+
+interface BlogCategoryFilterProps {
+  categories: string[];
+  activeCategory: string | null;
+  locale: string;
+  dict: BlogSectionDictionary;
+}
 
 export default function BlogCategoryFilter({
   categories,
   activeCategory,
   locale,
-}: {
-  categories: string[];
-  activeCategory: string | null;
-  locale: string;
-}) {
+  dict,
+}: BlogCategoryFilterProps) {
   const router = useRouter();
   const params = useSearchParams();
 
   const handleClick = (category: string | null) => {
     const query = new URLSearchParams(params.toString());
+
     if (category) query.set("category", category);
     else query.delete("category");
 
@@ -27,7 +33,7 @@ export default function BlogCategoryFilter({
     <div
       className="
         flex flex-wrap items-center justify-between mb-16
-        gap-4 
+        gap-4
       "
     >
       {/* ---------- LEFT: CATEGORY BUTTONS ---------- */}
@@ -48,7 +54,7 @@ export default function BlogCategoryFilter({
             hover:-translate-y-[2px]
           `}
         >
-          All
+          {dict.all}
         </button>
 
         {/* CATEGORY BUTTONS */}
@@ -82,10 +88,10 @@ export default function BlogCategoryFilter({
       <Link
         href={`/${locale}/blog/tags`}
         className="
-          group relative px-6 py-[10px] rounded-full text-sm font-medium 
+          group relative px-6 py-[10px] rounded-full text-sm font-medium
           text-neutral-300 hover:text-[#00E2E2]
           border border-neutral-700 hover:border-[#00C2C2]/50
-          bg-white/[0.02] backdrop-blur-xl 
+          bg-white/[0.02] backdrop-blur-xl
           transition-all duration-700 overflow-hidden
 
           hover:-translate-y-[2px]
@@ -106,14 +112,14 @@ export default function BlogCategoryFilter({
         {/* Glow frame */}
         <span
           className="
-            absolute -inset-px rounded-full border border-[#00C2C2]/30 
+            absolute -inset-px rounded-full border border-[#00C2C2]/30
             opacity-0 group-hover:opacity-100 transition duration-[900ms]
           "
         />
 
         {/* Text */}
         <span className="relative z-10 flex items-center gap-1">
-          Все теги →
+          {dict.allTags} →
         </span>
       </Link>
     </div>

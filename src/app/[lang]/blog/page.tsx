@@ -196,6 +196,7 @@ export default async function BlogIndexPage(props: PageProps) {
               categories={categories}
               activeCategory={category}
               locale={locale}
+              dict={dict.blog}
             />
           </div>
         )}
