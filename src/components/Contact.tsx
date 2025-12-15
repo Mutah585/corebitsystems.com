@@ -5,9 +5,6 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import SectionWrapper from '@/components/layout/SectionWrapper'
 import { validationMessages } from '@/lib/validation'
 
-/* --------------------------------------------------------
- * Тип ответа от API /api/contact
- * ------------------------------------------------------ */
 interface ContactApiResponse {
   ok: boolean
   error?: string
@@ -29,9 +26,8 @@ interface ContactProps {
 }
 
 export default function Contact({ t, lang }: ContactProps) {
-  const contactRef = useRef(null)
+  const contactRef = useRef<HTMLDivElement | null>(null)
 
-  // Form state
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
@@ -40,27 +36,21 @@ export default function Contact({ t, lang }: ContactProps) {
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Validation dictionary
   const safeLocale = lang === 'en' || lang === 'ru' || lang === 'bg' ? lang : 'en'
   const errors = validationMessages[safeLocale]
 
-  // Scroll animation
   const { scrollYProgress } = useScroll({
     target: contactRef,
     offset: ['start end', 'end start'],
   })
 
-  const y = useTransform(scrollYProgress, [0, 1], [80, -30])
-  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 1])
+  // 🔹 мягкое появление всей секции
+  const opacity = useTransform(scrollYProgress, [0, 0.3], [0, 1])
 
-  /* --------------------------------------------------------
-   * Handle Submit → calls Next.js API → Strapi
-   * ------------------------------------------------------ */
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
 
-    // Frontend validation
     if (name.trim().length < 2) return setError(errors.nameRequired)
     if (!email.includes('@')) return setError(errors.emailInvalid)
     if (message.trim().length < 10) return setError(errors.messageShort)
@@ -71,30 +61,18 @@ export default function Contact({ t, lang }: ContactProps) {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message, lang: lang }),
+        body: JSON.stringify({ name, email, message, lang }),
       })
 
-      let data: ContactApiResponse | null = null
+      const data = (await res.json()) as ContactApiResponse
+      if (!data.ok) return setError(t.error)
 
-      try {
-        data = (await res.json()) as ContactApiResponse
-      } catch {
-        return setError(t.error)
-      }
-
-      if (!data.ok) {
-        return setError(t.error)
-      }
-
-      // SUCCESS
       setSuccess(true)
       setName('')
       setEmail('')
       setMessage('')
-
       setTimeout(() => setSuccess(false), 3000)
-    } catch (err) {
-      console.error(err)
+    } catch {
       setError(t.error)
     } finally {
       setLoading(false)
@@ -102,131 +80,135 @@ export default function Contact({ t, lang }: ContactProps) {
   }
 
   return (
-    <SectionWrapper parallax overlayOpacity={0.6} className="text-[#ededed] pt-10 pb-6">
+    <SectionWrapper
+      parallax
+      compact
+      overlayOpacity={0.6}
+      className="text-[#ededed] pt-12 pb-28"
+    >
       <motion.div
         ref={contactRef}
-        style={{ y, opacity }}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col md:flex-row items-center justify-center gap-12"
+        style={{ opacity }}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-12"
       >
-        {/* LEFT COLUMN */}
+        {/* ================= LEFT — TEXT ================= */}
         <motion.div
           className="md:w-1/2 flex flex-col justify-center"
-          initial={{ opacity: 0, x: -50 }}
+          initial={{ opacity: 0, x: -48 }}
           whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: false, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: 'easeOut' }}
+          viewport={{ once: true, amount: 0.4 }}
         >
-          <motion.h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-6"
-            initial={{ scale: 0.9 }}
-            whileInView={{ scale: 1 }}
-            transition={{ duration: 0.5 }}
-          >
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-6">
             {t.title}
-          </motion.h2>
+          </h2>
 
-          <motion.p
-            className="text-[#cccccc] text-base sm:text-lg mb-6"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
+          <p className="text-[#cccccc] text-base sm:text-lg mb-6">
             {t.subtitle}
-          </motion.p>
+          </p>
 
-          <motion.div
-            className="space-y-3"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            <p className="text-sm">Email: info@corebitsystems.com</p>
-            <p className="text-sm">Phone: +359 2 123 4567</p>
-          </motion.div>
+          <div className="space-y-2 text-sm">
+            <p>Email: info@corebitsystems.com</p>
+            <p>Phone: +359 2 123 4567</p>
+          </div>
         </motion.div>
 
-        {/* RIGHT COLUMN — FORM */}
-        <motion.div
-          className="md:w-1/2 flex items-center"
-          initial={{ opacity: 0, x: 50 }}
+        {/* ================= RIGHT — FORM ================= */}
+        <motion.form
+          onSubmit={handleSubmit}
+          initial={{ opacity: 0, x: 48 }}
           whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.3 }}
-          viewport={{ once: false, amount: 0.3 }}
+          whileHover={{
+            boxShadow: '0 0 60px rgba(0,194,194,0.28)',
+            borderColor: 'rgba(0,226,226,0.6)',
+          }}
+          transition={{ duration: 0.7, ease: 'easeOut' }}
+          viewport={{ once: true, amount: 0.4 }}
+          className="
+            relative md:w-1/2 w-full
+            bg-[#1a1a1a]/70 backdrop-blur-md
+            p-6 rounded-xl
+            border border-[#00C2C2]/20
+            shadow-[0_0_40px_rgba(0,194,194,0.14)]
+          "
         >
-          <motion.form
-            className="bg-[#1a1a1a]/70 backdrop-blur-md p-6 rounded-lg w-full border border-[#333333]/50"
-            whileHover={{ boxShadow: '0 10px 30px rgba(0, 194, 194, 0.2)' }}
-            transition={{ duration: 0.3 }}
-            onSubmit={handleSubmit}
-          >
-            {/* Success */}
-            {success && (
-              <motion.div
-                className="mb-4 text-[#00C2C2] text-center font-medium"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-              >
-                {t.sent}
-              </motion.div>
-            )}
+          {/* edge glow */}
+          <div
+            className="
+              pointer-events-none absolute -inset-px rounded-xl
+              bg-gradient-to-br from-[#00C2C2]/25 via-transparent to-transparent
+              opacity-40
+            "
+          />
 
-            {/* Error */}
-            {error && (
-              <motion.div
-                className="mb-4 text-red-400 text-center"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                {error}
-              </motion.div>
-            )}
-
-            {/* Name */}
-            <div className="mb-4">
-              <input
-                type="text"
-                placeholder={t.name}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-                className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
-              />
+          {success && (
+            <div className="mb-4 text-[#00C2C2] text-center font-medium relative z-10">
+              {t.sent}
             </div>
+          )}
 
-            {/* Email */}
-            <div className="mb-4">
-              <input
-                type="email"
-                placeholder={t.email}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
-              />
+          {error && (
+            <div className="mb-4 text-red-400 text-center relative z-10">
+              {error}
             </div>
+          )}
 
-            {/* Message */}
-            <div className="mb-4">
-              <textarea
-                placeholder={t.message}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32 focus:outline-none focus:ring-2 focus:ring-[#00C2C2] border border-[#333333]/50 backdrop-blur-sm transition-all duration-300 resize-none"
-              />
-            </div>
+          <div className="relative z-10">
+            <input
+              placeholder={t.name}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="
+                w-full p-3 mb-4 rounded-md
+                bg-[#0a0a0a]/50 text-[#ededed]
+                border border-white/10
+                focus:border-[#00C2C2]/60
+                focus:ring-2 focus:ring-[#00C2C2]/30
+                outline-none transition
+              "
+            />
 
-            {/* Submit */}
-            <motion.button
-              type="submit"
+            <input
+              placeholder={t.email}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="
+                w-full p-3 mb-4 rounded-md
+                bg-[#0a0a0a]/50 text-[#ededed]
+                border border-white/10
+                focus:border-[#00C2C2]/60
+                focus:ring-2 focus:ring-[#00C2C2]/30
+                outline-none transition
+              "
+            />
+
+            <textarea
+              placeholder={t.message}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="
+                w-full p-3 mb-4 h-32 rounded-md resize-none
+                bg-[#0a0a0a]/50 text-[#ededed]
+                border border-white/10
+                focus:border-[#00C2C2]/60
+                focus:ring-2 focus:ring-[#00C2C2]/30
+                outline-none transition
+              "
+            />
+
+            <button
               disabled={loading}
-              className="w-full bg-[#00C2C2] text-[#0a0a0a] p-3 rounded-md hover:bg-[#00a0a0] transition-colors duration-300 font-semibold relative overflow-hidden disabled:opacity-70"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              className="
+                w-full bg-[#00C2C2] text-black
+                p-3 rounded-md font-semibold
+                hover:bg-[#00a0a0]
+                transition disabled:opacity-70
+              "
             >
               {loading ? t.sending : t.send}
-            </motion.button>
-          </motion.form>
-        </motion.div>
+            </button>
+          </div>
+        </motion.form>
       </motion.div>
     </SectionWrapper>
   )

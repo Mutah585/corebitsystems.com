@@ -1,5 +1,6 @@
 // src/components/layout/SectionWrapper.tsx
 'use client'
+
 import { ReactNode, useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 
@@ -8,6 +9,7 @@ interface SectionWrapperProps {
   className?: string
   overlayOpacity?: number
   parallax?: boolean
+  compact?: boolean // 👈 НОВОЕ
 }
 
 export default function SectionWrapper({
@@ -15,6 +17,7 @@ export default function SectionWrapper({
   className = '',
   overlayOpacity = 0.5,
   parallax = false,
+  compact = false,
 }: SectionWrapperProps) {
   const ref = useRef(null)
 
@@ -23,20 +26,21 @@ export default function SectionWrapper({
     offset: ['start end', 'end start'],
   })
 
+  // 👉 Parallax ТОЛЬКО если НЕ compact
   const y = useTransform(scrollYProgress, [0, 1], [80, -30])
   const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0])
-  const style = parallax ? { y, opacity } : {}
+
+  const style = parallax && !compact ? { y, opacity } : {}
+
+  // 👉 Padding режим
+  const paddingClass = compact ? 'py-0' : 'py-8 sm:py-12'
 
   return (
     <motion.section
       ref={ref}
       style={style}
-      className={`py-8 sm:py-12 ${className}`}
-
+      className={`${paddingClass} ${className}`}
     >
-      {/* Оверлей перекрывает шов между секциями */}
-      
-
       <div className="relative z-10">
         {children}
       </div>
