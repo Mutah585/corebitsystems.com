@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Target,
@@ -9,14 +8,51 @@ import {
   Handshake,
   Globe,
   CheckCircle2,
+  Cpu,
 } from "lucide-react";
 
 import type { Dictionary } from "@/types/i18n";
 
+/* -------------------------------------------------------- */
+/* TYPES */
 interface Props {
   about: Dictionary["about"];
 }
 
+type PrinciplesSection = {
+  title: string;
+  items: string[];
+};
+
+type SectionsBase = Dictionary["about"]["sections"];
+
+/* -------------------------------------------------------- */
+/* TYPE GUARD — NO any, NO casts */
+function hasPrinciples(
+  sections: SectionsBase
+): sections is SectionsBase & { principles: PrinciplesSection } {
+  if (!("principles" in sections)) return false;
+
+  const principles = sections.principles;
+
+  if (typeof principles !== "object" || principles === null) return false;
+
+  if (!("title" in principles) || !("items" in principles)) return false;
+
+  if (typeof principles.title !== "string") return false;
+
+  if (
+    !Array.isArray(principles.items) ||
+    !principles.items.every((i) => typeof i === "string")
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+/* -------------------------------------------------------- */
+/* COMPONENT */
 export default function AboutPageClient({ about }: Props) {
   const { title, intro, sections } = about;
 
@@ -24,8 +60,9 @@ export default function AboutPageClient({ about }: Props) {
 
   return (
     <>
+      {/* -------------------------------------------------- */}
       {/* HERO */}
-      <section className="max-w-4xl mx-auto px-4 text-center mb-24">
+      <section className="max-w-4xl mx-auto px-4 text-center mb-28">
         <motion.h1
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -45,26 +82,50 @@ export default function AboutPageClient({ about }: Props) {
         </motion.p>
       </section>
 
-      {/* IMAGES */}
-      <section className="max-w-6xl mx-auto px-4 mb-28 grid grid-cols-1 md:grid-cols-2 gap-8">
-        {["/about/team.jpg", "/about/workspace.jpg"].map((src) => (
-          <div
-            key={src}
-            className="relative rounded-2xl overflow-hidden border border-white/10"
+      {/* -------------------------------------------------- */}
+      {/* ENGINEERING PRINCIPLES */}
+      {hasPrinciples(sections) && (
+        <section className="max-w-6xl mx-auto px-4 mb-32">
+          <motion.h2
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-2xl sm:text-3xl font-light text-[#00E2E2] mb-10 text-center"
           >
-            <Image
-              src={src}
-              alt="Corebit Systems"
-              width={900}
-              height={600}
-              className="object-cover"
-            />
-            <div className="absolute inset-0 pointer-events-none shadow-[0_0_80px_rgba(0,194,194,0.15)]" />
-          </div>
-        ))}
-      </section>
+            {sections.principles.title}
+          </motion.h2>
 
-      {/* SECTIONS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {sections.principles.items.map((item) => (
+              <motion.div
+                key={item}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4 }}
+                className="
+                  rounded-2xl border border-white/10
+                  bg-white/5 px-6 py-5
+                  hover:border-[#00C2C2]/40
+                  transition-colors
+                "
+              >
+                <div className="flex items-start gap-3">
+                  <Cpu
+                    size={18}
+                    className="mt-1 text-[#00C2C2] shrink-0"
+                  />
+                  <p className="text-[#cfcfcf] leading-relaxed">{item}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* -------------------------------------------------- */}
+      {/* CORE SECTIONS */}
       <section className="max-w-5xl mx-auto px-4 space-y-24">
         {[
           sections.approach,
@@ -84,12 +145,10 @@ export default function AboutPageClient({ about }: Props) {
               transition={{ duration: 0.5 }}
               className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 items-start"
             >
-              {/* ICON */}
               <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#00C2C2]/30 bg-[#00C2C2]/10 text-[#00E2E2]">
                 <Icon size={22} />
               </div>
 
-              {/* TEXT */}
               <div>
                 <h2 className="text-2xl sm:text-3xl font-light text-[#00E2E2] mb-3">
                   {block.title}
@@ -102,6 +161,7 @@ export default function AboutPageClient({ about }: Props) {
           );
         })}
 
+        {/* -------------------------------------------------- */}
         {/* WHY US */}
         <div>
           <h2 className="text-2xl sm:text-3xl font-light text-[#00E2E2] mb-8">
@@ -112,22 +172,14 @@ export default function AboutPageClient({ about }: Props) {
             {sections.whyUs.items.map((item) => (
               <li
                 key={item}
-                className="
-        rounded-xl border border-white/10
-        bg-white/5 px-5 py-4
-      "
+                className="rounded-xl border border-white/10 bg-white/5 px-5 py-4"
               >
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4 }}
-                  className="
-          flex items-start gap-3
-          text-[#f2f2f2]
-          hover:border-[#00C2C2]/40
-          transition-colors
-        "
+                  className="flex items-start gap-3 text-[#f2f2f2]"
                 >
                   <CheckCircle2
                     size={18}
@@ -140,6 +192,7 @@ export default function AboutPageClient({ about }: Props) {
           </ul>
         </div>
 
+        {/* -------------------------------------------------- */}
         {/* CTA */}
         <div className="text-center pt-24">
           <h2 className="text-3xl font-light text-[#00C2C2] mb-4">

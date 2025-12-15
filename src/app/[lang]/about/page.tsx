@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps) {
     lang: locale,
     path: `/${locale}/about`,
     title: dict.about.title,
-    description: dict.about.intro,
+    description: dict.about.intro.slice(0, 160),
   });
 }
 
@@ -46,37 +46,45 @@ export default async function AboutPage({ params }: PageProps) {
   const relativePath = `/${locale}/about`;
   const pageUrl = `${SEO_BASE.siteUrl}${relativePath}`;
 
-  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
+  const breadcrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
-  const jsonBreadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+  const jsonBreadcrumbs: BreadcrumbItem[] = breadcrumbs.map((c) => ({
     name: c.label,
     url: c.href ?? pageUrl,
   }));
 
   const jsonLd = buildAllJsonLd({
-    includeOrganization: false,
-    includeWebsite: false,
-    breadcrumbs: jsonBreadcrumbs,
-    specific: {
-      kind: "WebPage",
-      data: {
-        "@type": "AboutPage",
-        name: dict.about.title,
-        description: dict.about.intro,
-        url: pageUrl,
-        inLanguage: locale,
-        dateModified: new Date().toISOString(),
-        primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
+  includeOrganization: false,
+  includeWebsite: false,
+  breadcrumbs: jsonBreadcrumbs,
+  specific: {
+    kind: "WebPage",
+    data: {
+      "@type": "AboutPage",
+      name: dict.about.title,
+      description: dict.about.intro,
+      url: pageUrl,
+      inLanguage: locale,
+      dateModified: new Date().toISOString(),
+      about: {
+        "@type": "Organization",
+        name: "Corebit Systems",
+        url: SEO_BASE.siteUrl,
+      },
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
       },
     },
-  });
+  },
+});
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light pt-24 pb-24">
       <StructuredData jsonLd={jsonLd} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-        <Breadcrumbs crumbs={rawCrumbs} />
+        <Breadcrumbs crumbs={breadcrumbs} />
       </div>
 
       {/* 👉 ВЕСЬ UI УЕХАЛ В CLIENT */}

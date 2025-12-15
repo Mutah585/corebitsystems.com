@@ -62,7 +62,7 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
   /* --------------------------------------------------------
    * Breadcrumbs — авто через новый движок
    * ------------------------------------------------------ */
-  const rawCrumbs = buildBreadcrumbs(locale, pagePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, pagePath, dict);
 
   const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
     name: c.label,

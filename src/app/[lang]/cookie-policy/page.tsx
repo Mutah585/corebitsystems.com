@@ -63,7 +63,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
   /* --------------------------------------------------------
    * Breadcrumbs V10.1 — через новый движок
    * ------------------------------------------------------ */
-  const rawCrumbs = buildBreadcrumbs(locale, pagePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, pagePath, dict);
   const breadcrumbs = rawCrumbs.map((c) => ({
     name: c.label,
     url: c.href ?? pagePath,

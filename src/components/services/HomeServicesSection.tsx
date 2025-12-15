@@ -28,6 +28,7 @@ export default function HomeServicesSection({
   const opacity = useTransform(scrollYProgress, [0, 0.3, 1], [0, 1, 1]);
 
   const servicesHref = `/${locale}/services`;
+  const aboutHref = `/${locale}/about`;
 
   return (
     <section className="relative py-28">
@@ -75,6 +76,31 @@ export default function HomeServicesSection({
 
         {/* SERVICES GRID */}
         <Services t={dict} lang={locale} />
+
+        {/* MID CTA — after services */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="mt-16 flex justify-center"
+        >
+          <Link
+            href={aboutHref}
+            className="
+              inline-flex items-center gap-2
+              text-sm font-medium
+              text-[#00E2E2]/90
+              hover:text-[#00E2E2]
+              transition-colors duration-300
+            "
+          >
+            {dict.midCta}
+            <span className="transition-transform group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
+        </motion.div>
       </motion.div>
     </section>
   );

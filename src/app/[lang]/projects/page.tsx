@@ -51,7 +51,7 @@ export default async function ProjectsPage({ params }: PageProps) {
   /* --------------------------------------------------------
    * Breadcrumbs — новый движок V10
    * ------------------------------------------------------ */
-  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
   // JSON-LD requires: { name: string; url: string }
   const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({

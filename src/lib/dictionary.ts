@@ -124,6 +124,7 @@ export function createDictionaryTemplate(): Dictionary {
       subtitle: "",
       pricingTitle: "",
       learnMore: "",
+      midCta: "",
       welcomeBack: "",
       servicesVisited: "",
       getInTouch: "",

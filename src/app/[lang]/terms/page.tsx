@@ -69,7 +69,7 @@ export default async function TermsPage({ params }: PageProps) {
   /* --------------------------------------------------------
    * Breadcrumbs V10 — autogen
    * -------------------------------------------------------- */
-  const rawCrumbs = buildBreadcrumbs(locale, relativePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
   const jsonCrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
     name: c.label,

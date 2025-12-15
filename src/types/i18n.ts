@@ -37,6 +37,7 @@ export interface ServicesSection {
   subtitle: string;
   pricingTitle: string;
   learnMore: string;
+  midCta: string;
   welcomeBack: string;
   servicesVisited: string;
   getInTouch: string;

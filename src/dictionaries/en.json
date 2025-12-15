@@ -23,48 +23,60 @@
   "about": {
   "title": "About Corebit Systems",
 
-  "intro": "Corebit Systems is an international technology company specializing in the development of digital products for real businesses. We build high-performance websites, mobile applications, and integrated systems that do more than look modern — they solve concrete challenges related to growth, automation, and scalability.",
+  "intro": "Corebit Systems is an international engineering-driven technology company. We design and build digital products for real businesses — systems that go beyond visual design and directly address challenges related to growth, automation, and scalability.",
 
   "sections": {
     "approach": {
       "title": "A Result-Oriented Approach",
-      "text": "We believe technology should serve business goals, not the other way around. That’s why our work is built on a practical foundation: architecture, performance, security, and usability matter more than short-lived trends. Every project starts with a deep analysis of goals, processes, and constraints to ensure sustainable and measurable results."
+      "text": "Technology must serve business goals — not trends or visual noise. Our approach is grounded in architecture, performance, security, and usability. Every project starts with a deep analysis of objectives, processes, and constraints to ensure solutions that are sustainable, scalable, and measurable."
     },
 
     "services": {
       "title": "What We Build",
-      "text": "Corebit Systems delivers a wide range of digital solutions: corporate websites and online platforms, e-commerce systems, mobile applications for iOS and Android, MVP products for rapid market entry, as well as CRM, API, and automation systems. We support projects at every stage — from idea and design to long-term growth and maintenance."
+      "text": "Corebit Systems delivers a wide range of digital solutions: corporate websites and online platforms, e-commerce systems, mobile applications for iOS and Android, MVP products for rapid market entry, as well as CRM, API, and automation systems. We support products throughout their entire lifecycle — from initial idea and design to long-term growth and maintenance."
     },
 
     "engineering": {
       "title": "Engineering Architecture & Security",
-      "text": "We place strong emphasis on internal product quality. Clean architecture, scalability, and security are designed from day one, not added later. By using modern technology stacks and DevOps practices, we ensure stable operation, predictable updates, and reliable data protection."
+      "text": "Engineering quality is the foundation of everything we build. Clean architecture, scalability, and security are designed from day one — never added as an afterthought. By applying modern technology stacks and DevOps practices, we deliver stable systems, predictable updates, and long-term reliability."
+    },
+
+    "principles": {
+      "title": "Engineering Principles",
+      "items": [
+        "Architecture before interface",
+        "Systems over short-term effects",
+        "SEO and performance as infrastructure",
+        "Scalability built into the core",
+        "Security and predictability by design",
+        "Solutions designed to evolve"
+      ]
     },
 
     "partnership": {
       "title": "Transparency & Partnership",
-      "text": "We build long-term relationships with our clients and value transparency at every stage of collaboration. You always know the current state of your project and the reasoning behind key decisions. For us, it’s about being a trusted technology partner — not just a contractor."
+      "text": "We focus on long-term collaboration built on clarity and trust. You always understand the current state of your project and the reasoning behind key decisions. For us, partnership means shared responsibility for results — not just task execution."
     },
 
     "global": {
       "title": "International Experience & Flexibility",
-      "text": "Corebit Systems works with clients across different countries and industries. Our international experience allows us to adapt to local markets and business contexts while maintaining a consistent standard of quality and engineering responsibility."
+      "text": "Corebit Systems works with clients across different countries and industries. Our international experience allows us to adapt to local markets and business contexts while maintaining consistent engineering standards and product quality."
     },
 
     "whyUs": {
       "title": "Why Clients Choose Corebit Systems",
       "items": [
-        "A systematic and well-structured approach",
-        "Strong engineering accountability",
-        "Focus on measurable business results",
+        "Engineering-first mindset",
+        "Systematic and well-structured approach",
+        "Focus on measurable business outcomes",
         "Clear and honest communication",
-        "High quality standards"
+        "High quality and responsibility standards"
       ]
     },
 
     "cta": {
       "title": "Ready to Discuss Your Project?",
-      "text": "If you’re looking for a team capable of designing and delivering complex digital solutions, we’ll be happy to discuss your project and propose the most effective development path."
+      "text": "If you’re looking for a technology partner capable of designing and delivering complex, scalable digital systems, we’ll be glad to discuss your project and propose the most effective development path."
     }
   }
 },
@@ -81,6 +93,7 @@
     "subtitle": "Comprehensive digital solutions tailored to your business",
     "pricingTitle": "Pricing & Packages",
     "learnMore": "Learn More",
+    "midCta": "See how we work",
     "welcomeBack": "Welcome back! You recently viewed",
     "servicesVisited": "services",
     "getInTouch": "Get in Touch",
