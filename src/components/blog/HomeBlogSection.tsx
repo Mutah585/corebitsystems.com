@@ -60,6 +60,7 @@ export default function HomeBlogSection({ posts, locale }: HomeBlogSectionProps)
             </p>
           </div>
 
+          {/* VIEW ALL ARTICLES */}
           <Link
             href={blogHref}
             className="
@@ -77,6 +78,19 @@ export default function HomeBlogSection({ posts, locale }: HomeBlogSectionProps)
 
         {/* BLOG GRID */}
         <BlogSection posts={posts} locale={locale} />
+
+        {/* MICRO CONTEXT — blog philosophy (NOT a CTA) */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="mt-14 flex justify-center"
+        >
+          <p className="text-sm text-neutral-400 max-w-xl text-center leading-relaxed">
+            {ui.contextNote}
+          </p>
+        </motion.div>
       </motion.div>
     </section>
   );

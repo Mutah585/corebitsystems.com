@@ -2,12 +2,16 @@ export const blogUI = {
   en: {
     section: {
       title: "Corebit Systems Blog",
-      subtitle: "Principles, case studies and technology behind the products we build.",
-      viewAllLabel: "View all posts"
+      subtitle:
+        "Principles, case studies and technology behind the products we build.",
+      viewAllLabel: "View all posts",
+      contextNote:
+        "These articles reflect our approach to product development and digital strategy."
     },
     listing: {
       title: "Blog",
-      subtitle: "We share insights, approaches and technologies behind our products.",
+      subtitle:
+        "We share insights, approaches and technologies behind our products.",
       searchPlaceholder: "Search articles...",
       noResults: "No articles found",
       filters: {
@@ -21,7 +25,6 @@ export const blogUI = {
       }
     },
 
-    /* 🔥 ADD THIS */
     tags: {
       listing: "Posts tagged with #{tag}"
     },
@@ -38,12 +41,16 @@ export const blogUI = {
   ru: {
     section: {
       title: "Блог Corebit Systems",
-      subtitle: "Принципы, кейсы и технологии, на которых мы строим продукты.",
-      viewAllLabel: "Все статьи"
+      subtitle:
+        "Принципы, кейсы и технологии, на которых мы строим продукты.",
+      viewAllLabel: "Все статьи",
+      contextNote:
+        "Эти материалы отражают наш подход к разработке и продуктовой стратегии."
     },
     listing: {
       title: "Блог",
-      subtitle: "Мы делимся практиками, подходами и технологиями нашей работы.",
+      subtitle:
+        "Мы делимся практиками, подходами и технологиями нашей работы.",
       searchPlaceholder: "Поиск статей...",
       noResults: "Ничего не найдено",
       filters: {
@@ -57,7 +64,6 @@ export const blogUI = {
       }
     },
 
-    /* 🔥 ADD THIS */
     tags: {
       listing: "Статьи с тегом #{tag}"
     },
@@ -74,12 +80,16 @@ export const blogUI = {
   bg: {
     section: {
       title: "Corebit Systems Блог",
-      subtitle: "Принципи, казуси и технологии зад продуктите, които създаваме.",
-      viewAllLabel: "Всички публикации"
+      subtitle:
+        "Принципи, казуси и технологии зад продуктите, които създаваме.",
+      viewAllLabel: "Всички публикации",
+      contextNote:
+        "Тези материали отразяват нашия подход към разработката и продуктовата стратегия."
     },
     listing: {
       title: "Блог",
-      subtitle: "Споделяме подходи, идеи и технологии от нашата работа.",
+      subtitle:
+        "Споделяме подходи, идеи и технологии от нашата работа.",
       searchPlaceholder: "Търси статии...",
       noResults: "Няма резултати",
       filters: {
@@ -93,7 +103,6 @@ export const blogUI = {
       }
     },
 
-    /* 🔥 ADD THIS */
     tags: {
       listing: "Статии с таг #{tag}"
     },
