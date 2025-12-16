@@ -4,13 +4,12 @@
 import { useEffect, useState } from "react";
 import { useScroll, useTransform, motion } from "framer-motion";
 import SectionWrapper from "@/components/layout/SectionWrapper";
-import VSCodeCursor from "@/components/ui/VSCodeCursor";
 import type { Locale } from "@/lib/i18n";
 
 interface HeroProps {
   t: {
-    title: string;
-    subtitle: string;
+    title: string;    // брендовый слоган
+    subtitle: string; // продающая конкретика
     cta?: string;
   };
   lang: Locale;
@@ -69,28 +68,23 @@ export default function Hero({ t, lang }: HeroProps) {
           style={{ opacity, y }}
           className="relative z-20 max-w-5xl mx-auto px-6 text-center"
         >
-          {/* TITLE */}
+          {/* TITLE / SLOGAN */}
           <h1 className="text-[28px] sm:text-[32px] md:text-[40px] lg:text-[48px] font-black mb-6 uppercase tracking-wider leading-tight">
             <span className="bg-gradient-to-r from-[#ededed] to-[#ededed]/40 bg-clip-text text-transparent">
               {displayedTitle}
-              <VSCodeCursor active={!titleComplete} height={38} />
             </span>
           </h1>
 
-          {/* SUBTITLE */}
+          {/* SUBTITLE / OFFER */}
           <p className="text-base sm:text-lg md:text-2xl lg:text-3xl mb-12 max-w-3xl mx-auto leading-snug">
             <span className="bg-gradient-to-r from-[#cccccc] to-[#cccccc]/40 bg-clip-text text-transparent">
               {displayedSubtitle}
-              <VSCodeCursor
-                active={displayedSubtitle !== fullSubtitle}
-                height={26}
-              />
             </span>
           </p>
         </motion.div>
       </SectionWrapper>
 
-      {/* Scroll indicator — FIXED overflow */}
+      {/* Scroll indicator */}
       <div className="absolute inset-x-0 bottom-8 z-30 overflow-x-clip">
         <motion.div
           style={{ opacity }}
@@ -99,7 +93,7 @@ export default function Hero({ t, lang }: HeroProps) {
           }`}
         >
           <div className="flex flex-col items-center cursor-pointer group">
-            <span className="text-[#00C2C2] text-xs tracking-widest mb-3 group-hover:text-[#00C2C2] transition-colors">
+            <span className="text-[#00C2C2] text-xs tracking-widest mb-3 transition-colors">
               SCROLL
             </span>
             <div className="w-6 h-10 border-2 border-[#00C2C2] rounded-full flex justify-center">
