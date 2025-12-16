@@ -1,5 +1,3 @@
-// src/app/[lang]/services/[slug]/page.tsx
-
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -21,11 +19,11 @@ import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
-import { SEO_BASE, getCanonical } from "@/seo/config";
+import { getCanonical } from "@/seo/config";
 
-/* --------------------------------------------------------
- * Helpers
- * ------------------------------------------------------ */
+/* -------------------------------------------------------- */
+/* Helpers */
+/* -------------------------------------------------------- */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
@@ -34,9 +32,9 @@ function isServiceSlug(v: string): v is ServiceSlug {
   return Object.prototype.hasOwnProperty.call(servicesData, v);
 }
 
-/* --------------------------------------------------------
- * SEO metadata
- * ------------------------------------------------------ */
+/* -------------------------------------------------------- */
+/* SEO */
+/* -------------------------------------------------------- */
 export async function generateMetadata({
   params,
 }: {
@@ -60,9 +58,9 @@ export async function generateMetadata({
   });
 }
 
-/* --------------------------------------------------------
- * PAGE
- * ------------------------------------------------------ */
+/* -------------------------------------------------------- */
+/* PAGE */
+/* -------------------------------------------------------- */
 export default async function ServicePage({
   params,
 }: {
@@ -78,7 +76,6 @@ export default async function ServicePage({
 
   const service = servicesData[slug];
   const itemsMap = getServiceItemsMap(slug);
-
   if (!service || !itemsMap) notFound();
 
   const title = section.serviceTitles[slug];
@@ -87,9 +84,7 @@ export default async function ServicePage({
   const relativePath = `/${locale}/services/${slug}`;
   const canonicalUrl = getCanonical(relativePath);
 
-  /* --------------------------------------------------------
-   * Breadcrumbs
-   * ------------------------------------------------------ */
+  /* ---------------- Breadcrumbs ---------------- */
   const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
   const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
@@ -102,13 +97,11 @@ export default async function ServicePage({
     href: c.href ?? relativePath,
   }));
 
-  /* --------------------------------------------------------
-   * JSON-LD
-   * ------------------------------------------------------ */
+  /* ---------------- JSON-LD ---------------- */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
+    breadcrumbs,
     specific: {
       kind: "service",
       data: {
@@ -119,41 +112,38 @@ export default async function ServicePage({
     },
   });
 
-  /* --------------------------------------------------------
-   * UI
-   * ------------------------------------------------------ */
   return (
-    <main className="min-h-screen text-corebit-light relative pt-16 pb-24">
+    <main className="min-h-screen relative pt-16 pb-24">
       <StructuredData jsonLd={jsonLd} />
 
       {/* BACKGROUND */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0b0b]/25 via-[#0d0d0d]/35 to-[#151515]/45 backdrop-blur-[1px]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0b0b]/30 via-[#0d0d0d]/40 to-[#151515]/50" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* BREADCRUMBS */}
-        <div className="pt-6 mb-4">
+        <div className="pt-6 mb-6">
           <Breadcrumbs crumbs={uiCrumbs} />
         </div>
 
-        {/* HERO TITLE */}
-        <div className="max-w-4xl mx-auto text-center mt-8 mb-10">
-          <h1 className="text-4xl md:text-5xl font-semibold text-[#00C2C2] tracking-tight">
+        {/* HERO */}
+        <div className="max-w-4xl mx-auto text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-semibold text-[#00C2C2]">
             {title}
           </h1>
-
-          <p className="mt-3 text-base md:text-lg text-[#cfcfcf] mx-auto max-w-2xl">
+          <p className="mt-4 text-base md:text-lg text-[#cfcfcf]">
             {description}
           </p>
         </div>
 
         {/* PRICING */}
         <SectionWrapper parallax>
-          <h2 className="text-xl md:text-2xl font-medium text-center text-white mb-8">
+          <h2 className="text-xl md:text-2xl font-medium text-center text-white mb-10">
             {section.pricingTitle}
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
             {service.pricing.flatMap((category) =>
               category.items.map((item) => {
                 const key = item.name as ServiceItemKey;
@@ -168,46 +158,63 @@ export default async function ServicePage({
                   <Link
                     key={item.name}
                     href={`/${locale}/services/${slug}/${item.name}`}
-                    className="
-                      group relative bg-white/5 border border-white/10 rounded-2xl 
-                      p-7 backdrop-blur-md flex flex-col 
-                      transition-all duration-300 
-                      hover:bg-white/10 hover:border-[#00C2C2]/40 
-                      hover:shadow-[0_0_25px_#00C2C280]
-                      hover:scale-[1.04]
-                    "
+                    className="group relative block"
                   >
-                    <div className="absolute top-3 right-3 w-2 h-2 bg-[#00C2C2] rounded-full opacity-0 group-hover:opacity-100 transition" />
+                    {/* GLOW LAYER */}
+                    <div
+                      className="
+                        pointer-events-none absolute -inset-5 rounded-3xl
+                        opacity-0 group-hover:opacity-100 transition-opacity duration-500
+                        blur-2xl
+                        bg-[radial-gradient(ellipse_at_center,rgba(0,194,194,0.22),transparent_65%)]
+                      "
+                    />
 
-                    <h3 className="text-lg font-semibold text-white mb-3 tracking-tight">
-                      {section.serviceItems[key]}
-                    </h3>
+                    {/* CARD */}
+                    <div
+                      className="
+                        relative h-full flex flex-col
+                        rounded-2xl border border-white/10
+                        bg-white/5 backdrop-blur-md
+                        p-7
+                        transition-transform duration-300
+                        group-hover:scale-[1.025]
+                      "
+                    >
+                      {/* TITLE */}
+                      <h3 className="min-h-[56px] text-lg font-semibold text-white tracking-tight">
+                        {section.serviceItems[key]}
+                      </h3>
 
-                    <p className="text-2xl font-bold text-[#00C2C2] group-hover:text-white transition mb-4">
-                      {price}
-                    </p>
+                      {/* PRICE */}
+                      <div className="min-h-[48px] flex items-center text-2xl font-bold text-[#00C2C2] mt-3">
+                        {price}
+                      </div>
 
-                    <ul className="text-sm text-[#cccccc] space-y-1 flex-grow">
-                      {details.map((d, i) => (
-                        <li key={i}>• {d}</li>
-                      ))}
-                    </ul>
+                      {/* FEATURES */}
+                      <ul className="mt-5 space-y-1.5 text-sm text-[#cccccc]">
+                        {details.map((d, i) => (
+                          <li key={i}>• {d}</li>
+                        ))}
+                      </ul>
 
-                    <div className="flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 mt-4">
-                      {section.learnMore}
-                      <svg
-                        className="w-4 h-4 ml-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
+                      {/* CTA */}
+                      <div className="mt-auto pt-6 flex items-center text-sm font-medium text-[#00C2C2] opacity-0 group-hover:opacity-100 transition">
+                        {section.learnMore}
+                        <svg
+                          className="w-4 h-4 ml-1"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 5l7 7-7 7"
+                          />
+                        </svg>
+                      </div>
                     </div>
                   </Link>
                 );

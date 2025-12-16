@@ -1,4 +1,3 @@
-// src/components/Services.tsx
 'use client'
 
 import Link from 'next/link'
@@ -87,7 +86,7 @@ export default function Services({ t, lang }: ServicesProps) {
   return (
     <section className="space-y-16">
       {/* GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 overflow-x-clip">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {categories.map((category, index) => {
           const isVisited = visitedServices.includes(category.slug)
 
@@ -96,6 +95,7 @@ export default function Services({ t, lang }: ServicesProps) {
               key={category.slug}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
               transition={{ delay: index * 0.08, duration: 0.45 }}
             >
               <Link
@@ -103,31 +103,48 @@ export default function Services({ t, lang }: ServicesProps) {
                 onClick={() => handleServiceClick(category.slug)}
                 className="group block h-full"
               >
-                <div
-                  className={`
-                    relative flex flex-col p-8 rounded-2xl h-full
-                    bg-[#0c0c0c]/60 backdrop-blur-xl border
-                    border-[#1f1f1f] transition-all
-                    hover:border-[#00C2C2]/50
-                    hover:shadow-[0_0_35px_#00C2C280]
-                    hover:scale-[1.035]
-                    ${isVisited ? 'border-[#00C2C2]/30 shadow-[0_0_20px_#00C2C240]' : ''}
-                  `}
-                >
-                  <div className="text-[#00C2C2] mb-6">
-                    <category.icon className="w-12 h-12" />
-                  </div>
+                {/* GLOW WRAPPER */}
+                <div className="relative h-full">
+                  {/* GLOW LAYER */}
+                  <div
+                    className="
+                      pointer-events-none
+                      absolute -inset-4 rounded-3xl
+                      opacity-0 group-hover:opacity-100
+                      transition-opacity duration-300
+                      blur-2xl
+                      bg-[radial-gradient(ellipse_at_center,rgba(0,194,194,0.35),transparent_65%)]
+                    "
+                  />
 
-                  <h3 className="text-xl font-semibold text-[#00C2C2] mb-3">
-                    {category.title}
-                  </h3>
+                  {/* CARD */}
+                  <div
+                    className={`
+                      relative flex flex-col p-8 rounded-2xl h-full
+                      bg-[#0c0c0c]/60 backdrop-blur-xl border
+                      border-[#1f1f1f]
+                      transition-transform transition-colors duration-300
+                      hover:border-[#00C2C2]/50
+                      hover:scale-[1.035]
+                      will-change-transform
+                      ${isVisited ? 'border-[#00C2C2]/30' : ''}
+                    `}
+                  >
+                    <div className="text-[#00C2C2] mb-6">
+                      <category.icon className="w-12 h-12" />
+                    </div>
 
-                  <p className="text-[#999999] text-sm leading-relaxed mb-6">
-                    {category.desc}
-                  </p>
+                    <h3 className="text-xl font-semibold text-[#00C2C2] mb-3">
+                      {category.title}
+                    </h3>
 
-                  <div className="mt-auto flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transition">
-                    {t.learnMore} →
+                    <p className="text-[#999999] text-sm leading-relaxed mb-6">
+                      {category.desc}
+                    </p>
+
+                    <div className="mt-auto flex items-center text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transition">
+                      {t.learnMore} →
+                    </div>
                   </div>
                 </div>
               </Link>
@@ -139,24 +156,39 @@ export default function Services({ t, lang }: ServicesProps) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ delay: 0.5, duration: 0.45 }}
         >
           <Link href={`/${lang}/contact`} className="group block h-full">
-            <div className="relative flex flex-col p-8 rounded-2xl h-full bg-[#0c0c0c]/60 backdrop-blur-xl border border-[#1f1f1f] hover:border-[#00C2C2]/50 transition">
-              <div className="text-[#00C2C2] mb-6">
-                <ContactIcon className="w-12 h-12" />
-              </div>
+            <div className="relative h-full">
+              {/* GLOW */}
+              <div
+                className="
+                  pointer-events-none
+                  absolute -inset-4 rounded-3xl
+                  opacity-0 group-hover:opacity-100
+                  transition-opacity duration-300
+                  blur-2xl
+                  bg-[radial-gradient(ellipse_at_center,rgba(0,194,194,0.35),transparent_65%)]
+                "
+              />
 
-              <h3 className="text-xl font-semibold text-white mb-3">
-                {t.getInTouch}
-              </h3>
+              <div className="relative flex flex-col p-8 rounded-2xl h-full bg-[#0c0c0c]/60 backdrop-blur-xl border border-[#1f1f1f] hover:border-[#00C2C2]/50 transition-transform hover:scale-[1.035]">
+                <div className="text-[#00C2C2] mb-6">
+                  <ContactIcon className="w-12 h-12" />
+                </div>
 
-              <p className="text-[#999999] text-sm mb-6">
-                {t.readyToStart}
-              </p>
+                <h3 className="text-xl font-semibold text-white mb-3">
+                  {t.getInTouch}
+                </h3>
 
-              <div className="mt-auto text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transition">
-                {t.contactUs} →
+                <p className="text-[#999999] text-sm mb-6">
+                  {t.readyToStart}
+                </p>
+
+                <div className="mt-auto text-[#00C2C2] text-sm font-medium opacity-0 group-hover:opacity-100 transition">
+                  {t.contactUs} →
+                </div>
               </div>
             </div>
           </Link>

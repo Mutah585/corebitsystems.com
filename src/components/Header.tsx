@@ -292,23 +292,28 @@ export default function Header({ dict, lang }: HeaderProps) {
 
           {/* MOBILE CTA */}
           <button
-            type="button"
-            onClick={handleGetQuote}
-            className="
-              mt-auto mb-20 pb-[env(safe-area-inset-bottom)]
-              bg-[#00C2C2]/90 hover:bg-[#00C2C2]
-              text-[#0a0a0a]
-              font-semibold
-              px-8 py-3.5
-              rounded-2xl
-              tracking-wider text-xs
-              backdrop-blur-md
-              shadow-[0_0_0_1px_rgba(0,194,194,0.35)]
-              transition
-            "
-          >
-            {dict.home.cta}
-          </button>
+  type="button"
+  onClick={handleGetQuote}
+  className="
+    mt-auto mb-24 pb-[env(safe-area-inset-bottom)]
+    h-12 px-8
+    rounded-2xl
+
+    flex items-center justify-center
+    text-center
+
+    bg-[#00C2C2]
+    hover:bg-[#00b5b5]
+
+    text-[#0a0a0a]
+    text-sm font-semibold
+    leading-none tracking-wide
+
+    transition
+  "
+>
+  {dict.home.cta}
+</button>
         </div>
       </div>
     </>
