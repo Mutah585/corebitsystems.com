@@ -1,3 +1,4 @@
+//  src/components/Stats.tsx
 'use client'
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
@@ -46,6 +47,7 @@ export default function Stats({ t }: StatsProps) {
           max-w-7xl mx-auto 
           flex flex-col md:flex-row 
           text-center items-center justify-center
+          overflow-x-clip
         "
       >
         {stats.map((s, index) => (

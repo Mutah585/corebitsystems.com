@@ -5,7 +5,10 @@ import { useRef, useEffect, useState } from 'react';
 
 export default function StaticBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
+
+  // ⚠️ ВАЖНО: по умолчанию считаем mobile,
+  // чтобы видео не мелькало на первом рендере
+  const [isMobile, setIsMobile] = useState(true);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -14,7 +17,7 @@ export default function StaticBackground() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // ВКЛЮЧАЕМ ВИДЕО НА ДЕСКТОПЕ
+  // ВКЛЮЧАЕМ ВИДЕО ТОЛЬКО НА ДЕСКТОПЕ
   useEffect(() => {
     if (!isMobile && videoRef.current) {
       videoRef.current.play().catch(() => {});
@@ -22,7 +25,7 @@ export default function StaticBackground() {
   }, [isMobile]);
 
   return (
-    <div className="fixed inset-0 -z-50 overflow-hidden">
+    <div className="fixed inset-0 -z-50 overflow-x-clip">
       {/* ВИДЕО ИЛИ КАРТИНКА */}
       {!isMobile ? (
         <video

@@ -39,7 +39,11 @@ export default function SectionWrapper({
     <motion.section
       ref={ref}
       style={style}
-      className={`${paddingClass} ${className}`}
+      className={`
+        ${paddingClass}
+        ${className}
+        overflow-x-clip
+      `}
     >
       <div className="relative z-10">
         {children}

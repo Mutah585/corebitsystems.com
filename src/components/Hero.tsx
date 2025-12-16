@@ -1,3 +1,4 @@
+// src/components/Hero.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -58,7 +59,7 @@ export default function Hero({ t, lang }: HeroProps) {
   }, [lang, fullTitle, fullSubtitle]);
 
   return (
-    <div key={lang} className="relative h-screen overflow-hidden">
+    <div key={lang} className="relative h-screen overflow-x-clip">
       <SectionWrapper
         parallax
         overlayOpacity={0.5}
@@ -72,8 +73,6 @@ export default function Hero({ t, lang }: HeroProps) {
           <h1 className="text-[28px] sm:text-[32px] md:text-[40px] lg:text-[48px] font-black mb-6 uppercase tracking-wider leading-tight">
             <span className="bg-gradient-to-r from-[#ededed] to-[#ededed]/40 bg-clip-text text-transparent">
               {displayedTitle}
-
-              {/* Cursor */}
               <VSCodeCursor active={!titleComplete} height={38} />
             </span>
           </h1>
@@ -82,7 +81,6 @@ export default function Hero({ t, lang }: HeroProps) {
           <p className="text-base sm:text-lg md:text-2xl lg:text-3xl mb-12 max-w-3xl mx-auto leading-snug">
             <span className="bg-gradient-to-r from-[#cccccc] to-[#cccccc]/40 bg-clip-text text-transparent">
               {displayedSubtitle}
-
               <VSCodeCursor
                 active={displayedSubtitle !== fullSubtitle}
                 height={26}
@@ -92,22 +90,24 @@ export default function Hero({ t, lang }: HeroProps) {
         </motion.div>
       </SectionWrapper>
 
-      {/* Scroll indicator */}
-      <motion.div
-        style={{ opacity }}
-        className={`absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center transition-opacity duration-500 ${
-          displayedSubtitle === fullSubtitle ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <div className="flex flex-col items-center cursor-pointer group">
-          <span className="text-[#00C2C2] text-xs tracking-widest mb-3 group-hover:text-[#00C2C2] transition-colors">
-            SCROLL
-          </span>
-          <div className="w-6 h-10 border-2 border-[#00C2C2] rounded-full flex justify-center">
-            <div className="w-1 h-3 bg-[#00C2C2] rounded-full mt-2 animate-scroll-dot" />
+      {/* Scroll indicator — FIXED overflow */}
+      <div className="absolute inset-x-0 bottom-8 z-30 overflow-x-clip">
+        <motion.div
+          style={{ opacity }}
+          className={`mx-auto flex flex-col items-center transition-opacity duration-500 ${
+            displayedSubtitle === fullSubtitle ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div className="flex flex-col items-center cursor-pointer group">
+            <span className="text-[#00C2C2] text-xs tracking-widest mb-3 group-hover:text-[#00C2C2] transition-colors">
+              SCROLL
+            </span>
+            <div className="w-6 h-10 border-2 border-[#00C2C2] rounded-full flex justify-center">
+              <div className="w-1 h-3 bg-[#00C2C2] rounded-full mt-2 animate-scroll-dot" />
+            </div>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }

@@ -54,36 +54,41 @@ export default async function AboutPage({ params }: PageProps) {
   }));
 
   const jsonLd = buildAllJsonLd({
-  includeOrganization: false,
-  includeWebsite: false,
-  breadcrumbs: jsonBreadcrumbs,
-  specific: {
-    kind: "WebPage",
-    data: {
-      "@type": "AboutPage",
-      name: dict.about.title,
-      description: dict.about.intro,
-      url: pageUrl,
-      inLanguage: locale,
-      dateModified: new Date().toISOString(),
-      about: {
-        "@type": "Organization",
-        name: "Corebit Systems",
-        url: SEO_BASE.siteUrl,
-      },
-      primaryImageOfPage: {
-        "@type": "ImageObject",
-        url: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
+    includeOrganization: false,
+    includeWebsite: false,
+    breadcrumbs: jsonBreadcrumbs,
+    specific: {
+      kind: "WebPage",
+      data: {
+        "@type": "AboutPage",
+        name: dict.about.title,
+        description: dict.about.intro,
+        url: pageUrl,
+        inLanguage: locale,
+        dateModified: new Date().toISOString(),
+        about: {
+          "@type": "Organization",
+          name: "Corebit Systems",
+          url: SEO_BASE.siteUrl,
+        },
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
+        },
       },
     },
-  },
-});
+  });
 
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light pt-24 pb-24">
+    <main
+      className="
+        min-h-screen bg-corebit-dark text-corebit-light
+        pt-24 pb-16 sm:pb-24
+      "
+    >
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-12">
         <Breadcrumbs crumbs={breadcrumbs} />
       </div>
 

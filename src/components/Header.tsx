@@ -150,13 +150,13 @@ export default function Header({ dict, lang }: HeaderProps) {
       {/* Overlay: blur + затемнение для мобильного меню */}
       {menuOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-md z-40 transition-opacity duration-500 opacity-100 pointer-events-auto"
+          className="fixed inset-0 bg-black/60 backdrop-blur-md z-40 [contain:paint] overflow-x-clip transition-opacity duration-500 opacity-100 pointer-events-auto"
           onClick={closeMenu}
         />
       )}
 
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`fixed top-0 left-0 right-0 z-50 overflow-x-clip [contain:paint] transition-all duration-500 ${
           scrolled
             ? "bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-[#00C2C2]/20 py-3 shadow-2xl shadow-[#00C2C2]/5"
             : "bg-transparent border-b border-transparent py-5"
@@ -297,7 +297,7 @@ export default function Header({ dict, lang }: HeaderProps) {
         {/* МОБИЛЬНОЕ МЕНЮ */}
         <div
           ref={menuRef}
-          className={`fixed top-0 right-0 h-full w-80 bg-gradient-to-br from-[#0a0a0a]/98 to-[#0f0f0f]/95 backdrop-blur-2xl shadow-2xl border-l border-[#00C2C2]/20 z-40 transform transition-transform duration-700 ease-out md:hidden overflow-hidden ${
+          className={`fixed top-0 right-0 h-full w-80 max-w-full bg-gradient-to-br from-[#0a0a0a]/98 to-[#0f0f0f]/95 backdrop-blur-2xl shadow-2xl border-l border-[#00C2C2]/20 z-40 transform transition-transform duration-700 ease-out md:hidden overflow-x-hidden ${
             menuOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >

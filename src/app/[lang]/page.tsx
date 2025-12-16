@@ -98,10 +98,10 @@ export default async function HomePage({
     },
   });
 
-  const blogPosts = getAllPosts(); // если нужно где-то ещё — пусть будет
+  const blogPosts = getAllPosts();
 
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light relative">
+    <main className="min-h-screen bg-corebit-dark text-corebit-light relative overflow-x-clip">
       <StructuredData jsonLd={jsonLd} />
 
       <Hero t={heroT} lang={lang} />

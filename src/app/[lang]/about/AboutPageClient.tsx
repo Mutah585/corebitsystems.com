@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import { motion } from "framer-motion";
+import { motion } from 'framer-motion'
 import {
   Target,
   Layers,
@@ -9,65 +9,32 @@ import {
   Globe,
   CheckCircle2,
   Cpu,
-} from "lucide-react";
+} from 'lucide-react'
 
-import type { Dictionary } from "@/types/i18n";
+import type { Dictionary } from '@/types/i18n'
 
 /* -------------------------------------------------------- */
 /* TYPES */
 interface Props {
-  about: Dictionary["about"];
-}
-
-type PrinciplesSection = {
-  title: string;
-  items: string[];
-};
-
-type SectionsBase = Dictionary["about"]["sections"];
-
-/* -------------------------------------------------------- */
-/* TYPE GUARD — NO any, NO casts */
-function hasPrinciples(
-  sections: SectionsBase
-): sections is SectionsBase & { principles: PrinciplesSection } {
-  if (!("principles" in sections)) return false;
-
-  const principles = sections.principles;
-
-  if (typeof principles !== "object" || principles === null) return false;
-
-  if (!("title" in principles) || !("items" in principles)) return false;
-
-  if (typeof principles.title !== "string") return false;
-
-  if (
-    !Array.isArray(principles.items) ||
-    !principles.items.every((i) => typeof i === "string")
-  ) {
-    return false;
-  }
-
-  return true;
+  about: Dictionary['about']
 }
 
 /* -------------------------------------------------------- */
 /* COMPONENT */
 export default function AboutPageClient({ about }: Props) {
-  const { title, intro, sections } = about;
+  const { title, intro, sections } = about
 
-  const sectionIcons = [Target, Layers, ShieldCheck, Handshake, Globe];
+  const sectionIcons = [Target, Layers, ShieldCheck, Handshake, Globe]
 
   return (
     <>
-      {/* -------------------------------------------------- */}
       {/* HERO */}
-      <section className="max-w-4xl mx-auto px-4 text-center mb-28">
+      <section className="max-w-4xl mx-auto px-4 text-center mb-20 sm:mb-28">
         <motion.h1
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl sm:text-5xl font-light text-[#00C2C2] mb-6"
+          transition={{ duration: 0.5 }}
+          className="text-3xl sm:text-5xl font-light text-[#00C2C2] mb-5"
         >
           {title}
         </motion.h1>
@@ -75,48 +42,41 @@ export default function AboutPageClient({ about }: Props) {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="text-lg sm:text-xl text-[#cfcfcf] leading-relaxed"
+          transition={{ delay: 0.15 }}
+          className="text-base sm:text-xl text-[#cfcfcf] leading-relaxed"
         >
           {intro}
         </motion.p>
       </section>
 
-      {/* -------------------------------------------------- */}
       {/* ENGINEERING PRINCIPLES */}
-      {hasPrinciples(sections) && (
-        <section className="max-w-6xl mx-auto px-4 mb-32">
+      {sections.principles && (
+        <section className="max-w-6xl mx-auto px-4 mb-24 sm:mb-32">
           <motion.h2
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="text-2xl sm:text-3xl font-light text-[#00E2E2] mb-10 text-center"
+            transition={{ duration: 0.4 }}
+            className="text-xl sm:text-3xl font-light text-[#00E2E2] mb-8 sm:mb-10 text-center"
           >
             {sections.principles.title}
           </motion.h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {sections.principles.items.map((item) => (
               <motion.div
                 key={item}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-                className="
-                  rounded-2xl border border-white/10
-                  bg-white/5 px-6 py-5
-                  hover:border-[#00C2C2]/40
-                  transition-colors
-                "
+                transition={{ duration: 0.35 }}
+                className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 sm:px-6 sm:py-5 hover:border-[#00C2C2]/40 transition-colors"
               >
-                <div className="flex items-start gap-3">
-                  <Cpu
-                    size={18}
-                    className="mt-1 text-[#00C2C2] shrink-0"
-                  />
-                  <p className="text-[#cfcfcf] leading-relaxed">{item}</p>
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <Cpu size={18} className="mt-0.5 text-[#00C2C2] shrink-0" />
+                  <p className="text-sm sm:text-base text-[#cfcfcf] leading-relaxed">
+                    {item}
+                  </p>
                 </div>
               </motion.div>
             ))}
@@ -124,9 +84,8 @@ export default function AboutPageClient({ about }: Props) {
         </section>
       )}
 
-      {/* -------------------------------------------------- */}
       {/* CORE SECTIONS */}
-      <section className="max-w-5xl mx-auto px-4 space-y-24">
+      <section className="max-w-5xl mx-auto px-4 space-y-20 sm:space-y-24">
         {[
           sections.approach,
           sections.services,
@@ -134,37 +93,36 @@ export default function AboutPageClient({ about }: Props) {
           sections.partnership,
           sections.global,
         ].map((block, i) => {
-          const Icon = sectionIcons[i];
+          const Icon = sectionIcons[i]
 
           return (
             <motion.div
               key={block.title}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-6 items-start"
+              transition={{ duration: 0.45 }}
+              className="grid grid-cols-[auto_1fr] gap-4 sm:gap-6 items-start sm:items-center"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#00C2C2]/30 bg-[#00C2C2]/10 text-[#00E2E2]">
-                <Icon size={22} />
+              <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl shrink-0 border border-[#00C2C2]/30 bg-[#00C2C2]/10 text-[#00E2E2]">
+                <Icon size={20} />
               </div>
 
               <div>
-                <h2 className="text-2xl sm:text-3xl font-light text-[#00E2E2] mb-3">
+                <h2 className="text-lg sm:text-3xl font-light text-[#00E2E2] mb-2 sm:mb-3">
                   {block.title}
                 </h2>
-                <p className="text-lg text-[#cccccc] leading-relaxed">
+                <p className="text-sm sm:text-lg text-[#cccccc] leading-relaxed">
                   {block.text}
                 </p>
               </div>
             </motion.div>
-          );
+          )
         })}
 
-        {/* -------------------------------------------------- */}
         {/* WHY US */}
         <div>
-          <h2 className="text-2xl sm:text-3xl font-light text-[#00E2E2] mb-8">
+          <h2 className="text-xl sm:text-3xl font-light text-[#00E2E2] mb-6 sm:mb-8">
             {sections.whyUs.title}
           </h2>
 
@@ -172,37 +130,35 @@ export default function AboutPageClient({ about }: Props) {
             {sections.whyUs.items.map((item) => (
               <li
                 key={item}
-                className="rounded-xl border border-white/10 bg-white/5 px-5 py-4"
+                className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 sm:px-5 sm:py-4"
               >
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.4 }}
-                  className="flex items-start gap-3 text-[#f2f2f2]"
+                  transition={{ duration: 0.35 }}
+                  className="flex items-start gap-3 sm:gap-4"
                 >
-                  <CheckCircle2
-                    size={18}
-                    className="mt-1 text-[#00C2C2] shrink-0"
-                  />
-                  <span>{item}</span>
+                  <CheckCircle2 size={18} className="mt-0.5 text-[#00C2C2] shrink-0" />
+                  <span className="text-sm sm:text-base text-[#f2f2f2]">
+                    {item}
+                  </span>
                 </motion.div>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* -------------------------------------------------- */}
         {/* CTA */}
-        <div className="text-center pt-24">
-          <h2 className="text-3xl font-light text-[#00C2C2] mb-4">
+        <div className="text-center pt-16 sm:pt-24">
+          <h2 className="text-2xl sm:text-3xl font-light text-[#00C2C2] mb-4">
             {sections.cta.title}
           </h2>
-          <p className="text-lg text-[#cfcfcf] max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg text-[#cfcfcf] max-w-3xl mx-auto">
             {sections.cta.text}
           </p>
         </div>
       </section>
     </>
-  );
+  )
 }

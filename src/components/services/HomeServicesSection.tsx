@@ -35,7 +35,7 @@ export default function HomeServicesSection({
       <motion.div
         ref={sectionRef}
         style={{ y, opacity }}
-        className="max-w-7xl mx-auto px-6 lg:px-8"
+        className="max-w-7xl mx-auto px-6 lg:px-8 overflow-x-clip"
       >
         {/* HEADER */}
         <motion.div

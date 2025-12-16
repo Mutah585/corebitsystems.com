@@ -225,40 +225,48 @@ export interface TermsDictionary {
 }
 
 /* ============================================================
-   BLOG SECTION (новая)
+   BLOG SECTION
 ============================================================ */
 export interface BlogSectionDictionary {
-  // Основные надписи
-  all: string; // "All articles"
-  categories: string; // "Categories"
-  open: string; // "Open"
-  minutes: string; // "min"
+  all: string;
+  categories: string;
+  open: string;
+  minutes: string;
 
-  allTags: string;        // "All tags"
-  description: string;   // SEO / description for tags page
-  // Поиск
-  searchPlaceholder: string; // "Search articles..."
-  noResults: string; // "No articles found"
-  clearSearch: string; // "Clear search"
+  allTags: string;
+  description: string;
 
-  // Архив
-  archive: string; // "Archive"
-  archiveHint: string; // "Navigate by topic or by publication date"
-  archiveByYear: string; // "Archive by year"
-  year: string; // "Year"
-  years: string; // "Years"
+  searchPlaceholder: string;
+  noResults: string;
+  clearSearch: string;
 
-  // Пустые состояния
-  emptyCategory: string; // "No articles in this category yet"
-  emptyTag: string; // "No articles with this tag yet"
-  emptyArchive: string; // "No articles for this year"
+  archive: string;
+  archiveHint: string;
+  archiveByYear: string;
+  year: string;
+  years: string;
 
-  // Навигация и вспомогательные тексты
-  backToBlog: string; // "Back to blog"
-  read: string; // "Read"
+  emptyCategory: string;
+  emptyTag: string;
+  emptyArchive: string;
 
-  // 👇 ЭТО У НАС НЕ ХВАТАЛО!
-  articlesLower: string; // "articles" (нижний регистр), используется в архиве
+  backToBlog: string;
+  read: string;
+
+  articlesLower: string;
+}
+
+/* ============================================================
+   ABOUT PAGE — SHARED TYPES
+============================================================ */
+export interface AboutTextBlock {
+  title: string;
+  text: string;
+}
+
+export interface AboutPrinciplesSection {
+  title: string;
+  items: string[];
 }
 
 /* ============================================================
@@ -287,46 +295,35 @@ export interface Dictionary {
   };
 
   about: {
-  title: string;
-  intro: string;
-  sections: {
-    approach: {
-      title: string;
-      text: string;
-    };
-    services: {
-      title: string;
-      text: string;
-    };
-    engineering: {
-      title: string;
-      text: string;
-    };
-    partnership: {
-      title: string;
-      text: string;
-    };
-    global: {
-      title: string;
-      text: string;
-    };
-    whyUs: {
-      title: string;
-      items: string[];
-    };
-    cta: {
-      title: string;
-      text: string;
+    title: string;
+    intro: string;
+    sections: {
+      approach: AboutTextBlock;
+      services: AboutTextBlock;
+      engineering: AboutTextBlock;
+      partnership: AboutTextBlock;
+      global: AboutTextBlock;
+
+      principles?: AboutPrinciplesSection;
+
+      whyUs: {
+        title: string;
+        items: string[];
+      };
+
+      cta: {
+        title: string;
+        text: string;
+      };
     };
   };
-}
-  
+
   aboutPreview: {
-  eyebrow: string;
-  title: string;
-  text: string;
-  cta: string;
-};
+    eyebrow: string;
+    title: string;
+    text: string;
+    cta: string;
+  };
 
   services: ServicesSection;
 
@@ -358,6 +355,5 @@ export interface Dictionary {
 
   terms: TermsDictionary;
 
-  /* 👇 ДОБАВЛЕНО — секция блога */
   blog: BlogSectionDictionary;
 }

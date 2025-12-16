@@ -1,3 +1,4 @@
+//  src/components/Projects.tsx
 'use client'
 
 import Link from 'next/link'
@@ -110,11 +111,13 @@ export default function Projects({ t, lang }: ProjectsProps) {
         </motion.div>
 
         {/* GRID */}
-        <div className="
-          grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 
-          gap-6 auto-rows-[1fr] 
-          px-4 sm:px-6 lg:px-8
-        ">
+        <div
+          className="
+            grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 
+            gap-6 auto-rows-[1fr] 
+            px-4 sm:px-6 lg:px-8 overflow-x-clip
+          "
+        >
           {categories.map((project, index) => (
             <Link
               key={project.slug}
@@ -172,7 +175,11 @@ export default function Projects({ t, lang }: ProjectsProps) {
           ))}
 
           {/* CTA CARD */}
-          <Link href={`/${lang}/contact`} className="group block w-full" aria-label={t.labels.contact}>
+          <Link
+            href={`/${lang}/contact`}
+            className="group block w-full"
+            aria-label={t.labels.contact}
+          >
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}

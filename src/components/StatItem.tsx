@@ -1,3 +1,4 @@
+//  src/components/StatItem.tsx
 'use client'
 
 import { useEffect, useState } from 'react'

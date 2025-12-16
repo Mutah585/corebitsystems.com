@@ -1,3 +1,4 @@
+//  src/components/About.tsx
 'use client'
 
 import Image from 'next/image'
@@ -35,7 +36,7 @@ export default function About({ t, lang }: AboutPreviewProps) {
         style={{ y, opacity }}
         className="
           max-w-7xl mx-auto px-6 lg:px-8
-          grid grid-cols-1 md:grid-cols-2 gap-20 items-center
+          grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center
         "
       >
         {/* TEXT */}
@@ -61,14 +62,16 @@ export default function About({ t, lang }: AboutPreviewProps) {
             {t.title}
           </h2>
 
-          <p className="
-            text-neutral-300
-            text-base sm:text-lg
-            leading-relaxed
-            max-w-xl
-            mb-10
-            line-clamp-4
-          ">
+          <p
+            className="
+              text-neutral-300
+              text-base sm:text-lg
+              leading-relaxed
+              max-w-xl
+              mb-10
+              line-clamp-4
+            "
+          >
             {t.text}
           </p>
 
