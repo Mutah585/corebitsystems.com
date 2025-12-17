@@ -47,13 +47,35 @@ export const SEO_BASE = {
   favicon: "/favicon.ico",
   appleTouchIcon: "/apple-touch-icon.png",
 
+  /* ----------------------------------------------------
+   * Legal / Data Protection
+   * ---------------------------------------------------- */
+  dataController: {
+    legalName: "VIP TRANSFERS LTD",
+    country: "BG",
+    address: "Bulgaria, Burgas",
+    operatingBrand: "Corebit Systems",
+  } as const,
+
+  privacyPublishedDate: "2024-01-01",
+  cookiePolicyPublishedDate: "2024-01-01",
+
+  dataProtectionAuthority: {
+    name: {
+      en: "Commission for Personal Data Protection (Bulgaria)",
+      ru: "Комиссия по защите персональных данных Болгарии",
+      bg: "Комисия за защита на личните данни",
+    },
+    url: "https://www.cpdp.bg/",
+  } as const,
+
   /* Contact */
-contacts: {
-  email: "info@corebitsystems.com",
-  phone: "+359882905657",
-  address: "Bulgaria, Burgas", // можно обновить при переезде
-  country: "BG",
-} as const,
+  contacts: {
+    email: "info@corebitsystems.com",
+    phone: "+359882905657",
+    address: "Bulgaria, Burgas", // можно обновить при переезде
+    country: "BG",
+  } as const,
 
   /* Social */
   social: {

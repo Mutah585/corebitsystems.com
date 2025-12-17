@@ -1,0 +1,271 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import type { PrivacyRequestSection } from "@/types/i18n";
+
+/* --------------------------------------------------------
+ * GDPR request types (keys = dict.form.options)
+ * ------------------------------------------------------ */
+export type PrivacyRequestType =
+  | "access"
+  | "rectification"
+  | "erasure"
+  | "restriction"
+  | "portability"
+  | "objection"
+  | "withdraw";
+
+interface FormState {
+  fullName: string;
+  email: string;
+  requestType: PrivacyRequestType | null;
+  message: string;
+  consent: boolean;
+}
+
+interface PrivacyRequestFormProps {
+  dict: PrivacyRequestSection;
+  locale?: string;
+}
+
+export function PrivacyRequestForm({
+  dict,
+  locale,
+}: PrivacyRequestFormProps) {
+  const pathname = usePathname();
+
+  const resolvedLocale =
+    locale ?? (pathname?.split("/")[1] as string) ?? "en";
+
+  const { form } = dict;
+
+  const [formState, setFormState] = useState<FormState>({
+    fullName: "",
+    email: "",
+    requestType: null,
+    message: "",
+    consent: false,
+  });
+
+  const [open, setOpen] = useState(false);
+  const selectRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        selectRef.current &&
+        !selectRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () =>
+      document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  function update<K extends keyof FormState>(
+    key: K,
+    value: FormState[K]
+  ) {
+    setFormState((prev) => ({ ...prev, [key]: value }));
+  }
+
+  const requestOptions: {
+    value: PrivacyRequestType;
+    label: string;
+  }[] = [
+    { value: "access", label: form.options.access },
+    { value: "rectification", label: form.options.rectification },
+    { value: "erasure", label: form.options.erasure },
+    { value: "restriction", label: form.options.restriction },
+    { value: "portability", label: form.options.portability },
+    { value: "objection", label: form.options.objection },
+    { value: "withdraw", label: form.options.withdraw },
+  ];
+
+  const selectedLabel =
+    requestOptions.find(
+      (o) => o.value === formState.requestType
+    )?.label ?? form.placeholders.requestType;
+
+  return (
+    <section
+      className="
+        mt-16 rounded-2xl border border-white/10
+        bg-white/10 px-6 sm:px-8 py-8
+        backdrop-blur
+      "
+      data-testid="privacy-request-form"
+    >
+      <h2 className="text-2xl font-semibold text-[#00E2E2] mb-6">
+        {form.title}
+      </h2>
+
+      <form className="space-y-6">
+        {/* Full name */}
+        <div className="space-y-2">
+          <label
+            htmlFor="fullName"
+            className="text-sm text-[#cccccc]"
+          >
+            {form.fields.fullName}
+          </label>
+          <input
+            id="fullName"
+            type="text"
+            required
+            className="corebit-legal-input"
+            value={formState.fullName}
+            onChange={(e) =>
+              update("fullName", e.target.value)
+            }
+            placeholder={form.placeholders.fullName}
+          />
+        </div>
+
+        {/* Email */}
+        <div className="space-y-2">
+          <label
+            htmlFor="email"
+            className="text-sm text-[#cccccc]"
+          >
+            {form.fields.email}
+          </label>
+          <input
+            id="email"
+            type="email"
+            required
+            className="corebit-legal-input"
+            value={formState.email}
+            onChange={(e) =>
+              update("email", e.target.value)
+            }
+            placeholder={form.placeholders.email}
+          />
+        </div>
+
+        {/* Request type */}
+        <div className="space-y-2" ref={selectRef}>
+          <label className="text-sm text-[#cccccc]">
+            {form.fields.requestType}
+          </label>
+
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="corebit-legal-input flex justify-between"
+          >
+            <span
+              className={
+                formState.requestType
+                  ? "text-[#f1f1f1]"
+                  : "text-[#9aa3a3]"
+              }
+            >
+              {selectedLabel}
+            </span>
+            <span aria-hidden className="text-[#00E2E2]">
+              ▾
+            </span>
+          </button>
+
+          {open && (
+            <ul
+              className="
+                mt-2 rounded-xl border border-white/15
+                bg-[#0b1414] shadow-xl overflow-hidden
+              "
+            >
+              {requestOptions.map((opt) => (
+                <li key={opt.value}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      update("requestType", opt.value);
+                      setOpen(false);
+                    }}
+                    className="
+                      w-full px-4 py-2 text-left text-sm
+                      text-[#e6e6e6]
+                      hover:bg-[#00E2E2]/10
+                    "
+                  >
+                    {opt.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Message */}
+        <div className="space-y-2">
+          <label
+            htmlFor="message"
+            className="text-sm text-[#cccccc]"
+          >
+            {form.fields.message}
+          </label>
+          <textarea
+            id="message"
+            rows={4}
+            className="corebit-legal-input resize-none"
+            value={formState.message}
+            onChange={(e) =>
+              update("message", e.target.value)
+            }
+            placeholder={form.placeholders.message}
+          />
+        </div>
+
+        {/* Consent */}
+        <div className="flex items-start gap-3">
+          <input
+            id="consent"
+            type="checkbox"
+            checked={formState.consent}
+            onChange={(e) =>
+              update("consent", e.target.checked)
+            }
+            className="mt-1 accent-[#00E2E2]"
+          />
+          <label
+            htmlFor="consent"
+            className="text-sm text-[#cccccc]"
+          >
+            {form.consent}{" "}
+            <Link
+              href={`/${resolvedLocale}/privacy`}
+              className="underline text-[#00E2E2]"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </label>
+        </div>
+
+        {/* Submit */}
+        <div className="pt-4">
+          <button
+            type="submit"
+            disabled={!formState.consent}
+            className="
+              inline-flex items-center justify-center
+              rounded-xl px-6 py-3 font-medium
+              bg-[#00E2E2] text-[#001818]
+              hover:bg-[#00caca] transition-colors
+              disabled:opacity-50 disabled:cursor-not-allowed
+            "
+          >
+            {form.submit}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}

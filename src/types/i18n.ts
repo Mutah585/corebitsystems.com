@@ -228,12 +228,149 @@ export interface PrivacyPolicySection {
   title: string;
   sections: {
     introduction: { title: string; text: string };
-    dataCollected: { title: string; items: string[] };
-    dataUsage: { title: string; items: string[] };
-    dataProtection: { title: string; text: string };
-    rights: { title: string; text: string };
-    updates: { title: string; text: string };
+
+    scope: { title: string; text: string };
+
+    dataCollected: {
+      title: string;
+      items: string[];
+    };
+
+    dataUsage: {
+      title: string;
+      items: string[];
+    };
+
+    legalBasis: {
+      title: string;
+      items: string[];
+    };
+
+    cookies: {
+      title: string;
+      text: string;
+      linkLabel: string;
+    };
+
+    dataSharing: {
+      title: string;
+      text: string;
+    };
+
+    internationalTransfers: {
+      title: string;
+      text: string;
+    };
+
+    dataRetention: {
+      title: string;
+      text: string;
+    };
+
+    security: {
+      title: string;
+      text: string;
+    };
+
+    rights: {
+      title: string;
+      text: string;
+      linkText: string;
+      linkLabel: string;
+    };
+
+    children: {
+      title: string;
+      text: string;
+    };
+
+    updates: {
+      title: string;
+      text: string;
+    };
+
+    contact: {
+      title: string;
+      text: string;
+    };
+
     lastUpdated: string;
+  };
+}
+
+/* ============================================================
+   PRIVACY REQUEST PAGE
+============================================================ */
+export interface PrivacyRequestSection {
+  /* Page header */
+  title: string;
+  description: string;
+
+  /* Informational sections */
+  sections: {
+    whoCanRequest: {
+      title: string;
+      text: string;
+    };
+
+    requestTypes: {
+      title: string;
+      items: string[];
+    };
+
+    howToSubmit: {
+      title: string;
+      text: string;
+    };
+
+    responseTime: {
+      title: string;
+      text: string;
+    };
+
+    identityVerification: {
+      title: string;
+      text: string;
+    };
+
+    contact: {
+      title: string;
+      text: string;
+    };
+
+    lastUpdated: string;
+  };
+
+  /* Privacy request form */
+  form: {
+    title: string;
+
+    fields: {
+      fullName: string;
+      email: string;
+      requestType: string;
+      message: string;
+    };
+
+    placeholders: {
+      fullName: string;
+      email: string;
+      requestType: string;
+      message: string;
+    };
+
+    options: {
+      access: string;
+      rectification: string;
+      erasure: string;
+      restriction: string;
+      portability: string;
+      objection: string;
+      withdraw: string;
+    };
+
+    consent: string;
+    submit: string;
   };
 }
 
@@ -437,4 +574,6 @@ export interface Dictionary {
   terms: TermsDictionary;
 
   blog: BlogSectionDictionary;
+
+  privacyRequest: PrivacyRequestSection;
 }

@@ -146,3 +146,54 @@ html {
   filter: drop-shadow(0 0 22px rgba(0, 194, 194, 0.12));
 }
 
+/* =========================================================
+   Corebit — Legal / GDPR Input
+========================================================= */
+
+.corebit-legal-input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0.85rem;
+
+  color: #f1f1f1;
+  font-size: 0.95rem;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.corebit-legal-input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.corebit-legal-input:focus {
+  outline: none;
+  border-color: #00e2e2;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(0, 226, 226, 0.22);
+}
+
+/* select */
+select.corebit-legal-input {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #00e2e2 50%),
+    linear-gradient(135deg, #00e2e2 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 4px),
+    calc(100% - 13px) calc(50% - 4px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2.6rem;
+}
+
+/* textarea */
+textarea.corebit-legal-input {
+  resize: vertical;
+  min-height: 120px;
+}

@@ -1,4 +1,3 @@
-// src/app/[lang]/privacy/page.tsx
 import Link from "next/link";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -6,20 +5,21 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
-
-interface PageProps {
-  params: Promise<{ lang: string }>;
-}
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 /* --------------------------------------------------------
  * Locale resolver
  * ------------------------------------------------------ */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
+}
+
+interface PageProps {
+  params: Promise<{ lang: string }>;
 }
 
 /* --------------------------------------------------------
@@ -45,6 +45,7 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
+  const S = dict.privacyPolicy.sections;
 
   /* Localized date */
   const localeForDate =
@@ -60,151 +61,195 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
   const pageUrl = `${SEO_BASE.siteUrl}${pagePath}`;
 
   /* --------------------------------------------------------
-   * Breadcrumbs — авто через новый движок
+   * Breadcrumbs
    * ------------------------------------------------------ */
   const rawCrumbs = await buildBreadcrumbs(locale, pagePath, dict);
 
-  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
-    name: c.label,
-    url: c.href ?? pagePath, // 👈 всегда string, без undefined
+  // UI breadcrumbs (label / href)
+  const uiBreadcrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href ?? pagePath,
   }));
 
+  // JSON-LD breadcrumbs (name / url)
+  const jsonLdBreadcrumbs = rawCrumbs
+    .filter((c) => c.href)
+    .map((c) => ({
+      name: c.label,
+      url: `${SEO_BASE.siteUrl}${c.href}`,
+    }));
+
   /* --------------------------------------------------------
-   * JSON-LD V8 — WebPage + PrivacyPolicy
+   * JSON-LD
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-
-    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
-
+    breadcrumbs: jsonLdBreadcrumbs.length ? jsonLdBreadcrumbs : undefined,
     specific: {
       kind: "WebPage",
       data: {
         "@type": "WebPage",
         name: dict.privacyPolicy.title,
-        description: dict.privacyPolicy.sections.introduction.text,
+        description: S.introduction.text,
         url: pageUrl,
         inLanguage: locale,
-        datePublished: "2023-01-01",
+        datePublished: SEO_BASE.privacyPublishedDate,
         dateModified: new Date().toISOString(),
-
         primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
-
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
         },
-
         mainEntity: {
           "@type": "PrivacyPolicy",
           name: dict.privacyPolicy.title,
-          description: dict.privacyPolicy.sections.introduction.text,
+          description: S.introduction.text,
           inLanguage: locale,
-
-          publisher: {
-            "@type": "Organization",
-            name: SEO_BASE.siteName,
-            url: SEO_BASE.siteUrl,
-
-            contactPoint: [
-              {
-                "@type": "ContactPoint",
-                email: SEO_BASE.contacts.email,
-                telephone: SEO_BASE.contacts.phone,
-                contactType: "customer support",
-                availableLanguage: ["en", "ru", "bg"],
-              },
-            ],
-          },
         },
       },
     },
   });
 
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+    <main
+      className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12"
+      data-testid="privacy-page"
+    >
       <StructuredData jsonLd={jsonLd} />
 
       <div className="max-w-4xl mx-auto">
+        {/* Breadcrumbs */}
+        <Breadcrumbs crumbs={uiBreadcrumbs} className="mb-8" />
+
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
           {dict.privacyPolicy.title}
         </h1>
 
-        <div className="space-y-8 text-base sm:text-lg leading-relaxed text-[#cccccc]">
-          {/* Introduction */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.privacyPolicy.sections.introduction.title}
-            </h2>
-            <p>{dict.privacyPolicy.sections.introduction.text}</p>
-          </section>
+        <div className="space-y-10 text-base sm:text-lg leading-relaxed text-[#cccccc]">
+          <Section id="introduction" title={S.introduction.title}>
+            <p>{S.introduction.text}</p>
+          </Section>
 
-          {/* Data collected */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.privacyPolicy.sections.dataCollected.title}
-            </h2>
-            <ul className="list-disc list-inside space-y-2">
-              {dict.privacyPolicy.sections.dataCollected.items.map(
-                (item, idx) => (
-                  <li key={idx}>{item}</li>
-                )
-              )}
-            </ul>
-          </section>
+          <Section id="scope" title={S.scope.title}>
+            <p>{S.scope.text}</p>
+          </Section>
 
-          {/* Data usage */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.privacyPolicy.sections.dataUsage.title}
-            </h2>
+          <Section id="data-collected" title={S.dataCollected.title}>
             <ul className="list-disc list-inside space-y-2">
-              {dict.privacyPolicy.sections.dataUsage.items.map((item, idx) => (
+              {S.dataCollected.items.map((item, idx) => (
                 <li key={idx}>{item}</li>
               ))}
             </ul>
-          </section>
+          </Section>
 
-          {/* Data protection */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.privacyPolicy.sections.dataProtection.title}
-            </h2>
-            <p>{dict.privacyPolicy.sections.dataProtection.text}</p>
-          </section>
+          <Section id="data-usage" title={S.dataUsage.title}>
+            <ul className="list-disc list-inside space-y-2">
+              {S.dataUsage.items.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </Section>
 
-          {/* Rights */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.privacyPolicy.sections.rights.title}
-            </h2>
+          <Section id="legal-basis" title={S.legalBasis.title}>
+            <ul className="list-disc list-inside space-y-2">
+              {S.legalBasis.items.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section id="cookies" title={S.cookies.title}>
             <p>
-              {dict.privacyPolicy.sections.rights.text}{" "}
+              {S.cookies.text}{" "}
+              <Link
+                href={`/${locale}/cookie-policy`}
+                className="text-[#00C2C2] underline underline-offset-4"
+              >
+                {S.cookies.linkLabel}
+              </Link>
+            </p>
+          </Section>
+
+          <Section id="data-sharing" title={S.dataSharing.title}>
+            <p>{S.dataSharing.text}</p>
+          </Section>
+
+          <Section
+            id="international-transfers"
+            title={S.internationalTransfers.title}
+          >
+            <p>{S.internationalTransfers.text}</p>
+          </Section>
+
+          <Section id="data-retention" title={S.dataRetention.title}>
+            <p>{S.dataRetention.text}</p>
+          </Section>
+
+          <Section id="security" title={S.security.title}>
+            <p>{S.security.text}</p>
+          </Section>
+
+          <Section id="rights" title={S.rights.title}>
+  <p>
+    {S.rights.text}{" "}
+    {S.rights.linkText}{" "}
+    <Link
+      href={`/${locale}/privacy-request`}
+      className="text-[#00C2C2] underline underline-offset-4"
+    >
+      {S.rights.linkLabel}
+    </Link>
+    .
+  </p>
+</Section>
+
+          <Section id="children" title={S.children.title}>
+            <p>{S.children.text}</p>
+          </Section>
+
+          <Section id="updates" title={S.updates.title}>
+            <p>{S.updates.text}</p>
+          </Section>
+
+          <Section id="contact" title={S.contact.title}>
+            <p>
+              {S.contact.text}{" "}
               <Link
                 href={`mailto:${SEO_BASE.contacts.email}`}
-                className="text-[#00C2C2] underline"
+                className="text-[#00C2C2] underline underline-offset-4"
               >
                 {SEO_BASE.contacts.email}
               </Link>
-              .
             </p>
-          </section>
-
-          {/* Updates */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.privacyPolicy.sections.updates.title}
-            </h2>
-            <p>{dict.privacyPolicy.sections.updates.text}</p>
-          </section>
+          </Section>
         </div>
 
         <p className="text-sm text-[#999999] mt-12 text-center">
-          {dict.privacyPolicy.sections.lastUpdated}: {lastUpdated}
+          {S.lastUpdated}: {lastUpdated}
         </p>
       </div>
     </main>
+  );
+}
+
+/* --------------------------------------------------------
+ * Section helper
+ * ------------------------------------------------------ */
+function Section({
+  title,
+  children,
+  id,
+}: {
+  title: string;
+  children: React.ReactNode;
+  id?: string;
+}) {
+  return (
+    <section id={id} className="space-y-4 scroll-mt-24">
+      <h2 className="text-[#00C2C2] text-xl font-semibold">{title}</h2>
+      {children}
+    </section>
   );
 }

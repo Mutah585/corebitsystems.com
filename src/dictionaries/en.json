@@ -526,42 +526,149 @@
 },
 
   "privacyPolicy": {
-    "title": "Privacy Policy — Corebit Systems",
+  "title": "Privacy Policy — Corebit Systems",
+  "sections": {
+    "introduction": {
+      "title": "1. Introduction",
+      "text": "This Privacy Policy explains how Corebit Systems collects, uses, stores, and protects personal data when you access or use our website and services. The data controller for the purposes of applicable data protection laws is VIP TRANSFERS LTD, a company registered in Bulgaria, acting under the Corebit Systems brand."
+    },
+    "scope": {
+      "title": "2. Scope",
+      "text": "This Privacy Policy applies to all visitors, clients, and partners of Corebit Systems. It does not apply to third-party websites or services that may be linked from our website."
+    },
+    "dataCollected": {
+      "title": "3. Personal Data We Collect",
+      "items": [
+        "Identification and contact information (such as name, email address, company name)",
+        "Information submitted through contact or inquiry forms",
+        "Technical data including IP address, browser type, device information, and operating system",
+        "Usage data related to interactions with our website"
+      ]
+    },
+    "dataUsage": {
+      "title": "4. How We Use Personal Data",
+      "items": [
+        "To respond to inquiries and communicate with users",
+        "To provide, operate, and improve our services and website",
+        "To ensure security, prevent fraud, and detect technical issues",
+        "To comply with legal and regulatory obligations"
+      ]
+    },
+    "legalBasis": {
+      "title": "5. Legal Basis for Processing",
+      "items": [
+        "User consent",
+        "Performance of a contract",
+        "Legitimate interests",
+        "Compliance with legal obligations"
+      ]
+    },
+    "cookies": {
+      "title": "6. Cookies",
+      "text": "We use cookies and similar technologies to operate and improve our website.",
+      "linkLabel": "View Cookie Policy"
+    },
+    "dataSharing": {
+      "title": "7. Data Sharing and Recipients",
+      "text": "We do not sell personal data. Personal data may be shared only with trusted service providers acting as data processors. Such providers may include hosting and infrastructure providers, analytics service providers (such as Google Analytics), CRM systems, communication services, and payment service providers where applicable."
+    },
+    "internationalTransfers": {
+      "title": "8. International Data Transfers",
+      "text": "Where personal data is transferred outside the European Economic Area, we apply appropriate safeguards such as standard contractual clauses approved by the European Commission."
+    },
+    "dataRetention": {
+      "title": "9. Data Retention",
+      "text": "Personal data is retained only for as long as necessary to fulfill the purposes described in this policy or to comply with legal requirements."
+    },
+    "security": {
+      "title": "10. Data Security and Automated Processing",
+      "text": "We implement appropriate technical and organizational security measures to protect personal data. We do not carry out automated decision-making, including profiling, that produces legal or similarly significant effects on individuals."
+    },
+    "rights": {
+  "title": "11. Your rights",
+  "text": "Depending on your jurisdiction, you may have the right to access, rectify, delete, or restrict the processing of your personal data, withdraw your consent at any time, or object to certain processing activities. You may withdraw your consent by submitting a request to info@corebitsystems.com, and you also have the right to lodge a complaint with a competent supervisory authority, including the Bulgarian Commission for Personal Data Protection (https://www.cpdp.bg/).",
+  "linkText": "You may also submit a request through our -",
+  "linkLabel": "Privacy Request page"
+},
+    "children": {
+      "title": "12. Children’s Data",
+      "text": "Our services are not intended for individuals under the age of 16, and we do not knowingly collect personal data from children."
+    },
+    "updates": {
+      "title": "13. Policy Updates",
+      "text": "We may update this Privacy Policy from time to time to reflect changes in legal requirements or our data processing practices."
+    },
+    "contact": {
+      "title": "14. Contact",
+      "text": "If you have any questions regarding this Privacy Policy or our data practices, please contact us at"
+    },
+    "lastUpdated": "Last updated"
+  }
+},
+
+
+  "privacyRequest": {
+    "title": "Privacy Request",
+    "description": "This page explains how you can exercise your data protection rights and submit a privacy-related request in accordance with applicable data protection laws.",
     "sections": {
-      "introduction": {
-        "title": "1. Introduction",
-        "text": "Corebit Systems is committed to protecting your privacy. This policy explains how we collect, use, and secure your personal data."
+      "whoCanRequest": {
+        "title": "Who can submit a request",
+        "text": "Any individual whose personal data is processed by Corebit Systems may submit a privacy request, including website visitors, clients, partners, or other data subjects."
       },
-      "dataCollected": {
-        "title": "2. Data We Collect",
+      "requestTypes": {
+        "title": "Types of requests you can make",
         "items": [
-          "Name and contact information (email, phone)",
-          "Company information submitted through forms",
-          "Technical data (IP, browser, device)",
-          "Site usage analytics"
+          "Request access to your personal data",
+          "Request correction or update of inaccurate data",
+          "Request deletion of your personal data (right to be forgotten)",
+          "Withdraw consent for data processing",
+          "Object to certain types of data processing",
+          "Request restriction of processing"
         ]
       },
-      "dataUsage": {
-        "title": "3. How We Use Your Data",
-        "items": [
-          "To respond to inquiries and deliver services",
-          "To improve our website and user experience",
-          "To comply with legal and regulatory obligations"
-        ]
+      "howToSubmit": {
+        "title": "How to submit a request",
+        "text": "You may submit a privacy request using the form below or by sending a clear description of your request to the email address provided. We may ask for additional information to verify your identity."
       },
-      "dataProtection": {
-        "title": "4. Data Protection",
-        "text": "We implement encryption, secure servers, and strict access controls. We never sell your data."
+      "responseTime": {
+        "title": "Response time",
+        "text": "We will respond to your request without undue delay and in any case within one month of receiving it, in accordance with applicable data protection laws."
       },
-      "rights": {
-        "title": "5. Your Rights",
-        "text": "You may access, correct, or request deletion of your data. Contact us at"
+      "identityVerification": {
+        "title": "Identity verification",
+        "text": "To protect your personal data, we may need to verify your identity before processing your request. This helps ensure that personal data is not disclosed to unauthorized parties."
       },
-      "updates": {
-        "title": "6. Updates",
-        "text": "This policy may be updated periodically. Changes will be reflected here."
+      "contact": {
+        "title": "Contact information",
+        "text": "If you prefer not to use the form, you may send your privacy-related requests to the following email address:"
       },
       "lastUpdated": "Last updated"
+    },
+    "form": {
+      "title": "Submit a Privacy Request",
+      "fields": {
+        "fullName": "Full name",
+        "email": "Email address",
+        "requestType": "Type of request",
+        "message": "Additional details"
+      },
+      "placeholders": {
+        "fullName": "First and last name",
+        "email": "you@example.com",
+        "requestType": "Select request type",
+        "message": "Provide any additional information that helps us process your request"
+      },
+      "options": {
+        "access": "Access to personal data",
+        "rectification": "Rectification of personal data",
+        "erasure": "Deletion (Right to be forgotten)",
+        "restriction": "Restriction of processing",
+        "portability": "Data portability",
+        "objection": "Objection to processing",
+        "withdraw": "Withdrawal of consent"
+      },
+      "consent": "I confirm that I am the data subject or a legally authorized representative and that the information provided is accurate. I understand that my request will be processed in accordance with the Privacy Policy.",
+      "submit": "Submit request"
     }
   },
 

@@ -310,13 +310,14 @@ export async function buildBreadcrumbs(
 
   /* ---------------- STATIC PAGES ---------------- */
   const staticPages: Record<string, string> = {
-    about: dict.nav.about,
-    contact: dict.nav.contact,
-    sitemap: dict.sitemap.title,
-    privacy: dict.nav.privacy ?? "Privacy Policy",
-    terms: dict.nav.terms ?? "Terms",
-    "cookie-policy": dict.nav.cookie ?? "Cookies",
-  };
+  about: dict.nav.about,
+  contact: dict.nav.contact,
+  sitemap: dict.sitemap.title,
+  privacy: dict.nav.privacy ?? "Privacy Policy",
+  terms: dict.nav.terms ?? "Terms",
+  "cookie-policy": dict.nav.cookie ?? "Cookies",
+  "privacy-request": dict.privacyRequest?.title ?? "Privacy Request",
+};
 
   if (staticPages[section]) {
     crumbs.push({

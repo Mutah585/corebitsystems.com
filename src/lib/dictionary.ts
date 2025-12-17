@@ -317,17 +317,154 @@ export function createDictionaryTemplate(): Dictionary {
 },
 
     privacyPolicy: {
+  title: "",
+  sections: {
+    introduction: {
       title: "",
-      sections: {
-        introduction: { title: "", text: "" },
-        dataCollected: { title: "", items: [] },
-        dataUsage: { title: "", items: [] },
-        dataProtection: { title: "", text: "" },
-        rights: { title: "", text: "" },
-        updates: { title: "", text: "" },
-        lastUpdated: "",
-      },
+      text: "",
     },
+
+    scope: {
+      title: "",
+      text: "",
+    },
+
+    dataCollected: {
+      title: "",
+      items: [],
+    },
+
+    dataUsage: {
+      title: "",
+      items: [],
+    },
+
+    legalBasis: {
+      title: "",
+      items: [],
+    },
+
+    cookies: {
+      title: "",
+      text: "",
+      linkLabel: "",
+    },
+
+    dataSharing: {
+      title: "",
+      text: "",
+    },
+
+    internationalTransfers: {
+      title: "",
+      text: "",
+    },
+
+    dataRetention: {
+      title: "",
+      text: "",
+    },
+
+    security: {
+      title: "",
+      text: "",
+    },
+
+    rights: {
+      title: "",
+      text: "",
+      linkText: "",
+      linkLabel: "",
+    },
+
+    children: {
+      title: "",
+      text: "",
+    },
+
+    updates: {
+      title: "",
+      text: "",
+    },
+
+    contact: {
+      title: "",
+      text: "",
+    },
+
+    lastUpdated: "",
+  },
+},
+
+privacyRequest: {
+  title: "",
+  description: "",
+
+  sections: {
+    whoCanRequest: {
+      title: "",
+      text: "",
+    },
+
+    requestTypes: {
+      title: "",
+      items: [],
+    },
+
+    howToSubmit: {
+      title: "",
+      text: "",
+    },
+
+    responseTime: {
+      title: "",
+      text: "",
+    },
+
+    identityVerification: {
+      title: "",
+      text: "",
+    },
+
+    contact: {
+      title: "",
+      text: "",
+    },
+
+    lastUpdated: "",
+  },
+
+  form: {
+    title: "",
+
+    fields: {
+      fullName: "",
+      email: "",
+      requestType: "",
+      message: "",
+    },
+
+    placeholders: {
+      fullName: "",
+      email: "",
+      requestType: "",
+      message: "",
+    },
+
+    options: {
+      access: "",
+      rectification: "",
+      erasure: "",
+      restriction: "",
+      portability: "",
+      objection: "",
+      withdraw: "",
+    },
+
+    consent: "",
+    submit: "",
+  },
+},
 
     sitemap: {
       title: "",
