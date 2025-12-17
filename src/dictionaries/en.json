@@ -433,38 +433,97 @@
       }
     }
   },
-
-  "cookiePolicy": {
-    "title": "Cookie Policy — Corebit Systems",
-    "sections": {
-      "whatAreCookies": {
-        "title": "What Are Cookies?",
-        "text": "Cookies are small text files stored on your device to improve user experience and remember your preferences."
-      },
-      "types": {
-        "title": "Types of Cookies",
-        "essentialTitle": "Essential",
-        "essential": "Required for core site functionality.",
-        "analyticalTitle": "Analytical",
-        "analytical": "Help us understand user behavior.",
-        "functionalTitle": "Functional",
-        "functional": "Remember your settings and preferences."
-      },
-      "manage": {
-        "title": "Managing Cookies",
-        "text": "You can control or delete cookies in your browser settings. Learn more at"
-      },
-      "contact": {
-        "title": "Contact Us",
-        "text": "For questions regarding this policy, contact us at"
-      },
-      "updates": {
-        "title": "Updates",
-        "text": "We may update this policy periodically. Changes will appear on this page."
-      },
-      "lastUpdated": "Last updated"
-    }
+"cookiePolicy": {
+  "title": "Cookie Policy",
+  "meta": {
+    "lastUpdatedLabel": "Last updated"
   },
+  "sections": {
+    "intro": {
+      "text": "This Cookie Policy explains how Corebit Systems (“we”, “our”, “us”) uses cookies and similar technologies when you visit our website."
+    },
+    "whatAreCookies": {
+      "title": "1. What are cookies?",
+      "text": "Cookies are small text files that are stored on your device (computer, smartphone, tablet) when you visit a website. They are widely used to make websites work efficiently, improve user experience, and provide analytical information.",
+      "bullets": {
+        "session": "Session cookies – deleted when you close your browser",
+        "persistent": "Persistent cookies – stored for a defined period or until deleted"
+      }
+    },
+    "whoWeAre": {
+      "title": "2. Who we are",
+      "text": "For the purposes of data protection laws, Corebit Systems acts as the Data Controller for personal data processed through cookies on this website. For contact details, please refer to the Privacy Policy.",
+      "privacyPolicyLinkLabel": "Privacy Policy"
+    },
+    "types": {
+      "title": "3. Types of cookies we use",
+      "necessary": {
+        "title": "🔹 Strictly Necessary Cookies",
+        "text": "These cookies are essential for the operation of the website and cannot be disabled. They enable core functionalities such as security, page navigation, and consent management.",
+        "legalBasis": "Legal basis: legitimate interest / contractual necessity (GDPR Art. 6(1)(b), 6(1)(f))"
+      },
+      "analytics": {
+        "title": "🔹 Analytics Cookies",
+        "text": "These cookies help us understand how visitors interact with the website (e.g. pages visited, time spent, errors). They allow us to improve performance and user experience.",
+        "examplesTitle": "Examples:",
+        "examples": ["Traffic analysis", "Usage statistics"],
+        "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+      },
+      "marketing": {
+        "title": "🔹 Marketing Cookies",
+        "text": "Marketing cookies are used to track visitors across websites and display relevant advertisements.",
+        "examplesTitle": "Examples:",
+        "examples": ["Advertising platforms", "Retargeting tools"],
+        "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+      },
+      "preferences": {
+        "title": "🔹 Preference Cookies",
+        "text": "These cookies remember your choices (such as language, region, or display preferences) to provide a personalized experience.",
+        "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+      }
+    },
+    "thirdParty": {
+      "title": "4. Third-party cookies",
+      "text": "Some cookies may be placed by third-party services that appear on our pages (e.g. analytics providers, embedded content). We do not control these cookies. Please refer to the respective third-party privacy policies for more information."
+    },
+    "duration": {
+      "title": "5. Cookie duration",
+      "text": "Cookies may remain on your device for different periods:",
+      "bullets": {
+        "session": "Session cookies expire when you close your browser",
+        "persistent": "Persistent cookies remain until they expire or are deleted manually"
+      },
+      "note": "Exact retention periods depend on the specific cookie."
+    },
+    "managing": {
+      "title": "6. Managing your cookie preferences",
+      "text": "You can manage or withdraw your cookie consent at any time via:",
+      "options": ["Our Cookie Settings panel", "Your browser settings"],
+      "note": "Disabling certain cookies may affect website functionality."
+    },
+    "rights": {
+      "title": "7. Your rights",
+      "text": "Depending on your location, you may have the right to:",
+      "items": [
+        "Access personal data",
+        "Request correction or deletion",
+        "Withdraw consent at any time",
+        "Opt-out of data sale or sharing (CCPA/CPRA)",
+        "Lodge a complaint with a supervisory authority"
+      ],
+      "note": "For details, please see our Privacy Policy."
+    },
+    "updates": {
+      "title": "8. Updates to this Cookie Policy",
+      "text": "We may update this Cookie Policy from time to time to reflect legal or operational changes. The updated version will be published on this page with a revised date."
+    },
+    "contact": {
+      "title": "9. Contact",
+      "text": "If you have questions about our use of cookies, please contact us via the details provided in the Privacy Policy.",
+      "privacyPolicyLinkLabel": "Privacy Policy"
+    }
+  }
+},
 
   "privacyPolicy": {
     "title": "Privacy Policy — Corebit Systems",

@@ -8,11 +8,8 @@ import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
-import { buildBreadcrumbs } from "@/lib/breadcrumbs"; // ✅ новый движок
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
-/* --------------------------------------------------------
- * Locale resolver
- * ------------------------------------------------------ */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
@@ -21,33 +18,24 @@ interface PageProps {
   params: Promise<{ lang: string }>;
 }
 
-/* --------------------------------------------------------
- * SEO metadata (AI-driven)
- * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
-
   const dict = await getDictionary(locale);
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/cookie-policy`,
     title: dict.cookiePolicy.title,
-    description: dict.cookiePolicy.sections.whatAreCookies.text,
+    description: dict.cookiePolicy.sections.intro.text,
   });
 }
 
-/* --------------------------------------------------------
- * Cookie Policy Page
- * ------------------------------------------------------ */
 export default async function CookiePolicyPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
-
   const dict = await getDictionary(locale);
 
-  /* Localized date */
   const localeForDate =
     locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
 
@@ -60,153 +48,231 @@ export default async function CookiePolicyPage({ params }: PageProps) {
   const pagePath = `/${locale}/cookie-policy`;
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/cookie-policy`;
 
-  /* --------------------------------------------------------
-   * Breadcrumbs V10.1 — через новый движок
-   * ------------------------------------------------------ */
   const rawCrumbs = await buildBreadcrumbs(locale, pagePath, dict);
   const breadcrumbs = rawCrumbs.map((c) => ({
     name: c.label,
     url: c.href ?? pagePath,
   }));
 
-  /* --------------------------------------------------------
-   * JSON-LD V8 — WebPage + mainEntity (CookiePolicy)
-   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-
     breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
-
     specific: {
       kind: "WebPage",
       data: {
         "@type": "WebPage",
         name: dict.cookiePolicy.title,
-        description: dict.cookiePolicy.sections.whatAreCookies.text,
+        description: dict.cookiePolicy.sections.intro.text,
         url: pageUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
         datePublished: "2023-01-01",
-
         primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
-
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
         },
-
         mainEntity: {
           "@type": "PrivacyPolicy",
           name: dict.cookiePolicy.title,
-          about: "Cookie usage on website",
+          description: "Information about cookies and similar technologies",
           inLanguage: locale,
         },
       },
     },
   });
 
+  const cp = dict.cookiePolicy;
+
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+    <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-28 pb-16">
       <StructuredData jsonLd={jsonLd} />
 
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-10 text-center">
-          {dict.cookiePolicy.title}
-        </h1>
+        {/* Header */}
+        <header className="mb-12 text-center">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#00E2E2] mb-4">
+            {cp.title}
+          </h1>
 
-        <div className="prose prose-invert max-w-none text-base sm:text-lg leading-relaxed text-[#cccccc] space-y-8">
-          {/* What cookies are */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.cookiePolicy.sections.whatAreCookies.title}
-            </h2>
-            <p>{dict.cookiePolicy.sections.whatAreCookies.text}</p>
-          </section>
+          <div className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm text-[#9fbaba]">
+            <span>{cp.meta.lastUpdatedLabel}:</span>
+            <span className="text-[#cfeaea]">{lastUpdatedFormatted}</span>
+          </div>
+        </header>
 
-          {/* Types of cookies */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.cookiePolicy.sections.types.title}
-            </h2>
+        {/* Intro */}
+        <section className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/6 to-white/3 px-6 py-6 mb-10">
+          <p className="text-base sm:text-lg leading-relaxed text-[#d2d2d2]">
+            {cp.sections.intro.text}
+          </p>
+        </section>
 
-            <div className="space-y-4">
-              {/* Essential */}
-              <div className="p-4 bg-white/5 rounded-lg">
-                <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
-                  {dict.cookiePolicy.sections.types.essentialTitle}
-                </h3>
-                <p>{dict.cookiePolicy.sections.types.essential}</p>
-              </div>
+        {/* Content */}
+        <div className="space-y-12 text-base sm:text-lg leading-relaxed text-[#cccccc]">
+          {/* 1. What are cookies */}
+          <Section title={cp.sections.whatAreCookies.title}>
+            <p>{cp.sections.whatAreCookies.text}</p>
 
-              {/* Analytical */}
-              <div className="p-4 bg-white/5 rounded-lg">
-                <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
-                  {dict.cookiePolicy.sections.types.analyticalTitle}
-                </h3>
-                <p>{dict.cookiePolicy.sections.types.analytical}</p>
-              </div>
+            <ul className="mt-4 space-y-2 list-disc list-inside text-[#cfcfcf]">
+              <li>{cp.sections.whatAreCookies.bullets.session}</li>
+              <li>{cp.sections.whatAreCookies.bullets.persistent}</li>
+            </ul>
+          </Section>
 
-              {/* Functional */}
-              <div className="p-4 bg-white/5 rounded-lg">
-                <h3 className="text-lg font-semibold mb-2 text-[#00C2C2]">
-                  {dict.cookiePolicy.sections.types.functionalTitle}
-                </h3>
-                <p>{dict.cookiePolicy.sections.types.functional}</p>
-              </div>
+          {/* 2. Who we are */}
+          <Section title={cp.sections.whoWeAre.title}>
+            <p>{cp.sections.whoWeAre.text}</p>
+            <p className="mt-4">
+              <Link
+                href={`/${locale}/privacy-policy`}
+                className="text-[#00E2E2] underline underline-offset-4"
+              >
+                {cp.sections.whoWeAre.privacyPolicyLinkLabel}
+              </Link>
+            </p>
+          </Section>
+
+          {/* 3. Types */}
+          <Section title={cp.sections.types.title}>
+            <div className="grid gap-4">
+              <CookieTypeCard
+                title={cp.sections.types.necessary.title}
+                text={cp.sections.types.necessary.text}
+                legalBasis={cp.sections.types.necessary.legalBasis}
+              />
+
+              <CookieTypeCard
+                title={cp.sections.types.analytics.title}
+                text={cp.sections.types.analytics.text}
+                legalBasis={cp.sections.types.analytics.legalBasis}
+                examplesTitle={cp.sections.types.analytics.examplesTitle}
+                examples={cp.sections.types.analytics.examples}
+              />
+
+              <CookieTypeCard
+                title={cp.sections.types.marketing.title}
+                text={cp.sections.types.marketing.text}
+                legalBasis={cp.sections.types.marketing.legalBasis}
+                examplesTitle={cp.sections.types.marketing.examplesTitle}
+                examples={cp.sections.types.marketing.examples}
+              />
+
+              <CookieTypeCard
+                title={cp.sections.types.preferences.title}
+                text={cp.sections.types.preferences.text}
+                legalBasis={cp.sections.types.preferences.legalBasis}
+              />
             </div>
-          </section>
+          </Section>
 
-          {/* Manage */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.cookiePolicy.sections.manage.title}
-            </h2>
-            <p>
-              {dict.cookiePolicy.sections.manage.text}{" "}
+          {/* 4. Third-party */}
+          <Section title={cp.sections.thirdParty.title}>
+            <p>{cp.sections.thirdParty.text}</p>
+          </Section>
+
+          {/* 5. Duration */}
+          <Section title={cp.sections.duration.title}>
+            <p>{cp.sections.duration.text}</p>
+            <ul className="mt-4 space-y-2 list-disc list-inside text-[#cfcfcf]">
+              <li>{cp.sections.duration.bullets.session}</li>
+              <li>{cp.sections.duration.bullets.persistent}</li>
+            </ul>
+            <p className="mt-4 text-[#aebbbb]">{cp.sections.duration.note}</p>
+          </Section>
+
+          {/* 6. Managing */}
+          <Section title={cp.sections.managing.title}>
+            <p>{cp.sections.managing.text}</p>
+            <ul className="mt-4 space-y-2 list-disc list-inside text-[#cfcfcf]">
+              {cp.sections.managing.options.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <p className="mt-4 text-[#aebbbb]">{cp.sections.managing.note}</p>
+          </Section>
+
+          {/* 7. Rights */}
+          <Section title={cp.sections.rights.title}>
+            <p>{cp.sections.rights.text}</p>
+            <ul className="mt-4 space-y-2 list-disc list-inside text-[#cfcfcf]">
+              {cp.sections.rights.items.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <p className="mt-4 text-[#aebbbb]">{cp.sections.rights.note}</p>
+          </Section>
+
+          {/* 8. Updates */}
+          <Section title={cp.sections.updates.title}>
+            <p>{cp.sections.updates.text}</p>
+          </Section>
+
+          {/* 9. Contact */}
+          <Section title={cp.sections.contact.title}>
+            <p>{cp.sections.contact.text}</p>
+            <p className="mt-4">
               <Link
-                href="https://www.aboutcookies.org"
-                className="text-[#00C2C2] underline"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`/${locale}/privacy-policy`}
+                className="text-[#00E2E2] underline underline-offset-4"
               >
-                aboutcookies.org
+                {cp.sections.contact.privacyPolicyLinkLabel}
               </Link>
-              .
             </p>
-          </section>
-
-          {/* Contact */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.cookiePolicy.sections.contact.title}
-            </h2>
-            <p>
-              {dict.cookiePolicy.sections.contact.text}{" "}
-              <Link
-                href={`mailto:${SEO_BASE.contacts.email}`}
-                className="text-[#00C2C2] underline"
-              >
-                {SEO_BASE.contacts.email}
-              </Link>
-              .
-            </p>
-          </section>
-
-          {/* Updates */}
-          <section>
-            <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
-              {dict.cookiePolicy.sections.updates.title}
-            </h2>
-            <p>{dict.cookiePolicy.sections.updates.text}</p>
-          </section>
+          </Section>
         </div>
-
-        <p className="text-sm text-[#999999] mt-12 text-center">
-          {dict.cookiePolicy.sections.lastUpdated}: {lastUpdatedFormatted}
-        </p>
       </div>
     </main>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="text-xl sm:text-2xl font-semibold text-[#00E2E2]">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function CookieTypeCard({
+  title,
+  text,
+  legalBasis,
+  examplesTitle,
+  examples,
+}: {
+  title: string;
+  text: string;
+  legalBasis: string;
+  examplesTitle?: string;
+  examples?: string[];
+}) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-5 transition-colors hover:border-[#00C2C2]/40">
+      <div className="flex items-start justify-between gap-6">
+        <h3 className="text-lg font-semibold text-[#00E2E2]">{title}</h3>
+        <span className="shrink-0 rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-[#9fbaba]">
+          {legalBasis}
+        </span>
+      </div>
+
+      <p className="mt-3 text-[#d0d0d0]">{text}</p>
+
+      {examples && examples.length ? (
+        <div className="mt-4">
+          <p className="text-sm text-[#9fbaba]">{examplesTitle}</p>
+          <ul className="mt-2 space-y-1 list-disc list-inside text-[#cfcfcf]">
+            {examples.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   );
 }

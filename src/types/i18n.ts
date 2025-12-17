@@ -122,21 +122,102 @@ export interface NotFoundSection {
 ============================================================ */
 export interface CookiePolicySection {
   title: string;
+
+  meta: {
+    lastUpdatedLabel: string; // e.g. "Last updated"
+  };
+
   sections: {
-    whatAreCookies: { title: string; text: string };
+    intro: {
+      text: string;
+    };
+
+    whatAreCookies: {
+      title: string;
+      text: string;
+      bullets: {
+        session: string;
+        persistent: string;
+      };
+    };
+
+    whoWeAre: {
+      title: string;
+      text: string;
+      privacyPolicyLinkLabel: string; // e.g. "Privacy Policy"
+    };
+
     types: {
       title: string;
-      essentialTitle: string;
-      essential: string;
-      analyticalTitle: string;
-      analytical: string;
-      functionalTitle: string;
-      functional: string;
+
+      necessary: {
+        title: string;
+        text: string;
+        legalBasis: string;
+      };
+
+      analytics: {
+        title: string;
+        text: string;
+        examplesTitle: string;
+        examples: string[];
+        legalBasis: string;
+      };
+
+      marketing: {
+        title: string;
+        text: string;
+        examplesTitle: string;
+        examples: string[];
+        legalBasis: string;
+      };
+
+      preferences: {
+        title: string;
+        text: string;
+        legalBasis: string;
+      };
     };
-    manage: { title: string; text: string };
-    contact: { title: string; text: string };
-    updates: { title: string; text: string };
-    lastUpdated: string;
+
+    thirdParty: {
+      title: string;
+      text: string;
+    };
+
+    duration: {
+      title: string;
+      text: string;
+      bullets: {
+        session: string;
+        persistent: string;
+      };
+      note: string;
+    };
+
+    managing: {
+      title: string;
+      text: string;
+      options: string[]; // Cookie settings panel, browser settings
+      note: string; // disabling may affect functionality
+    };
+
+    rights: {
+      title: string;
+      text: string;
+      items: string[];
+      note: string; // see privacy policy
+    };
+
+    updates: {
+      title: string;
+      text: string;
+    };
+
+    contact: {
+      title: string;
+      text: string;
+      privacyPolicyLinkLabel: string;
+    };
   };
 }
 

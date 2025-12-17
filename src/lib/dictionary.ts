@@ -218,24 +218,103 @@ export function createDictionaryTemplate(): Dictionary {
     },
 
     cookiePolicy: {
+  title: "",
+  meta: {
+    lastUpdatedLabel: "",
+  },
+  sections: {
+    intro: {
+      text: "",
+    },
+
+    whatAreCookies: {
       title: "",
-      sections: {
-        whatAreCookies: { title: "", text: "" },
-        types: {
-          title: "",
-          essentialTitle: "",
-          essential: "",
-          analyticalTitle: "",
-          analytical: "",
-          functionalTitle: "",
-          functional: "",
-        },
-        manage: { title: "", text: "" },
-        contact: { title: "", text: "" },
-        updates: { title: "", text: "" },
-        lastUpdated: "",
+      text: "",
+      bullets: {
+        session: "",
+        persistent: "",
       },
     },
+
+    whoWeAre: {
+      title: "",
+      text: "",
+      privacyPolicyLinkLabel: "",
+    },
+
+    types: {
+      title: "",
+
+      necessary: {
+        title: "",
+        text: "",
+        legalBasis: "",
+      },
+
+      analytics: {
+        title: "",
+        text: "",
+        examplesTitle: "",
+        examples: [],
+        legalBasis: "",
+      },
+
+      marketing: {
+        title: "",
+        text: "",
+        examplesTitle: "",
+        examples: [],
+        legalBasis: "",
+      },
+
+      preferences: {
+        title: "",
+        text: "",
+        legalBasis: "",
+      },
+    },
+
+    thirdParty: {
+      title: "",
+      text: "",
+    },
+
+    duration: {
+      title: "",
+      text: "",
+      bullets: {
+        session: "",
+        persistent: "",
+      },
+      note: "",
+    },
+
+    managing: {
+      title: "",
+      text: "",
+      options: [],
+      note: "",
+    },
+
+    rights: {
+      title: "",
+      text: "",
+      items: [],
+      note: "",
+    },
+
+    updates: {
+      title: "",
+      text: "",
+    },
+
+    contact: {
+      title: "",
+      text: "",
+      privacyPolicyLinkLabel: "",
+    },
+  },
+},
 
     privacyPolicy: {
       title: "",
