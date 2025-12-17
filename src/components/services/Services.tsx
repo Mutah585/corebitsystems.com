@@ -71,17 +71,32 @@ export default function Services({ t, lang }: ServicesProps) {
   const [visitedServices, setVisitedServices] = useState<string[]>([])
 
   useEffect(() => {
-    const consent = gdprCookieManager.getConsent()
-    if (consent.analytics) {
-      setVisitedServices(gdprCookieManager.getVisitedServices())
-    }
-  }, [])
+  const consent = gdprCookieManager.getConsent()
+
+  if (consent.analytics) {
+    const visited =
+      gdprCookieManager.getAnalyticsData<string[]>('visited_services') ?? []
+
+    setVisitedServices(visited)
+  }
+}, [])
 
   const handleServiceClick = (slug: string) => {
-    if (gdprCookieManager.trackServiceVisit(slug)) {
-      setVisitedServices((prev) => Array.from(new Set([...prev, slug])))
-    }
+  const consent = gdprCookieManager.getConsent()
+  if (!consent.analytics) return
+
+  const key = 'visited_services'
+
+  const visited =
+    gdprCookieManager.getAnalyticsData<string[]>(key) ?? []
+
+  if (!visited.includes(slug)) {
+    const updated = [...visited, slug]
+
+    gdprCookieManager.setAnalyticsData(key, updated)
+    setVisitedServices(updated)
   }
+}
 
   return (
     <section className="space-y-16">

@@ -24,6 +24,8 @@ export type AnalyticsData =
   | string
   | number
   | boolean
+  | string[]
+  | number[]
   | Record<string, unknown>
   | null;
 
