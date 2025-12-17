@@ -1,237 +1,503 @@
 // src/lib/gdpr-cookies.ts
-import Cookies from 'js-cookie'
+'use client';
 
+import Cookies from 'js-cookie';
+
+/* ============================================================
+   TYPES
+============================================================ */
 export interface GDPRCookieConsent {
-  necessary: boolean
-  analytics: boolean
-  marketing: boolean
-  preferences: boolean
-  timestamp: number
-  version: string
+  necessary: true; // intentionally strict
+  analytics: boolean;
+  marketing: boolean;
+  preferences: boolean;
+  timestamp: number;
+  version: string;
 }
 
 export interface GDPRPreferences {
-  language?: string
-  theme?: 'light' | 'dark'
+  language?: string;
+  theme?: 'light' | 'dark';
 }
 
-// Типы для аналитических данных
-export type AnalyticsData = string[] | number | boolean | object | null
+export type AnalyticsData =
+  | string
+  | number
+  | boolean
+  | Record<string, unknown>
+  | null;
 
-class GDPRCookieManager {
-  private readonly CONSENT_KEY = 'gdpr_consent'
-  private readonly PREFERENCES_KEY = 'gdpr_preferences'
-  private readonly SESSION_KEY = 'gdpr_session'
-  private readonly VERSION = '1.0'
+/* ============================================================
+   CONSTANTS
+============================================================ */
+const CONSENT_KEY = 'gdpr_consent';
+const PREFERENCES_KEY = 'gdpr_preferences';
+const SESSION_KEY = 'gdpr_session';
 
-  // Инициализация менеджера
-  initialize(): GDPRCookieConsent {
-    // Устанавливаем обязательные куки сессии
-    this.setSessionCookie()
-    
-    // Возвращаем текущее состояние согласия
-    return this.getConsent()
+const FALLBACK_VERSION = '2025-01';
+
+// TTL consent — 180 дней (единый источник истины)
+const CONSENT_TTL_DAYS = 180;
+const CONSENT_TTL_MS = 1000 * 60 * 60 * 24 * CONSENT_TTL_DAYS;
+
+const MAX_COOKIE_SIZE = 4000;
+
+// SameSite policy (универсально и безопасно)
+// Если хочешь “жёстко”: поменяй PROD_SAMESITE на 'strict'
+const PROD_SAMESITE: 'lax' | 'strict' = 'lax';
+
+const COOKIE_DEFAULTS = {
+  path: '/',
+  sameSite: (process.env.NODE_ENV === 'production' ? PROD_SAMESITE : 'lax') as
+    | 'lax'
+    | 'strict',
+  secure: process.env.NODE_ENV === 'production',
+};
+
+// Strictly necessary cookies (точные имена)
+const NECESSARY_COOKIE_NAMES = new Set<string>([
+  CONSENT_KEY,
+  SESSION_KEY,
+  'NEXT_LOCALE',
+  'lang',
+]);
+
+// Patterns by category (расширяемо)
+const COOKIE_PATTERNS = {
+  analytics: [/^_ga/, /^_gid/, /^_gat/, /^_ym/, /^_hj/, /^_clck/, /^_pk/],
+  marketing: [/^_fb/, /^_fbc/, /^_fbp/, /^_gcl/, /^_uetsid/],
+  preferences: [new RegExp(`^${PREFERENCES_KEY}$`)],
+};
+
+/* ============================================================
+   UTILS
+============================================================ */
+const isBrowser = () => typeof window !== 'undefined';
+
+const safeJSONParse = <T>(value?: string): T | null => {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return null;
+  }
+};
+
+const safeJSONStringify = (value: unknown): string | null => {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Domain candidates for removal.
+ * NOTE: без Public Suffix List нельзя идеально определить eTLD+1.
+ * Мы делаем универсально: пробуем домены, оставляя минимум 2 лейбла.
+ */
+const getDomainCandidates = (hostname: string): string[] => {
+  const parts = hostname.split('.').filter(Boolean);
+  if (parts.length < 2) return [];
+
+  const candidates: string[] = [];
+  for (let i = 0; i <= parts.length - 2; i++) {
+    candidates.push(parts.slice(i).join('.')); // a.b.c -> a.b.c, b.c
   }
 
-  // Получение текущего согласия
-  getConsent(): GDPRCookieConsent {
-    try {
-      const stored = Cookies.get(this.CONSENT_KEY)
-      if (stored) {
-        return JSON.parse(stored) as GDPRCookieConsent
-      }
-    } catch (error) {
-      console.warn('Error parsing GDPR consent:', error)
-    }
+  // уникализируем
+  return Array.from(new Set(candidates));
+};
 
-    // Значения по умолчанию (только обязательные включены)
+/* ============================================================
+   MANAGER
+============================================================ */
+class GDPRCookieManager {
+  private policyVersion = FALLBACK_VERSION;
+
+  // Cross-tab sync safety
+  private storageListenerRegistered = false;
+  private lastAppliedTs = 0;
+
+  /* --------------------------------------------------------
+     CONFIG
+  -------------------------------------------------------- */
+  setPolicyVersion(version?: string) {
+    if (version) this.policyVersion = version;
+  }
+
+  /* --------------------------------------------------------
+     INIT
+  -------------------------------------------------------- */
+  initialize(version?: string): GDPRCookieConsent {
+    if (!isBrowser()) return this.getDefaultConsent();
+
+    if (version) this.setPolicyVersion(version);
+
+    this.listenStorage();
+
+    const consent = this.getConsent();
+    this.ensureSessionCookie();
+    this.applyConsent(consent, { source: 'init' });
+
+    return consent;
+  }
+
+  /* --------------------------------------------------------
+     DEFAULTS
+  -------------------------------------------------------- */
+  private getDefaultConsent(): GDPRCookieConsent {
     return {
       necessary: true,
       analytics: false,
       marketing: false,
       preferences: false,
-      timestamp: Date.now(),
-      version: this.VERSION
-    }
+      timestamp: 0,
+      version: this.policyVersion,
+    };
   }
 
-  // Сохранение согласия
-  setConsent(consent: Partial<GDPRCookieConsent>): GDPRCookieConsent {
-    const current = this.getConsent()
-    const newConsent: GDPRCookieConsent = {
-      ...current,
-      ...consent,
-      timestamp: Date.now(),
-      version: this.VERSION
-    }
+  /* --------------------------------------------------------
+     CONSENT
+  -------------------------------------------------------- */
+  getConsent(): GDPRCookieConsent {
+    if (!isBrowser()) return this.getDefaultConsent();
 
-    // Сохраняем согласие
-    Cookies.set(this.CONSENT_KEY, JSON.stringify(newConsent), {
-      expires: 365, // 1 год
-      sameSite: 'lax',
-      path: '/',
-      secure: process.env.NODE_ENV === 'production'
-    })
+    const stored = Cookies.get(CONSENT_KEY);
+    const parsed = safeJSONParse<GDPRCookieConsent>(stored);
 
-    // Очищаем неразрешенные куки
-    this.cleanupNonEssentialCookies(newConsent)
+    if (parsed) return parsed;
 
-    return newConsent
-  }
-
-  // Установка обязательной сессионной куки
-  private setSessionCookie(): void {
-    if (!Cookies.get(this.SESSION_KEY)) {
-      const sessionId = `sess_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-      Cookies.set(this.SESSION_KEY, sessionId, {
-        expires: 1, // 1 день
-        sameSite: 'lax',
-        path: '/',
-        secure: process.env.NODE_ENV === 'production'
-      })
-    }
-  }
-
-  // Очистка неразрешенных куки
-  private cleanupNonEssentialCookies(consent: GDPRCookieConsent): void {
-    if (!consent.analytics) {
-      Cookies.remove('visited_services')
-      Cookies.remove('user_analytics')
-    }
-    
-    if (!consent.marketing) {
-      Cookies.remove('marketing_tracker')
-      Cookies.remove('ad_campaign')
-    }
-    
-    if (!consent.preferences) {
-      Cookies.remove(this.PREFERENCES_KEY)
-    }
-  }
-
-  // Безопасная установка аналитических куки
-  setAnalyticsData(key: string, value: AnalyticsData): boolean {
-    const consent = this.getConsent()
-    if (consent.analytics) {
-      Cookies.set(key, JSON.stringify(value), {
-        expires: 30,
-        sameSite: 'lax',
-        path: '/'
-      })
-      return true
-    }
-    return false
-  }
-
-  // Безопасное получение аналитических данных
-  getAnalyticsData<T = AnalyticsData>(key: string): T | null {
-    const consent = this.getConsent()
-    if (!consent.analytics) return null
-
-    try {
-      const data = Cookies.get(key)
-      return data ? (JSON.parse(data) as T) : null
-    } catch {
-      return null
-    }
-  }
-
-  // Отслеживание посещения сервиса (только с согласием)
-  trackServiceVisit(serviceSlug: string): boolean {
-    const currentVisits = this.getVisitedServices()
-    const updatedVisits = [...currentVisits]
-    
-    if (!updatedVisits.includes(serviceSlug)) {
-      updatedVisits.push(serviceSlug)
-    }
-    
-    return this.setAnalyticsData('visited_services', updatedVisits)
-  }
-
-  // Получение истории посещений
-  getVisitedServices(): string[] {
-    return this.getAnalyticsData<string[]>('visited_services') || []
-  }
-
-  // Сохранение предпочтений
-  setPreferences(prefs: GDPRPreferences): boolean {
-    const consent = this.getConsent()
-    if (consent.preferences) {
-      Cookies.set(this.PREFERENCES_KEY, JSON.stringify(prefs), {
-        expires: 30,
-        sameSite: 'lax',
-        path: '/'
-      })
-      return true
-    }
-    return false
-  }
-
-  // Получение предпочтений
-  getPreferences(): GDPRPreferences {
-    const consent = this.getConsent()
-    if (!consent.preferences) return {}
-
-    try {
-      const prefs = Cookies.get(this.PREFERENCES_KEY)
-      return prefs ? (JSON.parse(prefs) as GDPRPreferences) : {}
-    } catch {
-      return {}
-    }
-  }
-
-  // Полная очистка (право на забвение)
-  clearAllUserData(): void {
-    // Получаем все куки
-    const allCookies = document.cookie.split(';')
-    
-    allCookies.forEach(cookie => {
-      const cookieName = cookie.split('=')[0]?.trim()
-      if (cookieName) {
-        // Удаляем куки, устанавливая прошлую дату expiration
-        Cookies.remove(cookieName)
+    // corrupted cookie → remove once
+    if (stored) {
+      Cookies.remove(CONSENT_KEY, { path: '/' });
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn('GDPR: corrupted consent cookie removed');
       }
-    })
-    
-    // Устанавливаем только обязательные
-    this.setConsent({
-      necessary: true,
-      analytics: false,
-      marketing: false,
-      preferences: false
-    })
+    }
+
+    return this.getDefaultConsent();
   }
 
-  // Экспорт данных пользователя (право на переносимость)
-  exportUserData() {
-    const consent = this.getConsent()
-    const preferences = this.getPreferences()
-    const visitedServices = this.getVisitedServices()
-    const sessionId = Cookies.get(this.SESSION_KEY)
+  setConsent(
+    consent: Omit<GDPRCookieConsent, 'timestamp' | 'version'>
+  ): GDPRCookieConsent {
+    if (!isBrowser()) return this.getDefaultConsent();
 
-    return {
-      consent,
-      preferences,
-      analytics: {
-        visitedServices,
-        sessionId
-      },
-      exportedAt: new Date().toISOString()
+    const now = Date.now();
+
+    const newConsent: GDPRCookieConsent = {
+      ...consent,
+      necessary: true,
+      timestamp: now,
+      version: this.policyVersion,
+    };
+
+    Cookies.set(CONSENT_KEY, JSON.stringify(newConsent), {
+      ...COOKIE_DEFAULTS,
+      expires: CONSENT_TTL_DAYS,
+    });
+
+    // cleanup + events + multi-tab broadcast
+    this.cleanupNonEssentialCookies(newConsent);
+    this.applyConsent(newConsent, { source: 'local' });
+    this.broadcastConsent(newConsent, now);
+
+    return newConsent;
+  }
+
+  /* --------------------------------------------------------
+     BANNER LOGIC
+  -------------------------------------------------------- */
+  shouldShowBanner(): boolean {
+    if (!isBrowser()) return false;
+
+    const consent = this.getConsent();
+
+    if (!consent.timestamp) return true;
+    if (consent.version !== this.policyVersion) return true;
+    if (Date.now() - consent.timestamp > CONSENT_TTL_MS) return true;
+
+    return false;
+  }
+
+  /* --------------------------------------------------------
+     EVENTS
+  -------------------------------------------------------- */
+  private applyConsent(
+    consent: GDPRCookieConsent,
+    meta?: { source?: 'init' | 'local' | 'storage' }
+  ): void {
+    if (!isBrowser()) return;
+
+    // last-write-wins guard (also protects against replays)
+    const ts = consent.timestamp || 0;
+    if (ts && ts < this.lastAppliedTs) return;
+    if (ts) this.lastAppliedTs = ts;
+
+    // Always notify: updated
+    window.dispatchEvent(
+      new CustomEvent('gdpr:consent-updated', {
+        detail: { consent, source: meta?.source ?? 'unknown' },
+      })
+    );
+
+    // Analytics on/off
+    window.dispatchEvent(
+      new CustomEvent(
+        consent.analytics ? 'gdpr:analytics-enabled' : 'gdpr:analytics-disabled',
+        { detail: consent }
+      )
+    );
+
+    // Marketing on/off
+    window.dispatchEvent(
+      new CustomEvent(
+        consent.marketing ? 'gdpr:marketing-enabled' : 'gdpr:marketing-disabled',
+        { detail: consent }
+      )
+    );
+
+    // Preferences on/off (useful for theme/language UI)
+    window.dispatchEvent(
+      new CustomEvent(
+        consent.preferences
+          ? 'gdpr:preferences-enabled'
+          : 'gdpr:preferences-disabled',
+        { detail: consent }
+      )
+    );
+  }
+
+  /* --------------------------------------------------------
+     MULTI-TAB SYNC
+  -------------------------------------------------------- */
+  private broadcastConsent(consent: GDPRCookieConsent, ts: number) {
+    try {
+      localStorage.setItem(
+        'gdpr_consent_update',
+        JSON.stringify({ consent, ts })
+      );
+
+      // lightweight cleanup
+      setTimeout(() => {
+        try {
+          localStorage.removeItem('gdpr_consent_update');
+        } catch {}
+      }, 500);
+    } catch {}
+  }
+
+  private listenStorage() {
+    if (!isBrowser() || this.storageListenerRegistered) return;
+    this.storageListenerRegistered = true;
+
+    window.addEventListener('storage', (e) => {
+      if (e.key !== 'gdpr_consent_update' || !e.newValue) return;
+
+      const payload = safeJSONParse<{
+        consent: GDPRCookieConsent;
+        ts: number;
+      }>(e.newValue);
+
+      if (!payload?.consent || !payload?.ts) return;
+
+      // last write wins: ignore older updates
+      const current = this.getConsent();
+      const currentTs = current.timestamp || 0;
+      if (!currentTs || payload.ts > currentTs) {
+        // We do NOT set cookie here (storage is just a signal),
+        // cookie itself will already exist if written by other tab.
+        this.applyConsent(payload.consent, { source: 'storage' });
+      }
+    });
+  }
+
+  /* --------------------------------------------------------
+     SESSION (STRICTLY NECESSARY)
+  -------------------------------------------------------- */
+  private ensureSessionCookie(): void {
+    if (!isBrowser()) return;
+    if (Cookies.get(SESSION_KEY)) return;
+
+    Cookies.set(
+      SESSION_KEY,
+      `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
+      {
+        ...COOKIE_DEFAULTS,
+        expires: 1,
+      }
+    );
+  }
+
+  /* --------------------------------------------------------
+     COOKIE REMOVAL
+  -------------------------------------------------------- */
+  private removeCookieEverywhere(name: string) {
+    if (!isBrowser()) return;
+
+    // base remove
+    Cookies.remove(name, { path: '/' });
+
+    // try host + parent candidates
+    try {
+      const host = window.location.hostname;
+      const candidates = getDomainCandidates(host);
+
+      // remove with explicit domain and with dot-prefixed
+      for (const domain of candidates) {
+        Cookies.remove(name, { path: '/', domain });
+        Cookies.remove(name, { path: '/', domain: `.${domain}` });
+      }
+    } catch {
+      // ignore
     }
   }
 
-  // Проверка, нужно ли показывать баннер
-  shouldShowBanner(): boolean {
-    const consent = this.getConsent()
-    // Показываем баннер если:
-    // 1. Нет timestamp (первое посещение)
-    // 2. Прошло больше 30 дней с последнего согласия
-    // 3. Не все категории отключены (пользователь ранее что-то выбирал)
-    return !consent.timestamp || 
-           Date.now() - consent.timestamp > 2592000000 || // 30 дней
-           (!consent.analytics && !consent.marketing && !consent.preferences)
+  private cleanupNonEssentialCookies(consent: GDPRCookieConsent): void {
+    if (!isBrowser()) return;
+
+    const allCookies = Object.keys(Cookies.get());
+
+    allCookies.forEach((name) => {
+      if (NECESSARY_COOKIE_NAMES.has(name)) return;
+
+      if (
+        !consent.analytics &&
+        COOKIE_PATTERNS.analytics.some((rx) => rx.test(name))
+      ) {
+        this.removeCookieEverywhere(name);
+      }
+
+      if (
+        !consent.marketing &&
+        COOKIE_PATTERNS.marketing.some((rx) => rx.test(name))
+      ) {
+        this.removeCookieEverywhere(name);
+      }
+
+      if (
+        !consent.preferences &&
+        COOKIE_PATTERNS.preferences.some((rx) => rx.test(name))
+      ) {
+        this.removeCookieEverywhere(name);
+      }
+    });
+  }
+
+  /* --------------------------------------------------------
+     ANALYTICS (SAFE)
+  -------------------------------------------------------- */
+  setAnalyticsData(key: string, value: AnalyticsData): boolean {
+    if (!isBrowser()) return false;
+
+    const consent = this.getConsent();
+    if (!consent.analytics) return false;
+
+    const serialized = safeJSONStringify(value);
+    if (!serialized) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn('GDPR: analytics data not serializable');
+      }
+      return false;
+    }
+
+    if (serialized.length > MAX_COOKIE_SIZE) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn('GDPR: analytics data too large, refused');
+      }
+      return false;
+    }
+
+    Cookies.set(key, serialized, {
+      ...COOKIE_DEFAULTS,
+      expires: 30,
+    });
+
+    return true;
+  }
+
+  getAnalyticsData<T = AnalyticsData>(key: string): T | null {
+    if (!isBrowser()) return null;
+
+    const consent = this.getConsent();
+    if (!consent.analytics) return null;
+
+    return safeJSONParse<T>(Cookies.get(key));
+  }
+
+  /* --------------------------------------------------------
+     PREFERENCES
+  -------------------------------------------------------- */
+  setPreferences(prefs: GDPRPreferences): boolean {
+    if (!isBrowser()) return false;
+
+    const consent = this.getConsent();
+    if (!consent.preferences) return false;
+
+    const serialized = safeJSONStringify(prefs);
+    if (!serialized) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn('GDPR: preferences not serializable');
+      }
+      return false;
+    }
+
+    if (serialized.length > MAX_COOKIE_SIZE) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn('GDPR: preferences too large, refused');
+      }
+      return false;
+    }
+
+    Cookies.set(PREFERENCES_KEY, serialized, {
+      ...COOKIE_DEFAULTS,
+      expires: 30,
+    });
+
+    return true;
+  }
+
+  getPreferences(): GDPRPreferences {
+    if (!isBrowser()) return {};
+
+    const consent = this.getConsent();
+    if (!consent.preferences) return {};
+
+    return safeJSONParse<GDPRPreferences>(Cookies.get(PREFERENCES_KEY)) ?? {};
+  }
+
+  /* --------------------------------------------------------
+     GDPR RIGHTS
+  -------------------------------------------------------- */
+  clearAllUserData(options?: { keepConsent?: boolean }) {
+    if (!isBrowser()) return;
+
+    Object.keys(Cookies.get()).forEach((name) => {
+      this.removeCookieEverywhere(name);
+    });
+
+    if (options?.keepConsent) {
+      this.setConsent({
+        necessary: true,
+        analytics: false,
+        marketing: false,
+        preferences: false,
+      });
+    }
+  }
+
+  exportUserData() {
+    return {
+      consent: this.getConsent(),
+      preferences: this.getPreferences(),
+      cookies: isBrowser() ? Object.keys(Cookies.get()) : [],
+      exportedAt: new Date().toISOString(),
+    };
   }
 }
 
-// Создаем и экспортируем экземпляр
-export const gdprCookieManager = new GDPRCookieManager()
+/* ============================================================
+   EXPORT
+============================================================ */
+export const gdprCookieManager = new GDPRCookieManager();
