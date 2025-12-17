@@ -499,11 +499,12 @@ privacyRequest: {
     },
 
     terms: {
-      title: "",
-      description: "",
-      lastUpdated: "",
-      sections: {},
-    },
+  title: "",
+  description: "",
+  acceptance: "",
+  lastUpdated: "",
+  sections: {},
+},
     blog: {
       // Основные надписи
       all: "",

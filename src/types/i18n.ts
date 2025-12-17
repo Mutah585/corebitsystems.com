@@ -419,26 +419,63 @@ export interface ProjectsSection {
 }
 
 /* ============================================================
-   TERMS OF SERVICE PAGE
+   TERMS OF SERVICE — TYPES (FINAL)
 ============================================================ */
+
+/** Базовая секция */
 export interface TermsSectionItemBase {
   title: string;
 }
 
+/** Текстовая секция */
 export interface TermsSectionText extends TermsSectionItemBase {
   text: string;
 }
 
+/** Секция со списком */
 export interface TermsSectionList extends TermsSectionItemBase {
   list: string[];
 }
 
-export type TermsSection = TermsSectionText | TermsSectionList;
+/**
+ * Универсальная секция
+ * может содержать:
+ * - только text
+ * - только list
+ * - text + list (на будущее)
+ */
+export interface TermsSectionFull extends TermsSectionItemBase {
+  text?: string;
+  list?: string[];
+}
+
+/** Итоговый тип секции */
+export type TermsSection = TermsSectionText | TermsSectionList | TermsSectionFull;
+
+/* ============================================================
+   TERMS DICTIONARY
+============================================================ */
 
 export interface TermsDictionary {
+  /** Заголовок страницы */
   title: string;
+
+  /** SEO / description */
   description: string;
+
+  /**
+   * Юридическая формулировка принятия условий
+   * Используется в:
+   * - footer
+   * - cookie banner
+   * - click-wrap
+   */
+  acceptance: string;
+
+  /** Лейбл "Last updated" */
   lastUpdated: string;
+
+  /** Основные секции */
   sections: Record<string, TermsSection>;
 }
 
