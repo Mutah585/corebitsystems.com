@@ -185,7 +185,7 @@ export default function Header({ dict, lang }: HeaderProps) {
                     className={`relative transition ${
                       active
                         ? "text-white"
-                        : "text-[#cfcfcf] hover:text-white"
+                        : "text-[#cfcfcf] hover:text-[#00C2C2]"
                     }`}
                   >
                     {item.name}
@@ -200,22 +200,58 @@ export default function Header({ dict, lang }: HeaderProps) {
             </nav>
 
             {/* DESKTOP CTA */}
-            <button
-              type="button"
-              onClick={handleGetQuote}
-              className="
-                bg-[#00C2C2]/90 hover:bg-[#00C2C2]
-                text-[#0a0a0a]
-                font-semibold
-                px-6 py-2.5
-                rounded-xl
-                tracking-wider text-xs
-                transition
-                shadow-[0_0_0_1px_rgba(0,194,194,0.35)]
-              "
-            >
-              {dict.home.cta}
-            </button>
+           <button
+  type="button"
+  className="
+    group relative overflow-hidden
+    h-12 px-7
+    rounded-full
+
+    flex items-center gap-3
+
+    bg-[#00C2C2]
+    text-[#031818]
+    text-sm font-semibold
+    tracking-wide
+
+    transition-all duration-300
+    hover:shadow-[0_0_32px_rgba(0,194,194,0.55)]
+    active:scale-[0.97]
+  "
+>
+  {/* TEXT */}
+  <span className="relative z-10 transition-transform duration-300 group-hover:-translate-x-0.5">
+    Обсудить проект
+  </span>
+
+  {/* ARROW */}
+  <span
+    className="
+      relative z-10
+      transition-all duration-300
+      group-hover:translate-x-1.5
+    "
+  >
+    →
+  </span>
+
+  {/* SHINE (тот самый) */}
+  <span
+    className="
+      pointer-events-none
+      absolute inset-0
+      translate-x-[-130%]
+      bg-[linear-gradient(
+        120deg,
+        transparent 35%,
+        rgba(255,255,255,0.7),
+        transparent 70%
+      )]
+      transition-transform duration-700 ease-out
+      group-hover:translate-x-[130%]
+    "
+  />
+</button>
           </div>
 
           {/* BURGER (mobile) */}

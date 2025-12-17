@@ -10,10 +10,7 @@ import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import {
-  getBlogPostBySlug,
-  getAllPostsPreview,
-} from "@/lib/blog/mockPosts";
+import { getBlogPostBySlug, getAllPostsPreview } from "@/lib/blog/mockPosts";
 
 import { getCoverV3 } from "@/lib/blog/getCoverV3";
 
@@ -152,7 +149,6 @@ export default async function ArticlePage(props: {
         />
 
         <div className="relative space-y-10">
-
           {/* --------------------------------------------------------
               COVER — отображается только если есть IMAGE
           --------------------------------------------------------- */}
@@ -264,46 +260,79 @@ export default async function ArticlePage(props: {
           {/* --------------------------------------------------------
               PREV / NEXT
           --------------------------------------------------------- */}
-          <div className="mt-24 grid md:grid-cols-2 gap-10">
-
+          <div className="mt-24 flex flex-col md:flex-row gap-10">
             {prevPost && (
               <Link
                 href={`/${resolvedLang}/blog/${prevPost.slug}`}
-                className="group relative p-8 rounded-[32px] border border-white/10 
-                           bg-white/[0.025] backdrop-blur-xl overflow-hidden
-                           transition-all duration-700 ease-out
-                           hover:-translate-y-[8px]"
+                className="
+        group relative
+        w-full md:max-w-[520px]
+        min-h-[140px]
+        p-8
+        rounded-[32px]
+        border border-white/10
+        bg-white/[0.025] backdrop-blur-xl
+        overflow-hidden
+        flex flex-col justify-between
+        transition-all duration-700 ease-out
+        hover:-translate-y-[8px]
+        hover:-rotate-[1.2deg]
+      "
               >
-                <span className="flex items-center gap-2 text-neutral-400 text-[11px] uppercase tracking-wider mb-2">
+                <span className="text-neutral-400 text-[11px] uppercase tracking-wider">
                   ← Previous
                 </span>
 
-                <h3 className="mt-1 text-[22px] text-neutral-100 font-light leading-snug">
+                <h3 className="text-[22px] text-neutral-100 font-light leading-snug">
                   {prevPost.localeData[resolvedLang].title}
                 </h3>
+
+                {/* left glow */}
+                <div
+                  className="pointer-events-none absolute inset-y-0 left-0 w-28
+                   bg-gradient-to-r from-[#00C2C2]/12 to-transparent
+                   opacity-0 group-hover:opacity-100 transition"
+                />
               </Link>
             )}
 
             {nextPost && (
               <Link
                 href={`/${resolvedLang}/blog/${nextPost.slug}`}
-                className="group relative p-8 rounded-[32px] border border-white/10 
-                           bg-white/[0.025] backdrop-blur-xl overflow-hidden
-                           transition-all duration-700 ease-out
-                           hover:-translate-y-[8px]"
+                className="
+        group relative
+        w-full md:max-w-[520px]
+        min-h-[140px]
+        p-8
+        rounded-[32px]
+        border border-white/10
+        bg-white/[0.025] backdrop-blur-xl
+        overflow-hidden
+        flex flex-col justify-between
+        transition-all duration-700 ease-out
+        hover:-translate-y-[8px]
+        hover:rotate-[1.2deg]
+        md:ml-auto
+        text-left
+      "
               >
-                <span className="flex items-center gap-2 text-neutral-400 text-[11px] uppercase tracking-wider mb-2">
+                <span className="text-neutral-400 text-[11px] uppercase tracking-wider">
                   Next →
                 </span>
 
-                <h3 className="mt-1 text-[22px] text-neutral-100 font-light leading-snug">
+                <h3 className="text-[22px] text-neutral-100 font-light leading-snug">
                   {nextPost.localeData[resolvedLang].title}
                 </h3>
+
+                {/* right glow */}
+                <div
+                  className="pointer-events-none absolute inset-y-0 right-0 w-28
+                   bg-gradient-to-l from-[#00C2C2]/12 to-transparent
+                   opacity-0 group-hover:opacity-100 transition"
+                />
               </Link>
             )}
-
           </div>
-
         </div>
       </article>
     </>
