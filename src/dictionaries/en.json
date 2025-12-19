@@ -370,6 +370,8 @@
     "termsOfService": "Terms of Service",
     "cookiePolicy": "Cookie Policy",
     "sitemap": "Sitemap",
+    "replyTime": "We reply within 24 hours",
+    "termsAcceptance": "By continuing to use this website, you confirm that you have read and agree to our ",
 
     "servicesList": {
       "web": "Web Development",
@@ -404,7 +406,8 @@
       "cookieLink": "Cookie Policy",
       "settings": "Settings",
       "rejectAll": "Reject All",
-      "acceptAll": "Accept All"
+      "acceptAll": "Accept All",
+      "termsAcceptance": "By clicking “Accept All”, you confirm that you have read and agree to our "
     },
     "settings": {
       "title": "Privacy Settings",

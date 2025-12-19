@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { FooterSection } from "@/types/i18n";
+
 import EmailIcon from "@/components/icons/EmailIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import TwitterIcon from "@/components/icons/TwitterIcon";
@@ -7,40 +9,13 @@ import FacebookIcon from "@/components/icons/FacebookIcon";
 import LinkedInIcon from "@/components/icons/LinkedInIcon";
 
 interface FooterProps {
-  dict: {
-    rights: string;
-    companyDescription: string;
-    services: string;
-    navigation: string;
-    contact: string;
-    contactUs: string;
-    privacyPolicy: string;
-    termsOfService: string;
-    cookiePolicy: string;
-    sitemap: string;
-    servicesList: {
-      web: string;
-      mobile: string;
-      support: string;
-      integrations: string;
-      packages: string;
-    };
-    navList: {
-      home: string;
-      about: string;
-      services: string;
-      blog: string;
-      projects: string;
-      contact: string;
-    };
-  };
+  dict: FooterSection;
   lang: string;
 }
 
 export default function Footer({ dict, lang }: FooterProps) {
   return (
     <footer className="relative bg-[#0a0a0a] text-[#ededed]">
-      {/* мягкий переход от Contact */}
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#00C2C2]/40 to-transparent" />
 
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 py-12 sm:py-16">
@@ -122,16 +97,10 @@ export default function Footer({ dict, lang }: FooterProps) {
               {[
                 { label: dict.servicesList.web, slug: "web-development" },
                 { label: dict.servicesList.mobile, slug: "mobile-apps" },
-                {
-                  label: dict.servicesList.support,
-                  slug: "support-maintenance",
-                },
-                {
-                  label: dict.servicesList.integrations,
-                  slug: "it-integrations",
-                },
+                { label: dict.servicesList.support, slug: "support-maintenance" },
+                { label: dict.servicesList.integrations, slug: "it-integrations" },
                 { label: dict.servicesList.packages, slug: "packages" },
-              ].map((service) => (
+              ].map(service => (
                 <Link
                   key={service.slug}
                   href={`/${lang}/services/${service.slug}`}
@@ -155,7 +124,7 @@ export default function Footer({ dict, lang }: FooterProps) {
                 { name: dict.navList.blog, href: "/blog" },
                 { name: dict.navList.projects, href: "/projects" },
                 { name: dict.navList.contact, href: "/contact" },
-              ].map((link) => (
+              ].map(link => (
                 <Link
                   key={link.name}
                   href={`/${lang}${link.href}`}
@@ -167,7 +136,7 @@ export default function Footer({ dict, lang }: FooterProps) {
             </div>
           </div>
 
-          {/* Contact / Trust */}
+          {/* Contact */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold uppercase tracking-wide text-white/90">
               {dict.contact}
@@ -177,13 +146,11 @@ export default function Footer({ dict, lang }: FooterProps) {
               <p>info@corebitsystems.com</p>
               <p>+359 88 290 5657</p>
               <p>Bulgaria, Burgas</p>
-
               <p className="pt-2 text-xs text-[#888]">
-                We reply within 24 hours
+                {dict.replyTime}
               </p>
             </div>
 
-            {/* secondary CTA */}
             <div className="pt-3">
               <Link
                 href={`/${lang}/contact`}
@@ -204,10 +171,21 @@ export default function Footer({ dict, lang }: FooterProps) {
         </div>
 
         {/* BOTTOM */}
-        <div className="border-t border-white/10 pt-4 sm:pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#888]">
+        <div className="border-t border-white/10 pt-4 sm:pt-6 flex flex-col gap-3 text-xs text-[#888]">
           <p>{dict.rights}</p>
+ 
+          {/* Explicit Terms acceptance */}
+          <p className="text-[11px] text-[#777] leading-relaxed">
+            {dict.termsAcceptance}{" "}
+            <Link
+              href={`/${lang}/terms`}
+              className="text-[#00C2C2] hover:underline"
+            >
+              {dict.termsOfService}
+            </Link>.
+          </p>
 
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap gap-4 pt-1">
             <Link href={`/${lang}/privacy`} className="hover:text-[#00C2C2]">
               {dict.privacyPolicy}
             </Link>
@@ -216,7 +194,8 @@ export default function Footer({ dict, lang }: FooterProps) {
             </Link>
             <Link
               href={`/${lang}/cookie-policy`}
-              className="hover:text-[#00C2C2]">
+              className="hover:text-[#00C2C2]"
+            >
               {dict.cookiePolicy}
             </Link>
             <Link href={`/${lang}/sitemap`} className="hover:text-[#00C2C2]">

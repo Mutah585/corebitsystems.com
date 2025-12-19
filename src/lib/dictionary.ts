@@ -168,6 +168,8 @@ export function createDictionaryTemplate(): Dictionary {
       termsOfService: "",
       cookiePolicy: "",
       sitemap: "",
+      replyTime: "",
+      termsAcceptance: "",
       servicesList: {
         web: "",
         mobile: "",
@@ -201,6 +203,7 @@ export function createDictionaryTemplate(): Dictionary {
         settings: "",
         rejectAll: "",
         acceptAll: "",
+        termsAcceptance: "",
       },
       settings: {
         title: "",

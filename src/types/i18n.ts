@@ -13,6 +13,7 @@ export interface GDPRSection {
     settings: string;
     rejectAll: string;
     acceptAll: string;
+    termsAcceptance: string;
   };
   settings: {
     title: string;
@@ -88,6 +89,9 @@ export interface FooterSection {
   termsOfService: string;
   cookiePolicy: string;
   sitemap: string;
+
+  replyTime: string;        // ← NEW (We reply within 24 hours)
+  termsAcceptance: string;  // ← NEW (browse-wrap acceptance)
 
   servicesList: {
     web: string;

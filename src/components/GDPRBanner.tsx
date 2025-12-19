@@ -1,12 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
+
 import { gdprCookieManager, GDPRCookieConsent } from '@/lib/gdpr-cookies';
 import type { Dictionary } from '@/types/i18n';
 
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { motion, AnimatePresence } from 'framer-motion';
 
+/* --------------------------------------------------------
+ * Types
+ * ------------------------------------------------------ */
 type UserConsentSettings = Omit<GDPRCookieConsent, 'timestamp' | 'version'>;
 
 interface GDPRBannerProps {
@@ -14,11 +19,14 @@ interface GDPRBannerProps {
   lang: string;
 }
 
+/* --------------------------------------------------------
+ * Component
+ * ------------------------------------------------------ */
 export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
   /* --------------------------------------------------------
-   * Fallback dictionary (safety net)
+   * Fallback dictionary (only if dict not passed)
    * ------------------------------------------------------ */
-  const fallback = {
+  const fallback: Dictionary['gdpr'] = {
     banner: {
       title: 'Your privacy matters',
       description: 'We use cookies to improve your experience.',
@@ -27,6 +35,8 @@ export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
       settings: 'Settings',
       rejectAll: 'Reject All',
       acceptAll: 'Accept All',
+      termsAcceptance:
+        'By clicking “Accept All”, you confirm that you have read and agree to our',
     },
     settings: {
       title: 'Privacy Settings',
@@ -59,12 +69,15 @@ export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
   const safeT = t ?? fallback;
 
   /* --------------------------------------------------------
-   * Hydration-safe mount guard
+   * Hydration-safe guards
    * ------------------------------------------------------ */
   const [isMounted, setIsMounted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
 
+  /* --------------------------------------------------------
+   * Consent state
+   * ------------------------------------------------------ */
   const [consent, setConsent] = useState<UserConsentSettings>({
     necessary: true,
     analytics: false,
@@ -92,50 +105,49 @@ export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
    * Handlers
    * ------------------------------------------------------ */
   const handleAcceptAll = () => {
-  const all: UserConsentSettings = {
-    necessary: true,
-    analytics: true,
-    marketing: true,
-    preferences: true,
+    const all: UserConsentSettings = {
+      necessary: true,
+      analytics: true,
+      marketing: true,
+      preferences: true,
+    };
+
+    gdprCookieManager.setConsent(all);
+    setConsent(all);
+    setIsVisible(false);
   };
 
-  gdprCookieManager.setConsent(all);
-  setConsent(all);
-  setIsVisible(false);
-};
+  const handleRejectAll = () => {
+    const none: UserConsentSettings = {
+      necessary: true,
+      analytics: false,
+      marketing: false,
+      preferences: false,
+    };
 
-const handleRejectAll = () => {
-  const none: UserConsentSettings = {
-    necessary: true,
-    analytics: false,
-    marketing: false,
-    preferences: false,
+    gdprCookieManager.setConsent(none);
+    setConsent(none);
+    setIsVisible(false);
   };
 
-  gdprCookieManager.setConsent(none);
-  setConsent(none);
-  setIsVisible(false);
-};
+  const handleSave = () => {
+    gdprCookieManager.setConsent(consent);
+    setIsVisible(false);
+  };
 
-const handleSave = () => {
-  gdprCookieManager.setConsent(consent);
-  setIsVisible(false);
-};
-
-const toggle = (key: keyof UserConsentSettings) => {
-  if (key === 'necessary') return;
-
-  setConsent(prev => ({
-    ...prev,
-    [key]: !prev[key],
-  }));
-};
+  const toggle = (key: keyof UserConsentSettings) => {
+    if (key === 'necessary') return;
+    setConsent(prev => ({ ...prev, [key]: !prev[key] }));
+  };
 
   /* --------------------------------------------------------
-   * Hydration + visibility guard
+   * Guards
    * ------------------------------------------------------ */
   if (!isMounted || !isVisible) return null;
 
+  /* --------------------------------------------------------
+   * Render
+   * ------------------------------------------------------ */
   return (
     <AnimatePresence>
       <motion.div
@@ -156,9 +168,9 @@ const toggle = (key: keyof UserConsentSettings) => {
       >
         <div className="max-w-7xl mx-auto p-6">
           {!showSettings ? (
-            /* -------------------------------------------------
+            /* =================================================
              * MAIN BANNER
-             * ------------------------------------------------- */
+             * =============================================== */
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               <div className="flex-1">
                 <h3
@@ -175,38 +187,37 @@ const toggle = (key: keyof UserConsentSettings) => {
                   {safeT.banner.description}
                 </p>
 
-                {/* Explicit Terms acceptance wording */}
-                <p className="text-xs text-gray-400 leading-relaxed mb-3">
-                  By clicking “Accept All”, you confirm that you have read and
-                  agree to our{' '}
-                  <a
+                {/* Terms acceptance — multilingual */}
+                <p className="text-[11px] text-[#777] leading-relaxed mb-3">
+                  {safeT.banner.termsAcceptance}{' '}
+                  <Link
                     href={`/${lang}/terms`}
                     className="text-[#00C2C2] hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     Terms of Use
-                  </a>.
+                  </Link>.
                 </p>
 
                 <div className="flex items-center gap-3 text-xs text-[#00C2C2]">
-                  <a
+                  <Link
                     href={`/${lang}/privacy`}
-                    className="hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="hover:underline"
                   >
                     {safeT.banner.privacyLink}
-                  </a>
+                  </Link>
                   <span className="text-gray-500">•</span>
-                  <a
+                  <Link
                     href={`/${lang}/cookie-policy`}
-                    className="hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="hover:underline"
                   >
                     {safeT.banner.cookieLink}
-                  </a>
+                  </Link>
                 </div>
               </div>
 
@@ -237,9 +248,9 @@ const toggle = (key: keyof UserConsentSettings) => {
               </div>
             </div>
           ) : (
-            /* -------------------------------------------------
+            /* =================================================
              * SETTINGS PANEL
-             * ------------------------------------------------- */
+             * =============================================== */
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -256,16 +267,14 @@ const toggle = (key: keyof UserConsentSettings) => {
               </div>
 
               <div className="space-y-4">
-                {/* NECESSARY — ALWAYS ON */}
-                <div className="flex items-center justify-between p-4
-                                bg-white/5 border border-white/10 rounded-xl">
+                {/* Necessary */}
+                <div className="flex items-center justify-between p-4 bg-white/5 border border-white/10 rounded-xl">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-white font-semibold">
                         {safeT.settings.categories.necessary.title}
                       </span>
-                      <span className="px-2 py-1 bg-white/10 text-gray-300
-                                       text-xs rounded">
+                      <span className="px-2 py-1 bg-white/10 text-gray-300 text-xs rounded">
                         {safeT.settings.categories.necessary.alwaysOn}
                       </span>
                     </div>
@@ -273,31 +282,14 @@ const toggle = (key: keyof UserConsentSettings) => {
                       {safeT.settings.categories.necessary.description}
                     </p>
                   </div>
-
-                  <div className="w-5 h-5 text-[#00C2C2] flex items-center justify-center">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={3}
-                        d="M5 13l4 4L19 7"
-                      />
-                    </svg>
-                  </div>
                 </div>
 
-                {/* OPTIONAL CATEGORIES */}
+                {/* Optional categories */}
                 {(['analytics', 'marketing', 'preferences'] as const).map(
                   key => (
                     <div
                       key={key}
-                      className="flex items-center justify-between p-4
-                                 bg-white/5 border border-white/10 rounded-xl"
+                      className="flex items-center justify-between p-4 bg-white/5 border border-white/10 rounded-xl"
                     >
                       <div>
                         <span className="text-white font-semibold">
@@ -318,8 +310,7 @@ const toggle = (key: keyof UserConsentSettings) => {
                 )}
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-4
-                              border-t border-white/10">
+              <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/10">
                 <button
                   onClick={() => setShowSettings(false)}
                   className="px-6 py-2 border border-white/15 rounded-lg
