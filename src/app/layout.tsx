@@ -2,6 +2,7 @@
 import "./styles/globals.css";
 import { GeistSans } from "geist/font/sans";
 import StaticBackground from "@/components/StaticBackground";
+import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
 import { SeoHead } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SeoHead jsonLd={globalJsonLd} />
         <StaticBackground />
         {children}
+        <ScrollToTopButton />
       </body>
     </html>
   );

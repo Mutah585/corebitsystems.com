@@ -8,7 +8,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 export default function LanguageSwitcher({ currentLang }: { currentLang: Locale }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [lift, setLift] = useState(0); // ← теперь мы сами управляем высотой
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const changeLanguage = (lang: Locale) => {
@@ -21,7 +20,14 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
     window.location.href = newPath;
   };
 
-  // --- Закрытие при клике вне
+  // --- notify global UI (for ScrollToTopButton)
+  useEffect(() => {
+    window.dispatchEvent(
+      new Event(isOpen ? 'language:open' : 'language:close')
+    );
+  }, [isOpen]);
+
+  // --- close on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (!dropdownRef.current?.contains(e.target as Node)) {
@@ -32,34 +38,11 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // --- COREBIT SMART FOOTER AVOIDANCE 🚀 — он больше не исчезает
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollBottom =
-        document.documentElement.scrollHeight -
-        window.innerHeight -
-        window.scrollY;
-
-      // Если до низа меньше 140px → поднимаем на 60px
-      if (scrollBottom < 140) {
-        setLift(60);
-      } else {
-        setLift(0);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
-    <motion.div
+    <div
       ref={dropdownRef}
-      animate={{ y: -lift }} // ← теперь НЕ уходит вниз, только вверх
-      transition={{ type: "spring", stiffness: 160, damping: 20 }}
       className="fixed bottom-6 right-6 z-50 select-none"
     >
-
       {/* BUTTON */}
       <button
         type="button"
@@ -79,9 +62,16 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
         {languages[currentLang]}
         <svg
           className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          fill="none" stroke="currentColor" viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 9l-7 7-7-7"
+          />
         </svg>
       </button>
 
@@ -92,7 +82,7 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
             initial={{ opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
             className="
               absolute bottom-[3.8rem] right-0 
               w-52 p-3 rounded-xl 
@@ -103,10 +93,13 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
               overflow-hidden
             "
           >
-
             {/* Noise */}
-            <div className="absolute inset-0 opacity-[0.07] pointer-events-none"
-                 style={{ backgroundImage:"url('https://grainy-gradients.vercel.app/noise.svg')" }}
+            <div
+              className="absolute inset-0 opacity-[0.07] pointer-events-none"
+              style={{
+                backgroundImage:
+                  "url('https://grainy-gradients.vercel.app/noise.svg')",
+              }}
             />
 
             {/* Neon aura */}
@@ -138,9 +131,10 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
                     relative z-10
                     w-full text-left px-4 py-2 rounded-md text-sm
                     transition-all flex justify-between items-center
-                    ${selected
-                      ? 'text-[#00C2C2] bg-[#00C2C2]/10 font-semibold'
-                      : 'text-[#cccccc] hover:text-white hover:bg-white/5'
+                    ${
+                      selected
+                        ? 'text-[#00C2C2] bg-[#00C2C2]/10 font-semibold'
+                        : 'text-[#cccccc] hover:text-white hover:bg-white/5'
                     }
                   `}
                 >
@@ -158,10 +152,9 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
                 </button>
               );
             })}
-
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
