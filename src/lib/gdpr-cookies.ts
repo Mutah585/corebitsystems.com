@@ -281,6 +281,15 @@ class GDPRCookieManager {
         JSON.stringify({ consent, ts })
       );
 
+      // ✅ ULTRA: BroadcastChannel (instant cross-tab sync)
+      try {
+        const bc = new BroadcastChannel('corebit:gdpr');
+        bc.postMessage({ type: 'gdpr_consent_update', consent, ts });
+        bc.close();
+      } catch {
+        // ignore (older browsers)
+      }
+
       // lightweight cleanup
       setTimeout(() => {
         try {

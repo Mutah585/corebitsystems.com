@@ -103,6 +103,62 @@ export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
   }, []);
 
   /* --------------------------------------------------------
+   * ULTRA SYNC (multi-tab + intra-tab)
+   * ------------------------------------------------------ */
+  useEffect(() => {
+    if (!isMounted) return;
+
+    const closeBanner = () => {
+      setIsVisible(false);
+    };
+
+    // Intra-tab: fired by gdprCookieManager.applyConsent(...)
+    window.addEventListener(
+      'gdpr:consent-updated',
+      closeBanner as EventListener
+    );
+
+    // Intra-tab: fired by acceptTerms(...)
+    window.addEventListener('terms_accepted', closeBanner as EventListener);
+
+    // Cross-tab: storage signal (cookie manager uses localStorage key)
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'gdpr_consent_update' && e.newValue) {
+        closeBanner();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    // Cross-tab: BroadcastChannel (ULTRA)
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel('corebit:gdpr');
+      bc.onmessage = (event) => {
+        if (event?.data?.type === 'gdpr_consent_update') {
+          closeBanner();
+        }
+      };
+    } catch {
+      // ignore (older browsers)
+    }
+
+    return () => {
+      window.removeEventListener(
+        'gdpr:consent-updated',
+        closeBanner as EventListener
+      );
+      window.removeEventListener('terms_accepted', closeBanner as EventListener);
+      window.removeEventListener('storage', onStorage);
+
+      try {
+        bc?.close();
+      } catch {
+        // ignore
+      }
+    };
+  }, [isMounted]);
+
+  /* --------------------------------------------------------
    * Handlers
    * ------------------------------------------------------ */
   const handleAcceptAll = () => {
@@ -202,7 +258,8 @@ export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
                     rel="noopener noreferrer"
                   >
                     Terms of Use
-                  </Link>.
+                  </Link>
+                  .
                 </p>
 
                 <div className="flex items-center gap-3 text-xs text-[#00C2C2]">
@@ -311,7 +368,7 @@ export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
                         label={safeT.settings.categories[key].title}
                       />
                     </div>
-                  ),
+                  )
                 )}
               </div>
 

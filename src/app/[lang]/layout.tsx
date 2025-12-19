@@ -5,6 +5,7 @@ import RootClientWrapper from "@/components/RootClientWrapper";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import GDPRBanner from "@/components/GDPRBanner";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -28,16 +29,17 @@ export async function generateStaticParams() {
 /* --------------------------------------------------------
  * SEO ДЛЯ ЯЗЫКОВОГО СЕГМЕНТА
  * ------------------------------------------------------ */
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
   const { lang } = await params;
-
   const locale = isValidLocale(lang) ? lang : defaultLocale;
 
   return generateSeo({
     lang: locale,
     path: `/${locale}`,
-    title: undefined,
-    description: undefined,
   });
 }
 
@@ -63,9 +65,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         <Header dict={dict} lang={locale} />
         <LanguageSwitcher currentLang={locale} />
 
-        <main className="relative z-10 min-h-screen pt-0">{children}</main>
+        <main className="relative z-10 min-h-screen pt-0">
+          {children}
+        </main>
 
         <Footer dict={dict.footer} lang={locale} />
+
+        {/* ✅ GDPR BANNER — ГЛОБАЛЬНО ДЛЯ ВСЕХ СТРАНИЦ */}
+        <GDPRBanner t={dict.gdpr} lang={locale} />
       </RootClientWrapper>
     </>
   );

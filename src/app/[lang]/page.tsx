@@ -5,7 +5,6 @@ import Stats from "@/components/Stats";
 import About from "@/components/About";
 import HomeServicesSection from "@/components/services/HomeServicesSection";
 import Contact from "@/components/Contact";
-import GDPRBanner from "@/components/GDPRBanner";
 
 import HomeBlogSection from "@/components/blog/HomeBlogSection";
 import { getAllPosts, getAllPostsPreview } from "@/lib/blog/mockPosts";
@@ -113,7 +112,6 @@ export default async function HomePage({
       <HomeBlogSection posts={getAllPostsPreview().slice(0, 3)} locale={lang} />
 
       <Contact t={dict.contact} lang={lang} />
-      <GDPRBanner t={dict.gdpr} lang={lang} />
     </main>
   );
 }
