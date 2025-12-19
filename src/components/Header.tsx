@@ -221,7 +221,7 @@ export default function Header({ dict, lang }: HeaderProps) {
 >
   {/* TEXT */}
   <span className="relative z-10 transition-transform duration-300 group-hover:-translate-x-0.5">
-    Обсудить проект
+    {dict.home.cta}
   </span>
 
   {/* ARROW */}
