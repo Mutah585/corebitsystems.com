@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 import { gdprCookieManager, GDPRCookieConsent } from '@/lib/gdpr-cookies';
+import { acceptTerms } from '@/lib/terms-acceptance';
 import type { Dictionary } from '@/types/i18n';
 
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
@@ -114,6 +115,10 @@ export default function GDPRBanner({ t, lang }: GDPRBannerProps) {
 
     gdprCookieManager.setConsent(all);
     setConsent(all);
+
+    // 🔐 Terms acceptance (explicit, source: GDPR banner)
+    acceptTerms('gdpr-banner');
+
     setIsVisible(false);
   };
 

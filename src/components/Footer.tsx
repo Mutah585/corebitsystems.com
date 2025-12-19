@@ -1,5 +1,10 @@
+'use client';
+
+import { useEffect } from "react";
 import Link from "next/link";
 import type { FooterSection } from "@/types/i18n";
+
+import { acceptTerms, hasAcceptedTerms } from "@/lib/terms-acceptance";
 
 import EmailIcon from "@/components/icons/EmailIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
@@ -14,6 +19,15 @@ interface FooterProps {
 }
 
 export default function Footer({ dict, lang }: FooterProps) {
+  /* --------------------------------------------------------
+   * Implicit browse-wrap Terms acceptance
+   * ------------------------------------------------------ */
+  useEffect(() => {
+    if (!hasAcceptedTerms()) {
+      acceptTerms('footer');
+    }
+  }, []);
+
   return (
     <footer className="relative bg-[#0a0a0a] text-[#ededed]">
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#00C2C2]/40 to-transparent" />
@@ -173,8 +187,8 @@ export default function Footer({ dict, lang }: FooterProps) {
         {/* BOTTOM */}
         <div className="border-t border-white/10 pt-4 sm:pt-6 flex flex-col gap-3 text-xs text-[#888]">
           <p>{dict.rights}</p>
- 
-          {/* Explicit Terms acceptance */}
+
+          {/* Explicit Terms acceptance text */}
           <p className="text-[11px] text-[#777] leading-relaxed">
             {dict.termsAcceptance}{" "}
             <Link
