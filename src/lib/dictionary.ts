@@ -2,8 +2,17 @@
 import "server-only";
 
 import type { Locale } from "./i18n";
-import type { Dictionary } from "@/types/i18n";
 import { languages, defaultLocale } from "./i18n";
+
+import type {
+  Dictionary,
+  ServicesSeoSection,
+} from "@/types/i18n";
+
+import type {
+  ServiceSlug,
+  ServiceItemKey,
+} from "@/lib/services";
 
 /* ========================================================================
    DICTIONARY LOADING — Strict Typed, Server-Only, Modular
@@ -11,28 +20,32 @@ import { languages, defaultLocale } from "./i18n";
 
 type DictionaryLoader = () => Promise<Dictionary>;
 
-/**
- * Map of available dictionaries.
- * All languages depend strictly on existing JSON files.
- * Super easy to extend: just drop new JSON and add entry here.
- */
 const dictionaries: Record<Locale, DictionaryLoader> = {
   en: () =>
-    import("@/dictionaries/en.json").then((m) => m.default as Dictionary),
+    import("@/dictionaries/en.json").then(
+      (m) => m.default as Dictionary
+    ),
 
   ru: () =>
-    import("@/dictionaries/ru.json").then((m) => m.default as Dictionary),
+    import("@/dictionaries/ru.json").then(
+      (m) => m.default as Dictionary
+    ),
 
   bg: () =>
-    import("@/dictionaries/bg.json").then((m) => m.default as Dictionary),
+    import("@/dictionaries/bg.json").then(
+      (m) => m.default as Dictionary
+    ),
 };
 
 /* ========================================================================
    getDictionary — Strong typed, with fallback & server safety
 ======================================================================== */
 
-export const getDictionary = async (locale: Locale): Promise<Dictionary> => {
-  const loader = dictionaries[locale] ?? dictionaries[defaultLocale];
+export const getDictionary = async (
+  locale: Locale
+): Promise<Dictionary> => {
+  const loader =
+    dictionaries[locale] ?? dictionaries[defaultLocale];
   return loader();
 };
 
@@ -45,16 +58,24 @@ export const preloadDictionaries = (): void => {
 };
 
 /* ========================================================================
-   createDictionaryTemplate — Best tool for generating new language files
-   No "any", no ESLint warnings, fully typed, fully structured.
+   createDictionaryTemplate — Language scaffold generator
+   Fully typed, no `any`, safe to extend
 ======================================================================== */
-
-import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
 
 export function createDictionaryTemplate(): Dictionary {
   return {
-    home: { title: "", subtitle: "", cta: "" },
+    /* =========================
+       HOME
+    ========================= */
+    home: {
+      title: "",
+      subtitle: "",
+      cta: "",
+    },
 
+    /* =========================
+       NAVIGATION
+    ========================= */
     nav: {
       home: "",
       services: "",
@@ -63,6 +84,9 @@ export function createDictionaryTemplate(): Dictionary {
       contact: "",
     },
 
+    /* =========================
+       STATS
+    ========================= */
     stats: {
       projects: "",
       clients: "",
@@ -70,41 +94,37 @@ export function createDictionaryTemplate(): Dictionary {
       countries: "",
     },
 
+    /* =========================
+       ABOUT
+    ========================= */
     about: {
       title: "",
       intro: "",
-
       sections: {
         approach: {
           title: "",
           text: "",
         },
-
         services: {
           title: "",
           text: "",
         },
-
         engineering: {
           title: "",
           text: "",
         },
-
         partnership: {
           title: "",
           text: "",
         },
-
         global: {
           title: "",
           text: "",
         },
-
         whyUs: {
           title: "",
           items: [],
         },
-
         cta: {
           title: "",
           text: "",
@@ -119,6 +139,9 @@ export function createDictionaryTemplate(): Dictionary {
       cta: "",
     },
 
+    /* =========================
+       SERVICES — BRAND LAYER
+    ========================= */
     services: {
       title: "",
       subtitle: "",
@@ -145,6 +168,14 @@ export function createDictionaryTemplate(): Dictionary {
       },
     },
 
+    /* =========================
+       SERVICES — SEO LAYER (Layer 2)
+    ========================= */
+    servicesSeo: {} as ServicesSeoSection,
+
+    /* =========================
+       CONTACT
+    ========================= */
     contact: {
       title: "",
       subtitle: "",
@@ -157,6 +188,9 @@ export function createDictionaryTemplate(): Dictionary {
       error: "",
     },
 
+    /* =========================
+       FOOTER
+    ========================= */
     footer: {
       rights: "",
       companyDescription: "",
@@ -187,6 +221,9 @@ export function createDictionaryTemplate(): Dictionary {
       },
     },
 
+    /* =========================
+       NOT FOUND
+    ========================= */
     notFound: {
       title: "",
       descriptionMeta: "",
@@ -194,6 +231,9 @@ export function createDictionaryTemplate(): Dictionary {
       button: "",
     },
 
+    /* =========================
+       GDPR
+    ========================= */
     gdpr: {
       banner: {
         title: "",
@@ -212,263 +252,189 @@ export function createDictionaryTemplate(): Dictionary {
         rejectAll: "",
         save: "",
         categories: {
-          necessary: { title: "", alwaysOn: "", description: "" },
-          analytics: { title: "", description: "" },
-          marketing: { title: "", description: "" },
-          preferences: { title: "", description: "" },
+          necessary: {
+            title: "",
+            alwaysOn: "",
+            description: "",
+          },
+          analytics: {
+            title: "",
+            description: "",
+          },
+          marketing: {
+            title: "",
+            description: "",
+          },
+          preferences: {
+            title: "",
+            description: "",
+          },
         },
       },
     },
 
+    /* =========================
+       COOKIE POLICY
+    ========================= */
     cookiePolicy: {
-  title: "",
-  meta: {
-    lastUpdatedLabel: "",
-  },
-  sections: {
-    intro: {
-      text: "",
-    },
-
-    whatAreCookies: {
       title: "",
-      text: "",
-      bullets: {
-        session: "",
-        persistent: "",
+      meta: {
+        lastUpdatedLabel: "",
+      },
+      sections: {
+        intro: { text: "" },
+        whatAreCookies: {
+          title: "",
+          text: "",
+          bullets: {
+            session: "",
+            persistent: "",
+          },
+        },
+        whoWeAre: {
+          title: "",
+          text: "",
+          privacyPolicyLinkLabel: "",
+        },
+        types: {
+          title: "",
+          necessary: {
+            title: "",
+            text: "",
+            legalBasis: "",
+          },
+          analytics: {
+            title: "",
+            text: "",
+            examplesTitle: "",
+            examples: [],
+            legalBasis: "",
+          },
+          marketing: {
+            title: "",
+            text: "",
+            examplesTitle: "",
+            examples: [],
+            legalBasis: "",
+          },
+          preferences: {
+            title: "",
+            text: "",
+            legalBasis: "",
+          },
+        },
+        thirdParty: {
+          title: "",
+          text: "",
+        },
+        duration: {
+          title: "",
+          text: "",
+          bullets: {
+            session: "",
+            persistent: "",
+          },
+          note: "",
+        },
+        managing: {
+          title: "",
+          text: "",
+          options: [],
+          note: "",
+        },
+        rights: {
+          title: "",
+          text: "",
+          items: [],
+          note: "",
+        },
+        updates: {
+          title: "",
+          text: "",
+        },
+        contact: {
+          title: "",
+          text: "",
+          privacyPolicyLinkLabel: "",
+        },
       },
     },
 
-    whoWeAre: {
-      title: "",
-      text: "",
-      privacyPolicyLinkLabel: "",
-    },
-
-    types: {
-      title: "",
-
-      necessary: {
-        title: "",
-        text: "",
-        legalBasis: "",
-      },
-
-      analytics: {
-        title: "",
-        text: "",
-        examplesTitle: "",
-        examples: [],
-        legalBasis: "",
-      },
-
-      marketing: {
-        title: "",
-        text: "",
-        examplesTitle: "",
-        examples: [],
-        legalBasis: "",
-      },
-
-      preferences: {
-        title: "",
-        text: "",
-        legalBasis: "",
-      },
-    },
-
-    thirdParty: {
-      title: "",
-      text: "",
-    },
-
-    duration: {
-      title: "",
-      text: "",
-      bullets: {
-        session: "",
-        persistent: "",
-      },
-      note: "",
-    },
-
-    managing: {
-      title: "",
-      text: "",
-      options: [],
-      note: "",
-    },
-
-    rights: {
-      title: "",
-      text: "",
-      items: [],
-      note: "",
-    },
-
-    updates: {
-      title: "",
-      text: "",
-    },
-
-    contact: {
-      title: "",
-      text: "",
-      privacyPolicyLinkLabel: "",
-    },
-  },
-},
-
+    /* =========================
+       PRIVACY POLICY
+    ========================= */
     privacyPolicy: {
-  title: "",
-  sections: {
-    introduction: {
       title: "",
-      text: "",
+      sections: {
+        introduction: { title: "", text: "" },
+        scope: { title: "", text: "" },
+        dataCollected: { title: "", items: [] },
+        dataUsage: { title: "", items: [] },
+        legalBasis: { title: "", items: [] },
+        cookies: { title: "", text: "", linkLabel: "" },
+        dataSharing: { title: "", text: "" },
+        internationalTransfers: { title: "", text: "" },
+        dataRetention: { title: "", text: "" },
+        security: { title: "", text: "" },
+        rights: {
+          title: "",
+          text: "",
+          linkText: "",
+          linkLabel: "",
+        },
+        children: { title: "", text: "" },
+        updates: { title: "", text: "" },
+        contact: { title: "", text: "" },
+        lastUpdated: "",
+      },
     },
 
-    scope: {
+    /* =========================
+       PRIVACY REQUEST
+    ========================= */
+    privacyRequest: {
       title: "",
-      text: "",
+      description: "",
+      sections: {
+        whoCanRequest: { title: "", text: "" },
+        requestTypes: { title: "", items: [] },
+        howToSubmit: { title: "", text: "" },
+        responseTime: { title: "", text: "" },
+        identityVerification: { title: "", text: "" },
+        contact: { title: "", text: "" },
+        lastUpdated: "",
+      },
+      form: {
+        title: "",
+        fields: {
+          fullName: "",
+          email: "",
+          requestType: "",
+          message: "",
+        },
+        placeholders: {
+          fullName: "",
+          email: "",
+          requestType: "",
+          message: "",
+        },
+        options: {
+          access: "",
+          rectification: "",
+          erasure: "",
+          restriction: "",
+          portability: "",
+          objection: "",
+          withdraw: "",
+        },
+        consent: "",
+        submit: "",
+      },
     },
 
-    dataCollected: {
-      title: "",
-      items: [],
-    },
-
-    dataUsage: {
-      title: "",
-      items: [],
-    },
-
-    legalBasis: {
-      title: "",
-      items: [],
-    },
-
-    cookies: {
-      title: "",
-      text: "",
-      linkLabel: "",
-    },
-
-    dataSharing: {
-      title: "",
-      text: "",
-    },
-
-    internationalTransfers: {
-      title: "",
-      text: "",
-    },
-
-    dataRetention: {
-      title: "",
-      text: "",
-    },
-
-    security: {
-      title: "",
-      text: "",
-    },
-
-    rights: {
-      title: "",
-      text: "",
-      linkText: "",
-      linkLabel: "",
-    },
-
-    children: {
-      title: "",
-      text: "",
-    },
-
-    updates: {
-      title: "",
-      text: "",
-    },
-
-    contact: {
-      title: "",
-      text: "",
-    },
-
-    lastUpdated: "",
-  },
-},
-
-privacyRequest: {
-  title: "",
-  description: "",
-
-  sections: {
-    whoCanRequest: {
-      title: "",
-      text: "",
-    },
-
-    requestTypes: {
-      title: "",
-      items: [],
-    },
-
-    howToSubmit: {
-      title: "",
-      text: "",
-    },
-
-    responseTime: {
-      title: "",
-      text: "",
-    },
-
-    identityVerification: {
-      title: "",
-      text: "",
-    },
-
-    contact: {
-      title: "",
-      text: "",
-    },
-
-    lastUpdated: "",
-  },
-
-  form: {
-    title: "",
-
-    fields: {
-      fullName: "",
-      email: "",
-      requestType: "",
-      message: "",
-    },
-
-    placeholders: {
-      fullName: "",
-      email: "",
-      requestType: "",
-      message: "",
-    },
-
-    options: {
-      access: "",
-      rectification: "",
-      erasure: "",
-      restriction: "",
-      portability: "",
-      objection: "",
-      withdraw: "",
-    },
-
-    consent: "",
-    submit: "",
-  },
-},
-
+    /* =========================
+       SITEMAP
+    ========================= */
     sitemap: {
       title: "",
       home: "",
@@ -483,6 +449,9 @@ privacyRequest: {
       services: "",
     },
 
+    /* =========================
+       PROJECTS
+    ========================= */
     projects: {
       title: "",
       subtitle: "",
@@ -501,45 +470,40 @@ privacyRequest: {
       },
     },
 
+    /* =========================
+       TERMS
+    ========================= */
     terms: {
-  title: "",
-  description: "",
-  acceptance: "",
-  lastUpdated: "",
-  sections: {},
-},
+      title: "",
+      description: "",
+      acceptance: "",
+      lastUpdated: "",
+      sections: {},
+    },
+
+    /* =========================
+       BLOG
+    ========================= */
     blog: {
-      // Основные надписи
       all: "",
       categories: "",
       open: "",
       minutes: "",
-
       allTags: "",
       description: "",
-
-      // Поиск
       searchPlaceholder: "",
       noResults: "",
       clearSearch: "",
-
-      // Архив
       archive: "",
       archiveHint: "",
       archiveByYear: "",
       year: "",
       years: "",
-
-      // Пустые состояния
       emptyCategory: "",
       emptyTag: "",
       emptyArchive: "",
-
-      // Навигация
       backToBlog: "",
       read: "",
-
-      // 👇 ОБЯЗАТЕЛЬНО — ЭТОГО НЕ ХВАТАЛО
       articlesLower: "",
     },
   };

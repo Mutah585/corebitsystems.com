@@ -74,6 +74,30 @@ export interface ServicesSection {
   };
 }
 
+export type ServicesSeoSection = {
+  [slug in ServiceSlug]?: {
+    h1: string;
+    intro: string;
+
+    problems: string[];
+    process: string[];
+
+    useCases: {
+      title: string;
+      description: string;
+    }[];
+
+    outcomes: string[];
+    whyChoose: string[];
+
+    faq: {
+      question: string;
+      answer: string;
+    }[];
+
+    cta: string;
+  };
+}
 /* ============================================================
    FOOTER BLOCK
 ============================================================ */
@@ -585,6 +609,7 @@ export interface Dictionary {
   };
 
   services: ServicesSection;
+  servicesSeo?: ServicesSeoSection;
 
   contact: {
     title: string;

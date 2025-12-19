@@ -21,84 +21,84 @@
   },
 
   "about": {
-  "title": "About Corebit Systems",
+    "title": "About Corebit Systems",
 
-  "intro": "Corebit Systems is an international engineering-driven technology company. We design and build digital products for real businesses — systems that go beyond visual design and directly address challenges related to growth, automation, and scalability.",
+    "intro": "Corebit Systems is an international engineering-driven technology company. We design and build digital products for real businesses — systems that go beyond visual design and directly address challenges related to growth, automation, and scalability.",
 
-  "sections": {
-    "approach": {
-      "title": "A Result-Oriented Approach",
-      "text": "Technology must serve business goals — not trends or visual noise. Our approach is grounded in architecture, performance, security, and usability. Every project starts with a deep analysis of objectives, processes, and constraints to ensure solutions that are sustainable, scalable, and measurable."
-    },
+    "sections": {
+      "approach": {
+        "title": "A Result-Oriented Approach",
+        "text": "Technology must serve business goals — not trends or visual noise. Our approach is grounded in architecture, performance, security, and usability. Every project starts with a deep analysis of objectives, processes, and constraints to ensure solutions that are sustainable, scalable, and measurable."
+      },
 
-    "services": {
-      "title": "What We Build",
-      "text": "Corebit Systems delivers a wide range of digital solutions: corporate websites and online platforms, e-commerce systems, mobile applications for iOS and Android, MVP products for rapid market entry, as well as CRM, API, and automation systems. We support products throughout their entire lifecycle — from initial idea and design to long-term growth and maintenance."
-    },
+      "services": {
+        "title": "What We Build",
+        "text": "Corebit Systems delivers a wide range of digital solutions: corporate websites and online platforms, e-commerce systems, mobile applications for iOS and Android, MVP products for rapid market entry, as well as CRM, API, and automation systems. We support products throughout their entire lifecycle — from initial idea and design to long-term growth and maintenance."
+      },
 
-    "engineering": {
-      "title": "Engineering Architecture & Security",
-      "text": "Engineering quality is the foundation of everything we build. Clean architecture, scalability, and security are designed from day one — never added as an afterthought. By applying modern technology stacks and DevOps practices, we deliver stable systems, predictable updates, and long-term reliability."
-    },
+      "engineering": {
+        "title": "Engineering Architecture & Security",
+        "text": "Engineering quality is the foundation of everything we build. Clean architecture, scalability, and security are designed from day one — never added as an afterthought. By applying modern technology stacks and DevOps practices, we deliver stable systems, predictable updates, and long-term reliability."
+      },
 
-    "principles": {
-      "title": "Engineering Principles",
-      "items": [
-        "Architecture before interface",
-        "Systems over short-term effects",
-        "SEO and performance as infrastructure",
-        "Scalability built into the core",
-        "Security and predictability by design",
-        "Solutions designed to evolve"
-      ]
-    },
+      "principles": {
+        "title": "Engineering Principles",
+        "items": [
+          "Architecture before interface",
+          "Systems over short-term effects",
+          "SEO and performance as infrastructure",
+          "Scalability built into the core",
+          "Security and predictability by design",
+          "Solutions designed to evolve"
+        ]
+      },
 
-    "partnership": {
-      "title": "Transparency & Partnership",
-      "text": "We focus on long-term collaboration built on clarity and trust. You always understand the current state of your project and the reasoning behind key decisions. For us, partnership means shared responsibility for results — not just task execution."
-    },
+      "partnership": {
+        "title": "Transparency & Partnership",
+        "text": "We focus on long-term collaboration built on clarity and trust. You always understand the current state of your project and the reasoning behind key decisions. For us, partnership means shared responsibility for results — not just task execution."
+      },
 
-    "global": {
-      "title": "International Experience & Flexibility",
-      "text": "Corebit Systems works with clients across different countries and industries. Our international experience allows us to adapt to local markets and business contexts while maintaining consistent engineering standards and product quality."
-    },
+      "global": {
+        "title": "International Experience & Flexibility",
+        "text": "Corebit Systems works with clients across different countries and industries. Our international experience allows us to adapt to local markets and business contexts while maintaining consistent engineering standards and product quality."
+      },
 
-    "whyUs": {
-      "title": "Why Clients Choose Corebit Systems",
-      "items": [
-        "Engineering-first mindset",
-        "Systematic and well-structured approach",
-        "Focus on measurable business outcomes",
-        "Clear and honest communication",
-        "High quality and responsibility standards"
-      ]
-    },
+      "whyUs": {
+        "title": "Why Clients Choose Corebit Systems",
+        "items": [
+          "Engineering-first mindset",
+          "Systematic and well-structured approach",
+          "Focus on measurable business outcomes",
+          "Clear and honest communication",
+          "High quality and responsibility standards"
+        ]
+      },
 
-    "cta": {
-      "title": "Ready to Discuss Your Project?",
-      "text": "If you’re looking for a technology partner capable of designing and delivering complex, scalable digital systems, we’ll be glad to discuss your project and propose the most effective development path."
+      "cta": {
+        "title": "Ready to Discuss Your Project?",
+        "text": "If you’re looking for a technology partner capable of designing and delivering complex, scalable digital systems, we’ll be glad to discuss your project and propose the most effective development path."
+      }
     }
-  }
-},
+  },
 
   "aboutPreview": {
-  "eyebrow": "ABOUT",
-  "title": "Who we are and how we work",
-  "text": "We design and build digital products that help businesses grow, scale, and operate reliably. From strategy and architecture to launch and long-term support.",
-  "cta": "Learn about our approach"
-},
+    "eyebrow": "ABOUT",
+    "title": "Who we are and how we work",
+    "text": "We design and build digital products that help businesses grow, scale, and operate reliably. From strategy and architecture to launch and long-term support.",
+    "cta": "Learn about our approach"
+  },
 
   "services": {
-    "title": "Our Services",
-    "subtitle": "Comprehensive digital solutions tailored to your business",
-    "pricingTitle": "Pricing & Packages",
-    "learnMore": "Learn More",
-    "midCta": "See how we work",
-    "welcomeBack": "Welcome back! You recently viewed",
+    "title": "Digital Services Designed to Scale Modern Businesses",
+    "subtitle": "Web platforms, mobile applications, and integrated systems built for performance, reliability, and long-term growth",
+    "pricingTitle": "Pricing & Service Options",
+    "learnMore": "Learn more",
+    "midCta": "Explore our approach",
+    "welcomeBack": "Welcome back! You recently explored",
     "servicesVisited": "services",
-    "getInTouch": "Get in Touch",
-    "contactUs": "Contact Us",
-    "readyToStart": "Ready to start your project? Let’s discuss your goals",
+    "getInTouch": "Get in touch",
+    "contactUs": "Contact us",
+    "readyToStart": "Ready to discuss your project and business goals?",
 
     "web": "Web Development",
     "mobile": "Mobile Apps",
@@ -106,220 +106,279 @@
 
     "serviceTitles": {
       "web-development": "Web Development",
-      "mobile-apps": "Mobile Apps",
+      "mobile-apps": "Mobile Applications",
       "support-maintenance": "Support & Maintenance",
       "it-integrations": "IT Integrations",
       "packages": "Service Packages"
     },
 
     "serviceDescriptions": {
-      "web-development": "High-performance websites and online stores designed for conversion and growth.",
-      "mobile-apps": "Modern, scalable mobile applications for iOS and Android.",
-      "support-maintenance": "Stable, long-term support for websites, applications, and hosting environments.",
-      "it-integrations": "CRM and API integrations that automate processes and centralize workflows.",
-      "packages": "Ready-to-launch service bundles designed for fast and efficient scaling."
+      "web-development": "High-performance websites, corporate platforms, and e-commerce solutions engineered for speed, conversion, and scalability.",
+      "mobile-apps": "Native and cross-platform mobile applications designed to support business processes, user growth, and long-term scalability.",
+      "support-maintenance": "Reliable technical support and system maintenance ensuring stability, predictable performance, and business continuity.",
+      "it-integrations": "CRM, API, and automation solutions that connect systems, eliminate manual work, and streamline operations.",
+      "packages": "Turnkey digital solutions combining strategy, development, and support — without unnecessary complexity."
     },
 
     "serviceItems": {
-      "landing-1-page": "Landing Page (1 page)",
-      "corporate-site-up-to-5-pages": "Corporate Website (up to 5 pages)",
-      "online-store": "Online Store",
-      "crm-integration": "CRM Integration",
-      "api-integration": "API Integration",
-      "process-automation": "Process Automation",
-      "site-technical-support": "Website Technical Support",
-      "hosting-administration": "Hosting Administration",
-      "sla-support-priority": "SLA + Priority Support",
-      "mvp-app": "MVP App",
-      "corporate-app": "Corporate App",
-      "ecommerce-service-app": "E-commerce / Service App",
-      "custom-solution": "Custom Solution",
+      "landing-1-page": "Conversion-Focused Landing Page",
+      "corporate-site-up-to-5-pages": "Corporate Website (up to 5 Pages)",
+      "online-store": "Scalable E-Commerce Platform",
+
+      "crm-integration": "CRM Integration & Pipeline Setup",
+      "api-integration": "API & Third-Party System Integration",
+      "process-automation": "Business Process Automation",
+
+      "site-technical-support": "Ongoing Technical Website Support",
+      "hosting-administration": "Hosting & Infrastructure Administration",
+      "sla-support-priority": "Priority Support with SLA",
+
+      "mvp-app": "MVP Mobile Application",
+      "corporate-app": "Corporate Mobile Application",
+      "ecommerce-service-app": "E-Commerce / Service Mobile App",
+      "custom-solution": "Custom Mobile Solution",
+
       "start": "Start Package",
       "business": "Business Package",
       "enterprise": "Enterprise Package",
-      "mobile": "Mobile Package"
+      "mobile": "Mobile App Package"
     },
 
     "serviceDetails": {
       "landing-1-page": {
-        "description": "A fast, conversion-driven landing page crafted to present your product or campaign.",
+        "description": "A high-impact landing page designed to validate ideas, support campaigns, and convert traffic into measurable results.",
         "benefits": [
-          "Quick launch",
-          "Built for conversions",
-          "Simple to maintain"
-        ],
-        "deliverables": ["UI/UX design", "One-page layout", "Basic SEO setup"]
-      },
-      "corporate-site-up-to-5-pages": {
-        "description": "A structured corporate website with up to five essential pages.",
-        "benefits": [
-          "Brand credibility",
-          "SEO-friendly architecture",
-          "Fully responsive design"
+          "Fast time to market",
+          "Clear conversion focus",
+          "Easy to iterate and maintain"
         ],
         "deliverables": [
           "UI/UX design",
-          "Up to 5 content pages",
-          "Base SEO optimization"
+          "Responsive one-page layout",
+          "Baseline technical SEO setup"
         ]
       },
-      "online-store": {
-        "description": "A complete e-commerce system with catalog, cart, payments and integrations.",
+
+      "corporate-site-up-to-5-pages": {
+        "description": "A structured corporate website that clearly communicates your value proposition and builds long-term trust.",
         "benefits": [
-          "Online sales",
-          "Optimized checkout flow",
-          "Seamless integrations"
+          "Stronger brand credibility",
+          "Clear navigation and structure",
+          "Foundation for future growth"
         ],
         "deliverables": [
-          "Product catalog",
-          "Cart & checkout",
-          "Payment + shipping setup"
+          "Custom UI/UX design",
+          "Up to 5 core content pages",
+          "Performance and SEO-ready structure"
+        ]
+      },
+
+      "online-store": {
+        "description": "A scalable e-commerce platform built to support sales growth, integrations, and operational efficiency.",
+        "benefits": [
+          "Optimized purchase flow",
+          "Flexible integrations",
+          "Built for scale and reliability"
+        ],
+        "deliverables": [
+          "Product catalog and checkout",
+          "Payment and shipping setup",
+          "Order and notification flows"
         ]
       },
       "crm-integration": {
-        "description": "Full CRM integration for managing sales pipelines and customer data.",
-        "benefits": ["Synchronization", "Automation", "Analytics & reporting"],
+        "description": "CRM integration that centralizes customer data, sales pipelines, and reporting.",
+        "benefits": [
+          "Single source of truth",
+          "Improved sales visibility",
+          "Reduced manual operations"
+        ],
         "deliverables": [
-          "CRM connection",
-          "Pipeline structuring",
-          "Fields + reporting setup"
+          "CRM connection and configuration",
+          "Pipeline and workflow setup",
+          "Reporting and data structure"
         ]
       },
+
       "api-integration": {
-        "description": "Integration of external APIs, services, and payment gateways.",
+        "description": "Reliable API and third-party integrations connecting external services into your system.",
         "benefits": [
-          "Scalable architecture",
-          "Reliable data exchange",
-          "Logging & monitoring"
+          "Stable data exchange",
+          "Extensible architecture",
+          "Better system observability"
         ],
         "deliverables": [
           "API integration",
-          "Error handling",
-          "Monitoring & logs"
+          "Error handling and logging",
+          "Monitoring setup"
         ]
       },
+
       "process-automation": {
-        "description": "Automation powered by workflows, webhooks and logic-based triggers.",
+        "description": "Automation solutions that replace repetitive manual tasks with predictable workflows.",
         "benefits": [
-          "Higher speed",
-          "Less manual work",
-          "Operational transparency"
-        ],
-        "deliverables": ["Scenarios", "Webhook setup", "Task schedulers"]
-      },
-      "site-technical-support": {
-        "description": "Ongoing maintenance and real-time website monitoring.",
-        "benefits": ["Stability", "Performance boosts", "Timely bug fixes"],
-        "deliverables": ["Monitoring", "System updates", "Optimization tasks"]
-      },
-      "hosting-administration": {
-        "description": "Full hosting administration, server configuration and security setup.",
-        "benefits": [
-          "Reliability",
-          "Predictable performance",
-          "Enhanced security"
-        ],
-        "deliverables": ["Environment setup", "Backups", "Scheduled updates"]
-      },
-      "sla-support-priority": {
-        "description": "Priority support with guaranteed SLAs and dedicated communication.",
-        "benefits": [
-          "Guaranteed response times",
-          "Dedicated priority channel",
-          "24/7 availability"
+          "Operational efficiency",
+          "Lower human error",
+          "Transparent processes"
         ],
         "deliverables": [
-          "SLA contract",
-          "Priority queue",
-          "Fast-track response"
+          "Automation scenarios",
+          "Webhook and trigger logic",
+          "Scheduled task setup"
+        ]
+      },
+      "site-technical-support": {
+        "description": "Ongoing technical support focused on system stability, performance, and issue prevention.",
+        "benefits": [
+          "Predictable uptime",
+          "Faster issue resolution",
+          "Continuous improvements"
+        ],
+        "deliverables": [
+          "Monitoring and alerts",
+          "System updates",
+          "Performance optimization tasks"
+        ]
+      },
+
+      "hosting-administration": {
+        "description": "Infrastructure and hosting administration ensuring secure and reliable environments.",
+        "benefits": [
+          "Stable infrastructure",
+          "Security best practices",
+          "Reduced operational risk"
+        ],
+        "deliverables": [
+          "Environment setup and management",
+          "Backup routines",
+          "Security and system updates"
+        ]
+      },
+
+      "sla-support-priority": {
+        "description": "Priority technical support with defined response times and dedicated communication.",
+        "benefits": [
+          "Guaranteed response times",
+          "Clear responsibility",
+          "Business continuity assurance"
+        ],
+        "deliverables": [
+          "SLA agreement",
+          "Priority support queue",
+          "Dedicated communication channel"
         ]
       },
       "mvp-app": {
-        "description": "A lean mobile app designed to validate product ideas quickly.",
-        "benefits": ["Fast launch", "Hypothesis testing", "Cost-efficient"],
+        "description": "A focused MVP mobile application designed to test ideas and reduce early-stage risk.",
+        "benefits": [
+          "Faster validation",
+          "Lower initial investment",
+          "Clear product direction"
+        ],
         "deliverables": [
           "Core architecture",
-          "Main screens",
-          "App store publishing"
+          "Key application screens",
+          "App store submission support"
         ]
       },
+
       "corporate-app": {
-        "description": "A robust mobile app for internal processes, teams, and operations.",
+        "description": "A secure mobile application supporting internal workflows and team operations.",
         "benefits": [
           "Role-based access",
-          "Reports & analytics",
+          "Operational transparency",
           "System integrations"
         ],
         "deliverables": [
-          "Account system",
-          "Dashboards",
-          "Corporate integrations"
+          "User and permission system",
+          "Dashboards and views",
+          "Integration with internal tools"
         ]
       },
+
       "ecommerce-service-app": {
-        "description": "A mobile application for e-commerce, booking, or service-based businesses.",
+        "description": "A mobile application for commerce or service-based business models.",
         "benefits": [
-          "Product catalog",
-          "Orders & payments",
-          "Push notifications"
-        ],
-        "deliverables": ["Catalog", "Order flow", "Push notification setup"]
-      },
-      "custom-solution": {
-        "description": "A tailor-made mobile or web system built specifically for your business logic.",
-        "benefits": [
-          "Unlimited flexibility",
-          "Scalability",
-          "Exclusive features"
+          "Direct mobile sales or bookings",
+          "Improved customer experience",
+          "Operational visibility"
         ],
         "deliverables": [
-          "Technical design",
-          "Custom modules",
-          "DevOps & security"
+          "Catalog and ordering flows",
+          "Payment integration",
+          "Notification and analytics setup"
+        ]
+      },
+
+      "custom-solution": {
+        "description": "A fully custom mobile solution built around unique business logic and scale requirements.",
+        "benefits": [
+          "Maximum flexibility",
+          "Scalable architecture",
+          "Tailored feature set"
+        ],
+        "deliverables": [
+          "Technical design and architecture",
+          "Custom feature development",
+          "Deployment and security setup"
         ]
       },
       "start": {
-        "description": "Fast and affordable package designed for quick online launch.",
+        "description": "An entry-level package for launching a digital presence quickly and efficiently.",
         "benefits": [
-          "Minimal timeline",
-          "Budget-friendly",
-          "Simple and efficient"
+          "Short launch timeline",
+          "Controlled budget",
+          "Clear scope"
         ],
         "deliverables": [
-          "Basic website",
-          "Core content blocks",
-          "Light support"
+          "Basic website or landing page",
+          "Core content structure",
+          "Initial technical setup"
         ]
       },
+
       "business": {
-        "description": "Extended package for companies that are scaling and need strong foundations.",
+        "description": "A balanced package for growing companies that need stability and integrations.",
         "benefits": [
-          "Integrations",
-          "Long-term stability",
-          "Professional support"
+          "Stronger digital foundation",
+          "Integrated systems",
+          "Ongoing technical support"
         ],
         "deliverables": [
           "Corporate website",
-          "Third-party integrations",
-          "Ongoing maintenance"
+          "Selected integrations",
+          "Maintenance and support"
         ]
       },
+
       "enterprise": {
-        "description": "Enterprise-level solutions with advanced security and architecture.",
-        "benefits": ["High scalability", "Advanced security", "SLA support"],
+        "description": "An advanced package for complex systems requiring security, scalability, and SLA.",
+        "benefits": [
+          "Enterprise-grade architecture",
+          "Security-focused approach",
+          "Operational reliability"
+        ],
         "deliverables": [
           "System architecture",
-          "Security setup",
-          "SLA maintenance"
+          "Security layers",
+          "SLA-based support"
         ]
       },
+
       "mobile": {
-        "description": "Complete package for launching a mobile application.",
-        "benefits": ["Publishing", "Analytics", "Integrations"],
-        "deliverables": ["Mobile app", "Store publishing", "Analytics setup"]
+        "description": "A complete package for launching and supporting a mobile application.",
+        "benefits": [
+          "End-to-end delivery",
+          "Publishing support",
+          "Analytics and monitoring"
+        ],
+        "deliverables": [
+          "Mobile application",
+          "App store publishing",
+          "Analytics configuration"
+        ]
       }
     },
-
     "servicePrices": {
       "landing-1-page": "from €1,500",
       "corporate-site-up-to-5-pages": "from €3,500",
@@ -342,8 +401,372 @@
 
     "labels": {
       "price": "Price",
-      "whyItMatters": "Why It Matters",
+      "whyItMatters": "Why It Matters for Your Business",
       "whatYouGet": "What You Get"
+    }
+  },
+
+  "servicesSeo": {
+    "web-development": {
+      "h1": "Web Development Services for Scalable Business Growth",
+
+      "intro": "Modern businesses need more than a website — they need a digital platform that performs under real business load, supports growth, and adapts as the company evolves. Our web development services focus on building high-performance, scalable web platforms that combine strong architecture, clean UX, and business-driven logic.",
+
+      "problems": [
+        "Slow-loading websites that negatively impact user experience and SEO",
+        "Low conversion rates despite steady or growing traffic",
+        "Limited scalability when traffic, content, or features increase",
+        "Difficult integrations with CRM, analytics, or internal systems",
+        "Technical debt that makes future changes expensive and risky"
+      ],
+
+      "process": [
+        "Business and requirements analysis aligned with real operational goals",
+        "Architecture and UX planning before development starts",
+        "Performance-focused design and development",
+        "Testing and optimization under realistic usage conditions",
+        "Launch with readiness for growth, integrations, and improvements"
+      ],
+
+      "useCases": [
+        {
+          "title": "Corporate Websites",
+          "description": "Professional websites for B2B companies and service providers that clearly communicate value and build trust."
+        },
+        {
+          "title": "Conversion-Focused Landing Pages",
+          "description": "Landing pages designed for marketing campaigns, product validation, and lead generation."
+        },
+        {
+          "title": "E-Commerce Platforms",
+          "description": "Scalable online stores with optimized checkout flows, integrations, and growth-ready architecture."
+        },
+        {
+          "title": "Custom Web Applications",
+          "description": "Business-specific platforms requiring custom logic, workflows, and system integrations."
+        }
+      ],
+
+      "outcomes": [
+        "Faster time to market for new digital initiatives",
+        "Improved conversion rates and user engagement",
+        "Stronger technical foundations for SEO performance",
+        "Lower long-term development and maintenance costs",
+        "Platforms that scale smoothly with traffic and features"
+      ],
+
+      "whyChoose": [
+        "Business-outcome-driven approach",
+        "Architecture designed for scalability from day one",
+        "Clean, maintainable codebases",
+        "Seamless integration with existing tools and systems",
+        "Predictable delivery without unnecessary complexity"
+      ],
+
+      "faq": [
+        {
+          "question": "What types of websites do you develop?",
+          "answer": "We build corporate websites, landing pages, e-commerce platforms, and custom web applications tailored to specific business needs."
+        },
+        {
+          "question": "Do you consider SEO during development?",
+          "answer": "Yes. Technical SEO, performance optimization, and clean structure are built into the foundation of every project."
+        },
+        {
+          "question": "Can the website scale as the business grows?",
+          "answer": "Absolutely. Scalability is a core design principle, both technically and structurally."
+        },
+        {
+          "question": "Do you integrate third-party systems?",
+          "answer": "Yes. We regularly integrate CRM systems, analytics tools, APIs, and internal business platforms."
+        },
+        {
+          "question": "Is ongoing support available after launch?",
+          "answer": "Yes. We provide long-term technical support, maintenance, and continuous system improvement."
+        }
+      ],
+
+      "cta": "Explore our full Web Development services and discover how scalable, performance-driven platforms support business growth."
+    },
+    "mobile-apps": {
+      "h1": "Mobile App Development Services for Scalable Digital Products",
+      "intro": "We design and develop high-performance mobile applications for iOS and Android that support real business growth. Our mobile solutions are built to scale, integrate seamlessly with existing systems, and deliver a consistent user experience across devices — from MVPs to enterprise-grade platforms.",
+      "problems": [
+        "Mobile apps that fail to scale with users, traffic, or feature growth",
+        "Poor performance, instability, and slow load times under real usage",
+        "Apps that look good but do not support real business workflows",
+        "High development costs caused by weak planning and unclear requirements",
+        "Difficulties integrating mobile apps with CRMs, APIs, and internal systems"
+      ],
+      "process": [
+        "Product and business analysis with clear goals and success metrics",
+        "UX/UI design focused on usability, retention, and clarity",
+        "Scalable mobile architecture planning",
+        "Native or cross-platform mobile development",
+        "API, backend, and third-party integrations with full testing",
+        "Application launch, store publishing, analytics, and ongoing support"
+      ],
+      "useCases": [
+        {
+          "title": "MVP Mobile Applications",
+          "description": "Fast-to-market mobile products designed to validate ideas, test demand, and reduce initial development risks."
+        },
+        {
+          "title": "Corporate & Internal Applications",
+          "description": "Mobile tools for internal teams, dashboards, reporting, and operational workflows."
+        },
+        {
+          "title": "E-commerce & Service Applications",
+          "description": "Customer-facing apps with catalogs, orders, payments, bookings, and notifications."
+        },
+        {
+          "title": "Custom Mobile Solutions",
+          "description": "Tailored mobile systems built around unique business logic, integrations, and scalability requirements."
+        }
+      ],
+      "outcomes": [
+        "Faster time-to-market with controlled development risks",
+        "Scalable mobile architecture ready for long-term growth",
+        "Improved user engagement and retention",
+        "Seamless integration with business systems and APIs",
+        "Predictable performance under real production load"
+      ],
+      "whyChoose": [
+        "Business-first approach instead of purely technical execution",
+        "Clean and scalable mobile architectures",
+        "Experience with both MVPs and enterprise-level applications",
+        "Transparent process and predictable delivery",
+        "Long-term support and growth-ready mobile solutions"
+      ],
+      "faq": [
+        {
+          "question": "Do you build native or cross-platform mobile apps?",
+          "answer": "We develop both native iOS and Android applications as well as cross-platform solutions, depending on performance, budget, and scalability requirements."
+        },
+        {
+          "question": "Can mobile apps be integrated with existing systems?",
+          "answer": "Yes. We integrate mobile applications with CRMs, APIs, payment systems, analytics platforms, and internal business services."
+        },
+        {
+          "question": "Do you provide support after the app is launched?",
+          "answer": "Yes. We offer ongoing maintenance, updates, monitoring, and feature expansion as your product evolves."
+        },
+        {
+          "question": "Can you handle App Store and Google Play publishing?",
+          "answer": "Yes. We manage application preparation, publishing, and post-launch technical support."
+        }
+      ],
+      "cta": "Planning a mobile product or scaling an existing application? Let’s discuss how a well-engineered mobile solution can support your business goals."
+    },
+    "support-maintenance": {
+      "h1": "Technical Support & Maintenance for Mission-Critical Digital Systems",
+      "intro": "We provide reliable technical support and maintenance for websites, applications, and digital infrastructure that businesses depend on every day. Our support services are designed to ensure stability, performance, and predictable operation — not just emergency fixes.",
+      "problems": [
+        "Unpredictable website or application downtime affecting business operations",
+        "Slow performance caused by unresolved technical debt",
+        "Lack of monitoring and late reaction to critical issues",
+        "Security risks due to outdated systems and missing updates",
+        "No clear responsibility for technical stability and long-term maintenance"
+      ],
+      "process": [
+        "Initial technical audit and system assessment",
+        "Monitoring setup for uptime, performance, and errors",
+        "Regular updates, security patches, and maintenance tasks",
+        "Performance optimization and technical debt reduction",
+        "Clear communication, reporting, and response workflows",
+        "Priority handling and SLA-based support when required"
+      ],
+      "useCases": [
+        {
+          "title": "Ongoing Website Support",
+          "description": "Continuous monitoring, updates, and optimization to keep business websites stable, fast, and secure."
+        },
+        {
+          "title": "Application Maintenance",
+          "description": "Technical support for web and mobile applications requiring predictable performance and availability."
+        },
+        {
+          "title": "Hosting & Infrastructure Administration",
+          "description": "Server configuration, backups, updates, and security maintenance for production environments."
+        },
+        {
+          "title": "SLA & Priority Support",
+          "description": "Mission-critical support with guaranteed response times and dedicated communication channels."
+        }
+      ],
+      "outcomes": [
+        "Stable systems with predictable uptime and performance",
+        "Reduced operational risks and emergency incidents",
+        "Improved security through regular updates and monitoring",
+        "Lower long-term costs by preventing critical failures",
+        "Clear responsibility for technical reliability"
+      ],
+      "whyChoose": [
+        "Proactive support instead of reactive firefighting",
+        "Clear processes and transparent communication",
+        "Experience with business-critical digital systems",
+        "Flexible support models — from basic maintenance to SLA",
+        "Long-term technical partnership, not one-off fixes"
+      ],
+      "faq": [
+        {
+          "question": "What systems do you provide support for?",
+          "answer": "We support websites, web applications, mobile backends, hosting environments, and integrated digital systems."
+        },
+        {
+          "question": "Do you offer SLA-based support?",
+          "answer": "Yes. We provide priority support with defined SLAs, response times, and dedicated communication channels."
+        },
+        {
+          "question": "Is support available after business hours?",
+          "answer": "For SLA and priority support plans, we offer extended availability and fast response for critical incidents."
+        },
+        {
+          "question": "Can you take over support for an existing system?",
+          "answer": "Yes. We perform a technical audit first, then gradually assume responsibility for maintenance and support."
+        }
+      ],
+      "cta": "Need predictable performance and reliable technical support? Let’s discuss a support model that fits your business."
+    },
+    "it-integrations": {
+      "h1": "IT Integrations & Automation for Scalable Business Operations",
+      "intro": "We design and implement IT integrations that connect systems, automate workflows, and eliminate operational silos. Our integration solutions help businesses centralize data, reduce manual work, and build scalable digital operations that grow without added complexity.",
+      "problems": [
+        "Disconnected systems causing manual work and data inconsistencies",
+        "Lack of visibility across sales, operations, and customer data",
+        "Processes that do not scale with business growth",
+        "High operational costs due to repetitive manual tasks",
+        "Unreliable or undocumented integrations that break over time"
+      ],
+      "process": [
+        "Business process analysis and integration mapping",
+        "System and data flow architecture design",
+        "API and service integration implementation",
+        "Automation logic and workflow setup",
+        "Testing, validation, and error handling",
+        "Monitoring, documentation, and long-term maintenance"
+      ],
+      "useCases": [
+        {
+          "title": "CRM Integrations",
+          "description": "Connecting CRMs with websites, apps, and internal tools to centralize customer data and sales pipelines."
+        },
+        {
+          "title": "API & Third-Party Integrations",
+          "description": "Secure and scalable integrations with external services, payment systems, and data providers."
+        },
+        {
+          "title": "Business Process Automation",
+          "description": "Automated workflows that reduce manual operations and improve operational efficiency."
+        },
+        {
+          "title": "Custom System Integrations",
+          "description": "Tailored integration solutions for complex infrastructures and non-standard business logic."
+        }
+      ],
+      "outcomes": [
+        "Eliminated manual work and reduced operational overhead",
+        "Centralized and reliable business data",
+        "Improved process transparency and control",
+        "Scalable operations without increasing team size",
+        "Stable integrations designed for long-term use"
+      ],
+      "whyChoose": [
+        "Business-driven integration strategy, not just technical connections",
+        "Clean and maintainable integration architecture",
+        "Experience with complex systems and workflows",
+        "Focus on stability, security, and scalability",
+        "Long-term support and ownership of integrations"
+      ],
+      "faq": [
+        {
+          "question": "What systems can you integrate?",
+          "answer": "We integrate CRMs, ERPs, websites, mobile apps, payment systems, analytics tools, and custom internal platforms."
+        },
+        {
+          "question": "Do you work with existing APIs or custom systems?",
+          "answer": "Yes. We integrate both documented APIs and custom-built systems, including legacy infrastructure."
+        },
+        {
+          "question": "Can integrations be automated and monitored?",
+          "answer": "Absolutely. We build automation attaching monitoring, logging, and error handling to ensure long-term reliability."
+        },
+        {
+          "question": "Do you provide support after integration is completed?",
+          "answer": "Yes. We offer ongoing maintenance, monitoring, and further optimization of integrations."
+        }
+      ],
+      "cta": "Looking to connect systems or automate business workflows? Let’s design integrations that scale with your operations."
+    },
+    "packages": {
+      "h1": "Digital Service Packages for Predictable Growth",
+      "intro": "Our service packages are designed to provide clarity, predictability, and controlled risk at every stage of business growth. Each package combines development, integrations, and support into a structured solution — without unnecessary complexity.",
+      "problems": [
+        "Unclear project scope and unpredictable costs",
+        "Overengineering at early stages or underengineering at scale",
+        "Lack of alignment between budget, goals, and technical decisions",
+        "Difficulty choosing the right level of investment",
+        "Fragmented services without clear ownership"
+      ],
+      "process": [
+        "Assessment of business stage, goals, and technical needs",
+        "Selection of the appropriate service package",
+        "Clear definition of scope, deliverables, and timelines",
+        "Structured implementation with predictable milestones",
+        "Testing, launch, and handover",
+        "Optional long-term support and scaling"
+      ],
+      "useCases": [
+        {
+          "title": "Start Package",
+          "description": "For early-stage businesses and new projects that need a fast, focused digital launch with minimal risk."
+        },
+        {
+          "title": "Business Package",
+          "description": "For growing companies that require a stable digital foundation, integrations, and long-term scalability."
+        },
+        {
+          "title": "Enterprise Package",
+          "description": "For mature businesses with complex systems, higher security requirements, and SLA-driven support."
+        },
+        {
+          "title": "Mobile Package",
+          "description": "For companies launching or scaling mobile applications with analytics, publishing, and support."
+        }
+      ],
+      "outcomes": [
+        "Clear scope and predictable investment",
+        "Reduced project and technical risks",
+        "Faster decision-making and execution",
+        "Solutions aligned with real business stage",
+        "Scalable foundation without unnecessary complexity"
+      ],
+      "whyChoose": [
+        "Packages designed around real business stages",
+        "Transparent structure without hidden complexity",
+        "Balanced approach between speed, quality, and cost",
+        "Ability to upgrade and scale over time",
+        "Clear responsibility and long-term partnership"
+      ],
+      "faq": [
+        {
+          "question": "Can a package be customized?",
+          "answer": "Yes. Packages define a structured baseline but can be adapted to specific business needs."
+        },
+        {
+          "question": "Can we upgrade to another package later?",
+          "answer": "Absolutely. Our packages are designed to support growth and smooth transitions between stages."
+        },
+        {
+          "question": "Are packages suitable for non-technical teams?",
+          "answer": "Yes. We handle technical complexity and provide clear communication throughout the process."
+        },
+        {
+          "question": "Do packages include ongoing support?",
+          "answer": "Support can be included or added separately depending on the package and project requirements."
+        }
+      ],
+      "cta": "Not sure which package fits your business stage? Let’s choose a solution that aligns with your goals and budget."
     }
   },
 
@@ -436,188 +859,178 @@
       }
     }
   },
-"cookiePolicy": {
-  "title": "Cookie Policy",
-  "meta": {
-    "lastUpdatedLabel": "Last updated"
-  },
-  "sections": {
-    "intro": {
-      "text": "This Cookie Policy explains how Corebit Systems (“we”, “our”, “us”) uses cookies and similar technologies when you visit our website."
+  "cookiePolicy": {
+    "title": "Cookie Policy",
+    "meta": {
+      "lastUpdatedLabel": "Last updated"
     },
-    "whatAreCookies": {
-      "title": "1. What are cookies?",
-      "text": "Cookies are small text files that are stored on your device (computer, smartphone, tablet) when you visit a website. They are widely used to make websites work efficiently, improve user experience, and provide analytical information.",
-      "bullets": {
-        "session": "Session cookies – deleted when you close your browser",
-        "persistent": "Persistent cookies – stored for a defined period or until deleted"
-      }
-    },
-    "whoWeAre": {
-      "title": "2. Who we are",
-      "text": "For the purposes of data protection laws, VIP TRANSFERS LTD, a company registered in Bulgaria and acting under the Corebit Systems brand, acts as the Data Controller for personal data processed through cookies on this website. For contact details, please refer to the Privacy Policy.",
-      "privacyPolicyLinkLabel": "Privacy Policy"
-    },
-    "types": {
-      "title": "3. Types of cookies we use",
-      "necessary": {
-        "title": "🔹 Strictly Necessary Cookies",
-        "text": "These cookies are essential for the operation of the website and cannot be disabled. They enable core functionalities such as security, page navigation, and consent management.",
-        "legalBasis": "Legal basis: legitimate interest / contractual necessity (GDPR Art. 6(1)(b), 6(1)(f))"
+    "sections": {
+      "intro": {
+        "text": "This Cookie Policy explains how Corebit Systems (“we”, “our”, “us”) uses cookies and similar technologies when you visit our website."
       },
-      "analytics": {
-        "title": "🔹 Analytics Cookies",
-        "text": "These cookies help us understand how visitors interact with the website (e.g. pages visited, time spent, errors). They allow us to improve performance and user experience.",
-        "examplesTitle": "Examples:",
-        "examples": [
-          "Traffic analysis",
-          "Usage statistics"
+      "whatAreCookies": {
+        "title": "1. What are cookies?",
+        "text": "Cookies are small text files that are stored on your device (computer, smartphone, tablet) when you visit a website. They are widely used to make websites work efficiently, improve user experience, and provide analytical information.",
+        "bullets": {
+          "session": "Session cookies – deleted when you close your browser",
+          "persistent": "Persistent cookies – stored for a defined period or until deleted"
+        }
+      },
+      "whoWeAre": {
+        "title": "2. Who we are",
+        "text": "For the purposes of data protection laws, VIP TRANSFERS LTD, a company registered in Bulgaria and acting under the Corebit Systems brand, acts as the Data Controller for personal data processed through cookies on this website. For contact details, please refer to the Privacy Policy.",
+        "privacyPolicyLinkLabel": "Privacy Policy"
+      },
+      "types": {
+        "title": "3. Types of cookies we use",
+        "necessary": {
+          "title": "🔹 Strictly Necessary Cookies",
+          "text": "These cookies are essential for the operation of the website and cannot be disabled. They enable core functionalities such as security, page navigation, and consent management.",
+          "legalBasis": "Legal basis: legitimate interest / contractual necessity (GDPR Art. 6(1)(b), 6(1)(f))"
+        },
+        "analytics": {
+          "title": "🔹 Analytics Cookies",
+          "text": "These cookies help us understand how visitors interact with the website (e.g. pages visited, time spent, errors). They allow us to improve performance and user experience.",
+          "examplesTitle": "Examples:",
+          "examples": ["Traffic analysis", "Usage statistics"],
+          "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+        },
+        "marketing": {
+          "title": "🔹 Marketing Cookies",
+          "text": "Marketing cookies are used to track visitors across websites and display relevant advertisements.",
+          "examplesTitle": "Examples:",
+          "examples": ["Advertising platforms", "Retargeting tools"],
+          "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+        },
+        "preferences": {
+          "title": "🔹 Preference Cookies",
+          "text": "These cookies remember your choices (such as language, region, or display preferences) to provide a personalized experience.",
+          "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+        }
+      },
+      "thirdParty": {
+        "title": "4. Third-party cookies",
+        "text": "Some cookies may be placed by third-party services that appear on our pages (e.g. analytics providers, embedded content). We do not control these cookies. Please refer to the respective third-party privacy policies for more information."
+      },
+      "duration": {
+        "title": "5. Cookie duration",
+        "text": "Cookies may remain on your device for different periods:",
+        "bullets": {
+          "session": "Session cookies expire when you close your browser",
+          "persistent": "Persistent cookies remain until they expire or are deleted manually"
+        },
+        "note": "Exact retention periods depend on the specific cookie and are determined by their purpose, legal requirements, and technical constraints."
+      },
+      "managing": {
+        "title": "6. Managing your cookie preferences",
+        "text": "You can manage or withdraw your cookie consent at any time via:",
+        "options": ["Our Cookie Settings panel", "Your browser settings"],
+        "note": "Disabling certain cookies may affect website functionality."
+      },
+      "rights": {
+        "title": "7. Your rights",
+        "text": "Depending on your location, you may have the right to:",
+        "items": [
+          "Access personal data",
+          "Request correction or deletion",
+          "Withdraw consent at any time",
+          "Opt-out of data sale or sharing (CCPA/CPRA)",
+          "Lodge a complaint with a supervisory authority"
         ],
-        "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+        "note": "For details, please see our Privacy Policy."
       },
-      "marketing": {
-        "title": "🔹 Marketing Cookies",
-        "text": "Marketing cookies are used to track visitors across websites and display relevant advertisements.",
-        "examplesTitle": "Examples:",
-        "examples": [
-          "Advertising platforms",
-          "Retargeting tools"
-        ],
-        "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+      "updates": {
+        "title": "8. Updates to this Cookie Policy",
+        "text": "We may update this Cookie Policy from time to time to reflect legal or operational changes. The updated version will be published on this page with a revised date."
       },
-      "preferences": {
-        "title": "🔹 Preference Cookies",
-        "text": "These cookies remember your choices (such as language, region, or display preferences) to provide a personalized experience.",
-        "legalBasis": "Legal basis: consent (GDPR Art. 6(1)(a))"
+      "contact": {
+        "title": "9. Contact",
+        "text": "If you have questions about our use of cookies, please contact us via the details provided in the Privacy Policy.",
+        "privacyPolicyLinkLabel": "Privacy Policy"
       }
-    },
-    "thirdParty": {
-      "title": "4. Third-party cookies",
-      "text": "Some cookies may be placed by third-party services that appear on our pages (e.g. analytics providers, embedded content). We do not control these cookies. Please refer to the respective third-party privacy policies for more information."
-    },
-    "duration": {
-      "title": "5. Cookie duration",
-      "text": "Cookies may remain on your device for different periods:",
-      "bullets": {
-        "session": "Session cookies expire when you close your browser",
-        "persistent": "Persistent cookies remain until they expire or are deleted manually"
-      },
-      "note": "Exact retention periods depend on the specific cookie and are determined by their purpose, legal requirements, and technical constraints."
-    },
-    "managing": {
-      "title": "6. Managing your cookie preferences",
-      "text": "You can manage or withdraw your cookie consent at any time via:",
-      "options": [
-        "Our Cookie Settings panel",
-        "Your browser settings"
-      ],
-      "note": "Disabling certain cookies may affect website functionality."
-    },
-    "rights": {
-      "title": "7. Your rights",
-      "text": "Depending on your location, you may have the right to:",
-      "items": [
-        "Access personal data",
-        "Request correction or deletion",
-        "Withdraw consent at any time",
-        "Opt-out of data sale or sharing (CCPA/CPRA)",
-        "Lodge a complaint with a supervisory authority"
-      ],
-      "note": "For details, please see our Privacy Policy."
-    },
-    "updates": {
-      "title": "8. Updates to this Cookie Policy",
-      "text": "We may update this Cookie Policy from time to time to reflect legal or operational changes. The updated version will be published on this page with a revised date."
-    },
-    "contact": {
-      "title": "9. Contact",
-      "text": "If you have questions about our use of cookies, please contact us via the details provided in the Privacy Policy.",
-      "privacyPolicyLinkLabel": "Privacy Policy"
     }
-  }
-},
+  },
 
   "privacyPolicy": {
-  "title": "Privacy Policy — Corebit Systems",
-  "sections": {
-    "introduction": {
-      "title": "1. Introduction",
-      "text": "This Privacy Policy explains how Corebit Systems collects, uses, stores, and protects personal data when you access or use our website and services. The data controller for the purposes of applicable data protection laws is VIP TRANSFERS LTD, a company registered in Bulgaria, acting under the Corebit Systems brand."
-    },
-    "scope": {
-      "title": "2. Scope",
-      "text": "This Privacy Policy applies to all visitors, clients, and partners of Corebit Systems. It does not apply to third-party websites or services that may be linked from our website."
-    },
-    "dataCollected": {
-      "title": "3. Personal Data We Collect",
-      "items": [
-        "Identification and contact information (such as name, email address, company name)",
-        "Information submitted through contact or inquiry forms",
-        "Technical data including IP address, browser type, device information, and operating system",
-        "Usage data related to interactions with our website"
-      ]
-    },
-    "dataUsage": {
-      "title": "4. How We Use Personal Data",
-      "items": [
-        "To respond to inquiries and communicate with users",
-        "To provide, operate, and improve our services and website",
-        "To ensure security, prevent fraud, and detect technical issues",
-        "To comply with legal and regulatory obligations"
-      ]
-    },
-    "legalBasis": {
-      "title": "5. Legal Basis for Processing",
-      "items": [
-        "User consent",
-        "Performance of a contract",
-        "Legitimate interests",
-        "Compliance with legal obligations"
-      ]
-    },
-    "cookies": {
-      "title": "6. Cookies",
-      "text": "We use cookies and similar technologies to operate and improve our website.",
-      "linkLabel": "View Cookie Policy"
-    },
-    "dataSharing": {
-      "title": "7. Data Sharing and Recipients",
-      "text": "We do not sell personal data. Personal data may be shared only with trusted service providers acting as data processors. Such providers may include hosting and infrastructure providers, analytics service providers (such as Google Analytics), CRM systems, communication services, and payment service providers where applicable."
-    },
-    "internationalTransfers": {
-      "title": "8. International Data Transfers",
-      "text": "Where personal data is transferred outside the European Economic Area, we apply appropriate safeguards such as standard contractual clauses approved by the European Commission."
-    },
-    "dataRetention": {
-      "title": "9. Data Retention",
-      "text": "Personal data is retained only for as long as necessary to fulfill the purposes described in this policy. Retention periods are determined based on the nature of the data, the purposes of processing, contractual obligations, and applicable legal requirements."
-    },
-    "security": {
-      "title": "10. Data Security and Automated Processing",
-      "text": "We implement appropriate technical and organizational security measures to protect personal data. We do not carry out automated decision-making, including profiling, that produces legal or similarly significant effects on individuals."
-    },
-    "rights": {
-      "title": "11. Your rights",
-      "text": "Depending on your jurisdiction, you may have the right to access, rectify, delete, restrict, or receive a copy of your personal data, withdraw your consent at any time, or object to certain processing activities. You may withdraw your consent by submitting a request to info@corebitsystems.com, and you also have the right to lodge a complaint with a competent supervisory authority, including the Bulgarian Commission for Personal Data Protection (https://www.cpdp.bg/).",
-      "linkText": "You may also submit a request through our -",
-      "linkLabel": "Privacy Request page"
-    },
-    "children": {
-      "title": "12. Children’s Data",
-      "text": "Our services are not intended for individuals under the age of 16, and we do not knowingly collect personal data from children."
-    },
-    "updates": {
-      "title": "13. Policy Updates",
-      "text": "We may update this Privacy Policy from time to time to reflect changes in legal requirements or our data processing practices."
-    },
-    "contact": {
-      "title": "14. Contact",
-      "text": "If you have any questions regarding this Privacy Policy or our data practices, please contact us at"
-    },
-    "lastUpdated": "Last updated"
-  }
-},
-
+    "title": "Privacy Policy — Corebit Systems",
+    "sections": {
+      "introduction": {
+        "title": "1. Introduction",
+        "text": "This Privacy Policy explains how Corebit Systems collects, uses, stores, and protects personal data when you access or use our website and services. The data controller for the purposes of applicable data protection laws is VIP TRANSFERS LTD, a company registered in Bulgaria, acting under the Corebit Systems brand."
+      },
+      "scope": {
+        "title": "2. Scope",
+        "text": "This Privacy Policy applies to all visitors, clients, and partners of Corebit Systems. It does not apply to third-party websites or services that may be linked from our website."
+      },
+      "dataCollected": {
+        "title": "3. Personal Data We Collect",
+        "items": [
+          "Identification and contact information (such as name, email address, company name)",
+          "Information submitted through contact or inquiry forms",
+          "Technical data including IP address, browser type, device information, and operating system",
+          "Usage data related to interactions with our website"
+        ]
+      },
+      "dataUsage": {
+        "title": "4. How We Use Personal Data",
+        "items": [
+          "To respond to inquiries and communicate with users",
+          "To provide, operate, and improve our services and website",
+          "To ensure security, prevent fraud, and detect technical issues",
+          "To comply with legal and regulatory obligations"
+        ]
+      },
+      "legalBasis": {
+        "title": "5. Legal Basis for Processing",
+        "items": [
+          "User consent",
+          "Performance of a contract",
+          "Legitimate interests",
+          "Compliance with legal obligations"
+        ]
+      },
+      "cookies": {
+        "title": "6. Cookies",
+        "text": "We use cookies and similar technologies to operate and improve our website.",
+        "linkLabel": "View Cookie Policy"
+      },
+      "dataSharing": {
+        "title": "7. Data Sharing and Recipients",
+        "text": "We do not sell personal data. Personal data may be shared only with trusted service providers acting as data processors. Such providers may include hosting and infrastructure providers, analytics service providers (such as Google Analytics), CRM systems, communication services, and payment service providers where applicable."
+      },
+      "internationalTransfers": {
+        "title": "8. International Data Transfers",
+        "text": "Where personal data is transferred outside the European Economic Area, we apply appropriate safeguards such as standard contractual clauses approved by the European Commission."
+      },
+      "dataRetention": {
+        "title": "9. Data Retention",
+        "text": "Personal data is retained only for as long as necessary to fulfill the purposes described in this policy. Retention periods are determined based on the nature of the data, the purposes of processing, contractual obligations, and applicable legal requirements."
+      },
+      "security": {
+        "title": "10. Data Security and Automated Processing",
+        "text": "We implement appropriate technical and organizational security measures to protect personal data. We do not carry out automated decision-making, including profiling, that produces legal or similarly significant effects on individuals."
+      },
+      "rights": {
+        "title": "11. Your rights",
+        "text": "Depending on your jurisdiction, you may have the right to access, rectify, delete, restrict, or receive a copy of your personal data, withdraw your consent at any time, or object to certain processing activities. You may withdraw your consent by submitting a request to info@corebitsystems.com, and you also have the right to lodge a complaint with a competent supervisory authority, including the Bulgarian Commission for Personal Data Protection (https://www.cpdp.bg/).",
+        "linkText": "You may also submit a request through our -",
+        "linkLabel": "Privacy Request page"
+      },
+      "children": {
+        "title": "12. Children’s Data",
+        "text": "Our services are not intended for individuals under the age of 16, and we do not knowingly collect personal data from children."
+      },
+      "updates": {
+        "title": "13. Policy Updates",
+        "text": "We may update this Privacy Policy from time to time to reflect changes in legal requirements or our data processing practices."
+      },
+      "contact": {
+        "title": "14. Contact",
+        "text": "If you have any questions regarding this Privacy Policy or our data practices, please contact us at"
+      },
+      "lastUpdated": "Last updated"
+    }
+  },
 
   "privacyRequest": {
     "title": "Privacy Request",
@@ -734,112 +1147,112 @@
   },
 
   "terms": {
-  "title": "Terms of Service — Corebit Systems",
-  "description": "Terms of Service governing access to and use of the Corebit Systems website and services, operated by VIP TRANSFERS LTD.",
-  "acceptance": "By accessing, browsing, or continuing to use this website or any of our services, you confirm that you have read, understood, and agree to be legally bound by these Terms of Service.",
+    "title": "Terms of Service — Corebit Systems",
+    "description": "Terms of Service governing access to and use of the Corebit Systems website and services, operated by VIP TRANSFERS LTD.",
+    "acceptance": "By accessing, browsing, or continuing to use this website or any of our services, you confirm that you have read, understood, and agree to be legally bound by these Terms of Service.",
 
-  "sections": {
-    "acceptance": {
-      "title": "1. Acceptance of Terms",
-      "text": "These Terms of Service constitute a legally binding agreement between you and VIP TRANSFERS LTD, operating under the brand “Corebit Systems”. By accessing, browsing, or using the website or any services, you expressly acknowledge that you have read, understood, and agree to be legally bound by these Terms. If you do not agree, you must discontinue use of the website and services immediately."
+    "sections": {
+      "acceptance": {
+        "title": "1. Acceptance of Terms",
+        "text": "These Terms of Service constitute a legally binding agreement between you and VIP TRANSFERS LTD, operating under the brand “Corebit Systems”. By accessing, browsing, or using the website or any services, you expressly acknowledge that you have read, understood, and agree to be legally bound by these Terms. If you do not agree, you must discontinue use of the website and services immediately."
+      },
+
+      "company": {
+        "title": "2. Company Information",
+        "text": "The website and services are operated by VIP TRANSFERS LTD, a company registered in the Republic of Bulgaria, operating under the brand “Corebit Systems”. Registered address: ж.к. Лазур, ул. „Константин Величков“ 59, 8001 Burgas, Bulgaria. Company registration number (EIK/BULSTAT): 208371442. Legal notices may be sent to legal@corebitsystems.com."
+      },
+
+      "services": {
+        "title": "3. Services",
+        "text": "Corebit Systems provides digital and technology-related services, including but not limited to web development, mobile and web applications, software engineering, integrations, automation, UI/UX design, consulting, maintenance, and technical support. Services are provided on a best-effort basis unless otherwise agreed in writing."
+      },
+
+      "definitions": {
+        "title": "4. Definitions",
+        "list": [
+          "“Services” means all digital, consulting, and development services provided under the Corebit Systems brand.",
+          "“Deliverables” means work products specifically created for a Client under a paid engagement.",
+          "“Personal Data” has the meaning given in Regulation (EU) 2016/679 (GDPR).",
+          "“Consumer” means a natural person acting outside their trade, business, or profession.",
+          "“Business Day” means Monday to Friday, excluding public holidays in the Republic of Bulgaria."
+        ]
+      },
+
+      "responsibilities": {
+        "title": "5. User Responsibilities and Acceptable Use",
+        "list": [
+          "Provide accurate, lawful, and up-to-date information",
+          "Comply with all applicable laws and regulations",
+          "Not misuse, disrupt, or attempt unauthorized access to the website or services",
+          "Not use the services for illegal, infringing, or harmful activities",
+          "Ensure that any materials or data provided do not infringe third-party rights",
+          "Comply with applicable export control and sanctions regulations"
+        ]
+      },
+
+      "ip": {
+        "title": "6. Intellectual Property",
+        "text": "All website content, trademarks, designs, documentation, and pre-existing materials are the property of VIP TRANSFERS LTD or its licensors. Unless expressly agreed otherwise in writing, Clients receive a non-exclusive, non-transferable, non-sublicensable, perpetual license to use Deliverables for internal business purposes only. Transfer of exclusive ownership, source code, or broader rights requires a separate written agreement and may be subject to additional fees."
+      },
+
+      "payments": {
+        "title": "7. Fees and Payments",
+        "text": "Invoices are payable within fourteen (14) days from the invoice date, unless otherwise agreed in writing. Overdue amounts may accrue statutory interest at the rate applicable under Bulgarian law. The Company may suspend services after reasonable notice in the event of non-payment. All fees are exclusive of VAT and other applicable taxes."
+      },
+
+      "liability": {
+        "title": "8. Limitation of Liability",
+        "text": "To the maximum extent permitted by law, VIP TRANSFERS LTD shall not be liable for any indirect, incidental, consequential, special, or punitive damages, including loss of profits, data, or business opportunities. Total aggregate liability shall not exceed the amount paid for the relevant services during the six (6) months preceding the claim, or EUR 100 if no fees were paid, except in cases of willful misconduct or gross negligence."
+      },
+
+      "termination": {
+        "title": "9. Suspension and Termination",
+        "text": "We may suspend or terminate access to the services for violation of these Terms or applicable law. Upon termination, Client data may be retained for up to thirty (30) days to allow export upon request, after which it may be deleted unless retention is required by law."
+      },
+
+      "forceMajeure": {
+        "title": "10. Force Majeure",
+        "text": "Neither party shall be liable for failure or delay in performance due to events beyond reasonable control, including natural disasters, war, governmental actions, internet outages, or cyberattacks. The affected party shall take reasonable steps to mitigate the effects of such events."
+      },
+
+      "privacy": {
+        "title": "11. Privacy and Data Protection",
+        "text": "Personal Data is processed in accordance with our Privacy Policy and applicable data protection laws, including GDPR. Where we act as a data processor, processing is governed by a separate Data Processing Agreement (DPA) available upon request. In the event of a Personal Data breach, we will notify affected clients without undue delay and, where feasible, within seventy-two (72) hours of becoming aware of the breach."
+      },
+
+      "regulatory": {
+        "title": "12. Regulatory Compliance",
+        "text": "We comply with applicable European Union regulations, including the Digital Services Act (DSA) and the Data Act, where applicable. Where required, mechanisms for reporting illegal content and exercising data access or portability rights are provided."
+      },
+
+      "accessibility": {
+        "title": "13. Accessibility",
+        "text": "We comply with applicable accessibility requirements, including the Bulgarian Accessibility Requirements for Products and Services Act implementing EU Directive (EU) 2019/882, and aim to follow recognized accessibility standards such as WCAG."
+      },
+
+      "consumers": {
+        "title": "14. Consumer Rights",
+        "text": "If you are a Consumer under Bulgarian or EU law, you may have the right to withdraw from distance contracts within fourteen (14) days, unless the services have begun with your prior express consent and acknowledgment that you will lose this right upon full performance. Mandatory consumer protection provisions prevail over conflicting terms."
+      },
+
+      "law": {
+        "title": "15. Governing Law and Jurisdiction",
+        "text": "These Terms are governed by the laws of the Republic of Bulgaria. For business clients, disputes shall be subject to the exclusive jurisdiction of the competent courts of Burgas, Bulgaria. For Consumers residing in the EU, mandatory consumer protection rules and forum rights under EU law apply."
+      },
+
+      "changes": {
+        "title": "16. Changes to These Terms",
+        "text": "We may update these Terms from time to time. Updated versions will be published on this page. Continued use of the website or services after publication constitutes acceptance of the updated Terms."
+      },
+
+      "general": {
+        "title": "17. General Provisions",
+        "text": "These Terms constitute the entire agreement regarding use of the website and services. If any provision is held invalid, the remaining provisions remain in effect. Failure to enforce any right shall not constitute a waiver."
+      }
     },
 
-    "company": {
-      "title": "2. Company Information",
-      "text": "The website and services are operated by VIP TRANSFERS LTD, a company registered in the Republic of Bulgaria, operating under the brand “Corebit Systems”. Registered address: ж.к. Лазур, ул. „Константин Величков“ 59, 8001 Burgas, Bulgaria. Company registration number (EIK/BULSTAT): 208371442. Legal notices may be sent to legal@corebitsystems.com."
-    },
-
-    "services": {
-      "title": "3. Services",
-      "text": "Corebit Systems provides digital and technology-related services, including but not limited to web development, mobile and web applications, software engineering, integrations, automation, UI/UX design, consulting, maintenance, and technical support. Services are provided on a best-effort basis unless otherwise agreed in writing."
-    },
-
-    "definitions": {
-      "title": "4. Definitions",
-      "list": [
-        "“Services” means all digital, consulting, and development services provided under the Corebit Systems brand.",
-        "“Deliverables” means work products specifically created for a Client under a paid engagement.",
-        "“Personal Data” has the meaning given in Regulation (EU) 2016/679 (GDPR).",
-        "“Consumer” means a natural person acting outside their trade, business, or profession.",
-        "“Business Day” means Monday to Friday, excluding public holidays in the Republic of Bulgaria."
-      ]
-    },
-
-    "responsibilities": {
-      "title": "5. User Responsibilities and Acceptable Use",
-      "list": [
-        "Provide accurate, lawful, and up-to-date information",
-        "Comply with all applicable laws and regulations",
-        "Not misuse, disrupt, or attempt unauthorized access to the website or services",
-        "Not use the services for illegal, infringing, or harmful activities",
-        "Ensure that any materials or data provided do not infringe third-party rights",
-        "Comply with applicable export control and sanctions regulations"
-      ]
-    },
-
-    "ip": {
-      "title": "6. Intellectual Property",
-      "text": "All website content, trademarks, designs, documentation, and pre-existing materials are the property of VIP TRANSFERS LTD or its licensors. Unless expressly agreed otherwise in writing, Clients receive a non-exclusive, non-transferable, non-sublicensable, perpetual license to use Deliverables for internal business purposes only. Transfer of exclusive ownership, source code, or broader rights requires a separate written agreement and may be subject to additional fees."
-    },
-
-    "payments": {
-      "title": "7. Fees and Payments",
-      "text": "Invoices are payable within fourteen (14) days from the invoice date, unless otherwise agreed in writing. Overdue amounts may accrue statutory interest at the rate applicable under Bulgarian law. The Company may suspend services after reasonable notice in the event of non-payment. All fees are exclusive of VAT and other applicable taxes."
-    },
-
-    "liability": {
-      "title": "8. Limitation of Liability",
-      "text": "To the maximum extent permitted by law, VIP TRANSFERS LTD shall not be liable for any indirect, incidental, consequential, special, or punitive damages, including loss of profits, data, or business opportunities. Total aggregate liability shall not exceed the amount paid for the relevant services during the six (6) months preceding the claim, or EUR 100 if no fees were paid, except in cases of willful misconduct or gross negligence."
-    },
-
-    "termination": {
-      "title": "9. Suspension and Termination",
-      "text": "We may suspend or terminate access to the services for violation of these Terms or applicable law. Upon termination, Client data may be retained for up to thirty (30) days to allow export upon request, after which it may be deleted unless retention is required by law."
-    },
-
-    "forceMajeure": {
-      "title": "10. Force Majeure",
-      "text": "Neither party shall be liable for failure or delay in performance due to events beyond reasonable control, including natural disasters, war, governmental actions, internet outages, or cyberattacks. The affected party shall take reasonable steps to mitigate the effects of such events."
-    },
-
-    "privacy": {
-      "title": "11. Privacy and Data Protection",
-      "text": "Personal Data is processed in accordance with our Privacy Policy and applicable data protection laws, including GDPR. Where we act as a data processor, processing is governed by a separate Data Processing Agreement (DPA) available upon request. In the event of a Personal Data breach, we will notify affected clients without undue delay and, where feasible, within seventy-two (72) hours of becoming aware of the breach."
-    },
-
-    "regulatory": {
-      "title": "12. Regulatory Compliance",
-      "text": "We comply with applicable European Union regulations, including the Digital Services Act (DSA) and the Data Act, where applicable. Where required, mechanisms for reporting illegal content and exercising data access or portability rights are provided."
-    },
-
-    "accessibility": {
-      "title": "13. Accessibility",
-      "text": "We comply with applicable accessibility requirements, including the Bulgarian Accessibility Requirements for Products and Services Act implementing EU Directive (EU) 2019/882, and aim to follow recognized accessibility standards such as WCAG."
-    },
-
-    "consumers": {
-      "title": "14. Consumer Rights",
-      "text": "If you are a Consumer under Bulgarian or EU law, you may have the right to withdraw from distance contracts within fourteen (14) days, unless the services have begun with your prior express consent and acknowledgment that you will lose this right upon full performance. Mandatory consumer protection provisions prevail over conflicting terms."
-    },
-
-    "law": {
-      "title": "15. Governing Law and Jurisdiction",
-      "text": "These Terms are governed by the laws of the Republic of Bulgaria. For business clients, disputes shall be subject to the exclusive jurisdiction of the competent courts of Burgas, Bulgaria. For Consumers residing in the EU, mandatory consumer protection rules and forum rights under EU law apply."
-    },
-
-    "changes": {
-      "title": "16. Changes to These Terms",
-      "text": "We may update these Terms from time to time. Updated versions will be published on this page. Continued use of the website or services after publication constitutes acceptance of the updated Terms."
-    },
-
-    "general": {
-      "title": "17. General Provisions",
-      "text": "These Terms constitute the entire agreement regarding use of the website and services. If any provision is held invalid, the remaining provisions remain in effect. Failure to enforce any right shall not constitute a waiver."
-    }
+    "lastUpdated": "Last updated"
   },
-
-  "lastUpdated": "Last updated"
-},
 
   "blog": {
     "all": "All articles",
