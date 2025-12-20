@@ -406,6 +406,103 @@
     }
   },
 
+  "servicesUi": {
+    "hero": {
+      "kicker": "Services",
+      "primaryCta": "Start a project",
+      "secondaryCta": "View pricing",
+      "note": "No obligations. Clear scope. Predictable delivery.",
+      "trustChips": [
+        "Scalable architecture",
+        "Business-first approach",
+        "Clean UX & performance",
+        "Long-term support"
+      ]
+    },
+
+    "problems": {
+      "kicker": "Signal",
+      "title": "What This Service Solves",
+      "subtitle": "Clear problems. Clean outcomes. No vague promises — just the friction we remove."
+    },
+
+    "process": {
+      "kicker": "Execution",
+      "title": "Our Process",
+      "subtitle": "A calm, controlled delivery flow — designed to prevent surprises and protect scope.",
+      "side": {
+        "kicker": "Delivery philosophy",
+        "textBefore": "We optimize for",
+        "emphasis": "predictability",
+        "textAfter": "clear scope, measurable milestones, and systems that remain maintainable after launch.",
+        "chips": ["Scope clarity", "Milestones", "Quality gates", "Handover"]
+      }
+    },
+
+    "useCases": {
+      "kicker": "Fit",
+      "title": "Typical Use Cases",
+      "subtitle": "Where this service delivers the strongest business leverage.",
+      "itemLabel": "Use case",
+      "arrow": "↗"
+    },
+
+    "outcomes": {
+      "kicker": "Impact",
+      "title": "Business Outcomes",
+      "subtitle": "Concrete results you can feel in operations, speed, and customer experience.",
+      "side": {
+        "kicker": "Outcome set",
+        "textBefore": "The goal is not “a website or app” — the goal is",
+        "emphasis": "business control",
+        "textAfter": "clarity, performance, and a system you can evolve without rewriting.",
+        "stats": [
+          { "label": "Speed", "value": "↑" },
+          { "label": "Clarity", "value": "↑" },
+          { "label": "Stability", "value": "↑" },
+          { "label": "Scale", "value": "↑" }
+        ]
+      }
+    },
+
+    "why": {
+      "kicker": "Reason",
+      "title": "Why Choose Corebit Systems",
+      "subtitle": "Quiet confidence. Strong delivery. A system you can build on.",
+      "itemLabel": "Principle"
+    },
+
+    "pricing": {
+      "kicker": "Pricing",
+      "subtitle": "Choose a scope that matches your risk tolerance — and scale from a stable foundation.",
+
+      "categoryLabel": "Category",
+      "categoryHint": "Scope & deliverables",
+
+      "fallbackCategoryTitles": ["Safe Entry", "Profit Zone", "Scale"],
+      "fallbackCategoryTitleDefault": "Options",
+
+      "cardArrow": "→",
+      "cardEmptyDetails": "View deliverables & scope details.",
+      "cardFooterLeft": "Details"
+    },
+
+    "faq": {
+      "kicker": "Clarity",
+      "title": "Frequently Asked Questions",
+      "subtitle": "Short, precise answers — the way executives prefer.",
+      "itemLabel": "FAQ"
+    },
+
+    "finalCta": {
+      "kicker": "Next step",
+      "note": "Tell us the goal — we’ll propose the safest path to execution.",
+      "primaryCta": "Contact us",
+      "secondaryCta": "Review pricing"
+    }
+  },
+
+
   "servicesSeo": {
     "web-development": {
       "h1": "Web Development Services for Scalable Business Growth",
@@ -770,121 +867,290 @@
     }
   },
 
-  "servicesUi": {
-  "hero": {
-    "kicker": "Services",
-    "primaryCta": "Start a project",
-    "secondaryCta": "View pricing",
-    "note": "No obligations. Clear scope. Predictable delivery.",
-    "trustChips": [
-      "Scalable architecture",
-      "Business-first approach",
-      "Clean UX & performance",
-      "Long-term support"
-    ]
-  },
+  "servicesItemsSeo": {
+    "web-development": {
+      "landing-1-page": {
+        "h1": "Landing Page Design & Development for Business & Startups",
+        "intro": "A landing page is not just a one-page website. It is a focused conversion tool designed to turn visitors into leads, sign-ups, or customers.",
+        "problems": [
+          "Unclear value propositions above the fold",
+          "Low conversion rates despite traffic",
+          "Slow load times and weak mobile experience",
+          "Lack of trust signals and logical content flow",
+          "No analytics or conversion tracking readiness"
+        ],
+        "process": [
+          "Business, offer, and audience analysis",
+          "Message hierarchy and content structure",
+          "Conversion-focused UI/UX design",
+          "Performance and SEO-ready foundation",
+          "Analytics and testing readiness"
+        ],
+        "useCases": [
+          {
+            "title": "Startup & MVP Launches",
+            "description": "Landing pages designed to validate ideas and test market demand."
+          },
+          {
+            "title": "Paid Advertising Campaigns",
+            "description": "High-conversion pages for Google, Meta, and LinkedIn traffic."
+          }
+        ],
+        "outcomes": [
+          "Improved conversion rates compared to template-based solutions",
+          "Clearer messaging and reduced bounce rates",
+          "Strong foundation for paid and organic traffic",
+          "Scalable landing page ready for iteration"
+        ],
+        "whyChoose": [
+          "Conversion-first approach",
+          "Clean and scalable architecture",
+          "Business-driven decisions",
+          "Transparent delivery process"
+        ],
+        "faq": [
+          {
+            "question": "How long does landing page development take?",
+            "answer": "Usually 2–3 weeks depending on scope and revisions."
+          },
+          {
+            "question": "Is copywriting included?",
+            "answer": "Yes. Conversion-focused copywriting is part of the service."
+          }
+        ],
+        "cta": "Ready to launch a landing page that converts? Let’s discuss your goals."
+      },
+      "corporate-site-up-to-5-pages": {
+        "h1": "Corporate Website Development for Growing Businesses",
+        "intro": "A corporate website is the foundation of your digital presence. It builds trust, communicates value, and supports long-term growth.",
+        "problems": [
+          "Unstructured content that confuses users",
+          "Weak brand credibility online",
+          "Poor performance and outdated UX",
+          "Limited scalability for future needs"
+        ],
+        "process": [
+          "Business positioning and content structure",
+          "UX planning and page hierarchy",
+          "Custom UI design and development",
+          "Performance and SEO optimization",
+          "Launch readiness and future scalability"
+        ],
+        "useCases": [
+          {
+            "title": "Company Websites",
+            "description": "Clear, professional websites for B2B and service companies."
+          },
+          {
+            "title": "Brand Positioning",
+            "description": "Websites that communicate expertise and trust."
+          }
+        ],
+        "outcomes": [
+          "Improved brand credibility",
+          "Clear navigation and messaging",
+          "Scalable structure for growth"
+        ],
+        "whyChoose": [
+          "Structured approach",
+          "Clean UX and performance",
+          "Future-ready architecture"
+        ],
+        "faq": [
+          {
+            "question": "Can the website be expanded later?",
+            "answer": "Yes. The structure is designed for easy growth."
+          }
+        ],
+        "cta": "Need a corporate website that supports growth? Let’s discuss your project."
+      },
+      "online-store": {
+        "h1": "E-Commerce Platform Development Built for Scale",
+        "intro": "An online store is not just a catalog — it is a system designed to convert visitors into customers and support operations.",
+        "problems": [
+          "Complex checkout flows",
+          "Poor performance under traffic",
+          "Limited integrations",
+          "Difficult product and order management"
+        ],
+        "process": [
+          "Business and sales flow analysis",
+          "UX design focused on conversion",
+          "Platform development and integrations",
+          "Payment and logistics setup",
+          "Testing and optimization"
+        ],
+        "useCases": [
+          {
+            "title": "Product Sales",
+            "description": "Online stores optimized for direct sales."
+          },
+          {
+            "title": "Scalable Commerce",
+            "description": "Platforms ready for growth and integrations."
+          }
+        ],
+        "outcomes": [
+          "Higher conversion rates",
+          "Streamlined operations",
+          "Scalable sales infrastructure"
+        ],
+        "whyChoose": [
+          "Conversion-focused architecture",
+          "Reliable integrations",
+          "Scalable infrastructure"
+        ],
+        "faq": [
+          {
+            "question": "Can you integrate payments and shipping?",
+            "answer": "Yes. We support major payment and logistics systems."
+          }
+        ],
+        "cta": "Planning an online store? Let’s build a scalable e-commerce platform."
+      }
+    },
+    "it-integrations": {
+      "crm-integration": {
+        "h1": "CRM Integration & Sales Pipeline Setup",
+        "intro": "CRM integration centralizes customer data, improves visibility, and supports predictable sales processes.",
+        "problems": [
+          "Disconnected customer data",
+          "Manual sales operations",
+          "Lack of reporting and visibility"
+        ],
+        "process": [
+          "CRM selection and analysis",
+          "Pipeline and workflow design",
+          "System integration",
+          "Testing and optimization"
+        ],
+        "useCases": [
+          {
+            "title": "Sales Teams",
+            "description": "Structured pipelines and reporting."
+          }
+        ],
+        "outcomes": ["Centralized customer data", "Improved sales efficiency"],
+        "whyChoose": ["Business-driven CRM setup", "Clean integration logic"],
+        "faq": [
+          {
+            "question": "Can you integrate with existing systems?",
+            "answer": "Yes. We work with existing CRMs and tools."
+          }
+        ],
+        "cta": "Need a CRM that supports growth? Let’s integrate it properly."
+      },
+      "api-integration": {
+        "h1": "API & Third-Party System Integration",
+        "intro": "Reliable API integrations connect systems and ensure stable data exchange.",
+        "problems": [
+          "Unstable integrations",
+          "Data inconsistencies",
+          "Poor error handling"
+        ],
+        "process": [
+          "System mapping",
+          "Integration development",
+          "Monitoring and logging"
+        ],
+        "outcomes": ["Stable data flows", "Extensible architecture"],
+        "whyChoose": ["Clean integration architecture", "Long-term stability"],
+        "cta": "Need reliable integrations? Let’s connect your systems."
+      },
 
-  "problems": {
-    "kicker": "Signal",
-    "title": "What This Service Solves",
-    "subtitle":
-      "Clear problems. Clean outcomes. No vague promises — just the friction we remove."
-  },
+      "process-automation": {
+        "h1": "Business Process Automation Solutions",
+        "intro": "Automation replaces manual work with predictable workflows.",
+        "problems": ["Manual repetitive tasks", "Operational inefficiency"],
+        "process": [
+          "Process analysis",
+          "Automation design",
+          "Implementation and testing"
+        ],
+        "outcomes": ["Reduced operational costs", "Improved efficiency"],
+        "whyChoose": ["Business-focused automation", "Scalable workflows"],
+        "cta": "Ready to automate processes? Let’s start."
+      }
+    },
+    "support-maintenance": {
+      "site-technical-support": {
+        "h1": "Ongoing Website Technical Support",
+        "intro": "Reliable support ensures stability, performance, and continuity.",
+        "problems": ["Unexpected downtime", "Slow issue resolution"],
+        "process": ["Monitoring", "Updates", "Performance optimization"],
+        "outcomes": ["Stable performance", "Predictable operations"],
+        "whyChoose": ["Proactive support", "Clear responsibility"],
+        "cta": "Need reliable website support? Let’s discuss."
+      },
 
-  "process": {
-    "kicker": "Execution",
-    "title": "Our Process",
-    "subtitle":
-      "A calm, controlled delivery flow — designed to prevent surprises and protect scope.",
-    "side": {
-      "kicker": "Delivery philosophy",
-      "textBefore": "We optimize for",
-      "emphasis": "predictability",
-      "textAfter":
-        "clear scope, measurable milestones, and systems that remain maintainable after launch.",
-      "chips": [
-        "Scope clarity",
-        "Milestones",
-        "Quality gates",
-        "Handover"
-      ]
+      "hosting-administration": {
+        "h1": "Hosting & Infrastructure Administration",
+        "intro": "Infrastructure management focused on security and reliability.",
+        "outcomes": ["Stable environments", "Reduced operational risk"],
+        "cta": "Need infrastructure support? Let’s talk."
+      },
+
+      "sla-support-priority": {
+        "h1": "Priority Technical Support with SLA",
+        "intro": "Mission-critical support with guaranteed response times.",
+        "outcomes": ["Predictable response", "Business continuity"],
+        "cta": "Need SLA-based support? Let’s define the scope."
+      }
+    },
+    "mobile-apps": {
+      "mvp-app": {
+        "h1": "MVP Mobile App Development",
+        "intro": "Focused MVP apps designed to validate ideas and reduce risk.",
+        "outcomes": ["Faster validation", "Lower initial investment"],
+        "cta": "Launching an MVP? Let’s build it right."
+      },
+
+      "corporate-app": {
+        "h1": "Corporate Mobile Application Development",
+        "intro": "Secure apps supporting internal workflows and operations.",
+        "outcomes": ["Operational transparency", "System integration"],
+        "cta": "Need a corporate app? Let’s discuss."
+      },
+
+      "ecommerce-service-app": {
+        "h1": "E-Commerce & Service Mobile Applications",
+        "intro": "Mobile apps designed for sales, bookings, and services.",
+        "outcomes": ["Direct mobile revenue", "Improved customer experience"],
+        "cta": "Planning a mobile commerce app? Let’s build it."
+      },
+
+      "custom-solution": {
+        "h1": "Custom Mobile Application Development",
+        "intro": "Tailored mobile solutions built around unique business logic.",
+        "outcomes": ["Maximum flexibility", "Scalable architecture"],
+        "cta": "Need a custom mobile solution? Let’s design it."
+      }
+    },
+    "packages": {
+      "start": {
+        "h1": "Start Package for Fast Digital Launch",
+        "intro": "A controlled entry point for launching digital products.",
+        "cta": "Start your project safely."
+      },
+      "business": {
+        "h1": "Business Package for Growing Companies",
+        "intro": "Balanced solutions for stability and growth.",
+        "cta": "Scale your business foundation."
+      },
+      "enterprise": {
+        "h1": "Enterprise Package for Complex Systems",
+        "intro": "Advanced solutions for scale, security, and SLA.",
+        "cta": "Discuss enterprise requirements."
+      },
+      "mobile": {
+        "h1": "Mobile App Package",
+        "intro": "End-to-end mobile app delivery and support.",
+        "cta": "Launch your mobile product."
+      }
     }
   },
 
-  "useCases": {
-    "kicker": "Fit",
-    "title": "Typical Use Cases",
-    "subtitle":
-      "Where this service delivers the strongest business leverage.",
-    "itemLabel": "Use case",
-    "arrow": "↗"
-  },
-
-  "outcomes": {
-    "kicker": "Impact",
-    "title": "Business Outcomes",
-    "subtitle":
-      "Concrete results you can feel in operations, speed, and customer experience.",
-    "side": {
-      "kicker": "Outcome set",
-      "textBefore": "The goal is not “a website or app” — the goal is",
-      "emphasis": "business control",
-      "textAfter":
-        "clarity, performance, and a system you can evolve without rewriting.",
-      "stats": [
-        { "label": "Speed", "value": "↑" },
-        { "label": "Clarity", "value": "↑" },
-        { "label": "Stability", "value": "↑" },
-        { "label": "Scale", "value": "↑" }
-      ]
-    }
-  },
-
-  "why": {
-    "kicker": "Reason",
-    "title": "Why Choose Corebit Systems",
-    "subtitle":
-      "Quiet confidence. Strong delivery. A system you can build on.",
-    "itemLabel": "Principle"
-  },
-
-  "pricing": {
-    "kicker": "Pricing",
-    "subtitle":
-      "Choose a scope that matches your risk tolerance — and scale from a stable foundation.",
-
-    "categoryLabel": "Category",
-    "categoryHint": "Scope & deliverables",
-
-    "fallbackCategoryTitles": [
-      "Safe Entry",
-      "Profit Zone",
-      "Scale"
-    ],
-    "fallbackCategoryTitleDefault": "Options",
-
-    "cardArrow": "→",
-    "cardEmptyDetails": "View deliverables & scope details.",
-    "cardFooterLeft": "Details"
-  },
-
-  "faq": {
-    "kicker": "Clarity",
-    "title": "Frequently Asked Questions",
-    "subtitle":
-      "Short, precise answers — the way executives prefer.",
-    "itemLabel": "FAQ"
-  },
-
-  "finalCta": {
-    "kicker": "Next step",
-    "note":
-      "Tell us the goal — we’ll propose the safest path to execution.",
-    "primaryCta": "Contact us",
-    "secondaryCta": "Review pricing"
-  }
-},
-
+  
   "contact": {
     "title": "Contact Us",
     "subtitle": "Ready to collaborate? Send us a message and our team will get back to you.",

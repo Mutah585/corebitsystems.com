@@ -97,7 +97,38 @@ export type ServicesSeoSection = {
 
     cta: string;
   };
+};
+
+/* --------------------------------------------------------
+ * Services — Item-level SEO (Layer 3)
+ * ------------------------------------------------------ */
+
+export interface ServicesItemSeoEntry {
+  h1?: string;
+  intro?: string;
+
+  problems?: string[];
+  process?: string[];
+
+  useCases?: {
+    title: string;
+    description?: string;
+  }[];
+
+  outcomes?: string[];
+  whyChoose?: string[];
+
+  faq?: {
+    question: string;
+    answer: string;
+  }[];
+
+  cta?: string;
 }
+
+export type ServicesItemsSeo = Partial<
+  Record<ServiceSlug, Partial<Record<ServiceItemKey, ServicesItemSeoEntry>>>
+>;
 
 export interface ServicesUiSection {
   hero: {
@@ -161,7 +192,7 @@ export interface ServicesUiSection {
   pricing: {
     kicker: string;
     subtitle: string;
-    
+
     categoryLabel: string;
     categoryHint: string;
 
@@ -203,8 +234,8 @@ export interface FooterSection {
   cookiePolicy: string;
   sitemap: string;
 
-  replyTime: string;        // ← NEW (We reply within 24 hours)
-  termsAcceptance: string;  // ← NEW (browse-wrap acceptance)
+  replyTime: string; // ← NEW (We reply within 24 hours)
+  termsAcceptance: string; // ← NEW (browse-wrap acceptance)
 
   servicesList: {
     web: string;
@@ -567,7 +598,10 @@ export interface TermsSectionFull extends TermsSectionItemBase {
 }
 
 /** Итоговый тип секции */
-export type TermsSection = TermsSectionText | TermsSectionList | TermsSectionFull;
+export type TermsSection =
+  | TermsSectionText
+  | TermsSectionList
+  | TermsSectionFull;
 
 /* ============================================================
    TERMS DICTIONARY
@@ -699,6 +733,10 @@ export interface Dictionary {
 
   services: ServicesSection;
   servicesSeo?: ServicesSeoSection;
+
+  /** Item-level SEO (Layer 3) */
+  servicesItemsSeo?: ServicesItemsSeo;
+
   servicesUi: ServicesUiSection;
 
   contact: {

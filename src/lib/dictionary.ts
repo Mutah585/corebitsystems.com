@@ -4,7 +4,12 @@ import "server-only";
 import type { Locale } from "./i18n";
 import { languages, defaultLocale } from "./i18n";
 
-import type { Dictionary, ServicesSeoSection, ServicesUiSection } from "@/types/i18n";
+import type {
+  Dictionary,
+  ServicesSeoSection,
+  ServicesUiSection,
+  ServicesItemsSeo,
+} from "@/types/i18n";
 
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
 
@@ -157,95 +162,100 @@ export function createDictionaryTemplate(): Dictionary {
    SERVICES — UI LAYER
 ========================= */
     servicesUi: {
-  hero: {
-    kicker: "",
-    primaryCta: "",
-    secondaryCta: "",
-    note: "",
-    trustChips: [],
-  },
+      hero: {
+        kicker: "",
+        primaryCta: "",
+        secondaryCta: "",
+        note: "",
+        trustChips: [],
+      },
 
-  problems: {
-    kicker: "",
-    title: "",
-    subtitle: "",
-  },
+      problems: {
+        kicker: "",
+        title: "",
+        subtitle: "",
+      },
 
-  process: {
-    kicker: "",
-    title: "",
-    subtitle: "",
-    side: {
-      kicker: "",
-      textBefore: "",
-      emphasis: "",
-      textAfter: "",
-      chips: [],
+      process: {
+        kicker: "",
+        title: "",
+        subtitle: "",
+        side: {
+          kicker: "",
+          textBefore: "",
+          emphasis: "",
+          textAfter: "",
+          chips: [],
+        },
+      },
+
+      useCases: {
+        kicker: "",
+        title: "",
+        subtitle: "",
+        itemLabel: "",
+        arrow: "",
+      },
+
+      outcomes: {
+        kicker: "",
+        title: "",
+        subtitle: "",
+        side: {
+          kicker: "",
+          textBefore: "",
+          emphasis: "",
+          textAfter: "",
+          stats: [],
+        },
+      },
+
+      why: {
+        kicker: "",
+        title: "",
+        subtitle: "",
+        itemLabel: "",
+      },
+
+      pricing: {
+        kicker: "",
+        subtitle: "",
+
+        categoryLabel: "",
+        categoryHint: "",
+
+        fallbackCategoryTitles: [],
+        fallbackCategoryTitleDefault: "",
+
+        cardArrow: "",
+        cardEmptyDetails: "",
+        cardFooterLeft: "",
+      },
+
+      faq: {
+        kicker: "",
+        title: "",
+        subtitle: "",
+        itemLabel: "",
+      },
+
+      finalCta: {
+        kicker: "",
+        note: "",
+        primaryCta: "",
+        secondaryCta: "",
+      },
     },
-  },
-
-  useCases: {
-    kicker: "",
-    title: "",
-    subtitle: "",
-    itemLabel: "",
-    arrow: "",
-  },
-
-  outcomes: {
-    kicker: "",
-    title: "",
-    subtitle: "",
-    side: {
-      kicker: "",
-      textBefore: "",
-      emphasis: "",
-      textAfter: "",
-      stats: [],
-    },
-  },
-
-  why: {
-    kicker: "",
-    title: "",
-    subtitle: "",
-    itemLabel: "",
-  },
-
-  pricing: {
-    kicker: "",
-    subtitle: "",
-    
-    categoryLabel: "",
-    categoryHint: "",
-
-    fallbackCategoryTitles: [],
-    fallbackCategoryTitleDefault: "",
-
-    cardArrow: "",
-    cardEmptyDetails: "",
-    cardFooterLeft: "",
-  },
-
-  faq: {
-    kicker: "",
-    title: "",
-    subtitle: "",
-    itemLabel: "",
-  },
-
-  finalCta: {
-    kicker: "",
-    note: "",
-    primaryCta: "",
-    secondaryCta: "",
-  },
-},
 
     /* =========================
        SERVICES — SEO LAYER (Layer 2)
     ========================= */
     servicesSeo: {} as ServicesSeoSection,
+
+    /* =========================
+   SERVICES — ITEM SEO LAYER (Layer 3)
+========================= */
+    servicesItemsSeo: {} as ServicesItemsSeo,
 
     /* =========================
        CONTACT

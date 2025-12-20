@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 type RevealOptions = {
   selector?: string;
@@ -17,6 +18,8 @@ const DEFAULTS: Required<RevealOptions> = {
 };
 
 export default function Reveal(options: RevealOptions = {}) {
+  const pathname = usePathname();
+
   useEffect(() => {
     const opts = { ...DEFAULTS, ...options };
 
@@ -56,7 +59,10 @@ export default function Reveal(options: RevealOptions = {}) {
     elements.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
-  }, [options]);
+
+    // options — конфигурационный объект, intentionally excluded
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   return null;
 }
