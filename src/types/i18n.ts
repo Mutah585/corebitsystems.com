@@ -98,6 +98,95 @@ export type ServicesSeoSection = {
     cta: string;
   };
 }
+
+export interface ServicesUiSection {
+  hero: {
+    kicker: string;
+    primaryCta: string;
+    secondaryCta: string;
+    note: string;
+    trustChips: string[];
+  };
+
+  problems: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+  };
+
+  process: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    side: {
+      kicker: string;
+      textBefore: string;
+      emphasis: string;
+      textAfter: string;
+      chips: string[];
+    };
+  };
+
+  useCases: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    itemLabel: string;
+    arrow: string;
+  };
+
+  outcomes: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    side: {
+      kicker: string;
+      textBefore: string;
+      emphasis: string;
+      textAfter: string;
+      stats: {
+        label: string;
+        value: string;
+      }[];
+    };
+  };
+
+  why: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    itemLabel: string;
+  };
+
+  pricing: {
+    kicker: string;
+    subtitle: string;
+    
+    categoryLabel: string;
+    categoryHint: string;
+
+    fallbackCategoryTitles: string[];
+    fallbackCategoryTitleDefault: string;
+
+    cardArrow: string;
+    cardEmptyDetails: string;
+    cardFooterLeft: string;
+  };
+
+  faq: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    itemLabel: string;
+  };
+
+  finalCta: {
+    kicker: string;
+    note: string;
+    primaryCta: string;
+    secondaryCta: string;
+  };
+}
 /* ============================================================
    FOOTER BLOCK
 ============================================================ */
@@ -610,6 +699,7 @@ export interface Dictionary {
 
   services: ServicesSection;
   servicesSeo?: ServicesSeoSection;
+  servicesUi: ServicesUiSection;
 
   contact: {
     title: string;

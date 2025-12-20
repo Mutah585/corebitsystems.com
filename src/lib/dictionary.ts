@@ -4,15 +4,9 @@ import "server-only";
 import type { Locale } from "./i18n";
 import { languages, defaultLocale } from "./i18n";
 
-import type {
-  Dictionary,
-  ServicesSeoSection,
-} from "@/types/i18n";
+import type { Dictionary, ServicesSeoSection, ServicesUiSection } from "@/types/i18n";
 
-import type {
-  ServiceSlug,
-  ServiceItemKey,
-} from "@/lib/services";
+import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
 
 /* ========================================================================
    DICTIONARY LOADING — Strict Typed, Server-Only, Modular
@@ -22,30 +16,21 @@ type DictionaryLoader = () => Promise<Dictionary>;
 
 const dictionaries: Record<Locale, DictionaryLoader> = {
   en: () =>
-    import("@/dictionaries/en.json").then(
-      (m) => m.default as Dictionary
-    ),
+    import("@/dictionaries/en.json").then((m) => m.default as Dictionary),
 
   ru: () =>
-    import("@/dictionaries/ru.json").then(
-      (m) => m.default as Dictionary
-    ),
+    import("@/dictionaries/ru.json").then((m) => m.default as Dictionary),
 
   bg: () =>
-    import("@/dictionaries/bg.json").then(
-      (m) => m.default as Dictionary
-    ),
+    import("@/dictionaries/bg.json").then((m) => m.default as Dictionary),
 };
 
 /* ========================================================================
    getDictionary — Strong typed, with fallback & server safety
 ======================================================================== */
 
-export const getDictionary = async (
-  locale: Locale
-): Promise<Dictionary> => {
-  const loader =
-    dictionaries[locale] ?? dictionaries[defaultLocale];
+export const getDictionary = async (locale: Locale): Promise<Dictionary> => {
+  const loader = dictionaries[locale] ?? dictionaries[defaultLocale];
   return loader();
 };
 
@@ -167,6 +152,95 @@ export function createDictionaryTemplate(): Dictionary {
         whatYouGet: "",
       },
     },
+
+    /* =========================
+   SERVICES — UI LAYER
+========================= */
+    servicesUi: {
+  hero: {
+    kicker: "",
+    primaryCta: "",
+    secondaryCta: "",
+    note: "",
+    trustChips: [],
+  },
+
+  problems: {
+    kicker: "",
+    title: "",
+    subtitle: "",
+  },
+
+  process: {
+    kicker: "",
+    title: "",
+    subtitle: "",
+    side: {
+      kicker: "",
+      textBefore: "",
+      emphasis: "",
+      textAfter: "",
+      chips: [],
+    },
+  },
+
+  useCases: {
+    kicker: "",
+    title: "",
+    subtitle: "",
+    itemLabel: "",
+    arrow: "",
+  },
+
+  outcomes: {
+    kicker: "",
+    title: "",
+    subtitle: "",
+    side: {
+      kicker: "",
+      textBefore: "",
+      emphasis: "",
+      textAfter: "",
+      stats: [],
+    },
+  },
+
+  why: {
+    kicker: "",
+    title: "",
+    subtitle: "",
+    itemLabel: "",
+  },
+
+  pricing: {
+    kicker: "",
+    subtitle: "",
+    
+    categoryLabel: "",
+    categoryHint: "",
+
+    fallbackCategoryTitles: [],
+    fallbackCategoryTitleDefault: "",
+
+    cardArrow: "",
+    cardEmptyDetails: "",
+    cardFooterLeft: "",
+  },
+
+  faq: {
+    kicker: "",
+    title: "",
+    subtitle: "",
+    itemLabel: "",
+  },
+
+  finalCta: {
+    kicker: "",
+    note: "",
+    primaryCta: "",
+    secondaryCta: "",
+  },
+},
 
     /* =========================
        SERVICES — SEO LAYER (Layer 2)

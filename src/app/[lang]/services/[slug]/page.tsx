@@ -1,6 +1,7 @@
 // src/app/[lang]/services/[slug]/page.tsx
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import SectionWrapper from "@/components/layout/SectionWrapper";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -33,6 +34,144 @@ function isServiceSlug(v: string): v is ServiceSlug {
   return Object.prototype.hasOwnProperty.call(servicesData, v);
 }
 
+function clamp(n: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, n));
+}
+
+/* ---- pricing category title guard (NO any) ---- */
+type PricingCategoryWithTitle = { title: string };
+
+function hasCategoryTitle(
+  category: unknown
+): category is PricingCategoryWithTitle {
+  return (
+    typeof category === "object" &&
+    category !== null &&
+    "title" in category &&
+    typeof (category as { title?: unknown }).title === "string"
+  );
+}
+
+/* -------------------------------------------------------- */
+/* Tiny UI atoms */
+/* -------------------------------------------------------- */
+function Divider({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={[
+        "h-px w-full",
+        "bg-gradient-to-r from-transparent via-white/12 to-transparent",
+        className,
+      ].join(" ")}
+    />
+  );
+}
+
+function Kicker({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={[
+        "inline-flex items-center gap-2",
+        "text-[11px] uppercase tracking-[0.22em]",
+        "text-white/55",
+        className,
+      ].join(" ")}
+    >
+      <span className="h-[6px] w-[6px] rounded-full bg-[#00C2C2]/80 shadow-[0_0_18px_rgba(0,194,194,0.25)]" />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function SectionHeading({
+  kicker,
+  title,
+  subtitle,
+  align = "left",
+}: {
+  kicker?: string;
+  title: string;
+  subtitle?: string;
+  align?: "left" | "center";
+}) {
+  const isCenter = align === "center";
+  return (
+    <div className={isCenter ? "text-center" : "text-left"}>
+      {kicker ? (
+        <div className={isCenter ? "flex justify-center" : ""}>
+          <Kicker>{kicker}</Kicker>
+        </div>
+      ) : null}
+
+      <h2 className="mt-3 text-2xl md:text-[28px] font-semibold text-white tracking-[-0.02em]">
+        {title}
+      </h2>
+
+      {subtitle ? (
+        <p
+          className={[
+            "mt-3 text-sm md:text-[15px]",
+            "text-white/65 leading-relaxed",
+            isCenter ? "max-w-2xl mx-auto" : "max-w-2xl",
+          ].join(" ")}
+        >
+          {subtitle}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function SoftPanel({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={[
+        "relative rounded-3xl border border-white/10",
+        "bg-white/[0.035] backdrop-blur-md",
+        "shadow-[0_0_0_1px_rgba(255,255,255,0.04)]",
+        className,
+      ].join(" ")}
+    >
+      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-b from-white/[0.05] to-transparent opacity-70" />
+      {children}
+    </div>
+  );
+}
+
+function SectionHalo({
+  className = "",
+  strength = 0.14,
+}: {
+  className?: string;
+  strength?: number;
+}) {
+  return (
+    <div
+      className={[
+        "pointer-events-none absolute inset-x-0 -top-12",
+        "h-[260px] md:h-[320px]",
+        "blur-[90px] opacity-70",
+        className,
+      ].join(" ")}
+      style={{
+        background: `radial-gradient(ellipse at center, rgba(0,194,194,${strength}), transparent 65%)`,
+      }}
+    />
+  );
+}
+
 /* -------------------------------------------------------- */
 /* SEO */
 /* -------------------------------------------------------- */
@@ -42,18 +181,23 @@ export async function generateMetadata({
   params: Promise<{ lang: string; slug: string }>;
 }) {
   const { lang, slug } = await params;
+  const locale = resolveLocale(lang);
+
+  const dict = await getDictionary(locale);
 
   if (!isServiceSlug(slug)) {
-    return { title: "Service Not Found | Corebit Systems" };
+    return {
+      title: `${dict.notFound.title} | Corebit Systems`,
+      description: dict.notFound.descriptionMeta,
+    };
   }
-
-  const locale = resolveLocale(lang);
-  const dict = await getDictionary(locale);
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/services/${slug}`,
-    title: dict.servicesSeo?.[slug]?.h1 ?? dict.services.serviceTitles[slug],
+    title:
+      dict.servicesSeo?.[slug]?.h1 ??
+      dict.services.serviceTitles[slug],
     description:
       dict.servicesSeo?.[slug]?.intro ??
       dict.services.serviceDescriptions[slug],
@@ -117,237 +261,649 @@ export default async function ServicePage({
     },
   });
 
+  const trustChips = dict.servicesUi.hero.trustChips;
+
   return (
-    <main className="min-h-screen relative pt-16 pb-32">
+    <main className="min-h-screen relative pt-14 md:pt-16 pb-28 md:pb-32">
       <StructuredData jsonLd={jsonLd} />
 
-      {/* BACKGROUND */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0b0b]/30 via-[#0d0d0d]/40 to-[#151515]/60" />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
         {/* BREADCRUMBS */}
-        <div className="pt-6 mb-8">
+        <div className="pt-5 md:pt-6 mb-6 md:mb-8" data-reveal>
           <Breadcrumbs crumbs={uiCrumbs} />
         </div>
 
-        {/* HERO */}
-        <header className="max-w-4xl mx-auto text-center mb-24">
-          <h1 className="text-4xl md:text-5xl font-semibold text-[#00C2C2]">
-            {seo?.h1 ?? title}
-          </h1>
+        {/* ------------------------------------------------------
+         * HERO
+         * ---------------------------------------------------- */}
+        <header className="relative" id="hero" data-reveal>
+          <SectionHalo strength={0.16} className="top-[-64px]" />
 
-          <p className="mt-5 text-base md:text-lg text-[#cfcfcf]">
-            {seo?.intro ?? description}
-          </p>
+          <div className="max-w-5xl mx-auto text-center relative">
+            <div className="flex justify-center">
+              <Kicker>{dict.servicesUi.hero.kicker}</Kicker>
+            </div>
 
-          <p className="mt-6 text-sm text-white/60">
-            Designed for scalability, performance, and long-term business growth
-          </p>
+            <h1
+              className="mt-4 text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.05] font-semibold tracking-[-0.03em] text-white"
+              data-reveal-delay="80"
+            >
+              {seo?.h1 ?? title}
+            </h1>
+
+            <p
+              className="mt-5 text-[14px] md:text-[17px] leading-relaxed text-white/70 max-w-3xl mx-auto"
+              data-reveal-delay="140"
+            >
+              {seo?.intro ?? description}
+            </p>
+            <div
+              className="mt-6 flex flex-wrap justify-center gap-2"
+              data-reveal-delay="200"
+            >
+              {trustChips.map((t) => (
+                <span
+                  key={t}
+                  className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-white/70"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+
+            <div
+              className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3"
+              data-reveal-delay="260"
+            >
+              <Link
+                href={`/${locale}/contact`}
+                className="
+                  group relative inline-flex items-center justify-center
+                  h-11 px-6 rounded-full
+                  bg-[#00C2C2] text-black font-medium
+                  transition hover:bg-[#00e0e0]
+                "
+              >
+                {dict.servicesUi.hero.primaryCta}
+                <span className="pointer-events-none absolute -inset-4 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle,rgba(0,194,194,0.28),transparent_65%)]" />
+              </Link>
+
+              <a
+                href="#pricing"
+                className="
+                  inline-flex items-center justify-center
+                  h-11 px-6 rounded-full
+                  border border-white/14 bg-white/[0.03] text-white/80
+                  hover:bg-white/[0.05] hover:text-white
+                  transition
+                "
+              >
+                {dict.servicesUi.hero.secondaryCta}
+              </a>
+            </div>
+
+            <p
+              className="mt-6 text-[12px] text-white/55"
+              data-reveal-delay="320"
+            >
+              {dict.servicesUi.hero.note}
+            </p>
+          </div>
+
+          <div className="mt-10 md:mt-12">
+            <Divider />
+          </div>
         </header>
 
-        {/* PROBLEMS */}
+        {/* ------------------------------------------------------
+         * PROBLEMS
+         * ---------------------------------------------------- */}
         {seo?.problems && (
-          <section className="mb-28">
-            <h2 className="text-2xl font-semibold text-white mb-10">
-              What This Service Solves
-            </h2>
+          <section
+            id="problems"
+            className="relative mt-12 md:mt-14 mb-16 md:mb-20"
+            data-reveal
+          >
+            <SectionHalo strength={0.12} className="top-[-40px]" />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {seo.problems.map((problem, i) => (
-                <div
-                  key={i}
-                  className="p-6 rounded-xl bg-white/5 border border-white/10"
-                >
-                  <p className="text-[#d0d0d0]">{problem}</p>
+            <SectionHeading
+              kicker={dict.servicesUi.problems.kicker}
+              title={dict.servicesUi.problems.title}
+              subtitle={dict.servicesUi.problems.subtitle}
+            />
+
+            <div className="mt-10">
+              <SoftPanel className="p-6 md:p-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  {seo.problems.map((problem, i) => (
+                    <div
+                      key={i}
+                      className="
+                        group relative overflow-hidden
+                        rounded-2xl border border-white/10
+                        bg-white/[0.03] p-6
+                        transition-transform duration-300
+                        hover:scale-[1.01]
+                      "
+                      data-reveal-delay={String(60 + i * 40)}
+                    >
+                      <div className="pointer-events-none absolute -inset-8 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl bg-[radial-gradient(circle,rgba(0,194,194,0.14),transparent_65%)]" />
+
+                      <div className="flex items-start gap-4">
+                        <div className="mt-1 h-7 w-7 rounded-full border border-white/12 bg-white/[0.03] flex items-center justify-center text-[12px] text-white/60">
+                          {String(i + 1).padStart(2, "0")}
+                        </div>
+                        <p className="text-white/75 leading-relaxed">
+                          {problem}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </SoftPanel>
+            </div>
+
+            <div className="mt-12">
+              <Divider />
             </div>
           </section>
         )}
 
-        {/* PROCESS */}
+        {/* ------------------------------------------------------
+         * PROCESS
+         * ---------------------------------------------------- */}
         {seo?.process && (
-          <section className="mb-28 max-w-3xl">
-            <h2 className="text-2xl font-semibold text-white mb-10">
-              Our Process
-            </h2>
+          <section id="process" className="relative mb-16 md:mb-20" data-reveal>
+            <SectionHalo strength={0.11} className="top-[-44px]" />
 
-            <ol className="space-y-6">
-              {seo.process.map((step, i) => (
-                <li key={i} className="flex gap-5">
-                  <span className="text-[#00C2C2] font-semibold">
-                    {i + 1}.
-                  </span>
-                  <span className="text-[#d0d0d0]">{step}</span>
-                </li>
-              ))}
-            </ol>
+            <SectionHeading
+              kicker={dict.servicesUi.process.kicker}
+              title={dict.servicesUi.process.title}
+              subtitle={dict.servicesUi.process.subtitle}
+            />
+
+            <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-6 lg:gap-10 items-start">
+              <SoftPanel className="p-6 md:p-8">
+                <ol className="space-y-5 md:space-y-6">
+                  {seo.process.map((step, i) => (
+                    <li
+                      key={i}
+                      className="
+                        group relative rounded-2xl
+                        border border-white/10 bg-white/[0.02]
+                        p-5 md:p-6
+                        transition-transform duration-300
+                        hover:scale-[1.01]
+                      "
+                      data-reveal-delay={String(60 + i * 50)}
+                    >
+                      <div className="pointer-events-none absolute -inset-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl bg-[radial-gradient(circle,rgba(0,194,194,0.12),transparent_65%)]" />
+
+                      <div className="flex gap-4 md:gap-5">
+                        <div className="shrink-0">
+                          <div className="text-[#00C2C2] font-semibold text-sm md:text-base">
+                            {String(i + 1).padStart(2, "0")}
+                          </div>
+                          <div className="mt-2 h-10 w-px bg-gradient-to-b from-white/20 to-transparent mx-auto" />
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="text-white/80 leading-relaxed">
+                            {step}
+                          </p>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </SoftPanel>
+
+              <div className="lg:pt-3">
+                <SoftPanel className="p-6 md:p-7" data-reveal-delay="200">
+                  <Kicker>{dict.servicesUi.process.side.kicker}</Kicker>
+                  <p className="mt-4 text-white/72 leading-relaxed text-[14px]">
+                    {dict.servicesUi.process.side.textBefore}{" "}
+                    <span className="text-white">
+                      {dict.servicesUi.process.side.emphasis}
+                    </span>{" "}
+                  </p>
+
+                  <div className="mt-6">
+                    <Divider className="opacity-80" />
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    {dict.servicesUi.process.side.chips.map((t) => (
+                      <div
+                        key={t}
+                        className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[12px] text-white/70"
+                      >
+                        {t}
+                      </div>
+                    ))}
+                  </div>
+                </SoftPanel>
+              </div>
+            </div>
+
+            <div className="mt-12">
+              <Divider />
+            </div>
           </section>
         )}
 
-        {/* USE CASES */}
+        {/* ------------------------------------------------------
+         * USE CASES
+         * ---------------------------------------------------- */}
         {seo?.useCases && (
-          <section className="mb-28">
-            <h2 className="text-2xl font-semibold text-white mb-10">
-              Typical Use Cases
-            </h2>
+          <section
+            id="use-cases"
+            className="relative mb-16 md:mb-20"
+            data-reveal
+          >
+            <SectionHalo strength={0.12} className="top-[-44px]" />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <SectionHeading
+              kicker={dict.servicesUi.useCases.kicker}
+              title={dict.servicesUi.useCases.title}
+              subtitle={dict.servicesUi.useCases.subtitle}
+            />
+
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
               {seo.useCases.map((uc, i) => (
                 <div
                   key={i}
-                  className="p-7 rounded-2xl bg-white/5 border border-white/10"
+                  className="group relative"
+                  data-reveal-delay={String(80 + i * 60)}
                 >
-                  <h3 className="text-lg font-semibold text-white mb-2">
-                    {uc.title}
-                  </h3>
-                  <p className="text-[#cfcfcf]">{uc.description}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+                  <div className="pointer-events-none absolute -inset-6 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl bg-[radial-gradient(ellipse_at_center,rgba(0,194,194,0.16),transparent_65%)]" />
 
-        {/* OUTCOMES */}
-        {seo?.outcomes && (
-          <section className="mb-28 max-w-3xl">
-            <h2 className="text-2xl font-semibold text-white mb-8">
-              Business Outcomes
-            </h2>
-
-            <ul className="space-y-3">
-              {seo.outcomes.map((outcome, i) => (
-                <li key={i} className="flex gap-3 text-[#d0d0d0]">
-                  <span className="text-[#00C2C2]">•</span>
-                  {outcome}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* WHY CHOOSE */}
-        {seo?.whyChoose && (
-          <section className="mb-28 max-w-3xl">
-            <h2 className="text-2xl font-semibold text-white mb-8">
-              Why Choose Corebit Systems
-            </h2>
-
-            <ul className="space-y-4">
-              {seo.whyChoose.map((item, i) => (
-                <li key={i} className="text-[#d0d0d0]">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* PRICING */}
-        <SectionWrapper parallax>
-          <h2 className="text-xl md:text-2xl font-medium text-center text-white mb-12">
-            {brand.pricingTitle}
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {service.pricing.flatMap((category) =>
-              category.items.map((item) => {
-                const key = item.name as ServiceItemKey;
-
-                const price = brand.servicePrices?.[key] ?? item.price;
-                const details =
-                  brand.serviceDetails?.[key]?.deliverables ??
-                  brand.serviceDetails?.[key]?.benefits ??
-                  [];
-
-                return (
-                  <Link
-                    key={item.name}
-                    href={`/${locale}/services/${slug}/${item.name}`}
-                    className="group relative block"
-                  >
-                    {/* GLOW */}
-                    <div
-                      className="
-                        pointer-events-none absolute -inset-5 rounded-3xl
-                        opacity-0 group-hover:opacity-100 transition-opacity duration-500
-                        blur-2xl
-                        bg-[radial-gradient(ellipse_at_center,rgba(0,194,194,0.22),transparent_65%)]
-                      "
-                    />
-
-                    {/* CARD */}
-                    <div
-                      className="
-                        relative h-full flex flex-col
-                        rounded-2xl border border-white/10
-                        bg-white/5 backdrop-blur-md
-                        p-7
-                        transition-transform duration-300
-                        group-hover:scale-[1.025]
-                      "
-                    >
-                      <h3 className="min-h-[56px] text-lg font-semibold text-white">
-                        {brand.serviceItems[key]}
-                      </h3>
-
-                      <div className="min-h-[48px] flex items-center text-2xl font-bold text-[#00C2C2] mt-3">
-                        {price}
+                  <div className="relative h-full rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-7 md:p-8 transition-transform duration-300 group-hover:scale-[1.015]">
+                    <div className="flex items-start justify-between gap-6">
+                      <div>
+                        <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
+                          {dict.servicesUi.useCases.itemLabel}{" "}
+                          {String(i + 1).padStart(2, "0")}
+                        </div>
+                        <h3 className="mt-2 text-[18px] md:text-[19px] font-semibold text-white tracking-[-0.01em]">
+                          {uc.title}
+                        </h3>
                       </div>
 
-                      <ul className="mt-5 space-y-1.5 text-sm text-[#cccccc]">
-                        {details.map((d, i) => (
-                          <li key={i}>• {d}</li>
-                        ))}
-                      </ul>
-
-                      <div className="mt-auto pt-6 flex items-center text-sm font-medium text-[#00C2C2] opacity-0 group-hover:opacity-100 transition">
-                        {brand.learnMore}
+                      <div className="mt-1 h-9 w-9 rounded-2xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-white/55">
+                         {dict.servicesUi.useCases.arrow}
                       </div>
                     </div>
-                  </Link>
-                );
-              })
-            )}
-          </div>
-        </SectionWrapper>
 
-        {/* FAQ */}
-        {seo?.faq && (
-          <section className="mt-32 max-w-3xl mx-auto">
-            <h2 className="text-2xl font-semibold text-white mb-8">
-              Frequently Asked Questions
-            </h2>
+                    <p className="mt-4 text-white/72 leading-relaxed">
+                      {uc.description}
+                    </p>
 
-            <div className="space-y-6">
-              {seo.faq.map((f, i) => (
-                <div key={i}>
-                  <h3 className="font-medium text-white mb-2">
-                    {f.question}
-                  </h3>
-                  <p className="text-[#cfcfcf]">{f.answer}</p>
+                    <div className="mt-6">
+                      <Divider className="opacity-70" />
+                    </div>
+                  </div>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-12">
+              <Divider />
             </div>
           </section>
         )}
 
-        {/* FINAL CTA */}
-        {seo?.cta && (
-          <section className="text-center mt-32">
-            <p className="text-xl text-white mb-6">{seo.cta}</p>
+        {/* ------------------------------------------------------
+         * OUTCOMES
+         * ---------------------------------------------------- */}
+        {seo?.outcomes && (
+          <section
+            id="outcomes"
+            className="relative mb-16 md:mb-20"
+            data-reveal
+          >
+            <SectionHalo strength={0.12} className="top-[-44px]" />
 
-            <Link
-              href={`/${locale}/contact`}
-              className="
-                inline-flex items-center px-7 py-3 rounded-full
-                bg-[#00C2C2] text-black font-medium
-                hover:bg-[#00e0e0] transition
-              "
-            >
-              Contact Us
-            </Link>
+            <SectionHeading
+              kicker={dict.servicesUi.outcomes.kicker}
+              title={dict.servicesUi.outcomes.title}
+              subtitle={dict.servicesUi.outcomes.subtitle}
+            />
+            <div className="mt-10 grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-6 lg:gap-10 items-start">
+              <SoftPanel className="p-6 md:p-8" data-reveal-delay="80">
+                <Kicker>{dict.servicesUi.outcomes.side.kicker}</Kicker>
+                <p className="mt-4 text-white/70 leading-relaxed text-[14px]">
+                  {dict.servicesUi.outcomes.side.textBefore}{" "}
+                  <span className="text-white">
+                    {dict.servicesUi.outcomes.side.emphasis}
+                  </span>
+                  : {dict.servicesUi.outcomes.side.textAfter}
+                </p>
+
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                  {dict.servicesUi.outcomes.side.stats.map((s) => (
+                    <div
+                      key={s.label}
+                      className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+                    >
+                      <div className="text-[12px] text-white/55 uppercase tracking-[0.18em]">
+                        {s.label}
+                      </div>
+                      <div className="mt-2 text-2xl font-semibold text-[#00C2C2]">
+                        {s.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </SoftPanel>
+
+              <SoftPanel className="p-6 md:p-8" data-reveal-delay="160">
+                <ul className="space-y-3">
+                  {seo.outcomes.map((outcome, i) => (
+                    <li key={i} className="flex gap-4">
+                      <span className="mt-[6px] h-2 w-2 rounded-full bg-[#00C2C2]/85 shadow-[0_0_16px_rgba(0,194,194,0.22)]" />
+                      <span className="text-white/78 leading-relaxed">
+                        {outcome}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </SoftPanel>
+            </div>
+
+            <div className="mt-12">
+              <Divider />
+            </div>
+          </section>
+        )}
+
+        {/* ------------------------------------------------------
+         * WHY CHOOSE
+         * ---------------------------------------------------- */}
+        {seo?.whyChoose && (
+          <section id="why" className="relative mb-16 md:mb-20" data-reveal>
+            <SectionHalo strength={0.11} className="top-[-40px]" />
+
+            <SectionHeading
+              kicker={dict.servicesUi.why.kicker}
+              title={dict.servicesUi.why.title}
+              subtitle={dict.servicesUi.why.subtitle}
+            />
+
+            <div className="mt-10">
+              <SoftPanel className="p-6 md:p-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  {seo.whyChoose.map((item, i) => (
+                    <div
+                      key={i}
+                      className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+                      data-reveal-delay={String(60 + i * 50)}
+                    >
+                      <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
+                        {dict.servicesUi.why.itemLabel}{" "}
+                        {String(i + 1).padStart(2, "0")}
+                      </div>
+                      <p className="mt-3 text-white/78 leading-relaxed">
+                        {item}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </SoftPanel>
+            </div>
+          </section>
+        )}
+
+        {/* ------------------------------------------------------
+         * PRICING (PREMIUM CATALOG)
+         * ---------------------------------------------------- */}
+        <section id="pricing" className="relative" data-reveal>
+          <SectionWrapper parallax>
+            {/* 👇 подтягиваем секцию к предыдущей */}
+            <div className="-mt-16 md:-mt-10">
+              {/* HEADER */}
+              <div className="text-center">
+                <Kicker>{dict.servicesUi.pricing.kicker}</Kicker>
+
+                <h2 className="mt-2 text-2xl md:text-[28px] font-semibold text-white tracking-[-0.02em]">
+                  {brand.pricingTitle}
+                </h2>
+
+                <p className="mt-2 text-sm md:text-[15px] text-white/65 max-w-2xl mx-auto">
+                  {dict.servicesUi.pricing.subtitle}
+                </p>
+              </div>
+
+              {/* DIVIDER */}
+              <div className="mt-8 md:mt-9">
+                <Divider className="opacity-80" />
+              </div>
+
+              {/* CATEGORIES */}
+              <div className="mt-8 md:mt-10 space-y-9 md:space-y-10">
+                {service.pricing.map((category, catIndex) => {
+                  const catTitle = hasCategoryTitle(category)
+                    ? category.title
+                    : dict.servicesUi.pricing.fallbackCategoryTitles?.[
+                        catIndex
+                      ] ?? dict.servicesUi.pricing.fallbackCategoryTitleDefault;
+
+                  const accentStrength = clamp(
+                    0.12 + catIndex * 0.03,
+                    0.12,
+                    0.2
+                  );
+
+                  return (
+                    <div
+                      key={catIndex}
+                      data-reveal-delay={String(80 + catIndex * 60)}
+                    >
+                      {/* CATEGORY HEADER */}
+                      <div className="flex items-end justify-between gap-6">
+                        <div>
+                          <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
+                            {dict.servicesUi.pricing.categoryLabel}{" "}
+                            {String(catIndex + 1).padStart(2, "0")}
+                          </div>
+                          <div className="mt-1 text-[18px] md:text-[20px] font-semibold text-white">
+                            {catTitle}
+                          </div>
+                        </div>
+
+                        <div className="hidden md:flex items-center gap-2 text-[12px] text-white/55">
+                          <span className="inline-flex h-2 w-2 rounded-full bg-[#00C2C2]/70" />
+                          {dict.servicesUi.pricing.categoryHint}
+                        </div>
+                      </div>
+
+                      {/* CARDS */}
+                      <div className="mt-5 md:mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {category.items.map((item) => {
+                          const key = item.name as ServiceItemKey;
+                          const price =
+                            brand.servicePrices?.[key] ?? item.price;
+
+                          const details =
+                            brand.serviceDetails?.[key]?.deliverables ??
+                            brand.serviceDetails?.[key]?.benefits ??
+                            [];
+
+                          return (
+                            <Link
+                              key={item.name}
+                              href={`/${locale}/services/${slug}/${item.name}`}
+                              className="group relative block"
+                            >
+                              {/* glow */}
+                              <div
+                                className="
+                                  pointer-events-none absolute -inset-5 rounded-3xl
+                                  opacity-0 group-hover:opacity-100 transition-opacity duration-500
+                                  blur-2xl
+                                "
+                                style={{
+                                  background: `radial-gradient(
+                                    ellipse at center,
+                                    rgba(0,194,194,${accentStrength}),
+                                    transparent 65%
+                                  )`,
+                                }}
+                              />
+
+                              {/* card */}
+                              <div
+                                className="
+                                  relative h-full flex flex-col
+                                  rounded-3xl border border-white/10
+                                  bg-white/[0.035] backdrop-blur-md
+                                  p-7
+                                  transition-transform duration-300
+                                  group-hover:scale-[1.02]
+                                "
+                              >
+                                <div className="flex items-start justify-between gap-4">
+                                  <h3 className="min-h-[52px] text-[16px] font-semibold text-white tracking-[-0.01em]">
+                                    {brand.serviceItems[key]}
+                                  </h3>
+
+                                  <div className="mt-1 h-9 w-9 rounded-2xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-white/55">
+                                    {dict.servicesUi.pricing.cardArrow}
+                                  </div>
+                                </div>
+
+                                <div className="min-h-[44px] flex items-center text-[26px] font-semibold text-[#00C2C2] mt-3 tracking-[-0.02em]">
+                                  {price}
+                                </div>
+
+                                {details.length > 0 ? (
+                                  <ul className="mt-4 space-y-2 text-[13px] text-white/68 leading-relaxed">
+                                    {details.map((d, i) => (
+                                      <li key={i} className="flex gap-3">
+                                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#00C2C2]/70" />
+                                        <span className="min-w-0">{d}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : (
+                                  <p className="mt-4 text-[13px] text-white/55">
+                                    {dict.servicesUi.pricing.cardEmptyDetails}
+                                  </p>
+                                )}
+
+                                <div className="mt-auto pt-5">
+                                  <div className="h-px w-full bg-gradient-to-r from-transparent via-white/12 to-transparent" />
+                                  <div className="mt-3 flex items-center justify-between text-[12px] text-white/55">
+                                    <span>
+                                      {dict.servicesUi.pricing.cardFooterLeft}
+                                    </span>
+                                    <span className="text-[#00C2C2] opacity-0 group-hover:opacity-100 transition">
+                                      {brand.learnMore}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </SectionWrapper>
+        </section>
+
+        {/* ------------------------------------------------------
+         * FAQ
+         * ---------------------------------------------------- */}
+        {seo?.faq && (
+          <section id="faq" className="mt-16 md:mt-20" data-reveal>
+            <div className="max-w-3xl mx-auto">
+              <SectionHeading
+                kicker={dict.servicesUi.faq.kicker}
+                title={dict.servicesUi.faq.title}
+                subtitle={dict.servicesUi.faq.subtitle}
+                align="center"
+              />
+
+              <div className="mt-10">
+                <SoftPanel className="p-6 md:p-8">
+                  <div className="space-y-6">
+                    {seo.faq.map((f, i) => (
+                      <div
+                        key={i}
+                        className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6"
+                        data-reveal-delay={String(60 + i * 50)}
+                      >
+                        <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
+                          {dict.servicesUi.faq.itemLabel}{" "}
+                          {String(i + 1).padStart(2, "0")}
+                        </div>
+                        <h3 className="mt-2 font-medium text-white tracking-[-0.01em]">
+                          {f.question}
+                        </h3>
+                        <p className="mt-3 text-white/70 leading-relaxed">
+                          {f.answer}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </SoftPanel>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ------------------------------------------------------
+         * FINAL CTA
+         * ---------------------------------------------------- */}
+        {seo?.cta && (
+          <section className="text-center mt-16 md:mt-20" data-reveal>
+            <div className="max-w-3xl mx-auto">
+              <SoftPanel className="p-7 md:p-10">
+                <div className="flex justify-center">
+                  <Kicker>{dict.servicesUi.finalCta.kicker}</Kicker>
+                </div>
+
+                <p className="mt-5 text-[18px] md:text-[20px] text-white leading-relaxed">
+                  {seo.cta}
+                </p>
+
+                <p className="mt-3 text-[13px] text-white/55">
+                  {dict.servicesUi.finalCta.note}
+                </p>
+
+                <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <Link
+                    href={`/${locale}/contact`}
+                    className="
+                      group relative inline-flex items-center justify-center
+                      h-11 px-6 rounded-full
+                      bg-[#00C2C2] text-black font-medium
+                      transition hover:bg-[#00e0e0]
+                    "
+                  >
+                    {dict.servicesUi.finalCta.primaryCta}
+                    <span className="pointer-events-none absolute -inset-4 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle,rgba(0,194,194,0.26),transparent_65%)]" />
+                  </Link>
+
+                  <a
+                    href="#pricing"
+                    className="
+                      inline-flex items-center justify-center
+                      h-11 px-6 rounded-full
+                      border border-white/14 bg-white/[0.03] text-white/80
+                      hover:bg-white/[0.05] hover:text-white
+                      transition
+                    "
+                  >
+                    {dict.servicesUi.finalCta.secondaryCta}
+                  </a>
+                </div>
+              </SoftPanel>
+            </div>
           </section>
         )}
       </div>

@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import GDPRBanner from "@/components/GDPRBanner";
+import Reveal from "@/components/ui/Reveal";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -62,6 +63,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
       <SeoHead jsonLd={jsonLd} />
 
       <RootClientWrapper>
+        {/* 🔹 GLOBAL REVEAL ENGINE */}
+        <Reveal />
+
         <Header dict={dict} lang={locale} />
         <LanguageSwitcher currentLang={locale} />
 
