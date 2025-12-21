@@ -33,6 +33,11 @@ export interface GDPRSection {
 /* ============================================================
    SERVICES BLOCK
 ============================================================ */
+export interface ServicesFaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface ServicesSection {
   title: string;
   subtitle: string;
@@ -66,6 +71,9 @@ export interface ServicesSection {
   >;
 
   servicePrices: Partial<Record<ServiceItemKey, string>>;
+
+  /** 🔥 NEW — Layer 1 FAQ */
+  faq?: ServicesFaqItem[];
 
   labels: {
     price: string;

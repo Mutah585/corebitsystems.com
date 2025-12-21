@@ -8,8 +8,11 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData, SeoHead } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
+import { buildFaqJsonLd } from "@/seo/jsonld/faq";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
-import { SEO_BASE, getCanonical } from "@/seo/config";
+import { getCanonical } from "@/seo/config";
+import ServicesIntro from "@/components/services/ServicesIntro";
+import ServicesFaq from "@/components/services/ServicesFaq";
 
 interface PageProps {
   params: Promise<{ lang: string }>;
@@ -19,9 +22,6 @@ function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
-/* --------------------------------------------------------
- * SEO metadata
- * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
@@ -36,9 +36,6 @@ export async function generateMetadata({ params }: PageProps) {
   });
 }
 
-/* --------------------------------------------------------
- * PAGE — Services (aligned with Blog)
- * ------------------------------------------------------ */
 export default async function ServicesPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
@@ -47,9 +44,6 @@ export default async function ServicesPage({ params }: PageProps) {
   const relativePath = `/${locale}/services`;
   const canonicalUrl = getCanonical(relativePath);
 
-  /* --------------------------------------------------------
-   * Breadcrumbs
-   * ------------------------------------------------------ */
   const crumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
   const breadcrumbs: BreadcrumbItem[] = crumbs.map((c) => ({
@@ -57,9 +51,6 @@ export default async function ServicesPage({ params }: PageProps) {
     url: c.href ?? canonicalUrl,
   }));
 
-  /* --------------------------------------------------------
-   * JSON-LD — CollectionPage with Service items
-   * ------------------------------------------------------ */
   const hasPart = Object.entries(dict.services.serviceTitles).map(
     ([slug, title]) => ({
       "@type": "Service",
@@ -67,6 +58,12 @@ export default async function ServicesPage({ params }: PageProps) {
       url: `${canonicalUrl}/${slug}`,
     })
   );
+
+  const faqJsonLd = buildFaqJsonLd({
+  faq: dict.services.faq ?? [],
+  locale,
+  url: canonicalUrl,
+});
 
   const jsonLd = buildAllJsonLd({
     breadcrumbs,
@@ -80,6 +77,7 @@ export default async function ServicesPage({ params }: PageProps) {
         inLanguage: locale,
         dateModified: new Date().toISOString(),
         hasPart,
+        mainEntity: faqJsonLd ?? undefined,
       },
     },
   });
@@ -89,12 +87,10 @@ export default async function ServicesPage({ params }: PageProps) {
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      {/* Breadcrumbs — exactly like Blog */}
       <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
-      {/* Main content — exactly like Blog */}
       <main className="relative max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-44">
         <header className="mb-14 space-y-4">
           <h1 className="text-5xl md:text-6xl font-light text-[#00C2C2]">
@@ -105,7 +101,9 @@ export default async function ServicesPage({ params }: PageProps) {
           </p>
         </header>
 
+        <ServicesIntro t={dict.services} />
         <Services t={dict.services} lang={locale} />
+        <ServicesFaq faq={dict.services.faq} />
       </main>
     </>
   );

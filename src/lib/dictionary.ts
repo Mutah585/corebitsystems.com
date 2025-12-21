@@ -133,30 +133,33 @@ export function createDictionaryTemplate(): Dictionary {
        SERVICES — BRAND LAYER
     ========================= */
     services: {
-      title: "",
-      subtitle: "",
-      pricingTitle: "",
-      learnMore: "",
-      midCta: "",
-      welcomeBack: "",
-      servicesVisited: "",
-      getInTouch: "",
-      contactUs: "",
-      readyToStart: "",
+  title: "",
+  subtitle: "",
+  pricingTitle: "",
+  learnMore: "",
+  midCta: "",
+  welcomeBack: "",
+  servicesVisited: "",
+  getInTouch: "",
+  contactUs: "",
+  readyToStart: "",
 
-      serviceTitles: {} as Record<ServiceSlug, string>,
-      serviceDescriptions: {} as Record<ServiceSlug, string>,
-      serviceItems: {} as Record<ServiceItemKey, string>,
+  serviceTitles: {} as Record<ServiceSlug, string>,
+  serviceDescriptions: {} as Record<ServiceSlug, string>,
+  serviceItems: {} as Record<ServiceItemKey, string>,
 
-      serviceDetails: {},
-      servicePrices: {},
+  serviceDetails: {},
+  servicePrices: {},
 
-      labels: {
-        price: "",
-        whyItMatters: "",
-        whatYouGet: "",
-      },
-    },
+  /** 🔥 NEW — Layer 1 FAQ */
+  faq: [],
+
+  labels: {
+    price: "",
+    whyItMatters: "",
+    whatYouGet: "",
+  },
+},
 
     /* =========================
    SERVICES — UI LAYER

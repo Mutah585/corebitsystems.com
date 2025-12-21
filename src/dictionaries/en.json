@@ -91,6 +91,36 @@
   "services": {
     "title": "Digital Services Designed to Scale Modern Businesses",
     "subtitle": "Web platforms, mobile applications, and integrated systems built for performance, reliability, and long-term growth",
+    "faq": [
+  {
+    "question": "What does Corebit Systems actually do?",
+    "answer": "Corebit Systems designs, builds, and supports scalable digital systems for modern businesses. We work across web platforms, mobile applications, integrations, automation, and long-term technical operations — focusing on structure, reliability, and growth readiness."
+  },
+  {
+    "question": "Are you a development agency or a technical partner?",
+    "answer": "We operate as a long-term technical partner rather than a task-based agency. Our role is to design systems that support business goals, reduce technical risk, and remain stable as products and operations scale."
+  },
+  {
+    "question": "What types of businesses do you typically work with?",
+    "answer": "We work with startups, scale-ups, and established companies that need reliable digital systems — not quick prototypes. Our clients value clear scope, predictable delivery, and architecture designed for long-term use."
+  },
+  {
+    "question": "Do you handle both development and ongoing support?",
+    "answer": "Yes. We cover the full lifecycle: architecture, development, integrations, launch, and long-term support. This ensures systems remain stable, maintainable, and aligned with evolving business needs."
+  },
+  {
+    "question": "How do you approach scalability and technical risk?",
+    "answer": "Scalability and risk control are addressed from day one through proper architecture, clear boundaries, and structured delivery. We prioritize stability and predictability before adding complexity."
+  },
+  {
+    "question": "Can you work with existing systems or teams?",
+    "answer": "Absolutely. We often integrate into existing infrastructures, audit current systems, improve architecture, and collaborate with in-house teams or external vendors when required."
+  },
+  {
+    "question": "Is Corebit Systems a good fit for small projects?",
+    "answer": "We are best suited for projects where structure, quality, and long-term stability matter. If the primary goal is the lowest possible price or one-off execution, we may not be the right fit."
+  }
+],
     "pricingTitle": "Pricing & Service Options",
     "learnMore": "Learn more",
     "midCta": "Explore our approach",
