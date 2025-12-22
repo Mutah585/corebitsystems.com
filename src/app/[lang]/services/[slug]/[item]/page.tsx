@@ -159,7 +159,13 @@ function BulletList({
 
 type FaqLike = { question: string; answer: string };
 
-function FaqBlock({ items }: { items: FaqLike[] }) {
+function FaqBlock({
+  items,
+  label,
+}: {
+  items: FaqLike[];
+  label: string;
+}) {
   return (
     <SoftPanel className="p-6 md:p-8">
       <div className="space-y-6">
@@ -169,7 +175,7 @@ function FaqBlock({ items }: { items: FaqLike[] }) {
             className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6"
           >
             <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-              FAQ {String(i + 1).padStart(2, "0")}
+              {label} {String(i + 1).padStart(2, "0")}
             </div>
             <h3 className="mt-2 font-medium text-white tracking-[-0.01em]">
               {f.question}
@@ -180,74 +186,6 @@ function FaqBlock({ items }: { items: FaqLike[] }) {
       </div>
     </SoftPanel>
   );
-}
-
-/* --------------------------------------------------------
- * Mini hint: Scope boundaries (🔥, но unobtrusive)
- * ------------------------------------------------------ */
-function ScopeBoundariesHint({
-  className = "",
-}: {
-  className?: string;
-}) {
-  return (
-    <div
-      className={[
-        "mt-4 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3",
-        "shadow-[0_0_0_1px_rgba(255,255,255,0.03)]",
-        className,
-      ].join(" ")}
-    >
-      <div className="flex items-start gap-3">
-        <div className="mt-[2px] h-6 w-6 rounded-xl border border-[#00C2C2]/25 bg-[#00C2C2]/10 flex items-center justify-center">
-          <span className="text-[#00C2C2] text-[12px] leading-none">i</span>
-        </div>
-
-        <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-            Scope boundaries
-          </div>
-          <p className="mt-1 text-[13px] text-white/65 leading-relaxed">
-            We keep scope intentionally clean to protect delivery quality and predictability.
-            Anything outside these boundaries is added explicitly (with impact, timeline, and cost)
-            — not “quietly assumed”.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* --------------------------------------------------------
- * Content mapping rules
- * Layer priority: SEO → UI/dict → fallback data
- * ------------------------------------------------------ */
-function deriveCommitmentText(itemKey: ServiceItemKey) {
-  // потом вынесем в словарь; сейчас — дорогие «тихие» формулировки
-  const base = [
-    "Clear scope and a predictable operating model — no chaos maintenance.",
-    "Performance, security, and stability treated as infrastructure.",
-    "Structured communication: checkpoints, reports, and ownership.",
-  ];
-
-  // лёгкая специфика по типам услуг
-  if (String(itemKey).includes("sla")) {
-    return [
-      "Defined response times and a priority queue for critical incidents.",
-      "Operational discipline: triage, escalation, post-incident summaries.",
-      "Long-term reliability over short-term fixes.",
-    ];
-  }
-
-  if (String(itemKey).includes("hosting")) {
-    return [
-      "Infrastructure maintained like production infrastructure — not a hobby VPS.",
-      "Backup routines, patching, hardening, monitoring, and access hygiene.",
-      "Stable environments designed to reduce operational risk.",
-    ];
-  }
-
-  return base;
 }
 
 /* --------------------------------------------------------
@@ -269,6 +207,7 @@ export default async function ServiceItemPage({
 
   const section = dict.services;
   const seoItems = dict.servicesItemsSeo;
+  const ui = dict.servicesItemsUi;
 
   const serviceSlug = slug as ServiceSlug;
   const itemKey = item as ServiceItemKey;
@@ -278,9 +217,6 @@ export default async function ServiceItemPage({
 
   const seoItem = seoItems?.[serviceSlug]?.[itemKey];
 
-  /* --------------------------------------------------------
-   * Layer priority (SEO → dict → data)
-   * ------------------------------------------------------ */
   const title = seoItem?.h1 ?? section.serviceItems[itemKey] ?? data.title;
 
   const intro =
@@ -289,60 +225,41 @@ export default async function ServiceItemPage({
     data.description ??
     "";
 
-  // Сейчас servicesItemsSeo местами использует outcomes/whyChoose как «контент».
-  // Мы сделаем отображение богаче и логичнее:
   const problems = seoItem?.problems ?? [];
-
   const process = seoItem?.process ?? [];
-
   const useCases = seoItem?.useCases ?? [];
 
-  // "Business outcomes"
   const outcomes =
     seoItem?.outcomes ??
     section.serviceDetails?.[itemKey]?.benefits ??
     data.benefits ??
     [];
 
-  // "What you get"
   const deliverables =
     section.serviceDetails?.[itemKey]?.deliverables ?? data.deliverables ?? [];
 
-  // "Why choose / principles"
   const whyChoose = seoItem?.whyChoose ?? [];
 
-  const notIncluded = (() => {
-    // нет в словаре — делаем аккуратный, но честный блок
-    if (String(itemKey).includes("support")) {
-      return [
-        "Marketing management or content production.",
-        "Unbounded scope without prioritization or change control.",
-        "Feature experiments with no objectives or success metrics.",
-      ];
-    }
-    if (String(itemKey).includes("hosting")) {
-      return [
-        "Unplanned migrations without an agreed runbook.",
-        "Ad-hoc access sharing or unmanaged credentials.",
-        "Infrastructure changes without logging and rollback plan.",
-      ];
-    }
-    return [
-      "Undefined scope without prioritization.",
-      "Work that requires product ownership from our side without alignment.",
-      "Untracked changes outside the agreed process.",
-    ];
-  })();
+  const notIncluded =
+    String(itemKey).includes("support")
+      ? ui?.details.notIncluded.variants?.support ??
+        ui?.details.notIncluded.defaultItems ??
+        []
+      : String(itemKey).includes("hosting")
+      ? ui?.details.notIncluded.variants?.hosting ??
+        ui?.details.notIncluded.defaultItems ??
+        []
+      : ui?.details.notIncluded.defaultItems ?? [];
 
   const delivery = {
     timeline:
       String(itemKey).includes("support") || String(itemKey).includes("sla")
-        ? "Monthly operating cycle + incident response"
-        : "Depends on scope and readiness",
+        ? ui?.delivery.values.timelineSupportOrSla
+        : ui?.delivery.values.timelineDefault,
     involvement: String(itemKey).includes("sla")
-      ? "Structured checkpoints + escalation path"
-      : "Structured checkpoints only",
-    outcome: "Production-ready, maintainable system",
+      ? ui?.delivery.values.involvementSla
+      : ui?.delivery.values.involvementDefault,
+    outcome: ui?.delivery.values.outcomeDefault,
   };
 
   const price = section.servicePrices?.[itemKey] ?? data.price ?? "";
@@ -352,7 +269,6 @@ export default async function ServiceItemPage({
 
   const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
-  // UI crumbs for Breadcrumbs component
   const uiCrumbs = rawCrumbs.map((c) => ({
     label: c.label,
     href: c.href ?? relativePath,
@@ -377,7 +293,12 @@ export default async function ServiceItemPage({
     },
   });
 
-  const commitments = deriveCommitmentText(itemKey);
+  const commitments =
+    String(itemKey).includes("sla")
+      ? ui?.commitments.variants?.sla ?? ui?.commitments.defaultItems
+      : String(itemKey).includes("hosting")
+      ? ui?.commitments.variants?.hosting ?? ui?.commitments.defaultItems
+      : ui?.commitments.defaultItems;
 
   const accentStrength = clamp(
     0.14 + (String(itemKey).length % 4) * 0.02,
@@ -386,7 +307,6 @@ export default async function ServiceItemPage({
   );
 
   const faq = (seoItem?.faq ?? []) as FaqLike[];
-
   return (
     <main className="min-h-screen relative pt-14 md:pt-16 pb-28 md:pb-32">
       <StructuredData jsonLd={jsonLd} />
@@ -398,7 +318,7 @@ export default async function ServiceItemPage({
         </div>
 
         {/* ------------------------------------------------------
-         * HERO (No overlay. Quiet premium.)
+         * HERO
          * ---------------------------------------------------- */}
         <header className="relative" data-reveal>
           <SectionHalo strength={accentStrength} className="top-[-72px]" />
@@ -406,8 +326,9 @@ export default async function ServiceItemPage({
           <div className="max-w-5xl mx-auto text-center relative">
             <div className="flex justify-center">
               <Kicker>
-                {dict.services.serviceTitles?.[serviceSlug] ?? "Service"}{" "}
-                <span className="text-white/35">•</span>{" "}
+                {dict.services.serviceTitles?.[serviceSlug] ??
+                  ui?.hero.kickerFallbackService}
+                <span className="text-white/35">•</span>
                 {section.serviceItems[itemKey] ?? data.title}
               </Kicker>
             </div>
@@ -422,47 +343,29 @@ export default async function ServiceItemPage({
                 text-white/90
                 max-w-4xl mx-auto
               "
-              data-reveal-delay="80"
             >
               {title}
             </h1>
 
             {intro ? (
-              <p
-                className="
-                  mt-5
-                  text-[14px] md:text-[16px]
-                  leading-relaxed
-                  text-white/65
-                  max-w-3xl mx-auto
-                "
-                data-reveal-delay="140"
-              >
+              <p className="mt-5 text-[14px] md:text-[16px] text-white/65 max-w-3xl mx-auto">
                 {intro}
               </p>
             ) : null}
 
-            {/* Price as reference point (not badge) */}
             {price ? (
-              <div
-                className="mt-8 flex items-center justify-center gap-2 text-white/55"
-                data-reveal-delay="200"
-              >
+              <div className="mt-8 flex items-center justify-center gap-2 text-white/55">
                 <span className="text-[12px] uppercase tracking-[0.22em]">
                   {section.labels.price}
                 </span>
                 <span className="h-1 w-1 rounded-full bg-white/25" />
-                <span className="text-[16px] md:text-[18px] text-[#00C2C2] font-medium tracking-[-0.01em]">
+                <span className="text-[16px] md:text-[18px] text-[#00C2C2] font-medium">
                   {price}
                 </span>
               </div>
             ) : null}
 
-            {/* Primary actions */}
-            <div
-              className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3"
-              data-reveal-delay="260"
-            >
+            <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href={`/${locale}/contact`}
                 className="
@@ -472,8 +375,7 @@ export default async function ServiceItemPage({
                   transition hover:bg-[#00e0e0]
                 "
               >
-                Discuss your project
-                <span className="pointer-events-none absolute -inset-4 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle,rgba(0,194,194,0.28),transparent_65%)]" />
+                {ui?.hero.ctaPrimary}
               </Link>
 
               <a
@@ -482,19 +384,14 @@ export default async function ServiceItemPage({
                   inline-flex items-center justify-center
                   h-11 px-6 rounded-full
                   border border-white/14 bg-white/[0.03] text-white/80
-                  hover:bg-white/[0.05] hover:text-white
-                  transition
                 "
               >
-                View scope
+                {ui?.hero.ctaSecondary}
               </a>
             </div>
 
-            <p
-              className="mt-6 text-[12px] text-white/50"
-              data-reveal-delay="320"
-            >
-              Clear scope. Controlled risk. Predictable delivery.
+            <p className="mt-6 text-[12px] text-white/50">
+              {ui?.hero.microNote}
             </p>
           </div>
 
@@ -504,57 +401,42 @@ export default async function ServiceItemPage({
         </header>
 
         {/* ------------------------------------------------------
-         * EXEC SUMMARY (Premium panel)
+         * EXEC SUMMARY
          * ---------------------------------------------------- */}
-        <section className="relative mt-12 md:mt-14 mb-16 md:mb-20" data-reveal>
+        <section className="relative mt-12 md:mt-14 mb-16 md:mb-20">
           <SectionHalo strength={0.11} className="top-[-48px]" />
-          <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] gap-6 lg:gap-10 items-start">
-            <SoftPanel className="p-6 md:p-8">
-              <Kicker>Executive summary</Kicker>
 
-              <h2 className="mt-4 text-[20px] md:text-[22px] font-medium text-white tracking-[-0.02em]">
-                What this deliverable is designed to achieve
+          <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] gap-6 lg:gap-10">
+            <SoftPanel className="p-6 md:p-8">
+              <Kicker>{ui?.execSummary.kicker}</Kicker>
+
+              <h2 className="mt-4 text-[20px] md:text-[22px] text-white">
+                {ui?.execSummary.title}
               </h2>
 
-              <p className="mt-4 text-white/70 leading-relaxed text-[14px] md:text-[15px] max-w-2xl">
-                This page describes a specific scope item inside our{" "}
-                <span className="text-white">
-                  {dict.services.serviceTitles?.[serviceSlug] ?? "service"}
-                </span>{" "}
-                offering. It is built for businesses that want{" "}
-                <span className="text-white">control</span>: clear boundaries,
-                measurable outcomes, and a system that remains maintainable after
-                launch.
+              <p className="mt-4 text-white/70 max-w-2xl">
+                {ui?.execSummary.body}
               </p>
 
-              <div className="mt-7">
-                <Divider className="opacity-80" />
-              </div>
-
               <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-3">
-                <StatPill label="Approach" value="Business-first engineering" />
-                <StatPill label="Focus" value="Stability & outcomes" />
-                <StatPill label="Delivery" value="Predictable checkpoints" />
+                {ui?.execSummary.stats.map((s, i) => (
+                  <StatPill key={i} label={s.label} value={s.value} />
+                ))}
               </div>
             </SoftPanel>
 
-            <SoftPanel className="p-6 md:p-7" data-reveal-delay="120">
-              <Kicker>Commitments</Kicker>
-              <p className="mt-4 text-white/70 leading-relaxed text-[14px]">
-                The default operating model:
+            <SoftPanel className="p-6 md:p-7">
+              <Kicker>{ui?.commitments.kicker}</Kicker>
+              <p className="mt-4 text-white/70">
+                {ui?.commitments.intro}
               </p>
 
               <div className="mt-5">
-                <BulletList items={commitments} tone="cyan" />
+                <BulletList items={commitments ?? []} tone="cyan" />
               </div>
 
-              <div className="mt-7">
-                <Divider className="opacity-80" />
-              </div>
-
-              <div className="mt-5 text-[12px] text-white/50 leading-relaxed">
-                If you need a different operating model (SLA, extended coverage,
-                or strict compliance), we define it explicitly before starting.
+              <div className="mt-5 text-[12px] text-white/50">
+                {ui?.commitments.note}
               </div>
             </SoftPanel>
           </div>
@@ -566,90 +448,77 @@ export default async function ServiceItemPage({
 
         {/* ------------------------------------------------------
          * PROBLEMS / PROCESS / USE CASES
-         * (If present in SEO layer)
          * ---------------------------------------------------- */}
         {(problems.length > 0 || process.length > 0 || useCases.length > 0) && (
-          <section className="relative mb-16 md:mb-20" data-reveal>
+          <section className="relative mb-16 md:mb-20">
             <SectionHalo strength={0.12} className="top-[-44px]" />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
-              {/* Problems */}
-              {problems.length > 0 ? (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+              {problems.length > 0 && (
                 <SoftPanel className="p-6 md:p-7">
-                  <Kicker>Signal</Kicker>
-                  <h3 className="mt-4 text-[18px] font-medium text-white">
-                    The friction we remove
+                  <Kicker>{ui?.sections.problems.kicker}</Kicker>
+                  <h3 className="mt-4 text-white">
+                    {ui?.sections.problems.title}
                   </h3>
-                  <p className="mt-3 text-[13px] text-white/55 leading-relaxed">
-                    Common operational issues this scope item addresses.
+                  <p className="mt-3 text-white/55">
+                    {ui?.sections.problems.description}
                   </p>
-
-                  <div className="mt-5">
-                    <BulletList items={problems} tone="muted" />
-                  </div>
+                  <BulletList items={problems} tone="muted" />
                 </SoftPanel>
-              ) : null}
+              )}
 
-              {/* Process */}
-              {process.length > 0 ? (
+              {process.length > 0 && (
                 <SoftPanel className="p-6 md:p-7">
-                  <Kicker>Execution</Kicker>
-                  <h3 className="mt-4 text-[18px] font-medium text-white">
-                    Delivery flow
+                  <Kicker>{ui?.sections.process.kicker}</Kicker>
+                  <h3 className="mt-4 text-white">
+                    {ui?.sections.process.title}
                   </h3>
-                  <p className="mt-3 text-[13px] text-white/55 leading-relaxed">
-                    A calm, controlled sequence with clear checkpoints.
+                  <p className="mt-3 text-white/55">
+                    {ui?.sections.process.description}
                   </p>
 
                   <ol className="mt-5 space-y-4">
                     {process.map((s, i) => (
-                      <li
-                        key={i}
-                        className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-                      >
-                        <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-                          Step {String(i + 1).padStart(2, "0")}
+                      <li key={i} className="p-4 rounded-2xl border border-white/10">
+                        <div className="text-[11px] uppercase text-white/45">
+                          {ui?.sections.process.stepLabel}{" "}
+                          {String(i + 1).padStart(2, "0")}
                         </div>
-                        <div className="mt-2 text-white/78 leading-relaxed">
-                          {s}
-                        </div>
+                        <div className="mt-2 text-white/78">{s}</div>
                       </li>
                     ))}
                   </ol>
                 </SoftPanel>
-              ) : null}
+              )}
 
-              {/* Use cases */}
-              {useCases.length > 0 ? (
+              {useCases.length > 0 && (
                 <SoftPanel className="p-6 md:p-7">
-                  <Kicker>Fit</Kicker>
-                  <h3 className="mt-4 text-[18px] font-medium text-white">
-                    Typical scenarios
+                  <Kicker>{ui?.sections.useCases.kicker}</Kicker>
+                  <h3 className="mt-4 text-white">
+                    {ui?.sections.useCases.title}
                   </h3>
-                  <p className="mt-3 text-[13px] text-white/55 leading-relaxed">
-                    Where this scope delivers the strongest leverage.
+                  <p className="mt-3 text-white/55">
+                    {ui?.sections.useCases.description}
                   </p>
 
                   <div className="mt-5 space-y-4">
                     {useCases.map((uc, i) => (
-                      <div
-                        key={i}
-                        className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
-                      >
-                        <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-                          Use case {String(i + 1).padStart(2, "0")}
+                      <div key={i} className="p-4 rounded-2xl border border-white/10">
+                        <div className="text-[11px] uppercase text-white/45">
+                          {ui?.sections.useCases.itemLabel}{" "}
+                          {String(i + 1).padStart(2, "0")}
                         </div>
                         <div className="mt-2 text-white font-medium">
                           {uc.title}
                         </div>
-                        <div className="mt-2 text-white/70 leading-relaxed">
+                        <div className="mt-2 text-white/70">
                           {uc.description}
                         </div>
                       </div>
                     ))}
                   </div>
                 </SoftPanel>
-              ) : null}
+              )}
             </div>
 
             <div className="mt-12">
@@ -657,50 +526,39 @@ export default async function ServiceItemPage({
             </div>
           </section>
         )}
-
         {/* ------------------------------------------------------
-         * DETAILS (Outcomes + Deliverables + Why choose + Not included)
+         * DETAILS
          * ---------------------------------------------------- */}
-        <section id="details" className="relative mb-16 md:mb-20" data-reveal>
+        <section id="details" className="relative mb-16 md:mb-20">
           <SectionHalo strength={0.12} className="top-[-44px]" />
 
           <div className="max-w-6xl mx-auto">
             <div className="text-center">
-              <Kicker>Scope clarity</Kicker>
-              <h2 className="mt-3 text-2xl md:text-[28px] font-medium text-white tracking-[-0.02em]">
-                What you get — and what you don’t
+              <Kicker>{ui?.details.kicker}</Kicker>
+              <h2 className="mt-3 text-2xl md:text-[28px] text-white">
+                {ui?.details.title}
               </h2>
-              <p className="mt-3 text-sm md:text-[15px] text-white/65 leading-relaxed max-w-2xl mx-auto">
-                Executive-level clarity prevents surprises. This section defines
-                deliverables, outcomes, and boundaries.
+              <p className="mt-3 text-white/65 max-w-2xl mx-auto">
+                {ui?.details.description}
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-start">
-              {/* Outcomes */}
-              {outcomes.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
+              {outcomes.length > 0 && (
                 <SoftPanel className="p-6 md:p-8">
-                  <Kicker>Impact</Kicker>
-                  <h3 className="mt-4 text-[18px] md:text-[19px] font-medium text-white">
-                    {section.labels.whyItMatters}
-                  </h3>
-                  <p className="mt-3 text-[13px] text-white/55 leading-relaxed">
-                    Business outcomes you should be able to feel in operations,
-                    speed, and reliability.
+                  <Kicker>{section.labels.whyItMatters}</Kicker>
+                  <p className="mt-3 text-white/55">
+                    {ui?.details.outcomesDescription}
                   </p>
 
-                  <div className="mt-5">
-                    <BulletList items={outcomes} tone="cyan" />
-                  </div>
+                  <BulletList items={outcomes} tone="cyan" />
 
-                  {whyChoose.length > 0 ? (
+                  {whyChoose.length > 0 && (
                     <>
-                      <div className="mt-8">
-                        <Divider className="opacity-80" />
-                      </div>
+                      <Divider className="opacity-80 mt-8" />
                       <div className="mt-6">
-                        <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-                          Principles
+                        <div className="text-[11px] uppercase text-white/45">
+                          {ui?.details.principlesLabel}
                         </div>
                         <div className="mt-3 space-y-3">
                           {whyChoose.map((w, i) => (
@@ -708,126 +566,112 @@ export default async function ServiceItemPage({
                               key={i}
                               className="rounded-2xl border border-white/10 bg-white/[0.02] p-4"
                             >
-                              <div className="text-white/78 leading-relaxed">
-                                {w}
-                              </div>
+                              <div className="text-white/78">{w}</div>
                             </div>
                           ))}
                         </div>
                       </div>
                     </>
-                  ) : null}
+                  )}
                 </SoftPanel>
-              ) : null}
+              )}
 
-              {/* Deliverables + Not included */}
               <SoftPanel className="p-6 md:p-8">
-                <Kicker>Scope</Kicker>
-
-                <h3 className="mt-4 text-[18px] md:text-[19px] font-medium text-white">
-                  {section.labels.whatYouGet}
-                </h3>
+                <Kicker>{section.labels.whatYouGet}</Kicker>
 
                 {deliverables.length > 0 ? (
-                  <div className="mt-5">
-                    <BulletList items={deliverables} tone="muted" />
-                  </div>
+                  <BulletList items={deliverables} tone="muted" />
                 ) : (
-                  <p className="mt-5 text-white/55 leading-relaxed">
-                    Deliverables depend on the exact variant. We confirm the
-                    checklist before execution.
+                  <p className="text-white/55">
+                    {ui?.details.deliverablesFallback}
                   </p>
                 )}
 
-                {/* 🔥 Mini hint (Scope boundaries) */}
-                <ScopeBoundariesHint />
-
-                <div className="mt-8">
-                  <Divider className="opacity-80" />
+                {/* Scope hint */}
+                <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3">
+                  <div className="text-[11px] uppercase text-white/45">
+                    {ui?.details.scopeHint.title}
+                  </div>
+                  <p className="mt-1 text-[13px] text-white/65">
+                    {ui?.details.scopeHint.body}
+                  </p>
                 </div>
 
-                <div className="mt-6">
-                  <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-                    Intentionally not included
-                  </div>
-                  <p className="mt-3 text-[13px] text-white/55 leading-relaxed">
-                    This keeps scope clean and risk controlled. Anything outside
-                    this list can be added explicitly.
-                  </p>
+                <Divider className="opacity-80 mt-8" />
 
-                  <div className="mt-5">
-                    <BulletList items={notIncluded} tone="muted" />
+                <div className="mt-6">
+                  <div className="text-[11px] uppercase text-white/45">
+                    {ui?.details.notIncluded.label}
                   </div>
+                  <p className="mt-3 text-white/55">
+                    {ui?.details.notIncluded.description}
+                  </p>
+                  <BulletList items={notIncluded} tone="muted" />
                 </div>
               </SoftPanel>
             </div>
           </div>
 
-          <div className="mt-12">
-            <Divider />
-          </div>
+          <Divider className="opacity-80 mt-12" />
         </section>
 
         {/* ------------------------------------------------------
          * DELIVERY EXPECTATIONS
          * ---------------------------------------------------- */}
-        <section className="relative mb-16 md:mb-20" data-reveal>
+        <section className="relative mb-16 md:mb-20">
           <SectionHalo strength={0.11} className="top-[-44px]" />
 
           <div className="max-w-6xl mx-auto">
             <SoftPanel className="p-6 md:p-8">
-              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+              <div className="flex flex-col md:flex-row md:justify-between gap-6">
                 <div>
-                  <Kicker>Operations</Kicker>
-                  <h2 className="mt-3 text-2xl md:text-[26px] font-medium text-white tracking-[-0.02em]">
-                    Typical delivery expectations
+                  <Kicker>{ui?.delivery.kicker}</Kicker>
+                  <h2 className="mt-3 text-2xl md:text-[26px] text-white">
+                    {ui?.delivery.title}
                   </h2>
-                  <p className="mt-3 text-white/65 leading-relaxed max-w-2xl">
-                    A premium engagement is defined by operating discipline:
-                    communication, change control, and predictable execution.
+                  <p className="mt-3 text-white/65 max-w-2xl">
+                    {ui?.delivery.description}
                   </p>
                 </div>
 
-                {price ? (
+                {price && (
                   <div className="md:text-right">
-                    <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-                      Starting from
+                    <div className="text-[11px] uppercase text-white/45">
+                      {ui?.delivery.priceLabel}
                     </div>
-                    <div className="mt-2 text-[18px] md:text-[20px] text-[#00C2C2] font-medium tracking-[-0.01em]">
+                    <div className="mt-2 text-[18px] text-[#00C2C2]">
                       {price}
                     </div>
                   </div>
-                ) : null}
+                )}
               </div>
 
-              <div className="mt-8">
-                <Divider className="opacity-80" />
-              </div>
+              <Divider className="opacity-80 mt-8" />
 
               <div className="mt-7 grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-                  <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-                    Timeline
+                  <div className="text-[11px] uppercase text-white/45">
+                    {ui?.delivery.cards.timelineLabel}
                   </div>
-                  <div className="mt-2 text-white/78 leading-relaxed">
+                  <div className="mt-2 text-white/78">
                     {delivery.timeline}
                   </div>
                 </div>
 
                 <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-                  <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-                    Client involvement
+                  <div className="text-[11px] uppercase text-white/45">
+                    {ui?.delivery.cards.involvementLabel}
                   </div>
-                  <div className="mt-2 text-white/78 leading-relaxed">
+                  <div className="mt-2 text-white/78">
                     {delivery.involvement}
                   </div>
                 </div>
 
                 <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-                  <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
-                    Outcome
+                  <div className="text-[11px] uppercase text-white/45">
+                    {ui?.delivery.cards.outcomeLabel}
                   </div>
-                  <div className="mt-2 text-white/78 leading-relaxed">
+                  <div className="mt-2 text-white/78">
                     {delivery.outcome}
                   </div>
                 </div>
@@ -837,47 +681,40 @@ export default async function ServiceItemPage({
         </section>
 
         {/* ------------------------------------------------------
-         * FAQ (if present)
+         * FAQ
          * ---------------------------------------------------- */}
-        {faq.length > 0 ? (
-          <section className="mt-2 mb-16 md:mb-20" data-reveal>
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center">
-                <Kicker>Clarity</Kicker>
-                <h2 className="mt-3 text-2xl md:text-[28px] font-medium text-white tracking-[-0.02em]">
-                  Frequently asked questions
-                </h2>
-                <p className="mt-3 text-white/65 leading-relaxed max-w-2xl mx-auto">
-                  Short, precise answers — the way executives prefer.
-                </p>
-              </div>
+        {faq.length > 0 && (
+          <section className="mt-2 mb-16 md:mb-20">
+            <div className="max-w-4xl mx-auto text-center">
+              <Kicker>{ui?.faq.kicker}</Kicker>
+              <h2 className="mt-3 text-2xl md:text-[28px] text-white">
+                {ui?.faq.title}
+              </h2>
+              <p className="mt-3 text-white/65">
+                {ui?.faq.description}
+              </p>
 
               <div className="mt-10">
-                <FaqBlock items={faq} />
+                <FaqBlock items={faq} label={ui?.faq.itemLabel ?? "FAQ"} />
               </div>
             </div>
           </section>
-        ) : null}
+        )}
 
         {/* ------------------------------------------------------
          * FINAL CTA
          * ---------------------------------------------------- */}
-        <section className="text-center mt-2" data-reveal>
+        <section className="text-center mt-2">
           <div className="max-w-4xl mx-auto">
             <SoftPanel className="p-7 md:p-10">
-              <div className="flex justify-center">
-                <Kicker>Next step</Kicker>
-              </div>
+              <Kicker>{ui?.finalCta.kicker}</Kicker>
 
-              <p className="mt-5 text-[18px] md:text-[20px] text-white/85 leading-relaxed max-w-3xl mx-auto">
-                If you want a scope item that is engineered for{" "}
-                <span className="text-white">control</span>, not surprises —
-                we’ll propose the safest path to execution and a clear operating
-                model.
+              <p className="mt-5 text-[18px] md:text-[20px] text-white/85 max-w-3xl mx-auto">
+                {ui?.finalCta.body}
               </p>
 
               <p className="mt-3 text-[13px] text-white/55">
-                No obligations. Clear scope. Predictable delivery.
+                {ui?.finalCta.microNote}
               </p>
 
               <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -890,8 +727,7 @@ export default async function ServiceItemPage({
                     transition hover:bg-[#00e0e0]
                   "
                 >
-                  Contact us
-                  <span className="pointer-events-none absolute -inset-4 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle,rgba(0,194,194,0.26),transparent_65%)]" />
+                  {ui?.finalCta.primary}
                 </Link>
 
                 <a
@@ -900,18 +736,15 @@ export default async function ServiceItemPage({
                     inline-flex items-center justify-center
                     h-11 px-6 rounded-full
                     border border-white/14 bg-white/[0.03] text-white/80
-                    hover:bg-white/[0.05] hover:text-white
-                    transition
                   "
                 >
-                  Back to service
+                  {ui?.finalCta.secondary}
                 </a>
               </div>
             </SoftPanel>
           </div>
         </section>
 
-        {/* Footer spacer */}
         <div className="mt-16">
           <Divider className="opacity-60" />
         </div>

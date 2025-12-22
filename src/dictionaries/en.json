@@ -925,6 +925,137 @@
     }
   },
 
+  "servicesItemsUi": {
+    "hero": {
+      "ctaPrimary": "Discuss your project",
+      "ctaSecondary": "View scope",
+      "microNote": "Clear scope. Controlled risk. Predictable delivery.",
+      "kickerFallbackService": "Service"
+    },
+
+    "execSummary": {
+      "kicker": "Executive summary",
+      "title": "What this deliverable is designed to achieve",
+      "body": "This page describes a specific scope item inside our service offering. It is designed for businesses that value control: clear boundaries, measurable outcomes, and systems that remain maintainable after launch.",
+      "stats": [
+        { "label": "Approach", "value": "Business-first engineering" },
+        { "label": "Focus", "value": "Stability & outcomes" },
+        { "label": "Delivery", "value": "Predictable checkpoints" }
+      ]
+    },
+
+    "commitments": {
+      "kicker": "Commitments",
+      "intro": "The default operating model:",
+      "note": "If you need a different operating model (SLA, extended coverage, or strict compliance), we define it explicitly before starting.",
+      "defaultItems": [
+        "Clear scope and a predictable operating model — no chaos maintenance.",
+        "Performance, security, and stability treated as infrastructure.",
+        "Structured communication: checkpoints, reports, and ownership."
+      ],
+      "variants": {
+        "sla": [
+          "Defined response times and a priority queue for critical incidents.",
+          "Operational discipline: triage, escalation, post-incident summaries.",
+          "Long-term reliability over short-term fixes."
+        ],
+        "hosting": [
+          "Infrastructure maintained like production infrastructure — not a hobby VPS.",
+          "Backup routines, patching, hardening, monitoring, and access hygiene.",
+          "Stable environments designed to reduce operational risk."
+        ]
+      }
+    },
+
+    "sections": {
+      "problems": {
+        "kicker": "Signal",
+        "title": "The friction we remove",
+        "description": "Common operational issues this scope item addresses."
+      },
+      "process": {
+        "kicker": "Execution",
+        "title": "Delivery flow",
+        "description": "A calm, controlled sequence with clear checkpoints.",
+        "stepLabel": "Step"
+      },
+      "useCases": {
+        "kicker": "Fit",
+        "title": "Typical scenarios",
+        "description": "Where this scope delivers the strongest leverage.",
+        "itemLabel": "Use case"
+      }
+    },
+
+    "details": {
+      "kicker": "Scope clarity",
+      "title": "What you get — and what you don’t",
+      "description": "Executive-level clarity prevents surprises. This section defines deliverables, outcomes, and boundaries.",
+      "outcomesDescription": "Business outcomes you should be able to feel in operations, speed, and reliability.",
+      "principlesLabel": "Principles",
+      "deliverablesFallback": "Deliverables depend on the exact variant. We confirm the checklist before execution.",
+      "scopeHint": {
+        "title": "Scope boundaries",
+        "body": "We keep scope intentionally clean to protect delivery quality and predictability. Anything outside these boundaries is added explicitly — with impact, timeline, and cost — not quietly assumed."
+      },
+      "notIncluded": {
+        "label": "Intentionally not included",
+        "description": "This keeps scope clean and risk controlled. Anything outside this list can be added explicitly.",
+        "defaultItems": [
+          "Undefined scope without prioritization.",
+          "Work that requires product ownership from our side without alignment.",
+          "Untracked changes outside the agreed process."
+        ],
+        "variants": {
+          "support": [
+            "Marketing management or content production.",
+            "Unbounded scope without prioritization or change control.",
+            "Feature experiments with no objectives or success metrics."
+          ],
+          "hosting": [
+            "Unplanned migrations without an agreed runbook.",
+            "Ad-hoc access sharing or unmanaged credentials.",
+            "Infrastructure changes without logging and rollback plan."
+          ]
+        }
+      }
+    },
+
+    "delivery": {
+      "kicker": "Operations",
+      "title": "Typical delivery expectations",
+      "description": "A premium engagement is defined by operating discipline: communication, change control, and predictable execution.",
+      "priceLabel": "Starting from",
+      "cards": {
+        "timelineLabel": "Timeline",
+        "involvementLabel": "Client involvement",
+        "outcomeLabel": "Outcome"
+      },
+      "values": {
+        "timelineDefault": "Depends on scope and readiness",
+        "timelineSupportOrSla": "Monthly operating cycle + incident response",
+        "involvementDefault": "Structured checkpoints only",
+        "involvementSla": "Structured checkpoints + escalation path",
+        "outcomeDefault": "Production-ready, maintainable system"
+      }
+    },
+
+    "faq": {
+      "kicker": "Clarity",
+      "title": "Frequently asked questions",
+      "description": "Short, precise answers — the way executives prefer.",
+      "itemLabel": "FAQ"
+    },
+
+    "finalCta": {
+      "kicker": "Next step",
+      "body": "If you want a scope item that is engineered for control, not surprises — we’ll propose the safest path to execution and a clear operating model.",
+      "microNote": "No obligations. Clear scope. Predictable delivery.",
+      "primary": "Contact us",
+      "secondary": "Back to service"
+    }
+  },
+
   "servicesItemsSeo": {
     "web-development": {
       "landing-1-page": {

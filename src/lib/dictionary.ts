@@ -9,6 +9,7 @@ import type {
   ServicesSeoSection,
   ServicesUiSection,
   ServicesItemsSeo,
+  ServicesItemsUiSection,
 } from "@/types/i18n";
 
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
@@ -219,7 +220,6 @@ export function createDictionaryTemplate(): Dictionary {
         title: "",
         subtitle: "",
         itemLabel: "",
-        
       },
 
       pricing: {
@@ -259,6 +259,11 @@ export function createDictionaryTemplate(): Dictionary {
        SERVICES — ITEM SEO (Layer 3)
     ========================= */
     servicesItemsSeo: {} as ServicesItemsSeo,
+
+    /* =========================
+        SERVICES — ITEM UI (Layer 3)
+    ========================= */
+    servicesItemsUi: undefined,
 
     /* =========================
        CONTACT

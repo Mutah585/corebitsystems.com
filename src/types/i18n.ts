@@ -261,6 +261,109 @@ export interface ServicesUiSection {
     secondaryCta: string;
   };
 }
+
+/* ========================================================================
+   SERVICES — LAYER 3 UI (Item page UI copy)
+======================================================================== */
+
+export type ServicesItemsUiSection = {
+  hero: {
+    ctaPrimary: string; // "Discuss your project"
+    ctaSecondary: string; // "View scope"
+    microNote: string; // "Clear scope..."
+    kickerFallbackService: string; // "Service" fallback
+  };
+
+  execSummary: {
+    kicker: string; // "Executive summary"
+    title: string; // "What this deliverable is designed to achieve"
+    body: string; // paragraph text
+    stats: Array<{ label: string; value: string }>; // Approach/Focus/Delivery
+  };
+
+  commitments: {
+    kicker: string; // "Commitments"
+    intro: string; // "The default operating model:"
+    note: string; // bottom note under list
+    defaultItems: string[];
+    variants?: {
+      sla?: string[];
+      hosting?: string[];
+    };
+  };
+
+  sections: {
+    problems: { kicker: string; title: string; description: string };
+    process: { kicker: string; title: string; description: string; stepLabel: string }; // "Step"
+    useCases: {
+      kicker: string;
+      title: string;
+      description: string;
+      itemLabel: string; // "Use case"
+    };
+  };
+
+  details: {
+    kicker: string; // "Scope clarity"
+    title: string; // "What you get — and what you don’t"
+    description: string; // intro paragraph
+    outcomesDescription: string; // text under outcomes
+    principlesLabel: string; // "Principles"
+    deliverablesFallback: string;
+
+    scopeHint: {
+      title: string; // "Scope boundaries"
+      body: string;
+    };
+
+    notIncluded: {
+      label: string; // "Intentionally not included"
+      description: string;
+      defaultItems: string[];
+      variants?: {
+        support?: string[];
+        hosting?: string[];
+      };
+    };
+  };
+
+  delivery: {
+    kicker: string; // "Operations"
+    title: string; // "Typical delivery expectations"
+    description: string;
+    priceLabel: string; // "Starting from"
+    cards: {
+      timelineLabel: string;
+      involvementLabel: string;
+      outcomeLabel: string;
+    };
+    values: {
+      timelineDefault: string;
+      timelineSupportOrSla: string;
+
+      involvementDefault: string;
+      involvementSla: string;
+
+      outcomeDefault: string;
+    };
+  };
+
+  faq: {
+    kicker: string; // "Clarity"
+    title: string; // "Frequently asked questions"
+    description: string;
+    itemLabel: string; // "FAQ"
+  };
+
+  finalCta: {
+    kicker: string; // "Next step"
+    body: string;
+    microNote: string; // "No obligations..."
+    primary: string; // "Contact us"
+    secondary: string; // "Back to service"
+  };
+};
+
 /* ============================================================
    FOOTER BLOCK
 ============================================================ */
@@ -781,6 +884,7 @@ export interface Dictionary {
   servicesItemsSeo?: ServicesItemsSeo;
 
   servicesUi: ServicesUiSection;
+  servicesItemsUi?: ServicesItemsUiSection;
 
   contact: {
     title: string;
