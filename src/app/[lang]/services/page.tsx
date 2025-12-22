@@ -60,10 +60,10 @@ export default async function ServicesPage({ params }: PageProps) {
   );
 
   const faqJsonLd = buildFaqJsonLd({
-  faq: dict.services.faq ?? [],
-  locale,
-  url: canonicalUrl,
-});
+    faq: dict.services.faq ?? [],
+    locale,
+    url: canonicalUrl,
+  });
 
   const jsonLd = buildAllJsonLd({
     breadcrumbs,
@@ -103,7 +103,7 @@ export default async function ServicesPage({ params }: PageProps) {
 
         <ServicesIntro t={dict.services} />
         <Services t={dict.services} lang={locale} />
-        <ServicesFaq faq={dict.services.faq} />
+        <ServicesFaq faq={dict.services.faq} ui={dict.servicesUi.faq} />
       </main>
     </>
   );

@@ -31,16 +31,58 @@ export interface GDPRSection {
 }
 
 /* ============================================================
-   SERVICES BLOCK
+   SERVICES BLOCK — FINAL, STABLE, EXTENSIBLE
 ============================================================ */
+
+/* ------------------------------------------------------------
+ * Shared FAQ item (Layer 1 / Layer 2 / Layer 3)
+ * ---------------------------------------------------------- */
 export interface ServicesFaqItem {
   question: string;
   answer: string;
 }
 
+/* ------------------------------------------------------------
+ * Services Intro (Layer 1 authority block)
+ * Used by <ServicesIntro />
+ * ---------------------------------------------------------- */
+export interface ServicesIntroSection {
+  /** Hidden H1 for SEO (Layer 1 only) */
+  seoH1: string;
+
+  /** Small labels */
+  whatWeDoLabel: string;
+  howWeWorkLabel: string;
+
+  /** Main heading */
+  heading: {
+    main: string;
+    sub: string;
+  };
+
+  /** Main descriptions */
+  descriptionPrimary: string;
+  descriptionSecondary: string;
+
+  /** Principles list (right column) */
+  principles: string[];
+
+  /** Footer note */
+  footerNote: string;
+}
+
+/* ------------------------------------------------------------
+ * Services Section (Layer 1 — /services)
+ * ---------------------------------------------------------- */
 export interface ServicesSection {
+  /** Page title & subtitle */
   title: string;
   subtitle: string;
+
+  /** 🔥 Intro block (What we do / How we work) */
+  intro: ServicesIntroSection;
+
+  /** UI labels / CTAs */
   pricingTitle: string;
   learnMore: string;
   midCta: string;
@@ -50,15 +92,19 @@ export interface ServicesSection {
   contactUs: string;
   readyToStart: string;
 
+  /** Optional category labels */
   web?: string;
   mobile?: string;
   saas?: string;
 
+  /** Layer 1 → Layer 2 navigation */
   serviceTitles: Record<ServiceSlug, string>;
   serviceDescriptions: Record<ServiceSlug, string>;
 
+  /** Layer 3 item titles */
   serviceItems: Record<ServiceItemKey, string>;
 
+  /** Item details (Layer 3 UI) */
   serviceDetails: Partial<
     Record<
       ServiceItemKey,
@@ -70,11 +116,13 @@ export interface ServicesSection {
     >
   >;
 
+  /** Item prices */
   servicePrices: Partial<Record<ServiceItemKey, string>>;
 
-  /** 🔥 NEW — Layer 1 FAQ */
+  /** 🔥 Layer 1 FAQ (authority + SEO) */
   faq?: ServicesFaqItem[];
 
+  /** UI labels */
   labels: {
     price: string;
     whyItMatters: string;
@@ -82,55 +130,41 @@ export interface ServicesSection {
   };
 }
 
+/* ------------------------------------------------------------
+ * Services SEO Section (Layer 2 — /services/[slug])
+ * ---------------------------------------------------------- */
 export type ServicesSeoSection = {
   [slug in ServiceSlug]?: {
     h1: string;
     intro: string;
-
     problems: string[];
     process: string[];
-
     useCases: {
       title: string;
       description: string;
     }[];
-
     outcomes: string[];
     whyChoose: string[];
-
-    faq: {
-      question: string;
-      answer: string;
-    }[];
-
+    faq: ServicesFaqItem[];
     cta: string;
   };
 };
 
-/* --------------------------------------------------------
+/* ------------------------------------------------------------
  * Services — Item-level SEO (Layer 3)
- * ------------------------------------------------------ */
-
+ * ---------------------------------------------------------- */
 export interface ServicesItemSeoEntry {
   h1?: string;
   intro?: string;
-
   problems?: string[];
   process?: string[];
-
   useCases?: {
     title: string;
     description?: string;
   }[];
-
   outcomes?: string[];
   whyChoose?: string[];
-
-  faq?: {
-    question: string;
-    answer: string;
-  }[];
-
+  faq?: ServicesFaqItem[];
   cta?: string;
 }
 
@@ -138,6 +172,9 @@ export type ServicesItemsSeo = Partial<
   Record<ServiceSlug, Partial<Record<ServiceItemKey, ServicesItemSeoEntry>>>
 >;
 
+/* ------------------------------------------------------------
+ * Services UI Layer (presentation / layout copy)
+ * ---------------------------------------------------------- */
 export interface ServicesUiSection {
   hero: {
     kicker: string;
@@ -200,13 +237,10 @@ export interface ServicesUiSection {
   pricing: {
     kicker: string;
     subtitle: string;
-
     categoryLabel: string;
     categoryHint: string;
-
     fallbackCategoryTitles: string[];
     fallbackCategoryTitleDefault: string;
-
     cardArrow: string;
     cardEmptyDetails: string;
     cardFooterLeft: string;
@@ -217,6 +251,7 @@ export interface ServicesUiSection {
     title: string;
     subtitle: string;
     itemLabel: string;
+    footerNote?: string;
   };
 
   finalCta: {

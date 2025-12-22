@@ -2,7 +2,7 @@
 import "server-only";
 
 import type { Locale } from "./i18n";
-import { languages, defaultLocale } from "./i18n";
+import { defaultLocale } from "./i18n";
 
 import type {
   Dictionary,
@@ -40,7 +40,7 @@ export const getDictionary = async (locale: Locale): Promise<Dictionary> => {
 };
 
 /* ========================================================================
-   preloadDictionaries — for Next.js warm-up (optional)
+   preloadDictionaries — optional warm-up
 ======================================================================== */
 
 export const preloadDictionaries = (): void => {
@@ -48,8 +48,7 @@ export const preloadDictionaries = (): void => {
 };
 
 /* ========================================================================
-   createDictionaryTemplate — Language scaffold generator
-   Fully typed, no `any`, safe to extend
+   createDictionaryTemplate — STRICT & VALID
 ======================================================================== */
 
 export function createDictionaryTemplate(): Dictionary {
@@ -64,7 +63,7 @@ export function createDictionaryTemplate(): Dictionary {
     },
 
     /* =========================
-       NAVIGATION
+       NAV
     ========================= */
     nav: {
       home: "",
@@ -91,30 +90,17 @@ export function createDictionaryTemplate(): Dictionary {
       title: "",
       intro: "",
       sections: {
-        approach: {
-          title: "",
-          text: "",
-        },
-        services: {
-          title: "",
-          text: "",
-        },
-        engineering: {
-          title: "",
-          text: "",
-        },
-        partnership: {
-          title: "",
-          text: "",
-        },
-        global: {
-          title: "",
-          text: "",
-        },
+        approach: { title: "", text: "" },
+        services: { title: "", text: "" },
+        engineering: { title: "", text: "" },
+        partnership: { title: "", text: "" },
+        global: { title: "", text: "" },
+
         whyUs: {
           title: "",
           items: [],
         },
+
         cta: {
           title: "",
           text: "",
@@ -130,40 +116,55 @@ export function createDictionaryTemplate(): Dictionary {
     },
 
     /* =========================
-       SERVICES — BRAND LAYER
+       SERVICES — BRAND (Layer 1)
     ========================= */
     services: {
-  title: "",
-  subtitle: "",
-  pricingTitle: "",
-  learnMore: "",
-  midCta: "",
-  welcomeBack: "",
-  servicesVisited: "",
-  getInTouch: "",
-  contactUs: "",
-  readyToStart: "",
+      title: "",
+      subtitle: "",
 
-  serviceTitles: {} as Record<ServiceSlug, string>,
-  serviceDescriptions: {} as Record<ServiceSlug, string>,
-  serviceItems: {} as Record<ServiceItemKey, string>,
+      /** 🔥 FIX: mandatory intro block */
+      intro: {
+        seoH1: "",
+        whatWeDoLabel: "",
+        howWeWorkLabel: "",
+        heading: {
+          main: "",
+          sub: "",
+        },
+        descriptionPrimary: "",
+        descriptionSecondary: "",
+        principles: [],
+        footerNote: "",
+      },
 
-  serviceDetails: {},
-  servicePrices: {},
+      pricingTitle: "",
+      learnMore: "",
+      midCta: "",
+      welcomeBack: "",
+      servicesVisited: "",
+      getInTouch: "",
+      contactUs: "",
+      readyToStart: "",
 
-  /** 🔥 NEW — Layer 1 FAQ */
-  faq: [],
+      serviceTitles: {} as Record<ServiceSlug, string>,
+      serviceDescriptions: {} as Record<ServiceSlug, string>,
+      serviceItems: {} as Record<ServiceItemKey, string>,
 
-  labels: {
-    price: "",
-    whyItMatters: "",
-    whatYouGet: "",
-  },
-},
+      serviceDetails: {},
+      servicePrices: {},
+
+      faq: [],
+
+      labels: {
+        price: "",
+        whyItMatters: "",
+        whatYouGet: "",
+      },
+    },
 
     /* =========================
-   SERVICES — UI LAYER
-========================= */
+       SERVICES — UI LAYER
+    ========================= */
     servicesUi: {
       hero: {
         kicker: "",
@@ -218,18 +219,16 @@ export function createDictionaryTemplate(): Dictionary {
         title: "",
         subtitle: "",
         itemLabel: "",
+        
       },
 
       pricing: {
         kicker: "",
         subtitle: "",
-
         categoryLabel: "",
         categoryHint: "",
-
         fallbackCategoryTitles: [],
         fallbackCategoryTitleDefault: "",
-
         cardArrow: "",
         cardEmptyDetails: "",
         cardFooterLeft: "",
@@ -240,6 +239,7 @@ export function createDictionaryTemplate(): Dictionary {
         title: "",
         subtitle: "",
         itemLabel: "",
+        footerNote: "",
       },
 
       finalCta: {
@@ -251,13 +251,13 @@ export function createDictionaryTemplate(): Dictionary {
     },
 
     /* =========================
-       SERVICES — SEO LAYER (Layer 2)
+       SERVICES — SEO (Layer 2)
     ========================= */
     servicesSeo: {} as ServicesSeoSection,
 
     /* =========================
-   SERVICES — ITEM SEO LAYER (Layer 3)
-========================= */
+       SERVICES — ITEM SEO (Layer 3)
+    ========================= */
     servicesItemsSeo: {} as ServicesItemsSeo,
 
     /* =========================

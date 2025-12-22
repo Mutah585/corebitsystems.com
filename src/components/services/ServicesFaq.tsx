@@ -1,9 +1,11 @@
-import type { ServicesFaqItem } from "@/types/i18n";
+import type { ServicesFaqItem, ServicesUiSection } from "@/types/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 interface ServicesFaqProps {
   faq?: ServicesFaqItem[];
+  ui: ServicesUiSection["faq"];
+  footerNote?: string;
   className?: string;
 }
 
@@ -20,7 +22,6 @@ const FAQ_LINKS = {
 
 /* --------------------------------------------------------
  * Render answer text with automatic internal links
- * Deterministic, safe, SEO-friendly
  * ------------------------------------------------------ */
 function renderAnswerWithLinks(text: string): ReactNode[] {
   if (!text) return [];
@@ -46,18 +47,15 @@ function renderAnswerWithLinks(text: string): ReactNode[] {
       }
     }
 
-    // No more matches → push rest and exit
     if (!earliestMatch) {
       parts.push(remainingText);
       break;
     }
 
-    // Text before match
     if (earliestMatch.index > 0) {
       parts.push(remainingText.slice(0, earliestMatch.index));
     }
 
-    // Matched phrase (keep original casing!)
     const matchedText = remainingText.slice(
       earliestMatch.index,
       earliestMatch.index + earliestMatch.phrase.length
@@ -73,7 +71,6 @@ function renderAnswerWithLinks(text: string): ReactNode[] {
       </Link>
     );
 
-    // Continue with remaining text
     remainingText = remainingText.slice(
       earliestMatch.index + earliestMatch.phrase.length
     );
@@ -87,6 +84,8 @@ function renderAnswerWithLinks(text: string): ReactNode[] {
  * ------------------------------------------------------ */
 export default function ServicesFaq({
   faq,
+  ui,
+  footerNote,
   className = "",
 }: ServicesFaqProps) {
   if (!faq || faq.length === 0) return null;
@@ -99,19 +98,18 @@ export default function ServicesFaq({
       {/* Section header */}
       <header className="mb-14 space-y-3">
         <span className="text-sm uppercase tracking-wider text-neutral-500">
-          Clarity
+          {ui.kicker}
         </span>
 
         <h2
           id="services-faq-title"
           className="text-3xl md:text-4xl font-light text-[#00C2C2]"
         >
-          Frequently Asked Questions
+          {ui.title}
         </h2>
 
         <p className="text-neutral-300 max-w-2xl">
-          Short, precise answers about how we work, who we’re a good fit for,
-          and what you can expect when working with Corebit Systems.
+          {ui.subtitle}
         </p>
       </header>
 
@@ -135,12 +133,13 @@ export default function ServicesFaq({
       </div>
 
       {/* Footer note */}
-      <div className="pt-12">
-        <p className="text-sm text-neutral-500 max-w-2xl">
-          If you have additional questions or a specific scenario in mind,
-          we’re always open to a focused discussion.
-        </p>
-      </div>
+      {footerNote && (
+        <div className="pt-12">
+          <p className="text-sm text-neutral-500 max-w-2xl">
+            {footerNote}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

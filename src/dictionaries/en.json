@@ -91,36 +91,64 @@
   "services": {
     "title": "Digital Services Designed to Scale Modern Businesses",
     "subtitle": "Web platforms, mobile applications, and integrated systems built for performance, reliability, and long-term growth",
+
+    "intro": {
+      "seoH1": "Digital Product Development Services for Scalable Businesses",
+
+      "whatWeDoLabel": "What we do",
+      "howWeWorkLabel": "How we work",
+
+      "heading": {
+        "main": "We build digital systems",
+        "sub": "that businesses rely on to grow, scale, and operate with confidence"
+      },
+
+      "descriptionPrimary": "Corebit Systems designs and delivers structured digital products — from web platforms and mobile applications to integrated business systems. We focus on architecture, performance, and long-term maintainability rather than short-term visual results.",
+
+      "descriptionSecondary": "Our role goes beyond execution. We act as a technical partner, helping businesses reduce risk, make informed technical decisions, and build systems that remain stable as requirements, traffic, and complexity increase.",
+
+      "principles": [
+        "Architecture before implementation",
+        "Business logic over visual trends",
+        "Scalability designed from day one",
+        "Predictable delivery and clear scope",
+        "Systems built for long-term ownership"
+      ],
+
+      "footerNote": "We work best with teams that value structure, transparency, and long-term technical stability over quick, disposable solutions."
+    },
+
     "faq": [
-  {
-    "question": "What does Corebit Systems actually do?",
-    "answer": "Corebit Systems designs, builds, and supports scalable digital systems for modern businesses. We work across web platforms, mobile applications, integrations, automation, and long-term technical operations — focusing on structure, reliability, and growth readiness."
-  },
-  {
-    "question": "Are you a development agency or a technical partner?",
-    "answer": "We operate as a long-term technical partner rather than a task-based agency. Our role is to design systems that support business goals, reduce technical risk, and remain stable as products and operations scale."
-  },
-  {
-    "question": "What types of businesses do you typically work with?",
-    "answer": "We work with startups, scale-ups, and established companies that need reliable digital systems — not quick prototypes. Our clients value clear scope, predictable delivery, and architecture designed for long-term use."
-  },
-  {
-    "question": "Do you handle both development and ongoing support?",
-    "answer": "Yes. We cover the full lifecycle: architecture, development, integrations, launch, and long-term support. This ensures systems remain stable, maintainable, and aligned with evolving business needs."
-  },
-  {
-    "question": "How do you approach scalability and technical risk?",
-    "answer": "Scalability and risk control are addressed from day one through proper architecture, clear boundaries, and structured delivery. We prioritize stability and predictability before adding complexity."
-  },
-  {
-    "question": "Can you work with existing systems or teams?",
-    "answer": "Absolutely. We often integrate into existing infrastructures, audit current systems, improve architecture, and collaborate with in-house teams or external vendors when required."
-  },
-  {
-    "question": "Is Corebit Systems a good fit for small projects?",
-    "answer": "We are best suited for projects where structure, quality, and long-term stability matter. If the primary goal is the lowest possible price or one-off execution, we may not be the right fit."
-  }
-],
+      {
+        "question": "What does Corebit Systems actually do?",
+        "answer": "Corebit Systems designs, builds, and supports scalable digital systems for modern businesses. We work across web platforms, mobile applications, integrations, automation, and long-term technical operations — focusing on structure, reliability, and growth readiness."
+      },
+      {
+        "question": "Are you a development agency or a technical partner?",
+        "answer": "We operate as a long-term technical partner rather than a task-based agency. Our role is to design systems that support business goals, reduce technical risk, and remain stable as products and operations scale."
+      },
+      {
+        "question": "What types of businesses do you typically work with?",
+        "answer": "We work with startups, scale-ups, and established companies that need reliable digital systems — not quick prototypes. Our clients value clear scope, predictable delivery, and architecture designed for long-term use."
+      },
+      {
+        "question": "Do you handle both development and ongoing support?",
+        "answer": "Yes. We cover the full lifecycle: architecture, development, integrations, launch, and long-term support. This ensures systems remain stable, maintainable, and aligned with evolving business needs."
+      },
+      {
+        "question": "How do you approach scalability and technical risk?",
+        "answer": "Scalability and risk control are addressed from day one through proper architecture, clear boundaries, and structured delivery. We prioritize stability and predictability before adding complexity."
+      },
+      {
+        "question": "Can you work with existing systems or teams?",
+        "answer": "Absolutely. We often integrate into existing infrastructures, audit current systems, improve architecture, and collaborate with in-house teams or external vendors when required."
+      },
+      {
+        "question": "Is Corebit Systems a good fit for small projects?",
+        "answer": "We are best suited for projects where structure, quality, and long-term stability matter. If the primary goal is the lowest possible price or one-off execution, we may not be the right fit."
+      }
+    ],
+
     "pricingTitle": "Pricing & Service Options",
     "learnMore": "Learn more",
     "midCta": "Explore our approach",
@@ -521,7 +549,8 @@
       "kicker": "Clarity",
       "title": "Frequently Asked Questions",
       "subtitle": "Short, precise answers — the way executives prefer.",
-      "itemLabel": "FAQ"
+      "itemLabel": "FAQ",
+      "footerNote": "If you have additional questions or a specific scenario in mind, we’re always open to a focused discussion."
     },
 
     "finalCta": {
@@ -531,7 +560,6 @@
       "secondaryCta": "Review pricing"
     }
   },
-
 
   "servicesSeo": {
     "web-development": {
@@ -1180,7 +1208,6 @@
     }
   },
 
-  
   "contact": {
     "title": "Contact Us",
     "subtitle": "Ready to collaborate? Send us a message and our team will get back to you.",
