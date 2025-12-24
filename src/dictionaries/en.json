@@ -1110,272 +1110,530 @@
         "cta": "Planning a landing page built to convert and scale? Let’s review your offer and goals."
       },
       "corporate-site-up-to-5-pages": {
-  "h1": "Corporate Website Development for Credibility, Clarity, and Scalable Growth",
-  "intro": "A corporate website is not a brochure. It is a strategic credibility asset that shapes first impressions, communicates positioning, and supports long-term business growth. We build corporate websites as structured systems designed to inform, persuade, and scale as the business evolves.",
-  "problems": [
-    "Unstructured content that fails to communicate positioning and value",
-    "Weak online credibility that undermines trust in the business",
-    "Outdated UX and performance issues affecting user perception",
-    "Rigid website structures that limit future growth and expansion"
-  ],
-  "process": [
-    "Business positioning and messaging alignment before visual design",
-    "Information architecture and page hierarchy built around clarity and trust",
-    "Custom UI/UX design reflecting brand identity and professionalism",
-    "Performance-optimized, SEO-ready technical foundation",
-    "Launch preparation with a scalable structure for future expansion"
-  ],
-  "useCases": [
-    {
-      "title": "Corporate & Company Websites",
-      "description": "Professional websites for B2B, service, and growing companies requiring clarity and trust."
-    },
-    {
-      "title": "Brand Positioning & Authority",
-      "description": "Websites designed to communicate expertise, reliability, and long-term vision."
-    }
-  ],
-  "outcomes": [
-    "Clear and credible brand presentation aligned with business positioning",
-    "Improved user understanding through structured navigation and messaging",
-    "Scalable website foundation ready for new pages, services, or markets"
-  ],
-  "whyChoose": [
-    "Business and positioning first, visuals second",
-    "No templates — each corporate site is structured around the company’s goals",
-    "Architecture designed for growth, not short-term presentation",
-    "Transparent scope, process, and delivery expectations"
-  ],
-  "faq": [
-    {
-      "question": "Can the website be expanded later?",
-      "answer": "Yes. The structure is intentionally designed to support future pages, services, and content without rework."
-    }
-  ],
-  "cta": "Looking for a corporate website built for trust and long-term growth? Let’s discuss your goals."
-},
+        "h1": "Corporate Website Development for Credibility, Clarity, and Scalable Growth",
+        "intro": "A corporate website is not a brochure. It is a strategic credibility asset that shapes first impressions, communicates positioning, and supports long-term business growth. We build corporate websites as structured systems designed to inform, persuade, and scale as the business evolves.",
+        "problems": [
+          "Unstructured content that fails to communicate positioning and value",
+          "Weak online credibility that undermines trust in the business",
+          "Outdated UX and performance issues affecting user perception",
+          "Rigid website structures that limit future growth and expansion"
+        ],
+        "process": [
+          "Business positioning and messaging alignment before visual design",
+          "Information architecture and page hierarchy built around clarity and trust",
+          "Custom UI/UX design reflecting brand identity and professionalism",
+          "Performance-optimized, SEO-ready technical foundation",
+          "Launch preparation with a scalable structure for future expansion"
+        ],
+        "useCases": [
+          {
+            "title": "Corporate & Company Websites",
+            "description": "Professional websites for B2B, service, and growing companies requiring clarity and trust."
+          },
+          {
+            "title": "Brand Positioning & Authority",
+            "description": "Websites designed to communicate expertise, reliability, and long-term vision."
+          }
+        ],
+        "outcomes": [
+          "Clear and credible brand presentation aligned with business positioning",
+          "Improved user understanding through structured navigation and messaging",
+          "Scalable website foundation ready for new pages, services, or markets"
+        ],
+        "whyChoose": [
+          "Business and positioning first, visuals second",
+          "No templates — each corporate site is structured around the company’s goals",
+          "Architecture designed for growth, not short-term presentation",
+          "Transparent scope, process, and delivery expectations"
+        ],
+        "faq": [
+          {
+            "question": "Can the website be expanded later?",
+            "answer": "Yes. The structure is intentionally designed to support future pages, services, and content without rework."
+          }
+        ],
+        "cta": "Looking for a corporate website built for trust and long-term growth? Let’s discuss your goals."
+      },
       "online-store": {
-  "h1": "Scalable E-Commerce Platform Development for Growth-Oriented Businesses",
-  "intro": "An online store is not just a product catalog. It is a revenue and operations system that must convert traffic efficiently, support daily business processes, and scale without breaking as demand grows. We build e-commerce platforms as structured, performance-driven systems designed for long-term growth.",
-  "problems": [
-    "Complex or friction-heavy checkout flows that reduce conversions",
-    "Performance issues under traffic spikes and campaign load",
-    "Limited or fragile integrations with payments, logistics, and third-party systems",
-    "Inefficient product, inventory, and order management processes"
-  ],
-  "process": [
-    "Business model, sales flow, and operational requirements analysis",
-    "Conversion-focused UX design across catalog, product, and checkout",
-    "Platform development with stable integrations and clean architecture",
-    "Payment, shipping, and operational system setup",
-    "Testing, performance optimization, and launch readiness"
-  ],
-  "useCases": [
-    {
-      "title": "Direct Product Sales",
-      "description": "E-commerce platforms built to maximize conversion and average order value."
-    },
-    {
-      "title": "Scalable Commerce Operations",
-      "description": "Online stores designed to support growth, integrations, and increasing operational complexity."
-    }
-  ],
-  "outcomes": [
-    "Improved conversion rates through optimized user flows",
-    "More efficient daily operations for products, orders, and inventory",
-    "Scalable e-commerce infrastructure ready for traffic and sales growth"
-  ],
-  "whyChoose": [
-    "Conversion and operations considered from the architecture stage",
-    "Stable and reliable integrations with payment and logistics systems",
-    "Scalable infrastructure designed to grow with the business",
-    "Clear scope, transparent process, and predictable delivery"
-  ],
-  "faq": [
-    {
-      "question": "Can you integrate payments and shipping?",
-      "answer": "Yes. We integrate major payment gateways and logistics providers based on your target markets and operational needs."
-    }
-  ],
-  "cta": "Planning an e-commerce platform built for growth and operations? Let’s discuss your business requirements."
-}
+        "h1": "Scalable E-Commerce Platform Development for Growth-Oriented Businesses",
+        "intro": "An online store is not just a product catalog. It is a revenue and operations system that must convert traffic efficiently, support daily business processes, and scale without breaking as demand grows. We build e-commerce platforms as structured, performance-driven systems designed for long-term growth.",
+        "problems": [
+          "Complex or friction-heavy checkout flows that reduce conversions",
+          "Performance issues under traffic spikes and campaign load",
+          "Limited or fragile integrations with payments, logistics, and third-party systems",
+          "Inefficient product, inventory, and order management processes"
+        ],
+        "process": [
+          "Business model, sales flow, and operational requirements analysis",
+          "Conversion-focused UX design across catalog, product, and checkout",
+          "Platform development with stable integrations and clean architecture",
+          "Payment, shipping, and operational system setup",
+          "Testing, performance optimization, and launch readiness"
+        ],
+        "useCases": [
+          {
+            "title": "Direct Product Sales",
+            "description": "E-commerce platforms built to maximize conversion and average order value."
+          },
+          {
+            "title": "Scalable Commerce Operations",
+            "description": "Online stores designed to support growth, integrations, and increasing operational complexity."
+          }
+        ],
+        "outcomes": [
+          "Improved conversion rates through optimized user flows",
+          "More efficient daily operations for products, orders, and inventory",
+          "Scalable e-commerce infrastructure ready for traffic and sales growth"
+        ],
+        "whyChoose": [
+          "Conversion and operations considered from the architecture stage",
+          "Stable and reliable integrations with payment and logistics systems",
+          "Scalable infrastructure designed to grow with the business",
+          "Clear scope, transparent process, and predictable delivery"
+        ],
+        "faq": [
+          {
+            "question": "Can you integrate payments and shipping?",
+            "answer": "Yes. We integrate major payment gateways and logistics providers based on your target markets and operational needs."
+          }
+        ],
+        "cta": "Planning an e-commerce platform built for growth and operations? Let’s discuss your business requirements."
+      }
     },
     "it-integrations": {
       "crm-integration": {
-  "h1": "CRM Integration & Sales Pipeline Setup for Predictable Growth",
-  "intro": "A CRM is not a contact list. It is a control system for sales, customer relationships, and revenue visibility. We integrate and configure CRM platforms as structured sales pipelines designed to reduce manual work, improve decision-making, and create predictable growth.",
-  "problems": [
-    "Disconnected customer data across tools and teams",
-    "Manual sales operations that slow down deal progress",
-    "Lack of visibility into pipeline status and performance",
-    "Inconsistent sales processes and follow-ups"
-  ],
-  "process": [
-    "Business and sales process analysis before CRM configuration",
-    "Pipeline, stages, and workflow design aligned with real sales cycles",
-    "CRM integration with existing systems and data sources",
-    "Automation, validation, and permission setup",
-    "Testing, onboarding, and performance optimization"
-  ],
-  "useCases": [
-    {
-      "title": "Sales & Business Development Teams",
-      "description": "CRM systems configured to support structured pipelines, reporting, and accountability."
-    }
-  ],
-  "outcomes": [
-    "Centralized and reliable customer and deal data",
-    "Clear visibility into sales pipeline and performance",
-    "Reduced manual work through automation",
-    "Predictable and repeatable sales processes"
-  ],
-  "whyChoose": [
-    "CRM configuration based on real sales workflows, not default templates",
-    "Clean and maintainable integration logic",
-    "Focus on visibility, control, and long-term usability",
-    "Transparent setup scope and measurable outcomes"
-  ],
-  "faq": [
-    {
-      "question": "Can you integrate with existing systems?",
-      "answer": "Yes. We integrate CRM platforms with your current tools, data sources, and workflows without disrupting ongoing operations."
-    }
-  ],
-  "cta": "Need a CRM that gives you control and visibility over sales? Let’s design it properly."
-},
+        "h1": "CRM Integration & Sales Pipeline Setup for Predictable Growth",
+        "intro": "A CRM is not a contact list. It is a control system for sales, customer relationships, and revenue visibility. We integrate and configure CRM platforms as structured sales pipelines designed to reduce manual work, improve decision-making, and create predictable growth.",
+        "problems": [
+          "Disconnected customer data across tools and teams",
+          "Manual sales operations that slow down deal progress",
+          "Lack of visibility into pipeline status and performance",
+          "Inconsistent sales processes and follow-ups"
+        ],
+        "process": [
+          "Business and sales process analysis before CRM configuration",
+          "Pipeline, stages, and workflow design aligned with real sales cycles",
+          "CRM integration with existing systems and data sources",
+          "Automation, validation, and permission setup",
+          "Testing, onboarding, and performance optimization"
+        ],
+        "useCases": [
+          {
+            "title": "Sales & Business Development Teams",
+            "description": "CRM systems configured to support structured pipelines, reporting, and accountability."
+          }
+        ],
+        "outcomes": [
+          "Centralized and reliable customer and deal data",
+          "Clear visibility into sales pipeline and performance",
+          "Reduced manual work through automation",
+          "Predictable and repeatable sales processes"
+        ],
+        "whyChoose": [
+          "CRM configuration based on real sales workflows, not default templates",
+          "Clean and maintainable integration logic",
+          "Focus on visibility, control, and long-term usability",
+          "Transparent setup scope and measurable outcomes"
+        ],
+        "faq": [
+          {
+            "question": "Can you integrate with existing systems?",
+            "answer": "Yes. We integrate CRM platforms with your current tools, data sources, and workflows without disrupting ongoing operations."
+          }
+        ],
+        "cta": "Need a CRM that gives you control and visibility over sales? Let’s design it properly."
+      },
       "api-integration": {
-  "h1": "API & Third-Party System Integration for Stable and Scalable Operations",
-  "intro": "API integrations are not just technical connections. They are operational dependencies that must remain stable under load, change, and growth. We design and implement integrations as controlled data flows with clear ownership, error handling, and long-term maintainability.",
-  "problems": [
-    "Unstable integrations that break under load or API changes",
-    "Data inconsistencies caused by poor synchronization logic",
-    "Missing or insufficient error handling and recovery mechanisms",
-    "Limited visibility into integration health and failures"
-  ],
-  "process": [
-    "System mapping and data flow definition before implementation",
-    "Integration development with validation, retries, and fallback logic",
-    "Monitoring, logging, and alerting setup for operational visibility",
-    "Documentation and handover for long-term maintenance"
-  ],
-  "outcomes": [
-    "Stable and reliable data exchange between systems",
-    "Clear and extensible integration architecture",
-    "Improved visibility into integration health and failures",
-    "Reduced operational risk from third-party dependencies"
-  ],
-  "whyChoose": [
-    "Integration architecture designed for failure, not ideal conditions",
-    "Clean, maintainable code with clear data ownership",
-    "Focus on long-term stability and operational responsibility",
-    "Transparent scope and predictable delivery"
-  ],
-  "cta": "Need integrations you can rely on in production? Let’s connect your systems properly."
-},
+        "h1": "API & Third-Party System Integration for Stable and Scalable Operations",
+        "intro": "API integrations are not just technical connections. They are operational dependencies that must remain stable under load, change, and growth. We design and implement integrations as controlled data flows with clear ownership, error handling, and long-term maintainability.",
+        "problems": [
+          "Unstable integrations that break under load or API changes",
+          "Data inconsistencies caused by poor synchronization logic",
+          "Missing or insufficient error handling and recovery mechanisms",
+          "Limited visibility into integration health and failures"
+        ],
+        "process": [
+          "System mapping and data flow definition before implementation",
+          "Integration development with validation, retries, and fallback logic",
+          "Monitoring, logging, and alerting setup for operational visibility",
+          "Documentation and handover for long-term maintenance"
+        ],
+        "outcomes": [
+          "Stable and reliable data exchange between systems",
+          "Clear and extensible integration architecture",
+          "Improved visibility into integration health and failures",
+          "Reduced operational risk from third-party dependencies"
+        ],
+        "whyChoose": [
+          "Integration architecture designed for failure, not ideal conditions",
+          "Clean, maintainable code with clear data ownership",
+          "Focus on long-term stability and operational responsibility",
+          "Transparent scope and predictable delivery"
+        ],
+        "cta": "Need integrations you can rely on in production? Let’s connect your systems properly."
+      },
 
       "process-automation": {
-  "h1": "Business Process Automation for Efficiency, Control, and Scale",
-  "intro": "Automation is not about removing people from the process. It is about removing friction, errors, and unpredictability from daily operations. We design business process automation as controlled workflows that improve efficiency, reduce operational risk, and scale with the business.",
-  "problems": [
-    "Manual and repetitive tasks consuming time and resources",
-    "Operational inefficiencies caused by fragmented workflows",
-    "Human errors impacting consistency and reliability",
-    "Processes that fail to scale as workload increases"
-  ],
-  "process": [
-    "Business process analysis to identify bottlenecks and automation opportunities",
-    "Workflow and logic design aligned with operational goals",
-    "Automation implementation with validation and safeguards",
-    "Testing, rollout, and performance optimization"
-  ],
-  "outcomes": [
-    "Reduced operational costs through optimized workflows",
-    "Improved consistency and reliability across processes",
-    "Faster execution of routine operations",
-    "Scalable automation ready to support business growth"
-  ],
-  "whyChoose": [
-    "Automation designed around real business processes, not tools",
-    "Focus on control, reliability, and long-term maintainability",
-    "Scalable workflows that evolve with the business",
-    "Clear scope, transparent implementation, and measurable impact"
-  ],
-  "cta": "Ready to remove operational friction and scale with automation? Let’s design it properly."
-}
+        "h1": "Business Process Automation for Efficiency, Control, and Scale",
+        "intro": "Automation is not about removing people from the process. It is about removing friction, errors, and unpredictability from daily operations. We design business process automation as controlled workflows that improve efficiency, reduce operational risk, and scale with the business.",
+        "problems": [
+          "Manual and repetitive tasks consuming time and resources",
+          "Operational inefficiencies caused by fragmented workflows",
+          "Human errors impacting consistency and reliability",
+          "Processes that fail to scale as workload increases"
+        ],
+        "process": [
+          "Business process analysis to identify bottlenecks and automation opportunities",
+          "Workflow and logic design aligned with operational goals",
+          "Automation implementation with validation and safeguards",
+          "Testing, rollout, and performance optimization"
+        ],
+        "outcomes": [
+          "Reduced operational costs through optimized workflows",
+          "Improved consistency and reliability across processes",
+          "Faster execution of routine operations",
+          "Scalable automation ready to support business growth"
+        ],
+        "whyChoose": [
+          "Automation designed around real business processes, not tools",
+          "Focus on control, reliability, and long-term maintainability",
+          "Scalable workflows that evolve with the business",
+          "Clear scope, transparent implementation, and measurable impact"
+        ],
+        "cta": "Ready to remove operational friction and scale with automation? Let’s design it properly."
+      }
     },
     "support-maintenance": {
       "site-technical-support": {
-        "h1": "Ongoing Website Technical Support",
-        "intro": "Reliable support ensures stability, performance, and continuity.",
-        "problems": ["Unexpected downtime", "Slow issue resolution"],
-        "process": ["Monitoring", "Updates", "Performance optimization"],
-        "outcomes": ["Stable performance", "Predictable operations"],
-        "whyChoose": ["Proactive support", "Clear responsibility"],
-        "cta": "Need reliable website support? Let’s discuss."
+        "h1": "Ongoing Website Technical Support & Maintenance",
+        "intro": "Continuous technical support focused on stability, security, and predictable operation of production websites. We take responsibility for keeping your site online, updated, and technically reliable.",
+        "problems": [
+          "Unplanned downtime affecting business operations",
+          "Delayed response to critical technical issues",
+          "Accumulating technical debt from postponed maintenance",
+          "Lack of clear ownership over website stability"
+        ],
+        "process": [
+          "Baseline audit of current website state and risks",
+          "Continuous monitoring of uptime, errors, and performance",
+          "Scheduled updates, patches, and dependency maintenance",
+          "Incident response with defined priorities and resolution flow"
+        ],
+        "outcomes": [
+          "Stable website operation with reduced downtime",
+          "Predictable maintenance and response processes",
+          "Lower long-term technical risk and operational stress"
+        ],
+        "whyChoose": [
+          "Clear responsibility for website technical health",
+          "Proactive maintenance instead of reactive firefighting",
+          "Support aligned with real production constraints"
+        ],
+        "cta": "If your website needs dependable long-term technical support, we can define the scope and responsibilities."
       },
-
       "hosting-administration": {
         "h1": "Hosting & Infrastructure Administration",
-        "intro": "Infrastructure management focused on security and reliability.",
-        "outcomes": ["Stable environments", "Reduced operational risk"],
-        "cta": "Need infrastructure support? Let’s talk."
+        "intro": "Administration of hosting and infrastructure environments with a focus on stability, security, and operational predictability. We manage servers, deployments, and core infrastructure so production systems remain controlled and reliable.",
+        "problems": [
+          "Unclear ownership of server and infrastructure configuration",
+          "Security risks caused by outdated systems and misconfigurations",
+          "Unstable environments across development, staging, and production",
+          "Reactive handling of infrastructure incidents"
+        ],
+        "process": [
+          "Initial review of infrastructure setup and risk areas",
+          "Standardization of environments and access controls",
+          "Regular system updates, security hardening, and backups",
+          "Ongoing monitoring and controlled infrastructure changes"
+        ],
+        "outcomes": [
+          "Stable and predictable hosting environments",
+          "Reduced infrastructure-related downtime and incidents",
+          "Lower operational and security risk over time"
+        ],
+        "whyChoose": [
+          "Clear responsibility for infrastructure stability and security",
+          "Controlled, documented infrastructure changes",
+          "Production-focused administration, not experimental setups"
+        ],
+        "cta": "If you need structured and reliable infrastructure administration, we can define responsibilities and operating boundaries."
       },
-
       "sla-support-priority": {
         "h1": "Priority Technical Support with SLA",
-        "intro": "Mission-critical support with guaranteed response times.",
-        "outcomes": ["Predictable response", "Business continuity"],
-        "cta": "Need SLA-based support? Let’s define the scope."
+        "intro": "Priority technical support for production systems with defined response times and escalation paths. Designed for business-critical environments where downtime and uncertainty are unacceptable.",
+        "problems": [
+          "Unclear response times during critical incidents",
+          "Delayed issue handling affecting business continuity",
+          "No structured escalation or priority handling",
+          "Operational risk caused by undefined support expectations"
+        ],
+        "process": [
+          "Definition of incident priorities and response targets",
+          "Agreement on communication and escalation procedures",
+          "Dedicated monitoring and priority handling of incidents",
+          "Post-incident review and corrective actions when required"
+        ],
+        "outcomes": [
+          "Predictable response and resolution workflow",
+          "Reduced impact of incidents on business operations",
+          "Clear accountability during critical situations"
+        ],
+        "whyChoose": [
+          "Defined SLA with measurable response commitments",
+          "Priority handling aligned with business criticality",
+          "Support structured for real production incidents"
+        ],
+        "cta": "If your operations require SLA-based priority support, we can define response levels, responsibilities, and boundaries."
       }
     },
     "mobile-apps": {
       "mvp-app": {
         "h1": "MVP Mobile App Development",
-        "intro": "Focused MVP apps designed to validate ideas and reduce risk.",
-        "outcomes": ["Faster validation", "Lower initial investment"],
-        "cta": "Launching an MVP? Let’s build it right."
+        "intro": "Development of focused MVP mobile applications built to validate core assumptions with minimal scope and controlled investment. We prioritize functionality that proves feasibility, not completeness.",
+        "problems": [
+          "Overbuilt applications before market validation",
+          "Unclear product assumptions and undefined success criteria",
+          "Wasted budget on features that do not affect validation",
+          "Technical shortcuts that block future iteration"
+        ],
+        "process": [
+          "Definition of validation goals and non-negotiable assumptions",
+          "Scope reduction to essential MVP functionality",
+          "Mobile app development with clean, extendable architecture",
+          "Delivery with clear limitations and next-step options"
+        ],
+        "outcomes": [
+          "Faster validation of product assumptions",
+          "Lower initial investment with controlled scope",
+          "A technical base suitable for iteration or termination"
+        ],
+        "whyChoose": [
+          "MVP built to test hypotheses, not to impress",
+          "Controlled scope that prevents premature overinvestment",
+          "Architecture that supports informed next decisions"
+        ],
+        "cta": "If you need an MVP to validate an idea without unnecessary risk, we can define scope, assumptions, and delivery boundaries."
       },
 
       "corporate-app": {
         "h1": "Corporate Mobile Application Development",
-        "intro": "Secure apps supporting internal workflows and operations.",
-        "outcomes": ["Operational transparency", "System integration"],
-        "cta": "Need a corporate app? Let’s discuss."
+        "intro": "Development of corporate mobile applications designed to support internal workflows, controlled access, and integration with existing business systems. Built for operational use, not public distribution.",
+        "problems": [
+          "Fragmented internal workflows handled through disconnected tools",
+          "Limited visibility into operational processes",
+          "Security risks from uncontrolled data access",
+          "Poor integration between mobile tools and core business systems"
+        ],
+        "process": [
+          "Analysis of internal workflows and access requirements",
+          "Definition of roles, permissions, and security constraints",
+          "Mobile application development with system integrations",
+          "Controlled deployment and operational validation"
+        ],
+        "outcomes": [
+          "Improved operational transparency and control",
+          "Reliable integration with existing systems",
+          "Secure mobile access aligned with internal policies"
+        ],
+        "whyChoose": [
+          "Corporate-grade approach to security and access control",
+          "Integration-first development aligned with existing systems",
+          "Clear operational boundaries and responsibility"
+        ],
+        "cta": "If you need a corporate mobile application to support internal operations, we can define scope, access models, and integration boundaries."
       },
 
       "ecommerce-service-app": {
         "h1": "E-Commerce & Service Mobile Applications",
-        "intro": "Mobile apps designed for sales, bookings, and services.",
-        "outcomes": ["Direct mobile revenue", "Improved customer experience"],
-        "cta": "Planning a mobile commerce app? Let’s build it."
+        "intro": "Development of mobile applications for direct sales, bookings, and service delivery. Built as revenue-generating systems with controlled transactions, integrations, and operational reliability.",
+        "problems": [
+          "Unreliable mobile checkout or booking flows",
+          "Inconsistent data between mobile apps and backend systems",
+          "Operational issues caused by poorly integrated payment or service logic",
+          "Revenue loss due to unstable or unscalable mobile architecture"
+        ],
+        "process": [
+          "Definition of commerce or service flows and transaction logic",
+          "Integration with payment providers, booking systems, and backend services",
+          "Mobile application development focused on stability and data consistency",
+          "Validation of end-to-end flows under real operational conditions"
+        ],
+        "outcomes": [
+          "Direct mobile revenue through controlled transactions",
+          "Reliable service and booking flows",
+          "Mobile application aligned with operational and financial systems"
+        ],
+        "whyChoose": [
+          "Transaction-focused development with operational awareness",
+          "Integration-driven architecture instead of isolated mobile logic",
+          "Clear responsibility for revenue-critical functionality"
+        ],
+        "cta": "If your mobile application is expected to generate revenue or deliver paid services, we can define transaction scope, integrations, and operational constraints."
       },
 
       "custom-solution": {
         "h1": "Custom Mobile Application Development",
-        "intro": "Tailored mobile solutions built around unique business logic.",
-        "outcomes": ["Maximum flexibility", "Scalable architecture"],
-        "cta": "Need a custom mobile solution? Let’s design it."
+        "intro": "Development of custom mobile applications built around non-standard business logic, complex workflows, or unique operational requirements. Designed for cases where off-the-shelf solutions are not sufficient.",
+        "problems": [
+          "Business logic that cannot be supported by standard mobile solutions",
+          "Operational constraints requiring custom workflows or integrations",
+          "Scalability issues caused by rigid or template-based architectures",
+          "Accumulating complexity without clear technical structure"
+        ],
+        "process": [
+          "Analysis of business logic, constraints, and operational goals",
+          "Architecture design aligned with long-term scalability",
+          "Custom mobile application development and integration",
+          "Validation of behavior under real operational scenarios"
+        ],
+        "outcomes": [
+          "Maximum flexibility aligned with specific business needs",
+          "Scalable architecture supporting future growth or change",
+          "Mobile solution tailored to real operational requirements"
+        ],
+        "whyChoose": [
+          "Engineering-driven approach to complex mobile solutions",
+          "Architecture designed for long-term maintainability",
+          "Clear responsibility for custom logic and system behavior"
+        ],
+        "cta": "If your requirements exceed standard mobile solutions, we can design a custom application with defined scope, architecture, and responsibilities."
       }
     },
     "packages": {
       "start": {
         "h1": "Start Package for Fast Digital Launch",
-        "intro": "A controlled entry point for launching digital products.",
+        "intro": "A controlled entry point for launching a digital product with defined scope, predictable cost, and minimal risk.",
+
+        "problems": [
+          "Unclear starting scope and technical uncertainty",
+          "Overinvestment before validating real needs",
+          "Lack of architectural foundation for future growth",
+          "Chaotic execution without ownership or structure"
+        ],
+
+        "process": [
+          "Initial scope definition and goal alignment",
+          "Core architecture and technology selection",
+          "Implementation of essential features only",
+          "Delivery with clear documentation and handover"
+        ],
+
+        "outcomes": [
+          "Working digital product ready for launch",
+          "Validated technical direction",
+          "Clean foundation for future scaling",
+          "Full ownership of delivered assets"
+        ],
+
+        "whyChoose": [
+          "Strict scope control to avoid budget drift",
+          "No unnecessary features or premature scaling",
+          "Architecture designed for continuation, not replacement",
+          "Transparent delivery and ownership from day one"
+        ],
+
         "cta": "Start your project safely."
       },
       "business": {
         "h1": "Business Package for Growing Companies",
-        "intro": "Balanced solutions for stability and growth.",
+        "intro": "A structured solution for companies that need stability, scalability, and predictable execution without overengineering.",
+
+        "problems": [
+          "Systems no longer matching business growth",
+          "Increasing operational complexity",
+          "Technical decisions made without long-term vision",
+          "Lack of clear ownership over digital infrastructure"
+        ],
+
+        "process": [
+          "Business and technical assessment",
+          "Architecture refinement and scope prioritization",
+          "Implementation of scalable core systems",
+          "Documentation, handover, and stabilization phase"
+        ],
+
+        "outcomes": [
+          "Stable and scalable digital foundation",
+          "Improved operational efficiency",
+          "Reduced technical and organizational risk",
+          "Clear ownership of systems and processes"
+        ],
+
+        "whyChoose": [
+          "Balanced scope between speed and robustness",
+          "Architecture aligned with business growth",
+          "No unnecessary complexity or tooling",
+          "Predictable delivery and transparent execution"
+        ],
+
         "cta": "Scale your business foundation."
       },
       "enterprise": {
         "h1": "Enterprise Package for Complex Systems",
-        "intro": "Advanced solutions for scale, security, and SLA.",
+        "intro": "A high-control delivery model for complex digital systems requiring scalability, security, and strict operational guarantees.",
+
+        "problems": [
+          "High system complexity with multiple dependencies",
+          "Increased security and compliance requirements",
+          "Unclear responsibility across vendors and teams",
+          "Operational risk without defined SLAs and processes"
+        ],
+
+        "process": [
+          "Deep technical and organizational assessment",
+          "Architecture design with security and scalability controls",
+          "Phased implementation with validation checkpoints",
+          "SLA definition, documentation, and operational handover"
+        ],
+
+        "outcomes": [
+          "Enterprise-grade system architecture",
+          "Predictable performance under load",
+          "Defined operational ownership and responsibility",
+          "Reduced long-term technical and business risk"
+        ],
+
+        "whyChoose": [
+          "Experience with complex and high-risk systems",
+          "Architecture-first approach with long-term focus",
+          "Clear governance, SLAs, and accountability",
+          "No shortcuts or uncontrolled technical decisions"
+        ],
+
         "cta": "Discuss enterprise requirements."
       },
       "mobile": {
         "h1": "Mobile App Package",
-        "intro": "End-to-end mobile app delivery and support.",
+        "intro": "A structured delivery model for mobile applications with controlled scope, predictable execution, and long-term support.",
+
+        "problems": [
+          "Unclear mobile scope and platform decisions",
+          "Overengineering before product validation",
+          "Inconsistent quality across iOS and Android",
+          "Lack of post-launch support and ownership"
+        ],
+
+        "process": [
+          "Product and platform strategy definition",
+          "Architecture and technology selection",
+          "Incremental mobile app development",
+          "Release, monitoring, and support setup"
+        ],
+
+        "outcomes": [
+          "Production-ready mobile application",
+          "Consistent behavior across platforms",
+          "Clean and maintainable codebase",
+          "Clear roadmap for future iterations"
+        ],
+
+        "whyChoose": [
+          "Mobile-first architecture decisions",
+          "Balanced approach between speed and quality",
+          "No platform lock-in or rushed shortcuts",
+          "Long-term support and maintenance readiness"
+        ],
+
         "cta": "Launch your mobile product."
       }
     }
