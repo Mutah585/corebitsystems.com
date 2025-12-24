@@ -1059,144 +1059,146 @@
   "servicesItemsSeo": {
     "web-development": {
       "landing-1-page": {
-        "h1": "Landing Page Design & Development for Business & Startups",
-        "intro": "A landing page is not just a one-page website. It is a focused conversion tool designed to turn visitors into leads, sign-ups, or customers.",
+        "h1": "Conversion-Focused Landing Page Design & Development for Lead-Driven Businesses",
+        "intro": "A landing page is a revenue-driven acquisition asset — not a visual experiment. We design and develop landing pages as controlled conversion systems, built to validate offers, capture demand, and scale predictable results across paid and organic channels.",
         "problems": [
-          "Unclear value propositions above the fold",
-          "Low conversion rates despite traffic",
-          "Slow load times and weak mobile experience",
-          "Lack of trust signals and logical content flow",
-          "No analytics or conversion tracking readiness"
+          "Unclear value propositions that fail to communicate the offer within the first seconds",
+          "High traffic costs with weak or unstable conversion rates",
+          "Slow performance and poor mobile experience reducing campaign efficiency",
+          "Lack of trust signals, logical content flow, and decision guidance",
+          "No analytics, tracking, or testing foundation for iteration and scale"
         ],
         "process": [
-          "Business, offer, and audience analysis",
-          "Message hierarchy and content structure",
-          "Conversion-focused UI/UX design",
-          "Performance and SEO-ready foundation",
-          "Analytics and testing readiness"
+          "Business, offer, and audience validation before design decisions",
+          "Message hierarchy and conversion logic mapped before visual execution",
+          "Conversion-focused UI/UX design aligned with user intent",
+          "Performance-optimized, SEO-ready technical foundation",
+          "Analytics, tracking, and A/B testing readiness for continuous improvement"
         ],
         "useCases": [
           {
             "title": "Startup & MVP Launches",
-            "description": "Landing pages designed to validate ideas and test market demand."
+            "description": "Landing pages built to validate ideas, test positioning, and capture early demand without over-engineering."
           },
           {
             "title": "Paid Advertising Campaigns",
-            "description": "High-conversion pages for Google, Meta, and LinkedIn traffic."
+            "description": "High-conversion landing pages optimized for Google, Meta, and LinkedIn traffic with measurable ROI."
           }
         ],
         "outcomes": [
-          "Improved conversion rates compared to template-based solutions",
-          "Clearer messaging and reduced bounce rates",
-          "Strong foundation for paid and organic traffic",
-          "Scalable landing page ready for iteration"
+          "Clear and measurable conversion baselines instead of guess-based results",
+          "Reduced wasted ad spend through focused messaging and performance optimization",
+          "Predictable acquisition asset ready for scaling paid and organic traffic",
+          "Structured foundation for continuous testing, iteration, and growth"
         ],
         "whyChoose": [
-          "Conversion-first approach",
-          "Clean and scalable architecture",
-          "Business-driven decisions",
-          "Transparent delivery process"
+          "Conversion logic defined before design or development begins",
+          "No templates or generic layouts — every landing is built around the business goal",
+          "Architecture and performance treated as growth enablers, not afterthoughts",
+          "Transparent scope, delivery process, and measurable success criteria"
         ],
         "faq": [
           {
             "question": "How long does landing page development take?",
-            "answer": "Usually 2–3 weeks depending on scope and revisions."
+            "answer": "Typically 2–3 weeks, depending on scope, complexity, and feedback cycles."
           },
           {
             "question": "Is copywriting included?",
-            "answer": "Yes. Conversion-focused copywriting is part of the service."
+            "answer": "Yes. Conversion-focused copywriting is included as part of the landing page delivery."
           }
         ],
-        "cta": "Ready to launch a landing page that converts? Let’s discuss your goals."
+        "cta": "Planning a landing page built to convert and scale? Let’s review your offer and goals."
       },
       "corporate-site-up-to-5-pages": {
-        "h1": "Corporate Website Development for Growing Businesses",
-        "intro": "A corporate website is the foundation of your digital presence. It builds trust, communicates value, and supports long-term growth.",
-        "problems": [
-          "Unstructured content that confuses users",
-          "Weak brand credibility online",
-          "Poor performance and outdated UX",
-          "Limited scalability for future needs"
-        ],
-        "process": [
-          "Business positioning and content structure",
-          "UX planning and page hierarchy",
-          "Custom UI design and development",
-          "Performance and SEO optimization",
-          "Launch readiness and future scalability"
-        ],
-        "useCases": [
-          {
-            "title": "Company Websites",
-            "description": "Clear, professional websites for B2B and service companies."
-          },
-          {
-            "title": "Brand Positioning",
-            "description": "Websites that communicate expertise and trust."
-          }
-        ],
-        "outcomes": [
-          "Improved brand credibility",
-          "Clear navigation and messaging",
-          "Scalable structure for growth"
-        ],
-        "whyChoose": [
-          "Structured approach",
-          "Clean UX and performance",
-          "Future-ready architecture"
-        ],
-        "faq": [
-          {
-            "question": "Can the website be expanded later?",
-            "answer": "Yes. The structure is designed for easy growth."
-          }
-        ],
-        "cta": "Need a corporate website that supports growth? Let’s discuss your project."
-      },
+  "h1": "Corporate Website Development for Credibility, Clarity, and Scalable Growth",
+  "intro": "A corporate website is not a brochure. It is a strategic credibility asset that shapes first impressions, communicates positioning, and supports long-term business growth. We build corporate websites as structured systems designed to inform, persuade, and scale as the business evolves.",
+  "problems": [
+    "Unstructured content that fails to communicate positioning and value",
+    "Weak online credibility that undermines trust in the business",
+    "Outdated UX and performance issues affecting user perception",
+    "Rigid website structures that limit future growth and expansion"
+  ],
+  "process": [
+    "Business positioning and messaging alignment before visual design",
+    "Information architecture and page hierarchy built around clarity and trust",
+    "Custom UI/UX design reflecting brand identity and professionalism",
+    "Performance-optimized, SEO-ready technical foundation",
+    "Launch preparation with a scalable structure for future expansion"
+  ],
+  "useCases": [
+    {
+      "title": "Corporate & Company Websites",
+      "description": "Professional websites for B2B, service, and growing companies requiring clarity and trust."
+    },
+    {
+      "title": "Brand Positioning & Authority",
+      "description": "Websites designed to communicate expertise, reliability, and long-term vision."
+    }
+  ],
+  "outcomes": [
+    "Clear and credible brand presentation aligned with business positioning",
+    "Improved user understanding through structured navigation and messaging",
+    "Scalable website foundation ready for new pages, services, or markets"
+  ],
+  "whyChoose": [
+    "Business and positioning first, visuals second",
+    "No templates — each corporate site is structured around the company’s goals",
+    "Architecture designed for growth, not short-term presentation",
+    "Transparent scope, process, and delivery expectations"
+  ],
+  "faq": [
+    {
+      "question": "Can the website be expanded later?",
+      "answer": "Yes. The structure is intentionally designed to support future pages, services, and content without rework."
+    }
+  ],
+  "cta": "Looking for a corporate website built for trust and long-term growth? Let’s discuss your goals."
+},
       "online-store": {
-        "h1": "E-Commerce Platform Development Built for Scale",
-        "intro": "An online store is not just a catalog — it is a system designed to convert visitors into customers and support operations.",
-        "problems": [
-          "Complex checkout flows",
-          "Poor performance under traffic",
-          "Limited integrations",
-          "Difficult product and order management"
-        ],
-        "process": [
-          "Business and sales flow analysis",
-          "UX design focused on conversion",
-          "Platform development and integrations",
-          "Payment and logistics setup",
-          "Testing and optimization"
-        ],
-        "useCases": [
-          {
-            "title": "Product Sales",
-            "description": "Online stores optimized for direct sales."
-          },
-          {
-            "title": "Scalable Commerce",
-            "description": "Platforms ready for growth and integrations."
-          }
-        ],
-        "outcomes": [
-          "Higher conversion rates",
-          "Streamlined operations",
-          "Scalable sales infrastructure"
-        ],
-        "whyChoose": [
-          "Conversion-focused architecture",
-          "Reliable integrations",
-          "Scalable infrastructure"
-        ],
-        "faq": [
-          {
-            "question": "Can you integrate payments and shipping?",
-            "answer": "Yes. We support major payment and logistics systems."
-          }
-        ],
-        "cta": "Planning an online store? Let’s build a scalable e-commerce platform."
-      }
+  "h1": "Scalable E-Commerce Platform Development for Growth-Oriented Businesses",
+  "intro": "An online store is not just a product catalog. It is a revenue and operations system that must convert traffic efficiently, support daily business processes, and scale without breaking as demand grows. We build e-commerce platforms as structured, performance-driven systems designed for long-term growth.",
+  "problems": [
+    "Complex or friction-heavy checkout flows that reduce conversions",
+    "Performance issues under traffic spikes and campaign load",
+    "Limited or fragile integrations with payments, logistics, and third-party systems",
+    "Inefficient product, inventory, and order management processes"
+  ],
+  "process": [
+    "Business model, sales flow, and operational requirements analysis",
+    "Conversion-focused UX design across catalog, product, and checkout",
+    "Platform development with stable integrations and clean architecture",
+    "Payment, shipping, and operational system setup",
+    "Testing, performance optimization, and launch readiness"
+  ],
+  "useCases": [
+    {
+      "title": "Direct Product Sales",
+      "description": "E-commerce platforms built to maximize conversion and average order value."
+    },
+    {
+      "title": "Scalable Commerce Operations",
+      "description": "Online stores designed to support growth, integrations, and increasing operational complexity."
+    }
+  ],
+  "outcomes": [
+    "Improved conversion rates through optimized user flows",
+    "More efficient daily operations for products, orders, and inventory",
+    "Scalable e-commerce infrastructure ready for traffic and sales growth"
+  ],
+  "whyChoose": [
+    "Conversion and operations considered from the architecture stage",
+    "Stable and reliable integrations with payment and logistics systems",
+    "Scalable infrastructure designed to grow with the business",
+    "Clear scope, transparent process, and predictable delivery"
+  ],
+  "faq": [
+    {
+      "question": "Can you integrate payments and shipping?",
+      "answer": "Yes. We integrate major payment gateways and logistics providers based on your target markets and operational needs."
+    }
+  ],
+  "cta": "Planning an e-commerce platform built for growth and operations? Let’s discuss your business requirements."
+}
     },
     "it-integrations": {
       "crm-integration": {
