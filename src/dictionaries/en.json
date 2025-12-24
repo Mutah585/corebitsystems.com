@@ -1671,6 +1671,11 @@
     }
   },
 
+  "pricingUi": {
+  "from": "from",
+  "perMonth": "/month"
+},
+
   "contact": {
     "title": "Contact Us",
     "subtitle": "Ready to collaborate? Send us a message and our team will get back to you.",

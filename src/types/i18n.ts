@@ -365,6 +365,14 @@ export type ServicesItemsUiSection = {
 };
 
 /* ============================================================
+   PRICING UI — GLOBAL (used across services)
+============================================================ */
+export interface PricingUiSection {
+  from: string;
+  perMonth: string;
+}
+
+/* ============================================================
    FOOTER BLOCK
 ============================================================ */
 export interface FooterSection {
@@ -885,6 +893,8 @@ export interface Dictionary {
 
   servicesUi: ServicesUiSection;
   servicesItemsUi?: ServicesItemsUiSection;
+
+  pricingUi: PricingUiSection;
 
   contact: {
     title: string;

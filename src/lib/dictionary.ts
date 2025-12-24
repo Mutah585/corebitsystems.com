@@ -251,6 +251,14 @@ export function createDictionaryTemplate(): Dictionary {
     },
 
     /* =========================
+       PRICING — UI (shared)
+    ========================= */
+    pricingUi: {
+      from: "",
+      perMonth: "",
+    },
+
+    /* =========================
        SERVICES — SEO (Layer 2)
     ========================= */
     servicesSeo: {} as ServicesSeoSection,

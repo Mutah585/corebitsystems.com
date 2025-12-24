@@ -719,8 +719,7 @@ export default async function ServicePage({
                       <div className="mt-5 md:mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {category.items.map((item) => {
                           const key = item.name as ServiceItemKey;
-                          const price =
-                            brand.servicePrices?.[key] ?? item.price;
+                          const price = item.price;
 
                           const details =
                             brand.serviceDetails?.[key]?.deliverables ??
@@ -787,13 +786,25 @@ export default async function ServicePage({
                                 {/* price */}
                                 <div
                                   className="
-                                            mt-3 min-h-[44px]
-                                            flex items-center
-                                            text-[26px] font-semibold text-[#00C2C2]
-                                            tracking-[-0.02em]
-    "
+    mt-3 min-h-[44px]
+    flex items-baseline gap-2
+    tracking-[-0.02em]
+  "
                                 >
-                                  {price}
+                                  {/* always "from" — prices are not fixed */}
+                                  <span className="text-[14px] font-medium text-white/45">
+                                    {dict.pricingUi.from}
+                                  </span>
+
+                                  <span className="text-[26px] font-semibold text-[#00C2C2]/90">
+                                    €{price.amount.toLocaleString()}
+                                  </span>
+
+                                  {price.period === "month" && (
+                                    <span className="text-[13px] text-white/45">
+                                      {dict.pricingUi.perMonth}
+                                    </span>
+                                  )}
                                 </div>
 
                                 {/* details */}

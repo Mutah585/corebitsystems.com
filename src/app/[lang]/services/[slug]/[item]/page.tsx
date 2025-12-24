@@ -159,13 +159,7 @@ function BulletList({
 
 type FaqLike = { question: string; answer: string };
 
-function FaqBlock({
-  items,
-  label,
-}: {
-  items: FaqLike[];
-  label: string;
-}) {
+function FaqBlock({ items, label }: { items: FaqLike[]; label: string }) {
   return (
     <SoftPanel className="p-6 md:p-8">
       <div className="space-y-6">
@@ -240,16 +234,15 @@ export default async function ServiceItemPage({
 
   const whyChoose = seoItem?.whyChoose ?? [];
 
-  const notIncluded =
-    String(itemKey).includes("support")
-      ? ui?.details.notIncluded.variants?.support ??
-        ui?.details.notIncluded.defaultItems ??
-        []
-      : String(itemKey).includes("hosting")
-      ? ui?.details.notIncluded.variants?.hosting ??
-        ui?.details.notIncluded.defaultItems ??
-        []
-      : ui?.details.notIncluded.defaultItems ?? [];
+  const notIncluded = String(itemKey).includes("support")
+    ? ui?.details.notIncluded.variants?.support ??
+      ui?.details.notIncluded.defaultItems ??
+      []
+    : String(itemKey).includes("hosting")
+    ? ui?.details.notIncluded.variants?.hosting ??
+      ui?.details.notIncluded.defaultItems ??
+      []
+    : ui?.details.notIncluded.defaultItems ?? [];
 
   const delivery = {
     timeline:
@@ -262,7 +255,7 @@ export default async function ServiceItemPage({
     outcome: ui?.delivery.values.outcomeDefault,
   };
 
-  const price = section.servicePrices?.[itemKey] ?? data.price ?? "";
+  const price = data.price;
 
   const relativePath = `/${locale}/services/${serviceSlug}/${itemKey}`;
   const canonicalUrl = getCanonical(relativePath);
@@ -293,12 +286,11 @@ export default async function ServiceItemPage({
     },
   });
 
-  const commitments =
-    String(itemKey).includes("sla")
-      ? ui?.commitments.variants?.sla ?? ui?.commitments.defaultItems
-      : String(itemKey).includes("hosting")
-      ? ui?.commitments.variants?.hosting ?? ui?.commitments.defaultItems
-      : ui?.commitments.defaultItems;
+  const commitments = String(itemKey).includes("sla")
+    ? ui?.commitments.variants?.sla ?? ui?.commitments.defaultItems
+    : String(itemKey).includes("hosting")
+    ? ui?.commitments.variants?.hosting ?? ui?.commitments.defaultItems
+    : ui?.commitments.defaultItems;
 
   const accentStrength = clamp(
     0.14 + (String(itemKey).length % 4) * 0.02,
@@ -353,17 +345,18 @@ export default async function ServiceItemPage({
               </p>
             ) : null}
 
-            {price ? (
+            {price && (
               <div className="mt-8 flex items-center justify-center gap-2 text-white/55">
                 <span className="text-[12px] uppercase tracking-[0.22em]">
                   {section.labels.price}
                 </span>
                 <span className="h-1 w-1 rounded-full bg-white/25" />
                 <span className="text-[16px] md:text-[18px] text-[#00C2C2] font-medium">
-                  {price}
+                  {dict.pricingUi.from} €{price.amount.toLocaleString()}
+                  {price.period === "month" && ` ${dict.pricingUi.perMonth}`}
                 </span>
               </div>
-            ) : null}
+            )}
 
             <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
@@ -427,9 +420,7 @@ export default async function ServiceItemPage({
 
             <SoftPanel className="p-6 md:p-7">
               <Kicker>{ui?.commitments.kicker}</Kicker>
-              <p className="mt-4 text-white/70">
-                {ui?.commitments.intro}
-              </p>
+              <p className="mt-4 text-white/70">{ui?.commitments.intro}</p>
 
               <div className="mt-5">
                 <BulletList items={commitments ?? []} tone="cyan" />
@@ -479,7 +470,10 @@ export default async function ServiceItemPage({
 
                   <ol className="mt-5 space-y-4">
                     {process.map((s, i) => (
-                      <li key={i} className="p-4 rounded-2xl border border-white/10">
+                      <li
+                        key={i}
+                        className="p-4 rounded-2xl border border-white/10"
+                      >
                         <div className="text-[11px] uppercase text-white/45">
                           {ui?.sections.process.stepLabel}{" "}
                           {String(i + 1).padStart(2, "0")}
@@ -503,7 +497,10 @@ export default async function ServiceItemPage({
 
                   <div className="mt-5 space-y-4">
                     {useCases.map((uc, i) => (
-                      <div key={i} className="p-4 rounded-2xl border border-white/10">
+                      <div
+                        key={i}
+                        className="p-4 rounded-2xl border border-white/10"
+                      >
                         <div className="text-[11px] uppercase text-white/45">
                           {ui?.sections.useCases.itemLabel}{" "}
                           {String(i + 1).padStart(2, "0")}
@@ -636,12 +633,31 @@ export default async function ServiceItemPage({
 
                 {price && (
                   <div className="md:text-right">
-                    <div className="text-[11px] uppercase text-white/45">
+                    <div className="text-[11px] uppercase text-white/45 leading-none">
                       {ui?.delivery.priceLabel}
                     </div>
-                    <div className="mt-2 text-[18px] text-[#00C2C2]">
-                      {price}
-                    </div>
+
+                    <div
+  className="
+    mt-2
+    flex items-end justify-end gap-2
+    tracking-[-0.02em]
+  "
+>
+  <span className="text-[12px] leading-[1] font-medium text-white/45">
+    {dict.pricingUi.from}
+  </span>
+
+  <span className="text-[20px] leading-[1] font-semibold text-[#00C2C2]/90">
+    €{price.amount.toLocaleString()}
+  </span>
+
+  {price.period === "month" && (
+    <span className="text-[12px] leading-[1] text-white/45">
+      {dict.pricingUi.perMonth}
+    </span>
+  )}
+</div>
                   </div>
                 )}
               </div>
@@ -653,9 +669,7 @@ export default async function ServiceItemPage({
                   <div className="text-[11px] uppercase text-white/45">
                     {ui?.delivery.cards.timelineLabel}
                   </div>
-                  <div className="mt-2 text-white/78">
-                    {delivery.timeline}
-                  </div>
+                  <div className="mt-2 text-white/78">{delivery.timeline}</div>
                 </div>
 
                 <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
@@ -671,9 +685,7 @@ export default async function ServiceItemPage({
                   <div className="text-[11px] uppercase text-white/45">
                     {ui?.delivery.cards.outcomeLabel}
                   </div>
-                  <div className="mt-2 text-white/78">
-                    {delivery.outcome}
-                  </div>
+                  <div className="mt-2 text-white/78">{delivery.outcome}</div>
                 </div>
               </div>
             </SoftPanel>
@@ -690,9 +702,7 @@ export default async function ServiceItemPage({
               <h2 className="mt-3 text-2xl md:text-[28px] text-white">
                 {ui?.faq.title}
               </h2>
-              <p className="mt-3 text-white/65">
-                {ui?.faq.description}
-              </p>
+              <p className="mt-3 text-white/65">{ui?.faq.description}</p>
 
               <div className="mt-10">
                 <FaqBlock items={faq} label={ui?.faq.itemLabel ?? "FAQ"} />
