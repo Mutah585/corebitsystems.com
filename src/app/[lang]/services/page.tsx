@@ -103,7 +103,7 @@ export default async function ServicesPage({ params }: PageProps) {
 
         <ServicesIntro t={dict.services} />
         <Services t={dict.services} lang={locale} />
-        <ServicesFaq faq={dict.services.faq} ui={dict.servicesUi.faq} />
+        <ServicesFaq faq={dict.services.faq} ui={dict.servicesUi.faq} footerNote={dict.servicesUi.faq.footerNote} />
       </main>
     </>
   );

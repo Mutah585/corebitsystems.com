@@ -479,7 +479,7 @@
     },
 
     "problems": {
-      "kicker": "Signal",
+      "kicker": "Challenges",
       "title": "What This Service Solves",
       "subtitle": "Clear problems. Clean outcomes. No vague promises — just the friction we remove."
     },
@@ -1001,7 +1001,7 @@
 
     "sections": {
       "problems": {
-        "kicker": "Signal",
+        "kicker": "Challenges",
         "title": "The friction we remove",
         "description": "Common operational issues this scope item addresses."
       },
