@@ -195,9 +195,7 @@ export async function generateMetadata({
   return generateSeo({
     lang: locale,
     path: `/${locale}/services/${slug}`,
-    title:
-      dict.servicesSeo?.[slug]?.h1 ??
-      dict.services.serviceTitles[slug],
+    title: dict.servicesSeo?.[slug]?.h1 ?? dict.services.serviceTitles[slug],
     description:
       dict.servicesSeo?.[slug]?.intro ??
       dict.services.serviceDescriptions[slug],
@@ -531,7 +529,7 @@ export default async function ServicePage({
                       </div>
 
                       <div className="mt-1 h-9 w-9 rounded-2xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-white/55">
-                         {dict.servicesUi.useCases.arrow}
+                        {dict.servicesUi.useCases.arrow}
                       </div>
                     </div>
 
@@ -738,66 +736,105 @@ export default async function ServicePage({
                               {/* glow */}
                               <div
                                 className="
-                                  pointer-events-none absolute -inset-5 rounded-3xl
-                                  opacity-0 group-hover:opacity-100 transition-opacity duration-500
-                                  blur-2xl
-                                "
+      pointer-events-none absolute -inset-5 rounded-3xl
+      opacity-0 group-hover:opacity-100 transition-opacity duration-500
+      blur-2xl
+    "
                                 style={{
                                   background: `radial-gradient(
-                                    ellipse at center,
-                                    rgba(0,194,194,${accentStrength}),
-                                    transparent 65%
-                                  )`,
+        ellipse at center,
+        rgba(0,194,194,${accentStrength}),
+        transparent 65%
+      )`,
                                 }}
                               />
 
                               {/* card */}
                               <div
                                 className="
-                                  relative h-full flex flex-col
-                                  rounded-3xl border border-white/10
-                                  bg-white/[0.035] backdrop-blur-md
-                                  p-7
-                                  transition-transform duration-300
-                                  group-hover:scale-[1.02]
-                                "
+    relative h-full flex flex-col
+    rounded-3xl border border-white/10
+    bg-white/[0.035] backdrop-blur-md
+    p-7
+    transition-transform duration-300
+    group-hover:scale-[1.02]
+  "
                               >
+                                {/* header */}
                                 <div className="flex items-start justify-between gap-4">
-                                  <h3 className="min-h-[52px] text-[16px] font-semibold text-white tracking-[-0.01em]">
+                                  <h3
+                                    className="
+      min-h-[6.4em]
+      text-[16px] font-semibold text-white tracking-[-0.01em]
+      line-clamp-4
+    "
+                                  >
                                     {brand.serviceItems[key]}
                                   </h3>
 
-                                  <div className="mt-1 h-9 w-9 rounded-2xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-white/55">
+                                  <div
+                                    className="
+      mt-1 h-9 w-9 rounded-2xl
+      border border-white/10 bg-white/[0.02]
+      flex items-center justify-center
+      text-white/55 shrink-0
+    "
+                                  >
                                     {dict.servicesUi.pricing.cardArrow}
                                   </div>
                                 </div>
 
-                                <div className="min-h-[44px] flex items-center text-[26px] font-semibold text-[#00C2C2] mt-3 tracking-[-0.02em]">
+                                {/* price */}
+                                <div
+                                  className="
+                                            mt-3 min-h-[44px]
+                                            flex items-center
+                                            text-[26px] font-semibold text-[#00C2C2]
+                                            tracking-[-0.02em]
+    "
+                                >
                                   {price}
                                 </div>
 
-                                {details.length > 0 ? (
-                                  <ul className="mt-4 space-y-2 text-[13px] text-white/68 leading-relaxed">
-                                    {details.map((d, i) => (
-                                      <li key={i} className="flex gap-3">
-                                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#00C2C2]/70" />
-                                        <span className="min-w-0">{d}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                ) : (
-                                  <p className="mt-4 text-[13px] text-white/55">
-                                    {dict.servicesUi.pricing.cardEmptyDetails}
-                                  </p>
-                                )}
+                                {/* details */}
+                                <div className="mt-4 min-h-[96px]">
+                                  {details.length > 0 ? (
+                                    <ul className="space-y-2 text-[13px] text-white/68 leading-relaxed">
+                                      {details.slice(0, 3).map((d, i) => (
+                                        <li key={i} className="flex gap-3">
+                                          <span
+                                            className="
+                mt-[7px] h-1.5 w-1.5 rounded-full
+                bg-[#00C2C2]/70 shrink-0
+              "
+                                          />
+                                          <span className="min-w-0 line-clamp-2">
+                                            {d}
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  ) : (
+                                    <p className="text-[13px] text-white/55">
+                                      {dict.servicesUi.pricing.cardEmptyDetails}
+                                    </p>
+                                  )}
+                                </div>
 
+                                {/* footer */}
                                 <div className="mt-auto pt-5">
                                   <div className="h-px w-full bg-gradient-to-r from-transparent via-white/12 to-transparent" />
                                   <div className="mt-3 flex items-center justify-between text-[12px] text-white/55">
                                     <span>
                                       {dict.servicesUi.pricing.cardFooterLeft}
                                     </span>
-                                    <span className="text-[#00C2C2] opacity-0 group-hover:opacity-100 transition">
+                                    <span
+                                      className="
+          text-[#00C2C2]
+          opacity-0 group-hover:opacity-100
+          transition
+        "
+                                    >
                                       {brand.learnMore}
                                     </span>
                                   </div>
