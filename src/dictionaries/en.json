@@ -1276,34 +1276,34 @@
         "cta": "Need a CRM that gives you control and visibility over sales? Let’s design it properly."
       },
       "api-integration": {
-        "h1": "API & Third-Party System Integration for Stable and Scalable Operations",
-        "intro": "API integrations are not just technical connections. They are operational dependencies that must remain stable under load, change, and growth. We design and implement integrations as controlled data flows with clear ownership, error handling, and long-term maintainability.",
-        "problems": [
-          "Unstable integrations that break under load or API changes",
-          "Data inconsistencies caused by poor synchronization logic",
-          "Missing or insufficient error handling and recovery mechanisms",
-          "Limited visibility into integration health and failures"
-        ],
-        "process": [
-          "System mapping and data flow definition before implementation",
-          "Integration development with validation, retries, and fallback logic",
-          "Monitoring, logging, and alerting setup for operational visibility",
-          "Documentation and handover for long-term maintenance"
-        ],
-        "outcomes": [
-          "Stable and reliable data exchange between systems",
-          "Clear and extensible integration architecture",
-          "Improved visibility into integration health and failures",
-          "Reduced operational risk from third-party dependencies"
-        ],
-        "whyChoose": [
-          "Integration architecture designed for failure, not ideal conditions",
-          "Clean, maintainable code with clear data ownership",
-          "Focus on long-term stability and operational responsibility",
-          "Transparent scope and predictable delivery"
-        ],
-        "cta": "Need integrations you can rely on in production? Let’s connect your systems properly."
-      },
+  "h1": "API и интеграции со сторонними системами для стабильных и масштабируемых операций",
+  "intro": "API-интеграции — это не просто технические соединения. Это операционные зависимости, которые должны оставаться стабильными под нагрузкой, изменениями и ростом бизнеса. Мы проектируем и реализуем интеграции как управляемые потоки данных с четким владением, обработкой ошибок и долгосрочной поддерживаемостью.",
+  "problems": [
+    "Нестабильные интеграции, ломающиеся под нагрузкой или при изменениях API",
+    "Несогласованные данные из-за слабой логики синхронизации",
+    "Отсутствие или недостаточная обработка ошибок и механизмы восстановления",
+    "Ограниченная видимость состояния интеграций и причин сбоев"
+  ],
+  "process": [
+    "Картирование систем и определение потоков данных до начала реализации",
+    "Разработка интеграций с валидацией, ретраями и fallback-логикой",
+    "Настройка мониторинга, логирования и алертинга для операционной прозрачности",
+    "Документация и передача решения для долгосрочной поддержки"
+  ],
+  "outcomes": [
+    "Стабильный и надежный обмен данными между системами",
+    "Понятная и расширяемая архитектура интеграций",
+    "Повышенная прозрачность состояния интеграций и сбоев",
+    "Снижение операционных рисков, связанных со сторонними зависимостями"
+  ],
+  "whyChoose": [
+    "Архитектура интеграций, спроектированная с учетом отказов, а не идеальных условий",
+    "Чистый и поддерживаемый код с четким владением данными",
+    "Фокус на долгосрочной стабильности и операционной ответственности",
+    "Прозрачный объем работ и предсказуемые сроки реализации"
+  ],
+  "cta": "Нужны интеграции, на которые можно положиться в продакшене? Давайте соединять системы правильно."
+},
 
       "process-automation": {
         "h1": "Business Process Automation for Efficiency, Control, and Scale",
