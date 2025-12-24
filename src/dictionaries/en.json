@@ -1202,66 +1202,106 @@
     },
     "it-integrations": {
       "crm-integration": {
-        "h1": "CRM Integration & Sales Pipeline Setup",
-        "intro": "CRM integration centralizes customer data, improves visibility, and supports predictable sales processes.",
-        "problems": [
-          "Disconnected customer data",
-          "Manual sales operations",
-          "Lack of reporting and visibility"
-        ],
-        "process": [
-          "CRM selection and analysis",
-          "Pipeline and workflow design",
-          "System integration",
-          "Testing and optimization"
-        ],
-        "useCases": [
-          {
-            "title": "Sales Teams",
-            "description": "Structured pipelines and reporting."
-          }
-        ],
-        "outcomes": ["Centralized customer data", "Improved sales efficiency"],
-        "whyChoose": ["Business-driven CRM setup", "Clean integration logic"],
-        "faq": [
-          {
-            "question": "Can you integrate with existing systems?",
-            "answer": "Yes. We work with existing CRMs and tools."
-          }
-        ],
-        "cta": "Need a CRM that supports growth? Let’s integrate it properly."
-      },
+  "h1": "CRM Integration & Sales Pipeline Setup for Predictable Growth",
+  "intro": "A CRM is not a contact list. It is a control system for sales, customer relationships, and revenue visibility. We integrate and configure CRM platforms as structured sales pipelines designed to reduce manual work, improve decision-making, and create predictable growth.",
+  "problems": [
+    "Disconnected customer data across tools and teams",
+    "Manual sales operations that slow down deal progress",
+    "Lack of visibility into pipeline status and performance",
+    "Inconsistent sales processes and follow-ups"
+  ],
+  "process": [
+    "Business and sales process analysis before CRM configuration",
+    "Pipeline, stages, and workflow design aligned with real sales cycles",
+    "CRM integration with existing systems and data sources",
+    "Automation, validation, and permission setup",
+    "Testing, onboarding, and performance optimization"
+  ],
+  "useCases": [
+    {
+      "title": "Sales & Business Development Teams",
+      "description": "CRM systems configured to support structured pipelines, reporting, and accountability."
+    }
+  ],
+  "outcomes": [
+    "Centralized and reliable customer and deal data",
+    "Clear visibility into sales pipeline and performance",
+    "Reduced manual work through automation",
+    "Predictable and repeatable sales processes"
+  ],
+  "whyChoose": [
+    "CRM configuration based on real sales workflows, not default templates",
+    "Clean and maintainable integration logic",
+    "Focus on visibility, control, and long-term usability",
+    "Transparent setup scope and measurable outcomes"
+  ],
+  "faq": [
+    {
+      "question": "Can you integrate with existing systems?",
+      "answer": "Yes. We integrate CRM platforms with your current tools, data sources, and workflows without disrupting ongoing operations."
+    }
+  ],
+  "cta": "Need a CRM that gives you control and visibility over sales? Let’s design it properly."
+},
       "api-integration": {
-        "h1": "API & Third-Party System Integration",
-        "intro": "Reliable API integrations connect systems and ensure stable data exchange.",
-        "problems": [
-          "Unstable integrations",
-          "Data inconsistencies",
-          "Poor error handling"
-        ],
-        "process": [
-          "System mapping",
-          "Integration development",
-          "Monitoring and logging"
-        ],
-        "outcomes": ["Stable data flows", "Extensible architecture"],
-        "whyChoose": ["Clean integration architecture", "Long-term stability"],
-        "cta": "Need reliable integrations? Let’s connect your systems."
-      },
+  "h1": "API & Third-Party System Integration for Stable and Scalable Operations",
+  "intro": "API integrations are not just technical connections. They are operational dependencies that must remain stable under load, change, and growth. We design and implement integrations as controlled data flows with clear ownership, error handling, and long-term maintainability.",
+  "problems": [
+    "Unstable integrations that break under load or API changes",
+    "Data inconsistencies caused by poor synchronization logic",
+    "Missing or insufficient error handling and recovery mechanisms",
+    "Limited visibility into integration health and failures"
+  ],
+  "process": [
+    "System mapping and data flow definition before implementation",
+    "Integration development with validation, retries, and fallback logic",
+    "Monitoring, logging, and alerting setup for operational visibility",
+    "Documentation and handover for long-term maintenance"
+  ],
+  "outcomes": [
+    "Stable and reliable data exchange between systems",
+    "Clear and extensible integration architecture",
+    "Improved visibility into integration health and failures",
+    "Reduced operational risk from third-party dependencies"
+  ],
+  "whyChoose": [
+    "Integration architecture designed for failure, not ideal conditions",
+    "Clean, maintainable code with clear data ownership",
+    "Focus on long-term stability and operational responsibility",
+    "Transparent scope and predictable delivery"
+  ],
+  "cta": "Need integrations you can rely on in production? Let’s connect your systems properly."
+},
 
       "process-automation": {
-        "h1": "Business Process Automation Solutions",
-        "intro": "Automation replaces manual work with predictable workflows.",
-        "problems": ["Manual repetitive tasks", "Operational inefficiency"],
-        "process": [
-          "Process analysis",
-          "Automation design",
-          "Implementation and testing"
-        ],
-        "outcomes": ["Reduced operational costs", "Improved efficiency"],
-        "whyChoose": ["Business-focused automation", "Scalable workflows"],
-        "cta": "Ready to automate processes? Let’s start."
-      }
+  "h1": "Business Process Automation for Efficiency, Control, and Scale",
+  "intro": "Automation is not about removing people from the process. It is about removing friction, errors, and unpredictability from daily operations. We design business process automation as controlled workflows that improve efficiency, reduce operational risk, and scale with the business.",
+  "problems": [
+    "Manual and repetitive tasks consuming time and resources",
+    "Operational inefficiencies caused by fragmented workflows",
+    "Human errors impacting consistency and reliability",
+    "Processes that fail to scale as workload increases"
+  ],
+  "process": [
+    "Business process analysis to identify bottlenecks and automation opportunities",
+    "Workflow and logic design aligned with operational goals",
+    "Automation implementation with validation and safeguards",
+    "Testing, rollout, and performance optimization"
+  ],
+  "outcomes": [
+    "Reduced operational costs through optimized workflows",
+    "Improved consistency and reliability across processes",
+    "Faster execution of routine operations",
+    "Scalable automation ready to support business growth"
+  ],
+  "whyChoose": [
+    "Automation designed around real business processes, not tools",
+    "Focus on control, reliability, and long-term maintainability",
+    "Scalable workflows that evolve with the business",
+    "Clear scope, transparent implementation, and measurable impact"
+  ],
+  "cta": "Ready to remove operational friction and scale with automation? Let’s design it properly."
+}
     },
     "support-maintenance": {
       "site-technical-support": {
