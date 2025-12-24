@@ -563,366 +563,398 @@
 
   "servicesSeo": {
     "web-development": {
-      "h1": "Web Development Services for Scalable Business Growth",
+  "h1": "Web Development Services for Scalable Business Growth",
 
-      "intro": "Modern businesses need more than a website — they need a digital platform that performs under real business load, supports growth, and adapts as the company evolves. Our web development services focus on building high-performance, scalable web platforms that combine strong architecture, clean UX, and business-driven logic.",
+  "intro": "A modern business website is not a visual asset — it is an operational platform. It must perform under real traffic, support marketing and sales workflows, integrate with internal systems, and remain maintainable as the business grows. Our web development services focus on building structured, performance-driven web platforms designed for long-term scalability and controlled growth.",
 
-      "problems": [
-        "Slow-loading websites that negatively impact user experience and SEO",
-        "Low conversion rates despite steady or growing traffic",
-        "Limited scalability when traffic, content, or features increase",
-        "Difficult integrations with CRM, analytics, or internal systems",
-        "Technical debt that makes future changes expensive and risky"
-      ],
+  "problems": [
+    "Slow-loading websites that reduce conversions and search visibility",
+    "High traffic with low engagement or weak conversion performance",
+    "Platforms that break or require rewrites as features and content expand",
+    "Fragmented systems that do not integrate with CRM, analytics, or internal tools",
+    "Accumulated technical debt that increases cost and risk over time"
+  ],
 
-      "process": [
-        "Business and requirements analysis aligned with real operational goals",
-        "Architecture and UX planning before development starts",
-        "Performance-focused design and development",
-        "Testing and optimization under realistic usage conditions",
-        "Launch with readiness for growth, integrations, and improvements"
-      ],
+  "process": [
+    "Business and requirements analysis focused on real operational goals",
+    "Architecture and UX planning before development begins",
+    "Performance-oriented development with scalability in mind",
+    "Testing under realistic traffic and usage scenarios",
+    "Launch with a foundation ready for integrations, growth, and iteration"
+  ],
 
-      "useCases": [
-        {
-          "title": "Corporate Websites",
-          "description": "Professional websites for B2B companies and service providers that clearly communicate value and build trust."
-        },
-        {
-          "title": "Conversion-Focused Landing Pages",
-          "description": "Landing pages designed for marketing campaigns, product validation, and lead generation."
-        },
-        {
-          "title": "E-Commerce Platforms",
-          "description": "Scalable online stores with optimized checkout flows, integrations, and growth-ready architecture."
-        },
-        {
-          "title": "Custom Web Applications",
-          "description": "Business-specific platforms requiring custom logic, workflows, and system integrations."
-        }
-      ],
-
-      "outcomes": [
-        "Faster time to market for new digital initiatives",
-        "Improved conversion rates and user engagement",
-        "Stronger technical foundations for SEO performance",
-        "Lower long-term development and maintenance costs",
-        "Platforms that scale smoothly with traffic and features"
-      ],
-
-      "whyChoose": [
-        "Business-outcome-driven approach",
-        "Architecture designed for scalability from day one",
-        "Clean, maintainable codebases",
-        "Seamless integration with existing tools and systems",
-        "Predictable delivery without unnecessary complexity"
-      ],
-
-      "faq": [
-        {
-          "question": "What types of websites do you develop?",
-          "answer": "We build corporate websites, landing pages, e-commerce platforms, and custom web applications tailored to specific business needs."
-        },
-        {
-          "question": "Do you consider SEO during development?",
-          "answer": "Yes. Technical SEO, performance optimization, and clean structure are built into the foundation of every project."
-        },
-        {
-          "question": "Can the website scale as the business grows?",
-          "answer": "Absolutely. Scalability is a core design principle, both technically and structurally."
-        },
-        {
-          "question": "Do you integrate third-party systems?",
-          "answer": "Yes. We regularly integrate CRM systems, analytics tools, APIs, and internal business platforms."
-        },
-        {
-          "question": "Is ongoing support available after launch?",
-          "answer": "Yes. We provide long-term technical support, maintenance, and continuous system improvement."
-        }
-      ],
-
-      "cta": "Explore our full Web Development services and discover how scalable, performance-driven platforms support business growth."
+  "useCases": [
+    {
+      "title": "Corporate Websites",
+      "description": "Structured websites for B2B companies and service providers that communicate value clearly and support long-term brand trust."
     },
-    "mobile-apps": {
-      "h1": "Mobile App Development Services for Scalable Digital Products",
-      "intro": "We design and develop high-performance mobile applications for iOS and Android that support real business growth. Our mobile solutions are built to scale, integrate seamlessly with existing systems, and deliver a consistent user experience across devices — from MVPs to enterprise-grade platforms.",
-      "problems": [
-        "Mobile apps that fail to scale with users, traffic, or feature growth",
-        "Poor performance, instability, and slow load times under real usage",
-        "Apps that look good but do not support real business workflows",
-        "High development costs caused by weak planning and unclear requirements",
-        "Difficulties integrating mobile apps with CRMs, APIs, and internal systems"
-      ],
-      "process": [
-        "Product and business analysis with clear goals and success metrics",
-        "UX/UI design focused on usability, retention, and clarity",
-        "Scalable mobile architecture planning",
-        "Native or cross-platform mobile development",
-        "API, backend, and third-party integrations with full testing",
-        "Application launch, store publishing, analytics, and ongoing support"
-      ],
-      "useCases": [
-        {
-          "title": "MVP Mobile Applications",
-          "description": "Fast-to-market mobile products designed to validate ideas, test demand, and reduce initial development risks."
-        },
-        {
-          "title": "Corporate & Internal Applications",
-          "description": "Mobile tools for internal teams, dashboards, reporting, and operational workflows."
-        },
-        {
-          "title": "E-commerce & Service Applications",
-          "description": "Customer-facing apps with catalogs, orders, payments, bookings, and notifications."
-        },
-        {
-          "title": "Custom Mobile Solutions",
-          "description": "Tailored mobile systems built around unique business logic, integrations, and scalability requirements."
-        }
-      ],
-      "outcomes": [
-        "Faster time-to-market with controlled development risks",
-        "Scalable mobile architecture ready for long-term growth",
-        "Improved user engagement and retention",
-        "Seamless integration with business systems and APIs",
-        "Predictable performance under real production load"
-      ],
-      "whyChoose": [
-        "Business-first approach instead of purely technical execution",
-        "Clean and scalable mobile architectures",
-        "Experience with both MVPs and enterprise-level applications",
-        "Transparent process and predictable delivery",
-        "Long-term support and growth-ready mobile solutions"
-      ],
-      "faq": [
-        {
-          "question": "Do you build native or cross-platform mobile apps?",
-          "answer": "We develop both native iOS and Android applications as well as cross-platform solutions, depending on performance, budget, and scalability requirements."
-        },
-        {
-          "question": "Can mobile apps be integrated with existing systems?",
-          "answer": "Yes. We integrate mobile applications with CRMs, APIs, payment systems, analytics platforms, and internal business services."
-        },
-        {
-          "question": "Do you provide support after the app is launched?",
-          "answer": "Yes. We offer ongoing maintenance, updates, monitoring, and feature expansion as your product evolves."
-        },
-        {
-          "question": "Can you handle App Store and Google Play publishing?",
-          "answer": "Yes. We manage application preparation, publishing, and post-launch technical support."
-        }
-      ],
-      "cta": "Planning a mobile product or scaling an existing application? Let’s discuss how a well-engineered mobile solution can support your business goals."
+    {
+      "title": "Conversion-Focused Landing Pages",
+      "description": "Landing pages built to support campaigns, validate offers, and generate qualified leads."
     },
-    "support-maintenance": {
-      "h1": "Technical Support & Maintenance for Mission-Critical Digital Systems",
-      "intro": "We provide reliable technical support and maintenance for websites, applications, and digital infrastructure that businesses depend on every day. Our support services are designed to ensure stability, performance, and predictable operation — not just emergency fixes.",
-      "problems": [
-        "Unpredictable website or application downtime affecting business operations",
-        "Slow performance caused by unresolved technical debt",
-        "Lack of monitoring and late reaction to critical issues",
-        "Security risks due to outdated systems and missing updates",
-        "No clear responsibility for technical stability and long-term maintenance"
-      ],
-      "process": [
-        "Initial technical audit and system assessment",
-        "Monitoring setup for uptime, performance, and errors",
-        "Regular updates, security patches, and maintenance tasks",
-        "Performance optimization and technical debt reduction",
-        "Clear communication, reporting, and response workflows",
-        "Priority handling and SLA-based support when required"
-      ],
-      "useCases": [
-        {
-          "title": "Ongoing Website Support",
-          "description": "Continuous monitoring, updates, and optimization to keep business websites stable, fast, and secure."
-        },
-        {
-          "title": "Application Maintenance",
-          "description": "Technical support for web and mobile applications requiring predictable performance and availability."
-        },
-        {
-          "title": "Hosting & Infrastructure Administration",
-          "description": "Server configuration, backups, updates, and security maintenance for production environments."
-        },
-        {
-          "title": "SLA & Priority Support",
-          "description": "Mission-critical support with guaranteed response times and dedicated communication channels."
-        }
-      ],
-      "outcomes": [
-        "Stable systems with predictable uptime and performance",
-        "Reduced operational risks and emergency incidents",
-        "Improved security through regular updates and monitoring",
-        "Lower long-term costs by preventing critical failures",
-        "Clear responsibility for technical reliability"
-      ],
-      "whyChoose": [
-        "Proactive support instead of reactive firefighting",
-        "Clear processes and transparent communication",
-        "Experience with business-critical digital systems",
-        "Flexible support models — from basic maintenance to SLA",
-        "Long-term technical partnership, not one-off fixes"
-      ],
-      "faq": [
-        {
-          "question": "What systems do you provide support for?",
-          "answer": "We support websites, web applications, mobile backends, hosting environments, and integrated digital systems."
-        },
-        {
-          "question": "Do you offer SLA-based support?",
-          "answer": "Yes. We provide priority support with defined SLAs, response times, and dedicated communication channels."
-        },
-        {
-          "question": "Is support available after business hours?",
-          "answer": "For SLA and priority support plans, we offer extended availability and fast response for critical incidents."
-        },
-        {
-          "question": "Can you take over support for an existing system?",
-          "answer": "Yes. We perform a technical audit first, then gradually assume responsibility for maintenance and support."
-        }
-      ],
-      "cta": "Need predictable performance and reliable technical support? Let’s discuss a support model that fits your business."
+    {
+      "title": "E-Commerce Platforms",
+      "description": "Scalable online stores with optimized checkout flows, integrations, and growth-ready architecture."
     },
-    "it-integrations": {
-      "h1": "IT Integrations & Automation for Scalable Business Operations",
-      "intro": "We design and implement IT integrations that connect systems, automate workflows, and eliminate operational silos. Our integration solutions help businesses centralize data, reduce manual work, and build scalable digital operations that grow without added complexity.",
-      "problems": [
-        "Disconnected systems causing manual work and data inconsistencies",
-        "Lack of visibility across sales, operations, and customer data",
-        "Processes that do not scale with business growth",
-        "High operational costs due to repetitive manual tasks",
-        "Unreliable or undocumented integrations that break over time"
-      ],
-      "process": [
-        "Business process analysis and integration mapping",
-        "System and data flow architecture design",
-        "API and service integration implementation",
-        "Automation logic and workflow setup",
-        "Testing, validation, and error handling",
-        "Monitoring, documentation, and long-term maintenance"
-      ],
-      "useCases": [
-        {
-          "title": "CRM Integrations",
-          "description": "Connecting CRMs with websites, apps, and internal tools to centralize customer data and sales pipelines."
-        },
-        {
-          "title": "API & Third-Party Integrations",
-          "description": "Secure and scalable integrations with external services, payment systems, and data providers."
-        },
-        {
-          "title": "Business Process Automation",
-          "description": "Automated workflows that reduce manual operations and improve operational efficiency."
-        },
-        {
-          "title": "Custom System Integrations",
-          "description": "Tailored integration solutions for complex infrastructures and non-standard business logic."
-        }
-      ],
-      "outcomes": [
-        "Eliminated manual work and reduced operational overhead",
-        "Centralized and reliable business data",
-        "Improved process transparency and control",
-        "Scalable operations without increasing team size",
-        "Stable integrations designed for long-term use"
-      ],
-      "whyChoose": [
-        "Business-driven integration strategy, not just technical connections",
-        "Clean and maintainable integration architecture",
-        "Experience with complex systems and workflows",
-        "Focus on stability, security, and scalability",
-        "Long-term support and ownership of integrations"
-      ],
-      "faq": [
-        {
-          "question": "What systems can you integrate?",
-          "answer": "We integrate CRMs, ERPs, websites, mobile apps, payment systems, analytics tools, and custom internal platforms."
-        },
-        {
-          "question": "Do you work with existing APIs or custom systems?",
-          "answer": "Yes. We integrate both documented APIs and custom-built systems, including legacy infrastructure."
-        },
-        {
-          "question": "Can integrations be automated and monitored?",
-          "answer": "Absolutely. We build automation attaching monitoring, logging, and error handling to ensure long-term reliability."
-        },
-        {
-          "question": "Do you provide support after integration is completed?",
-          "answer": "Yes. We offer ongoing maintenance, monitoring, and further optimization of integrations."
-        }
-      ],
-      "cta": "Looking to connect systems or automate business workflows? Let’s design integrations that scale with your operations."
-    },
-    "packages": {
-      "h1": "Digital Service Packages for Predictable Growth",
-      "intro": "Our service packages are designed to provide clarity, predictability, and controlled risk at every stage of business growth. Each package combines development, integrations, and support into a structured solution — without unnecessary complexity.",
-      "problems": [
-        "Unclear project scope and unpredictable costs",
-        "Overengineering at early stages or underengineering at scale",
-        "Lack of alignment between budget, goals, and technical decisions",
-        "Difficulty choosing the right level of investment",
-        "Fragmented services without clear ownership"
-      ],
-      "process": [
-        "Assessment of business stage, goals, and technical needs",
-        "Selection of the appropriate service package",
-        "Clear definition of scope, deliverables, and timelines",
-        "Structured implementation with predictable milestones",
-        "Testing, launch, and handover",
-        "Optional long-term support and scaling"
-      ],
-      "useCases": [
-        {
-          "title": "Start Package",
-          "description": "For early-stage businesses and new projects that need a fast, focused digital launch with minimal risk."
-        },
-        {
-          "title": "Business Package",
-          "description": "For growing companies that require a stable digital foundation, integrations, and long-term scalability."
-        },
-        {
-          "title": "Enterprise Package",
-          "description": "For mature businesses with complex systems, higher security requirements, and SLA-driven support."
-        },
-        {
-          "title": "Mobile Package",
-          "description": "For companies launching or scaling mobile applications with analytics, publishing, and support."
-        }
-      ],
-      "outcomes": [
-        "Clear scope and predictable investment",
-        "Reduced project and technical risks",
-        "Faster decision-making and execution",
-        "Solutions aligned with real business stage",
-        "Scalable foundation without unnecessary complexity"
-      ],
-      "whyChoose": [
-        "Packages designed around real business stages",
-        "Transparent structure without hidden complexity",
-        "Balanced approach between speed, quality, and cost",
-        "Ability to upgrade and scale over time",
-        "Clear responsibility and long-term partnership"
-      ],
-      "faq": [
-        {
-          "question": "Can a package be customized?",
-          "answer": "Yes. Packages define a structured baseline but can be adapted to specific business needs."
-        },
-        {
-          "question": "Can we upgrade to another package later?",
-          "answer": "Absolutely. Our packages are designed to support growth and smooth transitions between stages."
-        },
-        {
-          "question": "Are packages suitable for non-technical teams?",
-          "answer": "Yes. We handle technical complexity and provide clear communication throughout the process."
-        },
-        {
-          "question": "Do packages include ongoing support?",
-          "answer": "Support can be included or added separately depending on the package and project requirements."
-        }
-      ],
-      "cta": "Not sure which package fits your business stage? Let’s choose a solution that aligns with your goals and budget."
+    {
+      "title": "Custom Web Applications",
+      "description": "Business-specific platforms with custom logic, workflows, and system integrations."
     }
+  ],
+
+  "outcomes": [
+    "Shorter launch cycles for new digital initiatives",
+    "Improved conversion rates and user engagement",
+    "Technically sound foundations for long-term SEO performance",
+    "Lower risk and cost of future changes",
+    "Platforms that scale predictably with traffic and functionality"
+  ],
+
+  "whyChoose": [
+    "Business-first development decisions",
+    "Scalable architecture planned from the start",
+    "Maintainable codebases designed for long-term ownership",
+    "Reliable integration with existing tools and systems",
+    "Predictable delivery without unnecessary technical complexity"
+  ],
+
+  "faq": [
+    {
+      "question": "What types of websites do you develop?",
+      "answer": "We build corporate websites, landing pages, e-commerce platforms, and custom web applications tailored to specific business requirements."
+    },
+    {
+      "question": "Do you consider SEO during development?",
+      "answer": "Yes. Technical SEO, performance optimization, and clean structure are built into the foundation of every project."
+    },
+    {
+      "question": "Can the platform scale as the business grows?",
+      "answer": "Yes. Scalability is a core architectural principle, both technically and structurally."
+    },
+    {
+      "question": "Do you integrate third-party systems?",
+      "answer": "Yes. We regularly integrate CRM systems, analytics tools, APIs, and internal business platforms."
+    },
+    {
+      "question": "Is ongoing support available after launch?",
+      "answer": "Yes. We provide structured technical support, maintenance, and controlled system evolution."
+    }
+  ],
+
+  "cta": "Review the scope of our Web Development services and discuss how a scalable platform can support your business growth."
+},
+    "mobile-apps": {
+  "h1": "Разработка мобильных приложений для масштабируемых цифровых продуктов",
+
+  "intro": "Мобильное приложение — это не самостоятельный продукт, а часть более широкой цифровой системы. Оно должно надёжно работать под реальной пользовательской нагрузкой, поддерживать бизнес-процессы, интегрироваться с бэкендом и внутренними системами и масштабироваться по мере развития продукта. Наши услуги по разработке мобильных приложений ориентированы на создание стабильных, масштабируемых мобильных платформ, рассчитанных на долгосрочный рост, а не на краткосрочные запуски.",
+
+  "problems": [
+    "Мобильные приложения, которые не выдерживают рост пользователей и расширение функциональности",
+    "Проблемы с производительностью и стабильностью в реальной эксплуатации",
+    "Приложения с аккуратным дизайном, но без поддержки реальных бизнес-процессов",
+    "Рост стоимости разработки из-за слабого планирования и нечеткого объёма работ",
+    "Сложные или нестабильные интеграции с API, CRM и внутренними системами"
+  ],
+
+  "process": [
+    "Анализ продукта и бизнеса с чёткими целями и метриками успеха",
+    "Проектирование UX и UI с фокусом на удобство, удержание и ясность",
+    "Планирование масштабируемой мобильной архитектуры до начала разработки",
+    "Нативная или кроссплатформенная разработка в соответствии с требованиями к производительности",
+    "Интеграция бэкенда, API и сторонних сервисов с полным тестовым покрытием",
+    "Запуск приложения, публикация в сторах, настройка аналитики и структурированная поддержка"
+  ],
+
+  "useCases": [
+    {
+      "title": "MVP-мобильные приложения",
+      "description": "Продукты для проверки идей, тестирования спроса и снижения рисков на ранней стадии."
+    },
+    {
+      "title": "Корпоративные и внутренние приложения",
+      "description": "Внутренние мобильные инструменты для команд, дашборды, отчётность и операционные процессы."
+    },
+    {
+      "title": "E-commerce и сервисные приложения",
+      "description": "Клиентские мобильные приложения для продаж, бронирований, платежей и уведомлений."
+    },
+    {
+      "title": "Кастомные мобильные решения",
+      "description": "Индивидуальные мобильные системы под конкретную бизнес-логику, интеграции и требования к масштабируемости."
+    }
+  ],
+
+  "outcomes": [
+    "Быстрый запуск продукта с контролируемыми рисками разработки",
+    "Масштабируемая мобильная архитектура, готовая к долгосрочному росту",
+    "Рост вовлечённости и удержания пользователей",
+    "Надёжная интеграция с бэкендом и API",
+    "Предсказуемая производительность под реальной нагрузкой"
+  ],
+
+  "whyChoose": [
+    "Решения, принимаемые с учётом продукта и бизнес-целей",
+    "Масштабируемая мобильная архитектура, заложенная с самого начала",
+    "Опыт работы с MVP, растущими и enterprise-продуктами",
+    "Прозрачный процесс реализации с предсказуемыми этапами",
+    "Долгосрочное владение продуктом, поддержка и развитие"
+  ],
+
+  "faq": [
+    {
+      "question": "Вы разрабатываете нативные или кроссплатформенные приложения?",
+      "answer": "Да. Мы создаём нативные приложения для iOS и Android, а также кроссплатформенные решения — в зависимости от требований к производительности, бюджету и масштабируемости."
+    },
+    {
+      "question": "Можно ли интегрировать мобильное приложение с существующими системами?",
+      "answer": "Да. Мы интегрируем мобильные приложения с CRM, API, платёжными провайдерами, аналитическими платформами и внутренними бизнес-системами."
+    },
+    {
+      "question": "Предоставляете ли вы поддержку после запуска?",
+      "answer": "Да. Мы обеспечиваем структурированное обслуживание, мониторинг, обновления и расширение функциональности по мере развития продукта."
+    },
+    {
+      "question": "Берёте ли вы на себя публикацию в App Store и Google Play?",
+      "answer": "Да. Мы сопровождаем подготовку приложения, публикацию в сторах и последующую техническую поддержку."
+    }
+  ],
+
+  "cta": "Ознакомьтесь с объёмом наших услуг по разработке мобильных приложений и обсудите, как масштабируемая мобильная платформа может поддержать цели вашего продукта и бизнеса."
+},
+    "support-maintenance": {
+  "h1": "Technical Support & Maintenance for Mission-Critical Digital Systems",
+
+  "intro": "Support and maintenance are not auxiliary services — they are part of operational stability. Digital systems that support sales, operations, and internal workflows must remain predictable, secure, and performant over time. Our technical support and maintenance services focus on long-term system reliability, proactive monitoring, and controlled evolution rather than reactive incident handling.",
+
+  "problems": [
+    "Unpredictable downtime impacting daily business operations",
+    "Performance degradation caused by accumulated technical debt",
+    "Late detection of issues due to missing monitoring and alerts",
+    "Security risks from outdated software and delayed updates",
+    "Lack of clear ownership for system stability and long-term maintenance"
+  ],
+
+  "process": [
+    "Initial technical audit and system baseline assessment",
+    "Monitoring setup for uptime, performance, and error tracking",
+    "Regular updates, security patches, and maintenance routines",
+    "Performance optimization and controlled technical debt reduction",
+    "Clear communication, reporting, and incident response workflows",
+    "Priority handling and SLA-based support when required"
+  ],
+
+  "useCases": [
+    {
+      "title": "Ongoing Website Support",
+      "description": "Continuous monitoring, updates, and optimization to keep business websites stable, fast, and secure."
+    },
+    {
+      "title": "Application Maintenance",
+      "description": "Technical support for web and mobile applications requiring predictable performance and availability."
+    },
+    {
+      "title": "Hosting & Infrastructure Administration",
+      "description": "Administration of production environments including backups, updates, security, and system health."
+    },
+    {
+      "title": "SLA & Priority Support",
+      "description": "Mission-critical support with defined response times and structured escalation paths."
+    }
+  ],
+
+  "outcomes": [
+    "Predictable uptime and stable system performance",
+    "Reduced operational risk and fewer emergency incidents",
+    "Improved security through proactive monitoring and updates",
+    "Lower long-term costs by preventing critical failures",
+    "Clear ownership and accountability for technical reliability"
+  ],
+
+  "whyChoose": [
+    "Proactive maintenance instead of reactive firefighting",
+    "Structured processes and transparent communication",
+    "Experience supporting business-critical digital systems",
+    "Flexible support models — from baseline maintenance to SLA",
+    "Long-term technical partnership focused on system stability"
+  ],
+
+  "faq": [
+    {
+      "question": "What systems do you provide support for?",
+      "answer": "We support websites, web applications, mobile backends, hosting environments, and integrated digital systems."
+    },
+    {
+      "question": "Do you offer SLA-based support?",
+      "answer": "Yes. We provide priority support with defined SLAs, response times, and structured escalation workflows."
+    },
+    {
+      "question": "Is support available outside business hours?",
+      "answer": "For SLA and priority support plans, extended availability and fast response for critical incidents are available."
+    },
+    {
+      "question": "Can you take over support for an existing system?",
+      "answer": "Yes. We start with a technical audit, then gradually assume responsibility for maintenance and support."
+    }
+  ],
+
+  "cta": "Review our Support & Maintenance services and discuss a support model designed for predictable system performance."
+},
+    "it-integrations": {
+  "h1": "IT Integrations & Automation for Scalable, Connected Business Operations",
+
+  "intro": "We design and implement IT integrations that connect systems, automate workflows, and remove operational silos. Our integration work helps businesses centralize data, reduce manual effort, and operate at scale — without adding complexity or fragile dependencies.",
+
+  "problems": [
+    "Disconnected systems causing manual work and data inconsistencies",
+    "Limited visibility across sales, operations, and customer data",
+    "Processes that do not scale with business growth",
+    "Rising operational costs caused by repetitive manual tasks",
+    "Unreliable or undocumented integrations that break over time"
+  ],
+
+  "process": [
+    "Business process analysis and integration mapping",
+    "System and data flow architecture design",
+    "API and service integration implementation",
+    "Automation logic and workflow setup",
+    "Testing, validation, and error handling",
+    "Monitoring, documentation, and structured long-term maintenance"
+  ],
+
+  "useCases": [
+    {
+      "title": "CRM Integrations",
+      "description": "Connecting CRMs with websites, applications, and internal tools to centralize customer data and create a single source of truth for sales and operations."
+    },
+    {
+      "title": "API & Third-Party Integrations",
+      "description": "Secure and scalable integrations with external services, payment systems, and data providers."
+    },
+    {
+      "title": "Business Process Automation",
+      "description": "Automated workflows that reduce manual operations and improve operational efficiency across teams."
+    },
+    {
+      "title": "Custom System Integrations",
+      "description": "Tailored integration solutions for complex infrastructures and non-standard business logic."
+    }
+  ],
+
+  "outcomes": [
+    "Eliminated manual work and reduced operational overhead",
+    "Centralized and reliable business data",
+    "Improved process transparency and operational control",
+    "Scalable operations without increasing team size",
+    "Stable integrations designed for long-term use and future system changes"
+  ],
+
+  "whyChoose": [
+    "Business-driven integration strategy, not just technical connections",
+    "Clean and maintainable integration architecture",
+    "Experience with complex systems and cross-platform workflows",
+    "Focus on stability, security, and scalability",
+    "Clear ownership and responsibility for integration stability"
+  ],
+
+  "faq": [
+    {
+      "question": "What systems can you integrate?",
+      "answer": "We integrate CRMs, ERPs, websites, mobile applications, payment systems, analytics platforms, and custom internal systems."
+    },
+    {
+      "question": "Do you work with existing APIs or custom systems?",
+      "answer": "Yes. We integrate both documented APIs and custom-built systems, including legacy infrastructure."
+    },
+    {
+      "question": "Can integrations be automated and monitored?",
+      "answer": "Absolutely. We build automated integrations with monitoring, logging, and error handling to ensure long-term reliability."
+    },
+    {
+      "question": "Do you provide support after integration is completed?",
+      "answer": "Yes. We provide ongoing maintenance, monitoring, and iterative optimization of existing integrations."
+    }
+  ],
+
+  "cta": "Looking to connect systems or automate business workflows? Let’s design integrations that scale with your operations."
+},
+    "packages": {
+  "h1": "Digital Service Packages for Predictable Business Growth",
+
+  "intro": "Our service packages are designed to provide clarity, predictability, and controlled risk at every stage of business growth. Each package aligns scope, investment, and technical decisions into a structured solution — without unnecessary complexity or fragmented responsibilities.",
+
+  "problems": [
+    "Unclear project scope and unpredictable development costs",
+    "Overengineering at early stages or underengineering during growth",
+    "Misalignment between business goals, budget, and technical decisions",
+    "Difficulty choosing the appropriate level of investment",
+    "Fragmented services without clear ownership or accountability"
+  ],
+
+  "process": [
+    "Assessment of business stage, goals, and technical requirements",
+    "Selection of the most appropriate service package",
+    "Clear definition of scope, deliverables, and delivery timelines",
+    "Structured implementation with predictable milestones",
+    "Testing, launch, and controlled handover",
+    "Optional long-term support, optimization, and scaling"
+  ],
+
+  "useCases": [
+    {
+      "title": "Start Package",
+      "description": "For early-stage businesses and new initiatives that need a fast, focused digital launch with minimal risk and clear boundaries."
+    },
+    {
+      "title": "Business Package",
+      "description": "For growing companies that require a stable digital foundation, system integrations, and a platform designed to scale."
+    },
+    {
+      "title": "Enterprise Package",
+      "description": "For mature organizations with complex infrastructures, higher security requirements, and structured support expectations."
+    },
+    {
+      "title": "Mobile Package",
+      "description": "For companies launching or scaling mobile applications with analytics, publishing workflows, and ongoing technical support."
+    }
+  ],
+
+  "outcomes": [
+    "Clearly defined scope and predictable investment",
+    "Reduced delivery and technical risks",
+    "Faster decision-making and execution",
+    "Solutions aligned with the actual business stage",
+    "Scalable digital foundations without unnecessary complexity"
+  ],
+
+  "whyChoose": [
+    "Packages structured around real business stages and needs",
+    "Transparent delivery model without hidden complexity",
+    "Balanced approach between speed, quality, and cost control",
+    "Ability to upgrade, extend, or scale over time",
+    "Clear ownership and responsibility across the engagement"
+  ],
+
+  "faq": [
+    {
+      "question": "Can a package be customized?",
+      "answer": "Yes. Each package defines a structured baseline and can be adapted to specific business requirements while preserving clarity and scope control."
+    },
+    {
+      "question": "Can we upgrade to another package later?",
+      "answer": "Absolutely. Our packages are designed to support growth and smooth transitions as your business evolves."
+    },
+    {
+      "question": "Are packages suitable for non-technical teams?",
+      "answer": "Yes. We handle technical complexity internally and communicate progress, decisions, and outcomes in a clear and structured way."
+    },
+    {
+      "question": "Do packages include ongoing support?",
+      "answer": "Ongoing support can be included or added separately, depending on the selected package and operational needs."
+    }
+  ],
+
+  "cta": "Not sure which package fits your current business stage? Let’s select a solution that aligns with your goals and investment level."
+}
   },
 
   "servicesItemsUi": {
