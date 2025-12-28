@@ -43,8 +43,16 @@ export default function ServicesIntro({ t }: ServicesIntroProps) {
           <ul className="space-y-4 text-neutral-200">
             {t.intro.principles.map((item, index) => (
               <li key={index} className="flex gap-3">
-                <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#00C2C2]" />
-                <span>{item}</span>
+                <span
+                  className="
+                    h-1.5 w-1.5 rounded-full bg-[#00C2C2]
+                    translate-y-[0.55em]
+                    flex-shrink-0
+                  "
+                />
+                <span className="leading-relaxed">
+                  {item}
+                </span>
               </li>
             ))}
           </ul>

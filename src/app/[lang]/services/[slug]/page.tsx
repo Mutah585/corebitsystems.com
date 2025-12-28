@@ -598,8 +598,8 @@ export default async function ServicePage({
               <SoftPanel className="p-6 md:p-8" data-reveal-delay="160">
                 <ul className="space-y-3">
                   {seo.outcomes.map((outcome, i) => (
-                    <li key={i} className="flex gap-4">
-                      <span className="mt-[6px] h-2 w-2 rounded-full bg-[#00C2C2]/85 shadow-[0_0_16px_rgba(0,194,194,0.22)]" />
+                    <li key={i} className="flex items-start gap-4">
+                      <span className="relative top-[0.65em] h-2 w-2 rounded-full bg-[#00C2C2]/85 shrink-0" />
                       <span className="text-white/78 leading-relaxed">
                         {outcome}
                       </span>
@@ -812,14 +812,16 @@ export default async function ServicePage({
                                   {details.length > 0 ? (
                                     <ul className="space-y-2 text-[13px] text-white/68 leading-relaxed">
                                       {details.slice(0, 3).map((d, i) => (
-                                        <li key={i} className="flex gap-3">
+                                        <li key={i} className="relative pl-4">
                                           <span
                                             className="
-                mt-[7px] h-1.5 w-1.5 rounded-full
-                bg-[#00C2C2]/70 shrink-0
-              "
+                                                        absolute left-0 top-[0.55em]
+                                                        h-1.5 w-1.5
+                                                        rounded-full
+                                                        bg-[#00C2C2]/70
+                                                      "
                                           />
-                                          <span className="min-w-0 line-clamp-2">
+                                          <span className="block min-w-0 line-clamp-2">
                                             {d}
                                           </span>
                                         </li>
