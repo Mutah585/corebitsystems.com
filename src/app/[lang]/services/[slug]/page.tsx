@@ -514,30 +514,61 @@ export default async function ServicePage({
                   className="group relative"
                   data-reveal-delay={String(80 + i * 60)}
                 >
-                  <div className="pointer-events-none absolute -inset-6 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl bg-[radial-gradient(ellipse_at_center,rgba(0,194,194,0.16),transparent_65%)]" />
+                  {/* glow */}
+                  <div
+                    className="
+              pointer-events-none absolute -inset-6 rounded-3xl
+              opacity-0 group-hover:opacity-100
+              transition-opacity duration-500
+              blur-2xl
+              bg-[radial-gradient(ellipse_at_center,rgba(0,194,194,0.16),transparent_65%)]
+            "
+                  />
 
-                  <div className="relative h-full rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-7 md:p-8 transition-transform duration-300 group-hover:scale-[1.015]">
+                  {/* CARD */}
+                  <div
+                    className="
+              relative h-full
+              grid grid-rows-[auto_1fr_auto]
+              rounded-3xl border border-white/10
+              bg-white/[0.03] backdrop-blur-md
+              p-7 md:p-8
+              transition-transform duration-300
+              group-hover:scale-[1.015]
+            "
+                  >
+                    {/* HEADER */}
                     <div className="flex items-start justify-between gap-6">
                       <div>
                         <div className="text-[11px] uppercase tracking-[0.22em] text-white/45">
                           {dict.servicesUi.useCases.itemLabel}{" "}
                           {String(i + 1).padStart(2, "0")}
                         </div>
+
                         <h3 className="mt-2 text-[18px] md:text-[19px] font-semibold text-white tracking-[-0.01em]">
                           {uc.title}
                         </h3>
                       </div>
 
-                      <div className="mt-1 h-9 w-9 rounded-2xl border border-white/10 bg-white/[0.02] flex items-center justify-center text-white/55">
+                      <div
+                        className="
+                  mt-1 h-9 w-9 rounded-2xl
+                  border border-white/10 bg-white/[0.02]
+                  flex items-center justify-center
+                  text-white/55 shrink-0
+                "
+                      >
                         {dict.servicesUi.useCases.arrow}
                       </div>
                     </div>
 
+                    {/* DESCRIPTION (STRETCH ZONE) */}
                     <p className="mt-4 text-white/72 leading-relaxed">
                       {uc.description}
                     </p>
 
-                    <div className="mt-6">
+                    {/* DIVIDER — FIXED POSITION */}
+                    <div className="pt-6">
                       <Divider className="opacity-70" />
                     </div>
                   </div>
