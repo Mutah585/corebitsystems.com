@@ -146,10 +146,16 @@ function BulletList({
       : "bg-white/35";
 
   return (
-    <ul className="space-y-3">
+    <ul className="mt-3 space-y-3">
       {items.map((t, i) => (
-        <li key={i} className="flex gap-3">
-          <span className={["mt-[7px] h-2 w-2 rounded-full", dot].join(" ")} />
+        <li key={i} className="flex items-start gap-3">
+          <span
+            className={[
+              "block self-start flex-shrink-0",
+              "mt-[0.55em] h-2 w-2 rounded-full",
+              dot,
+            ].join(" ")}
+          />
           <span className="text-white/78 leading-relaxed">{t}</span>
         </li>
       ))}
@@ -638,26 +644,26 @@ export default async function ServiceItemPage({
                     </div>
 
                     <div
-  className="
+                      className="
     mt-2
     flex items-end justify-end gap-2
     tracking-[-0.02em]
   "
->
-  <span className="text-[12px] leading-[1] font-medium text-white/45">
-    {dict.pricingUi.from}
-  </span>
+                    >
+                      <span className="text-[12px] leading-[1] font-medium text-white/45">
+                        {dict.pricingUi.from}
+                      </span>
 
-  <span className="text-[20px] leading-[1] font-semibold text-[#00C2C2]/90">
-    €{price.amount.toLocaleString()}
-  </span>
+                      <span className="text-[20px] leading-[1] font-semibold text-[#00C2C2]/90">
+                        €{price.amount.toLocaleString()}
+                      </span>
 
-  {price.period === "month" && (
-    <span className="text-[12px] leading-[1] text-white/45">
-      {dict.pricingUi.perMonth}
-    </span>
-  )}
-</div>
+                      {price.period === "month" && (
+                        <span className="text-[12px] leading-[1] text-white/45">
+                          {dict.pricingUi.perMonth}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
