@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps) {
 
   return generateSeo({
     lang: locale,
-    path: `/${locale}/projects`,
+    path: "/projects", // ✅ без локали
     title: dict.projects.title,
     description: dict.projects.subtitle,
     ogAccent: "projects",
@@ -56,7 +56,7 @@ export default async function ProjectsPage({ params }: PageProps) {
   // JSON-LD requires: { name: string; url: string }
   const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
     name: c.label,
-    url: c.href ?? relativePath, // гарантируем string
+    url: getCanonical(c.href ?? relativePath),
   }));
 
   /* UI breadcrumbs for component */
@@ -66,7 +66,7 @@ export default async function ProjectsPage({ params }: PageProps) {
   }));
 
   /* --------------------------------------------------------
-   * JSON-LD V8 — CollectionPage
+   * JSON-LD V8 — WebPage (authority)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
@@ -77,13 +77,13 @@ export default async function ProjectsPage({ params }: PageProps) {
     specific: {
       kind: "WebPage",
       data: {
-        "@type": "CollectionPage",
+        "@type": "WebPage",
         name: dict.projects.title,
         url: pageUrl,
         description: dict.projects.subtitle,
         dateModified: new Date().toISOString(),
         inLanguage: locale,
-        availableLanguage: ["en", "ru", "bg"],
+        availableLanguage: [...locales], // ✅ FIX
 
         isPartOf: {
           "@type": "WebSite",

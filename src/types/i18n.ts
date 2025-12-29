@@ -701,23 +701,61 @@ export interface ProjectsSection {
   subtitle: string;
 
   labels: {
-    more: string;
+    exploreServices: string;
+    viewPricing: string;
     contact: string;
-    ready: string;
-    writeUs: string;
+    contactNote: string;
+    futureCases: string;
+    futureCasesNote: string;
   };
 
-  demoCases: Record<
-    | "corporateSite"
-    | "mobileApp"
-    | "crmIntegration"
-    | "corebitSite"
-    | "messenger",
-    {
+  essays: {
+    web: {
+      title: string;
+      body: string;
+      bullets: string[];
+      cta: string;
+    };
+
+    mobile: {
+      title: string;
+      body: string;
+      bullets: string[];
+      cta: string;
+    };
+
+    integrations: {
+      title: string;
+      body: string;
+      bullets: string[];
+      cta: string;
+    };
+
+    support: {
+      title: string;
+      body: string;
+      bullets: string[];
+      cta: string;
+    };
+
+    packages: {
+      title: string;
+      body: string;
+      bullets: string[];
+      cta: string;
+    };
+  };
+
+  systemThinking: {
+    kicker: string;
+    title: string;
+    body: string;
+
+    principles: Array<{
       title: string;
       description: string;
-    }
-  >;
+    }>;
+  };
 }
 
 /* ============================================================

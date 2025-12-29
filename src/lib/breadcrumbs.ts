@@ -192,6 +192,16 @@ export async function buildBreadcrumbs(
     return crumbs;
   }
 
+  /* ---------------- PROJECTS ---------------- */
+  if (section === "projects") {
+    crumbs.push({
+      label: dict.nav.projects,
+      href: `/${lang}/projects`,
+    });
+
+    return crumbs;
+  }
+
   /* ---------------- SERVICES ---------------- */
   if (section === "services") {
     crumbs.push({

@@ -553,22 +553,62 @@ export function createDictionaryTemplate(): Dictionary {
        PROJECTS
     ========================= */
     projects: {
+  title: "",
+  subtitle: "",
+
+  labels: {
+    exploreServices: "",
+    viewPricing: "",
+    contact: "",
+    contactNote: "",
+    futureCases: "",
+    futureCasesNote: ""
+  },
+
+  essays: {
+    web: {
       title: "",
-      subtitle: "",
-      labels: {
-        more: "",
-        contact: "",
-        ready: "",
-        writeUs: "",
-      },
-      demoCases: {
-        corporateSite: { title: "", description: "" },
-        mobileApp: { title: "", description: "" },
-        crmIntegration: { title: "", description: "" },
-        corebitSite: { title: "", description: "" },
-        messenger: { title: "", description: "" },
-      },
+      body: "",
+      bullets: [],
+      cta: ""
     },
+
+    mobile: {
+      title: "",
+      body: "",
+      bullets: [],
+      cta: ""
+    },
+
+    integrations: {
+      title: "",
+      body: "",
+      bullets: [],
+      cta: ""
+    },
+
+    support: {
+      title: "",
+      body: "",
+      bullets: [],
+      cta: ""
+    },
+
+    packages: {
+      title: "",
+      body: "",
+      bullets: [],
+      cta: ""
+    }
+  },
+
+  systemThinking: {
+    kicker: "",
+    title: "",
+    body: "",
+    principles: []
+  }
+},
 
     /* =========================
        TERMS
