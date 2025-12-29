@@ -27,14 +27,16 @@ function isServiceItem(slug: ServiceSlug, key: string): key is ServiceItemKey {
 }
 
 function formatSegment(s: string): string {
-  return s
+  const decoded = decodeURIComponent(s);
+
+  return decoded
     .split("-")
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
     .join(" ");
 }
 
 /* --------------------------------------------------------
- * COREBIT BREADCRUMBS ENGINE — FIXED & CLEAN
+ * COREBIT BREADCRUMBS ENGINE — FIXED
  * ------------------------------------------------------ */
 export async function buildBreadcrumbs(
   locale: string,
@@ -76,27 +78,54 @@ export async function buildBreadcrumbs(
     const allTagsLabel = blogDict.allTags ?? "All tags";
     const categoriesLabel = blogDict.categories ?? "Categories";
 
-    /* BLOG: CATEGORIES */
+    /* BLOG: CATEGORIES INDEX */
     if (second === "categories" && !third) {
-      crumbs.push({ label: categoriesLabel });
+      crumbs.push({
+        label: categoriesLabel,
+        href: `/${lang}/blog/categories`,
+      });
       return crumbs;
     }
 
+    /* BLOG: CATEGORY PAGE */
     if (second === "category" && third) {
-      crumbs.push({ label: categoriesLabel });
-      crumbs.push({ label: third });
+      const decodedCategory = decodeURIComponent(third);
+
+      crumbs.push({
+        label: categoriesLabel,
+        href: `/${lang}/blog/categories`,
+      });
+
+      crumbs.push({
+        label: decodedCategory,
+        href: `/${lang}/blog/category/${third}`,
+      });
+
       return crumbs;
     }
 
     /* BLOG: TAGS */
     if (second === "tags" && !third) {
-      crumbs.push({ label: allTagsLabel });
+      crumbs.push({
+        label: allTagsLabel,
+        href: `/${lang}/blog/tags`,
+      });
       return crumbs;
     }
 
     if (second === "tag" && third) {
-      crumbs.push({ label: allTagsLabel });
-      crumbs.push({ label: `#${third}` });
+      const decodedTag = decodeURIComponent(third);
+
+      crumbs.push({
+        label: allTagsLabel,
+        href: `/${lang}/blog/tags`,
+      });
+
+      crumbs.push({
+        label: `#${decodedTag}`,
+        href: `/${lang}/blog/tag/${third}`,
+      });
+
       return crumbs;
     }
 

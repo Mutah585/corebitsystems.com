@@ -54,7 +54,7 @@ export async function generateMetadata(props: {
     description,
 
     ogAccent: "blog", // правильно для OG V8.5
-    ogTag: "tags",    // чип на OG-картинке
+    ogTag: "tags", // чип на OG-картинке
   });
 }
 
@@ -141,11 +141,11 @@ export default async function TagsPage(props: {
       <StructuredData jsonLd={jsonLd} />
 
       {/* BREADCRUMBS */}
-      <div className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-24">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
-      <main className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-14 pb-28">
+      <main className="max-w-7xl mx-auto px-6 lg:px-10 pt-14 pb-28">
         <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white mb-14">
           {dict.blog.allTags}
         </h1>

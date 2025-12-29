@@ -171,7 +171,6 @@ export default function BlogCard({
   const published = getDate(post);
   const readingTime = getReadingTime(post);
 
-  /** NEW — proper image or gradient */
   const cover: CoverResult = getCoverV3(post);
 
   const postHref = `/${locale}/blog/${slug}`;
@@ -193,7 +192,6 @@ export default function BlogCard({
       }
       className="relative transform-gpu transition duration-500"
     >
-      {/* CARD BODY */}
       <div
         className="
           group block rounded-3xl overflow-hidden relative
@@ -202,39 +200,7 @@ export default function BlogCard({
           flex flex-col h-full cursor-pointer
         "
       >
-        {/* DARK OVERLAY */}
         <div className="absolute inset-0 rounded-3xl bg-black/60 pointer-events-none z-[0]" />
-
-        {/* NEON RUNNING BORDER */}
-        {!isMobile && (
-          <div className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden z-[4]">
-            <div className="absolute inset-0 rounded-3xl border border-[#00E2E2]/18" />
-
-            <motion.div
-              initial={{ x: "-130%", opacity: 0 }}
-              animate={{
-                x: ["-130%", "130%"],
-                opacity: [0, 1, 0],
-              }}
-              transition={{
-                duration: 3.4,
-                repeat: Infinity,
-                ease: "linear",
-              }}
-              className="absolute -inset-[2px] rounded-[1.9rem]"
-            >
-              <div
-                className="
-                  w-full h-full rounded-[1.9rem]
-                  border-[2px] border-transparent
-                  border-t-[#00F0F0] border-l-[#00F0F0]
-                  shadow-[0_0_22px_rgba(0,240,240,0.45)]
-                  opacity-70
-                "
-              />
-            </motion.div>
-          </div>
-        )}
 
         {/* IMAGE or GRADIENT */}
         <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
@@ -263,10 +229,7 @@ export default function BlogCard({
                 className="object-cover object-center saturate-[1.15] contrast-[1.08]"
               />
             ) : (
-              <div
-                className="w-full h-full"
-                style={{ background: cover.value }}
-              />
+              <div className="w-full h-full" style={{ background: cover.value }} />
             )}
           </motion.div>
 
@@ -289,12 +252,10 @@ export default function BlogCard({
             transition-all duration-500
           "
         >
-          {/* DATE */}
           <span className="text-xs text-neutral-500 mb-3">
             {formattedDate} · {readingTime} {ui.article.minutes}
           </span>
 
-          {/* CATEGORY */}
           <Link
             href={categoryHref}
             className="
@@ -306,7 +267,6 @@ export default function BlogCard({
             {category}
           </Link>
 
-          {/* TITLE */}
           <Link
             href={postHref}
             className="block text-xl font-semibold text-white leading-snug mb-4 min-h-[56px]"
@@ -314,12 +274,10 @@ export default function BlogCard({
             {highlightText(title, highlightQuery)}
           </Link>
 
-          {/* DESCRIPTION */}
           <p className="text-neutral-400 text-sm leading-relaxed mb-5 min-h-[60px] line-clamp-3">
             {highlightText(description, highlightQuery)}
           </p>
 
-          {/* TAGS */}
           <div className="flex flex-wrap gap-2 mb-6">
             {tags.slice(0, 3).map((tag) => (
               <Link
@@ -336,7 +294,6 @@ export default function BlogCard({
             ))}
           </div>
 
-          {/* FOOTER */}
           <div className="mt-auto flex items-center justify-between">
             <Link href={postHref} className="text-[#00C2C2] text-sm">
               {ui.article.read} →

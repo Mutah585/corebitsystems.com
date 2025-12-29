@@ -39,20 +39,21 @@ export async function generateMetadata(props: PageProps) {
   const { lang, category } = await props.params;
 
   const locale = resolveLocale(lang);
+  const decodedCategory = decodeURIComponent(category);
 
   const title =
     locale === "ru"
-      ? `Категория: ${category}`
+      ? `Категория: ${decodedCategory}`
       : locale === "bg"
-      ? `Категория: ${category}`
-      : `Category: ${category}`;
+      ? `Категория: ${decodedCategory}`
+      : `Category: ${decodedCategory}`;
 
   const description =
     locale === "ru"
-      ? `Статьи в категории «${category}».`
+      ? `Статьи в категории «${decodedCategory}».`
       : locale === "bg"
-      ? `Статии в категория „${category}“.`
-      : `Articles in category "${category}".`;
+      ? `Статии в категория „${decodedCategory}“.`
+      : `Articles in category "${decodedCategory}".`;
 
   return generateSeo({
     lang: locale,
@@ -62,8 +63,8 @@ export async function generateMetadata(props: PageProps) {
     description,
 
     /* OG V8.5 */
-    ogTag: category,        // тег категории появится в OG-картинке
-    ogAccent: "blog",       // блоговая тема
+    ogTag: decodedCategory,
+    ogAccent: "blog",
   });
 }
 
@@ -77,7 +78,8 @@ export default async function CategoryPage(props: PageProps) {
   const dict = await getDictionary(locale);
   const ui = blogUI[locale];
 
-  const posts = filterByCategory(category);
+  const decodedCategory = decodeURIComponent(category);
+  const posts = filterByCategory(decodedCategory);
 
   if (!posts.length) return notFound();
 
@@ -105,19 +107,17 @@ export default async function CategoryPage(props: PageProps) {
       kind: "WebPage",
       data: {
         "@type": "CollectionPage",
-        name: `Category: ${category}`,
-        description: `Articles related to ${category}`,
+        name: `Category: ${decodedCategory}`,
+        description: `Articles related to ${decodedCategory}`,
         url: pageUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
 
-        // semantic context
         about: {
           "@type": "Thing",
-          name: category,
+          name: decodedCategory,
         },
 
-        // must match expected type: { @type, name, url }
         hasPart: posts.map((p) => ({
           "@type": "Article",
           name: p.localeData[locale].title,
@@ -169,7 +169,7 @@ export default async function CategoryPage(props: PageProps) {
               drop-shadow-[0_0_20px_rgba(0,194,194,0.35)]
             "
           >
-            {category}
+            {decodedCategory}
           </h1>
 
           <p
@@ -180,10 +180,10 @@ export default async function CategoryPage(props: PageProps) {
             "
           >
             {locale === "ru"
-              ? `Статьи в категории «${category}»`
+              ? `Статьи в категории «${decodedCategory}»`
               : locale === "bg"
-              ? `Статии в категория „${category}“`
-              : `Articles in category “${category}”`}
+              ? `Статии в категория „${decodedCategory}“`
+              : `Articles in category “${decodedCategory}”`}
           </p>
         </header>
 
