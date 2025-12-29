@@ -82,27 +82,99 @@ export default async function ArchiveYearPage(props: {
    * BlogPostPreview структурно подходит BlogPostArchiveBase, если у preview есть slug/date.
    * Если TS вдруг ругнётся на slug — скажи, я подстрою adapter под твой реальный shape.
    */
-  const groupedForNav = groupedPosts as unknown as Map<number, BlogPostArchiveBase[]>;
+  const groupedForNav = groupedPosts as unknown as Map<
+    number,
+    BlogPostArchiveBase[]
+  >;
 
   const monthNamesFull = {
     ru: [
-      "Январь","Февраль","Март","Апрель","Май","Июнь",
-      "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь",
+      "Январь",
+      "Февраль",
+      "Март",
+      "Апрель",
+      "Май",
+      "Июнь",
+      "Июль",
+      "Август",
+      "Сентябрь",
+      "Октябрь",
+      "Ноябрь",
+      "Декабрь",
     ],
     bg: [
-      "Януари","Февруари","Март","Април","Май","Юни",
-      "Юли","Август","Септември","Октомври","Ноември","Декември",
+      "Януари",
+      "Февруари",
+      "Март",
+      "Април",
+      "Май",
+      "Юни",
+      "Юли",
+      "Август",
+      "Септември",
+      "Октомври",
+      "Ноември",
+      "Декември",
     ],
     en: [
-      "January","February","March","April","May","June",
-      "July","August","September","October","November","December",
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
     ],
   }[locale];
 
   const monthNamesShort = {
-    ru: ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],
-    bg: ["Ян","Фев","Мар","Апр","Май","Юни","Юли","Авг","Сеп","Окт","Ное","Дек"],
-    en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    ru: [
+      "Янв",
+      "Фев",
+      "Мар",
+      "Апр",
+      "Май",
+      "Июн",
+      "Июл",
+      "Авг",
+      "Сен",
+      "Окт",
+      "Ноя",
+      "Дек",
+    ],
+    bg: [
+      "Ян",
+      "Фев",
+      "Мар",
+      "Апр",
+      "Май",
+      "Юни",
+      "Юли",
+      "Авг",
+      "Сеп",
+      "Окт",
+      "Ное",
+      "Дек",
+    ],
+    en: [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ],
   }[locale];
 
   const pagePath = `/${locale}/blog/archive/${year}`;
@@ -138,7 +210,7 @@ export default async function ArchiveYearPage(props: {
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-24">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 

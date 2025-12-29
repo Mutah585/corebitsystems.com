@@ -27,23 +27,92 @@ function resolveLocale(l: string): Locale {
 
 const monthNamesFull: Record<string, string[]> = {
   ru: [
-    "Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август",
-    "Сентябрь","Октябрь","Ноябрь","Декабрь"
+    "Январь",
+    "Февраль",
+    "Март",
+    "Апрель",
+    "Май",
+    "Июнь",
+    "Июль",
+    "Август",
+    "Сентябрь",
+    "Октябрь",
+    "Ноябрь",
+    "Декабрь",
   ],
   bg: [
-    "Януари","Февруари","Март","Април","Май","Юни","Юли","Август",
-    "Септември","Октомври","Ноември","Декември"
+    "Януари",
+    "Февруари",
+    "Март",
+    "Април",
+    "Май",
+    "Юни",
+    "Юли",
+    "Август",
+    "Септември",
+    "Октомври",
+    "Ноември",
+    "Декември",
   ],
   en: [
-    "January","February","March","April","May","June","July","August",
-    "September","October","November","December"
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
   ],
 };
 
 const monthNamesShort: Record<string, string[]> = {
-  ru: ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],
-  bg: ["Ян","Фев","Мар","Апр","Май","Юни","Юли","Авг","Сеп","Окт","Ное","Дек"],
-  en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  ru: [
+    "Янв",
+    "Фев",
+    "Мар",
+    "Апр",
+    "Май",
+    "Июн",
+    "Июл",
+    "Авг",
+    "Сен",
+    "Окт",
+    "Ноя",
+    "Дек",
+  ],
+  bg: [
+    "Ян",
+    "Фев",
+    "Мар",
+    "Апр",
+    "Май",
+    "Юни",
+    "Юли",
+    "Авг",
+    "Сеп",
+    "Окт",
+    "Ное",
+    "Дек",
+  ],
+  en: [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ],
 };
 
 /* -------------------------------------------------------------
@@ -64,16 +133,46 @@ export async function generateMetadata(props: {
 
   const monthNames: Record<Locale, string[]> = {
     ru: [
-      "Январь","Февраль","Март","Апрель","Май","Июнь",
-      "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+      "Январь",
+      "Февраль",
+      "Март",
+      "Апрель",
+      "Май",
+      "Июнь",
+      "Июль",
+      "Август",
+      "Сентябрь",
+      "Октябрь",
+      "Ноябрь",
+      "Декабрь",
     ],
     bg: [
-      "Януари","Февруари","Март","Април","Май","Юни",
-      "Юли","Август","Септември","Октомври","Ноември","Декември"
+      "Януари",
+      "Февруари",
+      "Март",
+      "Април",
+      "Май",
+      "Юни",
+      "Юли",
+      "Август",
+      "Септември",
+      "Октомври",
+      "Ноември",
+      "Декември",
     ],
     en: [
-      "January","February","March","April","May","June",
-      "July","August","September","October","November","December"
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
     ],
   };
 
@@ -118,10 +217,7 @@ export default async function ArchiveMonthPage(props: {
   const allPosts = getAllPostsPreview();
   const filtered = allPosts.filter((p) => {
     const d = new Date(p.date);
-    return (
-      d.getFullYear() === Number(year) &&
-      d.getMonth() + 1 === monthNum
-    );
+    return d.getFullYear() === Number(year) && d.getMonth() + 1 === monthNum;
   });
 
   const fullNames = monthNamesFull[locale];
@@ -190,7 +286,7 @@ export default async function ArchiveMonthPage(props: {
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-24">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
@@ -214,7 +310,10 @@ export default async function ArchiveMonthPage(props: {
             return (
               <Link
                 key={m}
-                href={`/${locale}/blog/archive/${year}/${String(m).padStart(2,"0")}`}
+                href={`/${locale}/blog/archive/${year}/${String(m).padStart(
+                  2,
+                  "0"
+                )}`}
                 className={`
                   px-4 py-2 rounded-full text-sm font-light tracking-wide
                   transition-all

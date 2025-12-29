@@ -157,11 +157,7 @@ export default async function ArchivePage(props: {
    * Localized texts
    * -------------------------------------------- */
   const articlesWord =
-    locale === "ru"
-      ? "статей"
-      : locale === "bg"
-      ? "статии"
-      : "articles";
+    locale === "ru" ? "статей" : locale === "bg" ? "статии" : "articles";
 
   const headingText = archiveTitle;
   const subText =
@@ -176,8 +172,7 @@ export default async function ArchivePage(props: {
       <SeoHead />
       <StructuredData jsonLd={jsonLd} />
 
-      {/* BREADCRUMBS */}
-      <div className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-24">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
 
