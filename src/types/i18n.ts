@@ -746,6 +746,27 @@ export interface ProjectsSection {
     };
   };
 
+  /* ---------------- UI TEXTS (NO SEO) ---------------- */
+  projectsUi: {
+    heroKicker: string;
+
+    integrations: {
+      outcomesTitle: string;
+    };
+
+    support: {
+      quote: string;
+      focusTitle: string;
+      focusList: string;
+    };
+
+    packages: {
+      whyTitle: string;
+      quote: string;
+    };
+  };
+
+  /* ---------------- SYSTEM THINKING ---------------- */
   systemThinking: {
     kicker: string;
     title: string;

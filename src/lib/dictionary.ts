@@ -602,11 +602,37 @@ export function createDictionaryTemplate(): Dictionary {
     }
   },
 
+  /* ---------------- UI TEXTS (NO SEO) ---------------- */
+  projectsUi: {
+    heroKicker: "",
+
+    integrations: {
+      outcomesTitle: ""
+    },
+
+    support: {
+      quote: "",
+      focusTitle: "",
+      focusList: ""
+    },
+
+    packages: {
+      whyTitle: "",
+      quote: ""
+    }
+  },
+
+  /* ---------------- SYSTEM THINKING ---------------- */
   systemThinking: {
     kicker: "",
     title: "",
     body: "",
-    principles: []
+    principles: [
+      {
+        title: "",
+        description: ""
+      }
+    ]
   }
 },
 

@@ -2088,6 +2088,25 @@
     }
   },
 
+  "projectsUi": {
+    "heroKicker": "PROJECTS",
+
+    "integrations": {
+      "outcomesTitle": "TYPICAL OUTCOMES"
+    },
+
+    "support": {
+      "quote": "Long-term ownership is a technical decision. Support is not a service add-on — it is part of delivery quality.",
+      "focusTitle": "OPERATIONAL FOCUS",
+      "focusList": "Monitoring • incident response • updates • performance • security hardening"
+    },
+
+    "packages": {
+      "whyTitle": "WHY PACKAGES WORK",
+      "quote": "Packages are not bundles. They are a way to keep scope measurable and delivery predictable — especially when speed matters."
+    }
+  },
+
   "systemThinking": {
     "kicker": "System thinking",
     "title": "How we approach delivery decisions",

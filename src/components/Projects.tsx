@@ -9,41 +9,11 @@ import IntegrationIcon from "@/components/icons/IntegrationIcon";
 import SupportIcon from "@/components/icons/SupportIcon";
 import PackageIcon from "@/components/icons/PackageIcon";
 
+import type { ProjectsSection } from "@/types/i18n";
+
 interface ProjectsProps {
   lang: string;
-  t: {
-    title: string;
-    subtitle: string;
-
-    labels: {
-      exploreServices: string;
-      viewPricing: string;
-      contact: string;
-      contactNote: string;
-      futureCases: string;
-      futureCasesNote: string;
-    };
-
-    essays: {
-      web: { title: string; body: string; bullets: string[]; cta: string };
-      mobile: { title: string; body: string; bullets: string[]; cta: string };
-      integrations: {
-        title: string;
-        body: string;
-        bullets: string[];
-        cta: string;
-      };
-      support: { title: string; body: string; bullets: string[]; cta: string };
-      packages: { title: string; body: string; bullets: string[]; cta: string };
-    };
-
-    systemThinking: {
-      kicker: string;
-      title: string;
-      body: string;
-      principles: Array<{ title: string; description: string }>;
-    };
-  };
+  t: ProjectsSection;
 }
 
 function SoftDivider() {
@@ -92,7 +62,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
 
           <header className="relative z-10 text-center px-6 py-10">
             <p className="text-xs uppercase tracking-[0.26em] text-white/60 mb-4">
-              Projects
+              {t.projectsUi.heroKicker}
             </p>
 
             <h1
@@ -269,7 +239,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
 
             <div className="rounded-[28px] bg-white/5 border border-white/10 backdrop-blur-md p-8">
               <p className="text-xs uppercase tracking-[0.22em] text-white/55">
-                Typical outcomes
+                {t.projectsUi.integrations.outcomesTitle}
               </p>
               <BulletList items={t.essays.integrations.bullets} />
             </div>
@@ -313,16 +283,14 @@ export default function Projects({ t, lang }: ProjectsProps) {
 
               <div className="rounded-[28px] bg-black/20 border border-white/10 p-7">
                 <p className="text-sm text-white/80 leading-relaxed">
-                  Long-term ownership is a technical decision. Support is not a
-                  “service add-on” — it is part of delivery quality.
+                  {t.projectsUi.support.quote}
                 </p>
                 <div className="mt-6 h-px w-full bg-white/10" />
                 <p className="mt-6 text-xs uppercase tracking-[0.22em] text-white/55">
-                  Operational focus
+                  {t.projectsUi.support.focusTitle}
                 </p>
                 <p className="mt-3 text-sm text-[#b9b9b9] leading-relaxed">
-                  Monitoring • incident response • updates • performance •
-                  security hardening
+                  {t.projectsUi.support.focusList}
                 </p>
               </div>
             </div>
@@ -351,16 +319,14 @@ export default function Projects({ t, lang }: ProjectsProps) {
                 <div className="mt-7 grid lg:grid-cols-2 gap-8">
                   <div>
                     <p className="text-xs uppercase tracking-[0.22em] text-white/55">
-                      Why packages work
+                      {t.projectsUi.packages.whyTitle}
                     </p>
                     <BulletList items={t.essays.packages.bullets} />
                   </div>
 
                   <div className="rounded-[24px] bg-black/20 border border-white/10 p-7">
                     <p className="text-sm text-white/80 leading-relaxed">
-                      Packages are not “bundles”. They are a way to keep scope
-                      measurable and delivery predictable — especially when
-                      speed matters.
+                      {t.projectsUi.packages.quote}
                     </p>
 
                     <div className="mt-6">
