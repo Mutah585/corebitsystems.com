@@ -27,9 +27,6 @@ export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-/* --------------------------------------------------------
- * SEO ДЛЯ ЯЗЫКОВОГО СЕГМЕНТА
- * ------------------------------------------------------ */
 export async function generateMetadata({
   params,
 }: {
@@ -44,10 +41,10 @@ export async function generateMetadata({
   });
 }
 
-/* --------------------------------------------------------
- * LAYOUT
- * ------------------------------------------------------ */
-export default async function LocaleLayout({ children, params }: LayoutProps) {
+export default async function LocaleLayout({
+  children,
+  params,
+}: LayoutProps) {
   const { lang } = await params;
   const locale = isValidLocale(lang) ? lang : defaultLocale;
 
@@ -63,7 +60,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
       <SeoHead jsonLd={jsonLd} />
 
       <RootClientWrapper>
-        {/* 🔹 GLOBAL REVEAL ENGINE */}
         <Reveal />
 
         <Header dict={dict} lang={locale} />
@@ -74,8 +70,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         </main>
 
         <Footer dict={dict.footer} lang={locale} />
-
-        {/* ✅ GDPR BANNER — ГЛОБАЛЬНО ДЛЯ ВСЕХ СТРАНИЦ */}
         <GDPRBanner t={dict.gdpr} lang={locale} />
       </RootClientWrapper>
     </>

@@ -1,33 +1,56 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { languages, Locale } from '@/lib/i18n';
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 export default function LanguageSwitcher({ currentLang }: { currentLang: Locale }) {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const reduceMotion = useReducedMotion();
 
+  const [isOpen, setIsOpen] = useState(false);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const itemsRef = useRef<Array<HTMLButtonElement | null>>([]);
+
+  /* -------------------------------------------------------------
+     CHANGE LANGUAGE — ROBUST PATH HANDLING
+  ------------------------------------------------------------- */
   const changeLanguage = (lang: Locale) => {
+    if (lang === currentLang) {
+      setIsOpen(false);
+      return;
+    }
+
     document.cookie = `NEXT_LOCALE=${lang}; path=/; max-age=31536000`;
 
-    const segments = pathname.split('/');
-    segments[1] = lang;
-    const newPath = segments.join('/');
+    const parts = pathname.split('/').filter(Boolean);
 
-    window.location.href = newPath;
+    if (languages[parts[0] as Locale]) {
+      parts[0] = lang;
+    } else {
+      parts.unshift(lang);
+    }
+
+    const newPath = '/' + parts.join('/');
+
+    setIsOpen(false);
+    router.push(newPath);
   };
 
-  // --- notify global UI (for ScrollToTopButton)
+  /* -------------------------------------------------------------
+     CLOSE ON ROUTE CHANGE
+  ------------------------------------------------------------- */
   useEffect(() => {
-    window.dispatchEvent(
-      new Event(isOpen ? 'language:open' : 'language:close')
-    );
-  }, [isOpen]);
+    setIsOpen(false);
+  }, [pathname]);
 
-  // --- close on outside click
+  /* -------------------------------------------------------------
+     CLOSE ON OUTSIDE CLICK
+  ------------------------------------------------------------- */
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (!dropdownRef.current?.contains(e.target as Node)) {
@@ -38,99 +61,121 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  /* -------------------------------------------------------------
+     KEYBOARD NAVIGATION (BUTTON LIST)
+  ------------------------------------------------------------- */
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handler = (e: KeyboardEvent) => {
+      const currentIndex = itemsRef.current.findIndex(
+        el => el === document.activeElement
+      );
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = (currentIndex + 1) % itemsRef.current.length;
+        itemsRef.current[next]?.focus();
+      }
+
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev =
+          (currentIndex - 1 + itemsRef.current.length) %
+          itemsRef.current.length;
+        itemsRef.current[prev]?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [isOpen]);
+
+  const currentLanguageName = languages[currentLang];
+
   return (
     <div
       ref={dropdownRef}
-      className="fixed bottom-6 right-6 z-50 select-none"
+      className="
+        fixed z-50 select-none
+        bottom-[calc(1.5rem+env(safe-area-inset-bottom))]
+        right-[calc(1.5rem+env(safe-area-inset-right))]
+      "
     >
-      {/* BUTTON */}
-      <button
+      {/* TOGGLE BUTTON */}
+      <motion.button
+        ref={buttonRef}
         type="button"
+        aria-label={`Language: ${currentLanguageName}`}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(p => !p)}
+        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         className="
           px-4 py-2 rounded-full
-          bg-[#0e0e0e]/70 
-          backdrop-blur-xl
+          bg-[#0e0e0e]/70 backdrop-blur-xl
           border border-[#00C2C2]/30
           flex items-center gap-2 text-white
-          transition-all duration-300
-          shadow-[0_0_8px_rgba(0,194,194,0.15)]
-          hover:shadow-[0_0_18px_rgba(0,194,194,0.35)]
+          transition-all duration-200
+          shadow-[0_0_10px_rgba(0,194,194,0.18)]
+          hover:shadow-[0_0_22px_rgba(0,194,194,0.35)]
           hover:bg-[#0e0e0e]/90
+          focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2C2]/50
         "
       >
-        {languages[currentLang]}
+        {currentLanguageName}
         <svg
           className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
-      </button>
+      </motion.button>
 
-      {/* DROPDOWN */}
+      {/* MENU (visual only, no role on items) */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 14, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            role="menu"
+            aria-label="Language options"
+            initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+            animate={reduceMotion ? {} : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? {} : { opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
             className="
-              absolute bottom-[3.8rem] right-0 
-              w-52 p-3 rounded-xl 
+              absolute bottom-[3.8rem] right-0
+              w-52 p-3 rounded-xl
               border border-[#00C2C2]/25
-              bg-[#0a0a0a]/60
-              backdrop-blur-2xl
-              shadow-[0_0_35px_rgba(0,194,194,0.18)]
-              overflow-hidden
+              bg-[#0a0a0a]/65 backdrop-blur-2xl
+              shadow-[0_0_28px_rgba(0,194,194,0.22)]
             "
           >
-            {/* Noise */}
-            <div
-              className="absolute inset-0 opacity-[0.07] pointer-events-none"
-              style={{
-                backgroundImage:
-                  "url('https://grainy-gradients.vercel.app/noise.svg')",
-              }}
-            />
-
-            {/* Neon aura */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.25 }}
-              className="absolute inset-0 bg-[#00C2C2]/20 blur-2xl rounded-xl pointer-events-none"
-            />
-
-            {/* Corner lights */}
-            <div className="absolute -top-3 -left-3 w-10 h-10 bg-[#00C2C2]/20 blur-2xl rounded-full pointer-events-none" />
-            <div className="absolute -bottom-3 -right-3 w-10 h-10 bg-[#00C2C2]/25 blur-2xl rounded-full pointer-events-none" />
-
-            {/* Border glow */}
-            <div className="absolute inset-0 border border-[#00C2C2]/20 rounded-xl pointer-events-none" />
-
-            {/* Inner glow */}
-            <div className="absolute inset-0 rounded-xl shadow-[inset_0_0_25px_rgba(0,194,194,0.15)] pointer-events-none" />
-
-            {Object.entries(languages).map(([code, name]) => {
+            {Object.entries(languages).map(([code, name], index) => {
               const selected = currentLang === code;
 
               return (
                 <button
                   key={code}
+                  ref={el => {
+                    itemsRef.current[index] = el;
+                  }}
                   type="button"
+                  aria-current={selected ? 'true' : undefined}
                   onClick={() => changeLanguage(code as Locale)}
                   className={`
-                    relative z-10
                     w-full text-left px-4 py-2 rounded-md text-sm
-                    transition-all flex justify-between items-center
+                    flex justify-between items-center
+                    transition-all
+                    focus:outline-none focus-visible:bg-white/10
                     ${
                       selected
                         ? 'text-[#00C2C2] bg-[#00C2C2]/10 font-semibold'
@@ -138,16 +183,11 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
                     }
                   `}
                 >
-                  {name}
-
+                  <span>{name}</span>
                   {selected && (
-                    <motion.span
-                      initial={{ opacity: 0, scale: 0.5 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="text-[#00C2C2]"
-                    >
+                    <span className="text-[#00C2C2]" aria-hidden="true">
                       ✓
-                    </motion.span>
+                    </span>
                   )}
                 </button>
               );

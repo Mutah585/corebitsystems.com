@@ -13,13 +13,16 @@ const globalJsonLd = buildAllJsonLd({
 });
 
 export const metadata = {
-  // НЕТ title, description, icons!!!
   metadataBase: new URL("https://corebitsystems.com"),
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html suppressHydrationWarning>
       <body
         className={`relative min-h-screen overflow-x-hidden bg-corebit-dark text-corebit-light antialiased ${GeistSans.className}`}
       >
