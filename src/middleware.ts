@@ -1,69 +1,106 @@
 // src/middleware.ts
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
-import { locales, defaultLocale } from '@/lib/i18n';
-import type { Locale } from '@/lib/i18n';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { locales, defaultLocale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 
-const PUBLIC_FILE = /\.(.*)$/;
+/**
+ * Match real static files only (avoid overly greedy regex)
+ * e.g. /image.png, /file.css
+ */
+const PUBLIC_FILE = /\.[a-z0-9]+$/i;
 
-// type guard для проверки, что строка входит в Locale
+/* -------------------------------------------------------------
+   TYPE GUARD
+------------------------------------------------------------- */
 function isLocale(value: string): value is Locale {
   return locales.includes(value as Locale);
 }
 
+/* -------------------------------------------------------------
+   MIDDLEWARE
+------------------------------------------------------------- */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Пропускаем служебные пути
+  /* -----------------------------------------
+     SKIP INTERNAL / STATIC / API
+  ----------------------------------------- */
   if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/api") ||
+    pathname.startsWith("/static") ||
+    pathname.startsWith("/assets") ||
     PUBLIC_FILE.test(pathname)
   ) {
     return NextResponse.next();
   }
 
-  // Проверяем, есть ли локаль в URL
+  /* -----------------------------------------
+     HAS LOCALE IN PATH?
+  ----------------------------------------- */
   const pathnameHasLocale = locales.some(
-    (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
+    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
   );
-  if (pathnameHasLocale) return NextResponse.next();
 
-  // 1. Куки
-  const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value as Locale | undefined;
-
-  // 2. Заголовок Accept-Language
-  const acceptLanguage = request.headers.get('accept-language');
-  let detectedLocale: Locale | undefined;
-
-  if (acceptLanguage) {
-    const preferred = acceptLanguage
-      .split(',')
-      .map((lang) => lang.split(';')[0].trim().split('-')[0].toLowerCase())
-      .find(isLocale); // ✅ теперь TS понимает, что это Locale
-    detectedLocale = preferred;
+  if (pathnameHasLocale) {
+    return NextResponse.next();
   }
 
-  // 3. Приоритет: cookie → заголовок → default
-  const locale = cookieLocale || detectedLocale || defaultLocale;
+  /* -----------------------------------------
+     1. COOKIE (VALIDATED)
+  ----------------------------------------- */
+  const rawCookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
+  const cookieLocale: Locale | undefined =
+    rawCookieLocale && isLocale(rawCookieLocale)
+      ? rawCookieLocale
+      : undefined;
 
-  // Редирект
+  /* -----------------------------------------
+     2. ACCEPT-LANGUAGE HEADER (SAFE PARSE)
+  ----------------------------------------- */
+  const acceptLanguage = request.headers.get("accept-language");
+  let detectedLocale: Locale | undefined;
+
+  if (acceptLanguage && acceptLanguage.length < 256) {
+    detectedLocale = acceptLanguage
+      .split(",")
+      .map((lang) => lang.split(";")[0].trim().split("-")[0].toLowerCase())
+      .find(isLocale);
+  }
+
+  /* -----------------------------------------
+     PRIORITY: COOKIE → HEADER → DEFAULT
+  ----------------------------------------- */
+  const locale: Locale = cookieLocale || detectedLocale || defaultLocale;
+
+  /* -----------------------------------------
+     REDIRECT (TEMPORARY, NO CACHE POISONING)
+  ----------------------------------------- */
   const url = new URL(`/${locale}${pathname}`, request.url);
   url.search = request.nextUrl.search;
 
-  const response = NextResponse.redirect(url, 308); // Permanent Redirect
-  response.cookies.set('NEXT_LOCALE', locale, {
-    path: '/',
-    maxAge: 31536000, // 1 год
-    sameSite: 'lax',
-    httpOnly: true,
+  const response = NextResponse.redirect(url, 307);
+
+  /* -----------------------------------------
+     SET COOKIE (PREFERENCE COOKIE)
+  ----------------------------------------- */
+  response.cookies.set("NEXT_LOCALE", locale, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365, // 1 year
+    sameSite: "lax",
+    httpOnly: false, // locale is NOT sensitive, must be writable by client
+    secure: process.env.NODE_ENV === "production",
   });
 
   return response;
 }
 
+/* -------------------------------------------------------------
+   MATCHER
+------------------------------------------------------------- */
 export const config = {
   matcher: [
-    '/((?!_next|api|favicon.ico|sitemap.xml|robots.txt|static|assets).*)',
+    "/((?!_next/|api/|favicon.ico|sitemap.xml|robots.txt|static/|assets/).*)",
   ],
 };
