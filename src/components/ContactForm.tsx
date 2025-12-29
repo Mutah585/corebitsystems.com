@@ -12,37 +12,36 @@ interface ContactFormProps {
     sent: string
     error: string
   }
+  lang: 'en' | 'ru' | 'bg'
 }
 
-const STRAPI_URL =
-  process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'
+type Status = 'idle' | 'sending' | 'sent' | 'error'
 
-export default function ContactForm({ t }: ContactFormProps) {
+export default function ContactForm({ t, lang }: ContactFormProps) {
   const [form, setForm] = useState({
     name: '',
     email: '',
     message: '',
   })
 
-  const [status, setStatus] =
-    useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [status, setStatus] = useState<Status>('idle')
 
-  const handleChange = (
+  function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
+  ) {
+    const { name, value } = e.target
+    setForm(prev => ({ ...prev, [name]: value }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
-    // --- Validation
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      setStatus('error')
-      return
-    }
-
-    if (!/^[\w.-]+@[\w.-]+\.\w{2,}$/.test(form.email)) {
+    // --- Client-side UX validation (НЕ security) ---
+    if (
+      form.name.trim().length < 2 ||
+      !form.email.includes('@') ||
+      form.message.trim().length < 10
+    ) {
       setStatus('error')
       return
     }
@@ -50,21 +49,22 @@ export default function ContactForm({ t }: ContactFormProps) {
     setStatus('sending')
 
     try {
-      const res = await fetch(`${STRAPI_URL}/api/messages`, {
+      const res = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
-          data: {
-            ...form,
-            lang: document.documentElement.lang || 'en',
-            source: 'Contact page',
-            sentAt: new Date().toISOString(),
-          },
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+          lang,
         }),
       })
 
-      if (!res.ok) {
-        console.error('Strapi error:', await res.text())
+      const data = await res.json().catch(() => null)
+
+      if (!res.ok || !data?.ok) {
         setStatus('error')
         return
       }
@@ -74,8 +74,7 @@ export default function ContactForm({ t }: ContactFormProps) {
       setStatus('sent')
 
       setTimeout(() => setStatus('idle'), 4000)
-    } catch (err) {
-      console.error('Ошибка запроса:', err)
+    } catch {
       setStatus('error')
     }
   }
@@ -86,13 +85,13 @@ export default function ContactForm({ t }: ContactFormProps) {
       <input
         name="name"
         placeholder={t.name}
-        onChange={handleChange}
         value={form.name}
+        onChange={handleChange}
         required
         autoComplete="name"
         className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md
                    focus:outline-none focus:ring-2 focus:ring-[#00C2C2]
-                   border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
+                   border border-[#333333]/50 backdrop-blur-sm transition-all"
       />
 
       {/* Email */}
@@ -100,25 +99,25 @@ export default function ContactForm({ t }: ContactFormProps) {
         name="email"
         type="email"
         placeholder={t.email}
-        onChange={handleChange}
         value={form.email}
+        onChange={handleChange}
         required
         autoComplete="email"
         className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md
                    focus:outline-none focus:ring-2 focus:ring-[#00C2C2]
-                   border border-[#333333]/50 backdrop-blur-sm transition-all duration-300"
+                   border border-[#333333]/50 backdrop-blur-sm transition-all"
       />
 
       {/* Message */}
       <textarea
         name="message"
         placeholder={t.message}
-        onChange={handleChange}
         value={form.message}
+        onChange={handleChange}
         required
         className="w-full p-3 bg-[#0a0a0a]/50 text-[#ededed] rounded-md h-32
                    focus:outline-none focus:ring-2 focus:ring-[#00C2C2]
-                   border border-[#333333]/50 backdrop-blur-sm transition-all duration-300 resize-none"
+                   border border-[#333333]/50 backdrop-blur-sm resize-none transition-all"
       />
 
       {/* Submit */}
@@ -126,13 +125,13 @@ export default function ContactForm({ t }: ContactFormProps) {
         type="submit"
         disabled={status === 'sending'}
         className="w-full bg-[#00C2C2] text-[#0a0a0a] p-3 rounded-md
-                   hover:bg-[#00a0a0] transition-colors duration-300 font-semibold
-                   disabled:opacity-50 disabled:cursor-not-allowed relative"
+                   hover:bg-[#00a0a0] transition-colors font-semibold
+                   disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {status === 'sending' ? t.sending : t.send}
       </button>
 
-      {/* Status messages */}
+      {/* Status */}
       {status === 'sent' && (
         <p className="text-green-400 text-center font-medium">
           ✓ {t.sent}
