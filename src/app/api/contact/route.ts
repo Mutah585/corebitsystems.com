@@ -1,53 +1,130 @@
 import { NextResponse } from "next/server"
 
+/* -------------------------------------------------------------
+   SECURITY CONFIG
+------------------------------------------------------------- */
+const RATE_LIMIT_WINDOW = 60_000 // 1 минута
+const RATE_LIMIT_MAX = 5         // 5 сообщений / мин / IP
+
+const MAX_NAME_LENGTH = 80
+const MAX_EMAIL_LENGTH = 120
+const MAX_MESSAGE_LENGTH = 2000
+
+/* In-memory rate limit (OK for contact forms) */
+const ipStore = new Map<string, { count: number; ts: number }>()
+
+function rateLimit(ip: string): boolean {
+  const now = Date.now()
+  const entry = ipStore.get(ip)
+
+  if (!entry || now - entry.ts > RATE_LIMIT_WINDOW) {
+    ipStore.set(ip, { count: 1, ts: now })
+    return true
+  }
+
+  if (entry.count >= RATE_LIMIT_MAX) return false
+
+  entry.count++
+  return true
+}
+
+/* -------------------------------------------------------------
+   POST /api/contact
+------------------------------------------------------------- */
 export async function POST(req: Request) {
   try {
+    /* ---------------- IP + RATE LIMIT ---------------- */
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"
+
+    if (!rateLimit(ip)) {
+      return NextResponse.json(
+        { ok: false, error: "RATE_LIMIT_EXCEEDED" },
+        { status: 429 }
+      )
+    }
+
+    /* ---------------- PARSE BODY ---------------- */
     const body = await req.json().catch(() => null)
 
-    if (!body) {
+    if (!body || typeof body !== "object") {
       return NextResponse.json(
         { ok: false, error: "INVALID_JSON" },
         { status: 400 }
       )
     }
 
-    const { name, email, message, lang } = body
+    const { name, email, message, lang, website } = body
+    // website — honeypot (должно быть пусто)
 
-    // --- 1) VALIDATION ---
-    if (!name || name.trim().length < 2) {
+    /* ---------------- HONEYPOT ---------------- */
+    if (website && typeof website === "string" && website.trim() !== "") {
+      // Бот — притворяемся, что всё ок
+      return NextResponse.json({ ok: true }, { status: 200 })
+    }
+
+    /* ---------------- VALIDATION ---------------- */
+    if (
+      !name ||
+      typeof name !== "string" ||
+      name.trim().length < 2 ||
+      name.length > MAX_NAME_LENGTH
+    ) {
       return NextResponse.json(
         { ok: false, error: "NAME_INVALID" },
         { status: 400 }
       )
     }
 
-    if (!email || !email.includes("@")) {
+    if (
+      !email ||
+      typeof email !== "string" ||
+      email.length > MAX_EMAIL_LENGTH ||
+      !email.includes("@")
+    ) {
       return NextResponse.json(
         { ok: false, error: "EMAIL_INVALID" },
         { status: 400 }
       )
     }
 
-    if (!message || message.trim().length < 10) {
+    if (
+      !message ||
+      typeof message !== "string" ||
+      message.trim().length < 10 ||
+      message.length > MAX_MESSAGE_LENGTH
+    ) {
       return NextResponse.json(
         { ok: false, error: "MESSAGE_INVALID" },
         { status: 400 }
       )
     }
 
-    // --- 2) ENV CHECK ---
+    /* ---------------- BASIC SPAM HEURISTICS ---------------- */
+    const spamPatterns = [
+      /http(s)?:\/\//i,
+      /viagra|casino|crypto|btc|loan/i,
+      /<a\s/i,
+    ]
+
+    if (spamPatterns.some((p) => p.test(message))) {
+      // Не говорим, что это спам
+      return NextResponse.json({ ok: true }, { status: 200 })
+    }
+
+    /* ---------------- ENV CHECK ---------------- */
     const STRAPI_URL = process.env.STRAPI_URL
     const STRAPI_TOKEN = process.env.STRAPI_TOKEN
 
     if (!STRAPI_URL || !STRAPI_TOKEN) {
-      console.warn("⚠️ Contact API: Missing STRAPI env, skipping Strapi request")
+      console.warn("⚠️ Contact API: STRAPI env missing")
       return NextResponse.json(
-        { ok: true, warning: "STRAPI_ENV_MISSING_BUT_MESSAGE_ACCEPTED" },
+        { ok: true, warning: "STRAPI_ENV_MISSING" },
         { status: 200 }
       )
     }
 
-    // --- 3) POST to Strapi ---
+    /* ---------------- SEND TO STRAPI ---------------- */
     let strapiResponse
     try {
       strapiResponse = await fetch(`${STRAPI_URL}/api/messages`, {
@@ -58,37 +135,27 @@ export async function POST(req: Request) {
         },
         body: JSON.stringify({
           data: {
-            name,
-            email,
-            message,
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            message: message.trim(),
             lang,
+            ip,
             sentAt: new Date().toISOString(),
           },
         }),
       })
     } catch (networkError) {
       console.error("❌ Strapi offline:", networkError)
-      return NextResponse.json(
-        { ok: true, warning: "STRAPI_OFFLINE_MESSAGE_SAVED_LOCALLY" },
-        { status: 200 }
-      )
+      return NextResponse.json({ ok: true }, { status: 200 })
     }
 
-    // --- 4) Handle Strapi errors ---
     if (!strapiResponse.ok) {
       const errorText = await strapiResponse.text().catch(() => "NO_DETAILS")
-      console.error("❌ Strapi responded with error:", errorText)
-
-      return NextResponse.json(
-        {
-          ok: true,
-          warning: "STRAPI_ERROR_BUT_MESSAGE_ACCEPTED",
-        },
-        { status: 200 }
-      )
+      console.error("❌ Strapi error:", errorText)
+      return NextResponse.json({ ok: true }, { status: 200 })
     }
 
-    // --- 5) SUCCESS ---
+    /* ---------------- SUCCESS ---------------- */
     return NextResponse.json({ ok: true }, { status: 200 })
 
   } catch (err) {
