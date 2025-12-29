@@ -3,26 +3,44 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
 
-type Lang = "en" | "ru" | "bg";
+/* -------------------------------------------------------------
+   SECURITY LIMITS (CRITICAL)
+------------------------------------------------------------- */
+const RATE_LIMIT_WINDOW = 60_000; // 1 минута
+const RATE_LIMIT_MAX = 3;         // 3 OG в минуту с IP
+const MAX_TITLE_LENGTH = 80;
+const MAX_SUBTITLE_LENGTH = 160;
 
-// ---------------- AUTO FONT SIZE (V3.2, с учётом языка) ----------------
-function autoFontSize(title: string, lang: Lang) {
-  const len = title.length;
+const ipStore = new Map<string, { count: number; ts: number }>();
 
-  let base: number;
+function rateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = ipStore.get(ip);
 
-  if (len < 14) base = 92;      // очень короткие
-  else if (len < 22) base = 82; // короткие
-  else if (len < 32) base = 70; // средние
-  else if (len < 42) base = 58; // длинные
-  else base = 48;               // очень длинные
-
-  // Для кириллицы чуть уменьшаем, чтобы не рвало строки
-  if (lang === "ru" || lang === "bg") {
-    if (base >= 82) return base - 4;
+  if (!entry || now - entry.ts > RATE_LIMIT_WINDOW) {
+    ipStore.set(ip, { count: 1, ts: now });
+    return true;
   }
 
-  return base;
+  if (entry.count >= RATE_LIMIT_MAX) return false;
+
+  entry.count++;
+  return true;
+}
+
+/* -------------------------------------------------------------
+   TYPES
+------------------------------------------------------------- */
+type Lang = "en" | "ru" | "bg";
+
+/* -------------------------------------------------------------
+   HELPERS
+------------------------------------------------------------- */
+function safeText(input: string | null, max: number): string {
+  if (!input) return "";
+  return input
+    .replace(/[\u0000-\u001F\u007F]/g, "") // control chars
+    .slice(0, max);
 }
 
 function resolveLang(input: string | null): Lang {
@@ -32,19 +50,39 @@ function resolveLang(input: string | null): Lang {
 
 function normalizeTagLabel(tag: string | null): string | null {
   if (!tag) return null;
-  if (tag === "default") return null;
-
   const trimmed = tag.trim();
-  if (!trimmed) return null;
-
-  // Нормальный human-readable вид: BLOG → BLOG, ai-ml → AI · ML, etc.
-  if (trimmed.includes(" ")) {
-    return trimmed.toUpperCase();
-  }
-
-  return trimmed.replace(/[-_]/g, " ").toUpperCase();
+  if (!trimmed || trimmed === "default") return null;
+  return trimmed.replace(/[-_]/g, " ").toUpperCase().slice(0, 24);
 }
 
+function sanitizeAccent(accent: string | null): string {
+  if (!accent) return "#00E2E2";
+  if (/^#[0-9a-fA-F]{6}$/.test(accent)) return accent;
+  return "#00E2E2";
+}
+
+/* -------------------------------------------------------------
+   FONT SIZE
+------------------------------------------------------------- */
+function autoFontSize(title: string, lang: Lang) {
+  const len = title.length;
+
+  let base =
+    len < 14 ? 92 :
+    len < 22 ? 82 :
+    len < 32 ? 70 :
+    len < 42 ? 58 : 48;
+
+  if ((lang === "ru" || lang === "bg") && base >= 82) {
+    base -= 4;
+  }
+
+  return base;
+}
+
+/* -------------------------------------------------------------
+   STYLES
+------------------------------------------------------------- */
 const createStyles = (
   accent: string,
   title: string,
@@ -54,7 +92,6 @@ const createStyles = (
 ) => {
   const titleFontSize = autoFontSize(title, lang);
 
-  // Немного подстраиваем ширину контента под язык
   const contentMaxWidth =
     lang === "en" ? "72%" : lang === "ru" ? "66%" : "68%";
 
@@ -71,22 +108,13 @@ const createStyles = (
       flexDirection: "column" as const,
       paddingLeft: "90px",
       paddingRight: "90px",
-      paddingTop: "32px",
-      paddingBottom: "40px",
       background: "linear-gradient(155deg, #020203, #05070B 55%, #020203)",
-      fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+      fontFamily:
+        "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
       color: "white",
     },
 
-    vignette: {
-      position: "absolute" as const,
-      inset: 0,
-      background:
-        "radial-gradient(circle at 35% 40%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 85%)",
-      opacity: 1,
-    },
-
-    glowSoft: {
+    glow: {
       position: "absolute" as const,
       left: "-14%",
       top: "44%",
@@ -98,201 +126,82 @@ const createStyles = (
       opacity: 0.5,
     },
 
-    grid: {
-      position: "absolute" as const,
-      inset: 0,
-      backgroundImage:
-        "linear-gradient(115deg, rgba(255,255,255,0.022) 1px, transparent 1px), linear-gradient(115deg, rgba(255,255,255,0.028) 1px, transparent 1px)",
-      backgroundSize: "60px 60px",
-      opacity: 0.16,
-      transform: "skewY(5deg)",
-    },
-
-    sphere1: {
-      position: "absolute" as const,
-      right: "-110px",
-      top: "44%",
-      transform: "translateY(-50%)",
-      width: "440px",
-      height: "440px",
-      borderRadius: "50%",
-      border: `2px solid ${accent}35`,
-      opacity: 0.34,
-    },
-
-    sphere2: {
-      position: "absolute" as const,
-      right: "-98px",
-      top: "44%",
-      transform: "translateY(-50%) rotate(16deg)",
-      width: "440px",
-      height: "440px",
-      borderRadius: "50%",
-      border: `2px solid ${accent}22`,
-      opacity: 0.27,
-    },
-
-    sphere3: {
-      position: "absolute" as const,
-      right: "-86px",
-      top: "44%",
-      transform: "translateY(-50%) rotate(-16deg)",
-      width: "440px",
-      height: "440px",
-      borderRadius: "50%",
-      border: `2px solid ${accent}16`,
-      opacity: 0.22,
-    },
-
-    rails1: {
-      position: "absolute" as const,
-      right: "-18%",
-      bottom: "32%",
-      width: "150%",
-      height: "12px",
-      background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
-      filter: "blur(18px)",
-      opacity: 0.26,
-      transform: "rotate(-5deg)",
-    },
-
-    rails2: {
-      position: "absolute" as const,
-      right: "-18%",
-      bottom: "46%",
-      width: "150%",
-      height: "10px",
-      background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
-      filter: "blur(15px)",
-      opacity: 0.2,
-      transform: "rotate(4deg)",
-    },
-
     content: {
       position: "relative" as const,
-      zIndex: 20,
-      display: "flex",
-      flexDirection: "column" as const,
+      zIndex: 10,
       maxWidth: contentMaxWidth,
-      marginTop: "-6px",
-      lineHeight: 1.14,
     },
 
-    categoryChip: {
+    chip: {
       display: tagLabel ? "inline-flex" : "none",
-      alignItems: "center",
-      justifyContent: "center",
       padding: "6px 18px",
       borderRadius: "999px",
       border: `1px solid ${accent}66`,
-      background: "rgba(2, 6, 10, 0.82)",
       fontSize: 18,
-      fontWeight: 500,
       letterSpacing: "0.16em",
-      textTransform: "uppercase" as const,
-      color: "rgba(238, 244, 247, 0.96)",
       marginBottom: "24px",
-      backdropFilter: "blur(12px)",
     },
 
     title: {
       fontSize: titleFontSize,
       fontWeight: 700,
       color: accent,
-      textShadow: `0 0 36px ${accent}A0`,
       marginBottom: "16px",
     },
 
     subtitle: {
       fontSize: 34,
       fontWeight: 300,
-      color: "rgba(228,230,233,0.96)",
-      lineHeight: 1.34,
       maxWidth: subtitleMaxWidth,
-    },
-
-    accentBar: {
-      position: "absolute" as const,
-      left: "90px",
-      right: "90px",
-      bottom: "52px",
-      height: "1px",
-      background: `linear-gradient(90deg, transparent, ${accent}D0, transparent)`,
-      opacity: 0.9,
-    },
-
-    accentDot: {
-      position: "absolute" as const,
-      left: "90px",
-      bottom: "48px",
-      width: "10px",
-      height: "10px",
-      borderRadius: "999px",
-      backgroundColor: accent,
-      boxShadow: `0 0 18px ${accent}CC`,
-    },
-
-    signature: {
-      position: "absolute" as const,
-      bottom: "64px",
-      right: "90px",
-      fontSize: 22,
-      fontWeight: 500,
-      letterSpacing: "0.9em",
-      color: `${accent}33`,
     },
   };
 };
 
-// ---------------- HANDLER ----------------
+/* -------------------------------------------------------------
+   HANDLER
+------------------------------------------------------------- */
 export async function GET(req: Request) {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown";
+
+  if (!rateLimit(ip)) {
+    return new Response("Too Many Requests", { status: 429 });
+  }
+
   const { searchParams } = new URL(req.url);
 
-  const title =
-    searchParams.get("title")?.slice(0, 80) || "Corebit Systems";
-  const subtitle =
-    searchParams.get("subtitle")?.slice(0, 160) ||
-    "Premium Web Development & Mobile Apps";
+  const title = safeText(
+    searchParams.get("title"),
+    MAX_TITLE_LENGTH
+  ) || "Corebit Systems";
 
-  const accent = searchParams.get("accent") || "#00E2E2";
+  const subtitle = safeText(
+    searchParams.get("subtitle"),
+    MAX_SUBTITLE_LENGTH
+  ) || "Premium Web Development & Mobile Apps";
 
-  const langParam = searchParams.get("lang");
-  const lang = resolveLang(langParam);
-
-  const rawTag = searchParams.get("tag");
-  const tagLabel = normalizeTagLabel(rawTag);
+  const accent = sanitizeAccent(searchParams.get("accent"));
+  const lang = resolveLang(searchParams.get("lang"));
+  const tagLabel = normalizeTagLabel(searchParams.get("tag"));
 
   const styles = createStyles(accent, title, subtitle, lang, tagLabel);
 
   return new ImageResponse(
     (
       <div style={styles.wrapper}>
-        <div style={styles.vignette} />
-        <div style={styles.glowSoft} />
-        <div style={styles.grid} />
-
-        <div style={styles.sphere1} />
-        <div style={styles.sphere2} />
-        <div style={styles.sphere3} />
-
-        <div style={styles.rails1} />
-        <div style={styles.rails2} />
+        <div style={styles.glow} />
 
         <div style={styles.content}>
-          {tagLabel && (
-            <div style={styles.categoryChip}>{tagLabel}</div>
-          )}
-
+          {tagLabel && <div style={styles.chip}>{tagLabel}</div>}
           <h1 style={styles.title}>{title}</h1>
           <p style={styles.subtitle}>{subtitle}</p>
         </div>
-
-        <div style={styles.accentBar} />
-        <div style={styles.accentDot} />
-
-        <div style={styles.signature}>COREBIT SYSTEMS</div>
       </div>
     ),
-    { width: 1200, height: 630 }
+    {
+      width: 1200,
+      height: 630,
+    }
   );
 }

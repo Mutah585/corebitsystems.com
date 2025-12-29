@@ -6,35 +6,100 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 export const runtime = "edge";
 
-/* SAFE LOCALE CHECK */
+/* -------------------------------------------------------------
+   SECURITY LIMITS
+------------------------------------------------------------- */
+const RATE_LIMIT_WINDOW = 60_000; // 1 минута
+const RATE_LIMIT_MAX = 3;         // 3 OG / минута / IP
+
+const ipStore = new Map<string, { count: number; ts: number }>();
+
+function rateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = ipStore.get(ip);
+
+  if (!entry || now - entry.ts > RATE_LIMIT_WINDOW) {
+    ipStore.set(ip, { count: 1, ts: now });
+    return true;
+  }
+
+  if (entry.count >= RATE_LIMIT_MAX) return false;
+
+  entry.count++;
+  return true;
+}
+
+/* -------------------------------------------------------------
+   SAFE LOCALE CHECK
+------------------------------------------------------------- */
 function isLocale(x: string): x is Locale {
   return locales.includes(x as Locale);
 }
 
+/* -------------------------------------------------------------
+   PARAM VALIDATION
+------------------------------------------------------------- */
+function safeYear(input: string): string | null {
+  if (/^\d{4}$/.test(input)) return input;
+  return null;
+}
+
+function safeMonth(input: string): number | null {
+  if (!/^\d{1,2}$/.test(input)) return null;
+  const n = Number(input);
+  if (!Number.isFinite(n) || n < 1 || n > 12) return null;
+  return n;
+}
+
 /* MONTH NAMES */
 const monthNames: Record<Locale, string[]> = {
-  ru: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
-  bg: ["Януари","Февруари","Март","Април","Май","Юни","Юли","Август","Септември","Октомври","Ноември","Декември"],
-  en: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+  ru: [
+    "Январь","Февраль","Март","Апрель","Май","Июнь",
+    "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+  ],
+  bg: [
+    "Януари","Февруари","Март","Април","Май","Юни",
+    "Юли","Август","Септември","Октомври","Ноември","Декември"
+  ],
+  en: [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ],
 };
 
-/* ---------------------------------------------------------
- * FIXED GET SIGNATURE — FULLY VALIDATOR-COMPATIBLE
- * --------------------------------------------------------- */
+/* -------------------------------------------------------------
+   GET — VALIDATOR-COMPATIBLE
+------------------------------------------------------------- */
 export async function GET(
   request: NextRequest,
   context: { params: { year: string; month: string } }
 ) {
-  const { year, month } = context.params;
+  /* IP RATE LIMIT */
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 
-  // lang теперь берем из query: /api/.../2025/03?lang=ru
+  if (!rateLimit(ip)) {
+    return new Response("Too Many Requests", { status: 429 });
+  }
+
+  /* PARAMS */
+  const year = safeYear(context.params.year);
+  const monthNum = safeMonth(context.params.month);
+
+  if (!year || !monthNum) {
+    return new Response("Invalid params", { status: 400 });
+  }
+
+  /* LOCALE */
   const queryLang = request.nextUrl.searchParams.get("lang") ?? defaultLocale;
   const locale: Locale = isLocale(queryLang) ? queryLang : defaultLocale;
 
+  // Прогреваем словарь (и валидируем locale в рантайме)
   await getDictionary(locale);
 
-  const monthIndex = Number(month) - 1;
-  const monthName = monthNames[locale][monthIndex] || month;
+  /* TEXT */
+  const monthIndex = monthNum - 1;
+  const monthName = monthNames[locale][monthIndex] ?? String(monthNum);
 
   const title = `${monthName} ${year}`;
   const subtitle =
@@ -44,6 +109,9 @@ export async function GET(
       ? "Месечен архив"
       : "Monthly Archive";
 
+  const monthBadge = String(monthNum).padStart(2, "0");
+
+  /* IMAGE */
   return new ImageResponse(
     (
       <div
@@ -114,7 +182,7 @@ export async function GET(
             letterSpacing: "-2px",
           }}
         >
-          {String(month).padStart(2, "0")}
+          {monthBadge}
         </div>
 
         {/* Title */}

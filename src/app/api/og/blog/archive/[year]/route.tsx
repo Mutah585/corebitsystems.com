@@ -6,31 +6,78 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 export const runtime = "edge";
 
-/* Safe locale check */
+/* -------------------------------------------------------------
+   SECURITY LIMITS
+------------------------------------------------------------- */
+const RATE_LIMIT_WINDOW = 60_000; // 1 минута
+const RATE_LIMIT_MAX = 3;         // 3 OG / минута / IP
+
+const ipStore = new Map<string, { count: number; ts: number }>();
+
+function rateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = ipStore.get(ip);
+
+  if (!entry || now - entry.ts > RATE_LIMIT_WINDOW) {
+    ipStore.set(ip, { count: 1, ts: now });
+    return true;
+  }
+
+  if (entry.count >= RATE_LIMIT_MAX) return false;
+
+  entry.count++;
+  return true;
+}
+
+/* -------------------------------------------------------------
+   SAFE HELPERS
+------------------------------------------------------------- */
 function isLocale(x: string): x is Locale {
   return locales.includes(x as Locale);
 }
 
-/* ---------------------------------------------------------
- * FIXED GET SIGNATURE — full Next.js route validator support
- * --------------------------------------------------------- */
+function safeYear(input: string): string | null {
+  // Разрешаем только 4-значный год
+  if (/^\d{4}$/.test(input)) return input;
+  return null;
+}
+
+/* -------------------------------------------------------------
+   GET
+------------------------------------------------------------- */
 export async function GET(
   request: NextRequest,
   context: { params: { year: string } }
 ) {
-  const { year } = context.params;
+  /* IP RATE LIMIT */
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown";
 
-  // language now comes from query: /api/.../2025?lang=ru
+  if (!rateLimit(ip)) {
+    return new Response("Too Many Requests", { status: 429 });
+  }
+
+  /* PARAMS */
+  const year = safeYear(context.params.year);
+  if (!year) {
+    return new Response("Invalid year", { status: 400 });
+  }
+
   const queryLang = request.nextUrl.searchParams.get("lang") ?? defaultLocale;
   const locale: Locale = isLocale(queryLang) ? queryLang : defaultLocale;
 
+  // Прогреваем словарь (и одновременно валидируем locale)
   await getDictionary(locale);
 
-  /* TITLE */
+  /* TEXT */
   const title =
-    locale === "en" ? `Archive ${year}` : `Архив ${year}`;
+    locale === "en"
+      ? `Archive ${year}`
+      : locale === "bg"
+      ? `Архив ${year}`
+      : `Архив ${year}`;
 
-  /* SUBTITLE */
   const subtitle =
     locale === "ru"
       ? "Архив блога Corebit Systems"
@@ -38,7 +85,7 @@ export async function GET(
       ? "Архив на блога Corebit Systems"
       : "Corebit Systems Blog Archive";
 
-  /* OG IMAGE */
+  /* IMAGE */
   return new ImageResponse(
     (
       <div
@@ -104,6 +151,9 @@ export async function GET(
         </div>
       </div>
     ),
-    { width: 1200, height: 630 }
+    {
+      width: 1200,
+      height: 630,
+    }
   );
 }
