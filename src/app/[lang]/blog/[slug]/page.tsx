@@ -26,6 +26,8 @@ import { SEO_BASE } from "@/seo/config";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
+import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
+
 /* --------------------------------------------------------
  * Locale
  * ------------------------------------------------------ */
@@ -95,7 +97,8 @@ export default async function ArticlePage(props: {
 
   /* TOC */
   const htmlWithIds = addIdsToHeadings(localized.contentHtml);
-  const toc = generateToc(htmlWithIds);
+  const safeHtml = await sanitizeHtml(htmlWithIds);
+  const toc = generateToc(safeHtml);
 
   /* Breadcrumbs */
   const crumbs = await buildBreadcrumbs(
@@ -235,11 +238,11 @@ export default async function ArticlePage(props: {
             {/* ARTICLE HTML */}
             <section
               className="prose prose-lg max-w-none mb-16 text-white
-                          prose-headings:text-white prose-p:text-white
-                          prose-li:text-white prose-strong:text-white
-                          prose-code:text-[#00E2E2]
-                          prose-a:text-[#00C2C2] prose-a:hover:underline"
-              dangerouslySetInnerHTML={{ __html: htmlWithIds }}
+              prose-headings:text-white prose-p:text-white
+              prose-li:text-white prose-strong:text-white
+              prose-code:text-[#00E2E2]
+              prose-a:text-[#00C2C2] prose-a:hover:underline"
+              dangerouslySetInnerHTML={{ __html: safeHtml }}
             />
 
             {/* TAGS */}
