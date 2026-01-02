@@ -28,9 +28,22 @@ export default function Reveal(options: RevealOptions = {}) {
       document.querySelectorAll<HTMLElement>(opts.selector)
     );
 
-    if (!("IntersectionObserver" in window) || elements.length === 0) {
-      // Fallback: сразу показываем всё
-      elements.forEach((el) => el.classList.add("is-visible"));
+    if (elements.length === 0) return;
+
+    // 🧠 Respect prefers-reduced-motion
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ❌ No IntersectionObserver support or motion disabled → show all
+    if (
+      prefersReducedMotion ||
+      !("IntersectionObserver" in window)
+    ) {
+      elements.forEach((el) => {
+        el.classList.add("is-visible");
+        el.style.transitionDelay = "0ms";
+      });
       return;
     }
 
@@ -61,7 +74,7 @@ export default function Reveal(options: RevealOptions = {}) {
 
     return () => observer.disconnect();
 
-    // options — конфигурационный объект, intentionally excluded
+    // options — intentionally excluded (config object)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
