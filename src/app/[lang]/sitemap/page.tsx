@@ -5,19 +5,12 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale as AppLocale } from "@/lib/i18n";
 
-import {
-  servicesData,
-  slugifyItem,
-  type ServiceItemKey,
-  type ServiceSlug,
-} from "@/lib/services";
-
 import { generateSeo } from "@/seo/generateSeo";
 import { StructuredData } from "@/seo/SeoHead";
 import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
-import type { Dictionary } from "@/types/i18n";
+import { buildSitemapUiTree, type UiLink } from "@/seo/sitemap/ui";
 
 /* ----------------------------------------------------
  * Locale resolver
@@ -40,7 +33,6 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { lang } = await params;
   const validatedLang = getLocale(lang);
-
   const dict = await getDictionary(validatedLang);
 
   return generateSeo({
@@ -55,20 +47,52 @@ export async function generateMetadata({
 /* ----------------------------------------------------
  * Helpers
  * ---------------------------------------------------- */
-function getServiceLabel(
-  dict: Dictionary,
-  key: ServiceItemKey,
-  fallback: string
-): string {
-  return dict.services.serviceItems[key] ?? fallback;
+function flattenLinks(tree: UiLink[]): UiLink[] {
+  const out: UiLink[] = [];
+
+  const walk = (nodes: UiLink[]) => {
+    for (const node of nodes) {
+      out.push({ name: node.name, url: node.url });
+      if (node.children?.length) walk(node.children);
+    }
+  };
+
+  walk(tree);
+  return out;
 }
 
-function getServiceTitle(
-  dict: Dictionary,
-  slug: ServiceSlug,
-  fallback: string
-): string {
-  return dict.services.serviceTitles[slug] ?? fallback;
+function RenderTree({ nodes, level = 0 }: { nodes: UiLink[]; level?: number }) {
+  return (
+    <ul
+      className={
+        level === 0
+          ? "space-y-6 text-lg"
+          : "ml-6 mt-2 space-y-2 text-sm text-[#cccccc]"
+      }
+    >
+      {nodes.map((node) => (
+        <li key={node.url}>
+          <Link
+            href={node.url}
+            className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors"
+          >
+            <div
+              className={`rounded-full ${
+                level === 0
+                  ? "w-2 h-2 bg-[#00C2C2]"
+                  : "w-1.5 h-1.5 bg-[#00C2C2]/80"
+              }`}
+            />
+            {node.name}
+          </Link>
+
+          {node.children && (
+            <RenderTree nodes={node.children} level={level + 1} />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /* ----------------------------------------------------
@@ -79,79 +103,38 @@ export default async function SitemapPage({ params }: PageProps) {
   const validatedLang = getLocale(lang);
   const dict = await getDictionary(validatedLang);
 
-  /* Static pages */
-  const staticPages = [
-    { name: dict.sitemap.home, url: `/${validatedLang}` },
-    { name: dict.sitemap.about, url: `/${validatedLang}/about` },
-    { name: dict.footer.navList.projects, url: `/${validatedLang}/projects` },
-    { name: dict.sitemap.contact, url: `/${validatedLang}/contact` },
-    { name: dict.sitemap.privacy, url: `/${validatedLang}/privacy` },
-    { name: dict.sitemap.terms, url: `/${validatedLang}/terms` },
-    { name: dict.sitemap.cookie, url: `/${validatedLang}/cookie-policy` },
-    { name: dict.sitemap.sitemap, url: `/${validatedLang}/sitemap` },
-  ];
-
-  /* Services + items */
-  const servicesPages = Object.entries(servicesData).flatMap(
-    ([slug, service]) => {
-      const typedSlug = slug as ServiceSlug;
-      const baseUrl = `/${validatedLang}/services/${typedSlug}`;
-
-      const items = service.pricing.flatMap((category) =>
-        category.items.map((item) => ({
-          name: getServiceLabel(dict, item.name as ServiceItemKey, item.name),
-          url: `${baseUrl}/${slugifyItem(item.name)}`,
-        }))
-      );
-
-      return [
-        {
-          name: getServiceTitle(dict, typedSlug, service.title),
-          url: baseUrl,
-        },
-        ...items,
-      ];
-    }
-  );
-
-  /* Projects (placeholder) */
-  const projectsPages: { name: string; url: string }[] = [];
+  /* ----------------------------------------------------
+   * FULL AUTO TREE (ВСЁ, ЧТО ЕСТЬ НА САЙТЕ)
+   * ---------------------------------------------------- */
+  const tree = await buildSitemapUiTree(dict, validatedLang);
 
   /* ----------------------------------------------------
-   * Breadcrumbs V10 — strict JSON-LD version
+   * Breadcrumbs
    * ---------------------------------------------------- */
-  const rawCrumbs = [
-    { label: dict.nav.home, href: `/${validatedLang}` },
-    { label: dict.sitemap.title, href: `/${validatedLang}/sitemap` },
+  const jsonBreadcrumbs: BreadcrumbItem[] = [
+    {
+      name: dict.nav.home,
+      url: `${SEO_BASE.siteUrl}/${validatedLang}`,
+    },
+    {
+      name: dict.sitemap.title,
+      url: `${SEO_BASE.siteUrl}/${validatedLang}/sitemap`,
+    },
   ];
 
-  const jsonBreadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
-    name: c.label,
-    url: `${SEO_BASE.siteUrl}${c.href}`, // strict absolute URL for JSON-LD
-  }));
-
   /* ----------------------------------------------------
-   * JSON-LD entities for sitemap
+   * JSON-LD navigation (AUTO, 100%)
    * ---------------------------------------------------- */
-  const navigationEntities = [
-    ...staticPages,
-    ...servicesPages,
-    ...projectsPages,
-  ].map((page) => ({
+  const navigationEntities = flattenLinks(tree).map((page) => ({
     "@type": "SiteNavigationElement",
     name: page.name,
     url: `${SEO_BASE.siteUrl}${page.url}`,
   }));
 
-  /* ----------------------------------------------------
-   * buildAllJsonLd V8/V10
-   * ---------------------------------------------------- */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: true,
-
     breadcrumbs: jsonBreadcrumbs,
-
     specific: {
       kind: "WebPage",
       data: {
@@ -160,12 +143,9 @@ export default async function SitemapPage({ params }: PageProps) {
         description: dict.sitemap.title,
         url: `${SEO_BASE.siteUrl}/${validatedLang}/sitemap`,
         inLanguage: validatedLang,
-
         datePublished: "2023-01-01",
         dateModified: new Date().toISOString(),
-
         primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
-
         mainEntity: navigationEntities,
       },
     },
@@ -183,90 +163,7 @@ export default async function SitemapPage({ params }: PageProps) {
           {dict.sitemap.title}
         </h1>
 
-        <ul className="space-y-6 text-lg">
-          {/* Static pages */}
-          {staticPages.map((item) => (
-            <li key={item.url}>
-              <Link
-                href={item.url}
-                className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors"
-              >
-                <div className="w-2 h-2 bg-[#00C2C2] rounded-full" />
-                {item.name}
-              </Link>
-            </li>
-          ))}
-
-          {/* Services */}
-          <li>
-            <Link
-              href={`/${validatedLang}/services`}
-              className="flex items-center gap-3 hover:text-[#00C2C2] transition-colors"
-            >
-              <div className="w-2 h-2 bg-[#00C2C2] rounded-full" />
-              {dict.sitemap.services}
-            </Link>
-
-            <ul className="ml-6 mt-2 space-y-3 text-sm text-[#cccccc]">
-              {Object.entries(servicesData).map(([slug, service]) => {
-                const typedSlug = slug as ServiceSlug;
-
-                return (
-                  <li key={typedSlug}>
-                    <Link
-                      href={`/${validatedLang}/services/${typedSlug}`}
-                      className="flex items-center gap-2 hover:text-[#00C2C2] transition-colors"
-                    >
-                      <div className="w-1.5 h-1.5 bg-[#00C2C2] rounded-full" />
-                      {getServiceTitle(dict, typedSlug, service.title)}
-                    </Link>
-
-                    <ul className="ml-6 mt-1 space-y-1 text-xs text-[#999999]">
-                      {service.pricing.flatMap((category) =>
-                        category.items.map((item) => {
-                          const itemSlug = slugifyItem(item.name);
-                          const label = getServiceLabel(
-                            dict,
-                            item.name as ServiceItemKey,
-                            item.name
-                          );
-
-                          return (
-                            <li key={item.name}>
-                              <Link
-                                href={`/${validatedLang}/services/${typedSlug}/${itemSlug}`}
-                                className="hover:text-[#00C2C2] transition-colors"
-                              >
-                                {label}
-                              </Link>
-                            </li>
-                          );
-                        })
-                      )}
-                    </ul>
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
-
-          {/* Projects placeholder */}
-          <li>
-            <span className="flex items-center gap-3 text-[#aaaaaa]">
-              <div className="w-2 h-2 bg-[#444]/70 rounded-full" />
-              {dict.sitemap.projects}
-            </span>
-
-            {!projectsPages.length && (
-              <p className="ml-6 mt-1 text-xs text-[#666] italic">
-                {"noProjectsYet" in dict.sitemap
-                  ? (dict.sitemap as Record<"noProjectsYet", string>)
-                      .noProjectsYet
-                  : "No projects yet"}
-              </p>
-            )}
-          </li>
-        </ul>
+        <RenderTree nodes={tree} />
 
         <p className="mt-12 text-sm text-[#cccccc] text-center">
           {dict.sitemap.xml}:{" "}
