@@ -1,45 +1,49 @@
-"use client";
+"use client"
 
-import Link from "next/link";
-import Image from "next/image";
+import Link from "next/link"
+import Image from "next/image"
 import {
   useState,
   useEffect,
   useRef,
   useCallback,
   useMemo,
-} from "react";
-import { usePathname } from "next/navigation";
+} from "react"
+import { usePathname } from "next/navigation"
+import { useScrollLock } from "@/hooks/useScrollLock"
 
 interface HeaderProps {
   dict: {
     nav: {
-      home: string;
-      services: string;
-      blog: string;
-      about: string;
-      contact: string;
-    };
+      home: string
+      services: string
+      blog: string
+      about: string
+      contact: string
+    }
     home: {
-      cta: string;
-    };
-  };
-  lang: string;
+      cta: string
+    }
+  }
+  lang: string
 }
 
 interface NavItem {
-  name: string;
-  path: string;
+  name: string
+  path: string
 }
 
 export default function Header({ dict, lang }: HeaderProps) {
-  const pathname = usePathname();
+  const pathname = usePathname()
 
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
-  const panelRef = useRef<HTMLDivElement>(null);
-  const startX = useRef<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null)
+  const startX = useRef<number | null>(null)
+
+  /* ---------------- SCROLL LOCK ---------------- */
+  useScrollLock(menuOpen)
 
   /* ---------------- NAV ---------------- */
   const navItems: NavItem[] = useMemo(
@@ -51,81 +55,64 @@ export default function Header({ dict, lang }: HeaderProps) {
       { name: dict.nav.contact, path: "/contact" },
     ],
     [dict.nav]
-  );
+  )
 
   const isActive = useCallback(
     (path: string) => {
-      if (!pathname) return false;
+      if (!pathname) return false
       if (path === "/") {
-        return pathname === `/${lang}` || pathname === `/${lang}/`;
+        return pathname === `/${lang}` || pathname === `/${lang}/`
       }
-      return pathname.startsWith(`/${lang}${path}`);
+      return pathname.startsWith(`/${lang}${path}`)
     },
     [pathname, lang]
-  );
+  )
 
-  /* ---------------- SCROLL ---------------- */
+  /* ---------------- SCROLL STATE ---------------- */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  /* ---------------- BODY LOCK (mobile menu) ---------------- */
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const y = window.scrollY;
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${y}px`;
-    document.body.style.width = "100%";
-
-    return () => {
-      document.body.style.position = "";
-      document.body.style.top = "";
-      document.body.style.width = "";
-      window.scrollTo(0, y);
-    };
-  }, [menuOpen]);
+    const onScroll = () => setScrolled(window.scrollY > 20)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
 
   /* ---------------- DRAG CLOSE (mobile) ---------------- */
   useEffect(() => {
-    const el = panelRef.current;
-    if (!el) return;
+    const el = panelRef.current
+    if (!el) return
 
     const onStart = (e: TouchEvent) => {
-      startX.current = e.touches[0].clientX;
-    };
+      startX.current = e.touches[0].clientX
+    }
 
     const onMove = (e: TouchEvent) => {
-      if (startX.current === null) return;
-      const delta = startX.current - e.touches[0].clientX;
-      if (delta > 60) setMenuOpen(false);
-    };
+      if (startX.current === null) return
+      const delta = startX.current - e.touches[0].clientX
+      if (delta > 60) setMenuOpen(false)
+    }
 
     const onEnd = () => {
-      startX.current = null;
-    };
+      startX.current = null
+    }
 
-    el.addEventListener("touchstart", onStart, { passive: true });
-    el.addEventListener("touchmove", onMove, { passive: true });
-    el.addEventListener("touchend", onEnd);
+    el.addEventListener("touchstart", onStart, { passive: true })
+    el.addEventListener("touchmove", onMove, { passive: true })
+    el.addEventListener("touchend", onEnd)
 
     return () => {
-      el.removeEventListener("touchstart", onStart);
-      el.removeEventListener("touchmove", onMove);
-      el.removeEventListener("touchend", onEnd);
-    };
-  }, []);
+      el.removeEventListener("touchstart", onStart)
+      el.removeEventListener("touchmove", onMove)
+      el.removeEventListener("touchend", onEnd)
+    }
+  }, [])
 
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
-  const toggleMenu = useCallback(() => setMenuOpen(v => !v), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  const toggleMenu = useCallback(() => setMenuOpen(v => !v), [])
 
   const handleGetQuote = useCallback(() => {
-    window.location.href = `/${lang}/contact`;
-    setMenuOpen(false);
-  }, [lang]);
+    window.location.href = `/${lang}/contact`
+    setMenuOpen(false)
+  }, [lang])
 
   /* ============================================================
      RENDER
@@ -177,7 +164,7 @@ export default function Header({ dict, lang }: HeaderProps) {
           <div className="hidden md:flex items-center gap-10">
             <nav className="flex gap-10 text-sm">
               {navItems.map(item => {
-                const active = isActive(item.path);
+                const active = isActive(item.path)
                 return (
                   <Link
                     key={item.path}
@@ -195,66 +182,50 @@ export default function Header({ dict, lang }: HeaderProps) {
                       }`}
                     />
                   </Link>
-                );
+                )
               })}
             </nav>
 
             {/* DESKTOP CTA */}
-           <button
-  type="button"
-  className="
-    group relative overflow-hidden
-    h-12 px-7
-    rounded-full
-
-    flex items-center gap-3
-
-    bg-[#00C2C2]
-    text-[#031818]
-    text-sm font-semibold
-    tracking-wide
-
-    transition-all duration-300
-    hover:shadow-[0_0_32px_rgba(0,194,194,0.55)]
-    active:scale-[0.97]
-  "
->
-  {/* TEXT */}
-  <span className="relative z-10 transition-transform duration-300 group-hover:-translate-x-0.5">
-    {dict.home.cta}
-  </span>
-
-  {/* ARROW */}
-  <span
-    className="
-      relative z-10
-      transition-all duration-300
-      group-hover:translate-x-1.5
-    "
-  >
-    →
-  </span>
-
-  {/* SHINE (тот самый) */}
-  <span
-    className="
-      pointer-events-none
-      absolute inset-0
-      translate-x-[-130%]
-      bg-[linear-gradient(
-        120deg,
-        transparent 35%,
-        rgba(255,255,255,0.7),
-        transparent 70%
-      )]
-      transition-transform duration-700 ease-out
-      group-hover:translate-x-[130%]
-    "
-  />
-</button>
+            <button
+              type="button"
+              onClick={handleGetQuote}
+              className="
+                group relative overflow-hidden
+                h-12 px-7 rounded-full
+                flex items-center gap-3
+                bg-[#00C2C2]
+                text-[#031818]
+                text-sm font-semibold tracking-wide
+                transition-all duration-300
+                hover:shadow-[0_0_32px_rgba(0,194,194,0.55)]
+                active:scale-[0.97]
+              "
+            >
+              <span className="relative z-10 transition-transform duration-300 group-hover:-translate-x-0.5">
+                {dict.home.cta}
+              </span>
+              <span className="relative z-10 transition-all duration-300 group-hover:translate-x-1.5">
+                →
+              </span>
+              <span
+                className="
+                  pointer-events-none absolute inset-0
+                  translate-x-[-130%]
+                  bg-[linear-gradient(
+                    120deg,
+                    transparent 35%,
+                    rgba(255,255,255,0.7),
+                    transparent 70%
+                  )]
+                  transition-transform duration-700 ease-out
+                  group-hover:translate-x-[130%]
+                "
+              />
+            </button>
           </div>
 
-          {/* BURGER (mobile) */}
+          {/* BURGER */}
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -282,7 +253,7 @@ export default function Header({ dict, lang }: HeaderProps) {
         </div>
       </header>
 
-      {/* MOBILE GLASS MENU */}
+      {/* MOBILE MENU */}
       <div
         ref={panelRef}
         role="dialog"
@@ -292,26 +263,16 @@ export default function Header({ dict, lang }: HeaderProps) {
           fixed top-0 right-0 z-45 h-full w-[86vw] max-w-[380px]
           transform transition-transform duration-500 ease-out
           ${menuOpen ? "translate-x-0" : "translate-x-full"}
-
           backdrop-blur-3xl backdrop-saturate-150
           bg-[linear-gradient(
             180deg,
             rgba(10,10,10,0.75),
             rgba(10,10,10,0.45)
           )]
-
           shadow-2xl
-          before:absolute before:inset-0
-          before:bg-[radial-gradient(
-            600px_200px_at_50%_0%,
-            rgba(0,194,194,0.12),
-            transparent_60%
-          )]
-          before:pointer-events-none
         `}
       >
         <div className="relative pt-28 px-8 flex flex-col h-full">
-          {/* NAV */}
           <nav className="space-y-10 text-[18px] tracking-wide">
             {navItems.map(item => (
               <Link
@@ -326,32 +287,24 @@ export default function Header({ dict, lang }: HeaderProps) {
             ))}
           </nav>
 
-          {/* MOBILE CTA */}
           <button
-  type="button"
-  onClick={handleGetQuote}
-  className="
-    mt-auto mb-24 pb-[env(safe-area-inset-bottom)]
-    h-12 px-8
-    rounded-2xl
-
-    flex items-center justify-center
-    text-center
-
-    bg-[#00C2C2]
-    hover:bg-[#00b5b5]
-
-    text-[#0a0a0a]
-    text-sm font-semibold
-    leading-none tracking-wide
-
-    transition
-  "
->
-  {dict.home.cta}
-</button>
+            type="button"
+            onClick={handleGetQuote}
+            className="
+              mt-auto mb-24 pb-[env(safe-area-inset-bottom)]
+              h-12 px-8 rounded-2xl
+              flex items-center justify-center
+              bg-[#00C2C2]
+              hover:bg-[#00b5b5]
+              text-[#0a0a0a]
+              text-sm font-semibold
+              transition
+            "
+          >
+            {dict.home.cta}
+          </button>
         </div>
       </div>
     </>
-  );
+  )
 }
