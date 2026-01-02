@@ -1,5 +1,5 @@
-//  src/components/Stats.tsx
 'use client'
+
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import SectionWrapper from '@/components/layout/SectionWrapper'
@@ -21,7 +21,7 @@ export default function Stats({ t }: StatsProps) {
     { label: t.projects, value: '50+' },
     { label: t.clients, value: '98%' },
     { label: t.years, value: '5+' },
-    { label: t.countries, value: '10+' }
+    { label: t.countries, value: '10+' },
   ]
 
   const statsRef = useRef(null)
@@ -30,9 +30,9 @@ export default function Stats({ t }: StatsProps) {
     offset: ['start end', 'end start'],
   })
 
-  const y = useTransform(scrollYProgress, [0, 1], [100, -50])
-  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0])
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.9, 1, 0.95])
+  const y = useTransform(scrollYProgress, [0, 1], [80, -40])
+  const opacity = useTransform(scrollYProgress, [0, 0.25, 0.75, 1], [0, 1, 1, 0])
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.96, 1, 0.96])
 
   return (
     <SectionWrapper
@@ -44,8 +44,8 @@ export default function Stats({ t }: StatsProps) {
         ref={statsRef}
         style={{ y, opacity, scale }}
         className="
-          max-w-7xl mx-auto 
-          flex flex-col md:flex-row 
+          max-w-7xl mx-auto
+          flex flex-col md:flex-row
           text-center items-center justify-center
           overflow-x-clip
         "
