@@ -1,3 +1,4 @@
+// src/seo/jsonld/faq.ts
 import type { ServicesFaqItem } from "@/types/i18n";
 import type { Locale } from "@/lib/i18n";
 

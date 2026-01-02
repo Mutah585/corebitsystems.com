@@ -1,3 +1,4 @@
+// seo/subtitle.ts
 // ===============================================
 // Subtitle Engine — V9 ULTRA+
 // Максимально совместимый с generateSeo V8.1

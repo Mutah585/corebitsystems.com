@@ -1,3 +1,4 @@
+// src/seo/sitemap/ui.ts
 import {
   servicesData,
   slugifyItem,

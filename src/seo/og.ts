@@ -115,7 +115,7 @@ export function buildOgImageURL({
   subtitle,
   lang,
   accentKey,
-  tag,     // <--- добавлено в OG-V8
+  tag,
 }: BuildOgImageOptions): string {
   const safeTitle = (title || "Corebit Systems").trim().slice(0, 80);
   const safeSubtitle =
@@ -130,8 +130,12 @@ export function buildOgImageURL({
     subtitle: safeSubtitle,
     accent,
     lang,
-    tag: tag || accentKey || "default", // <--- теперь tag передаётся корректно
   });
+
+  // ВАЖНО: tag передаём только если он реально задан
+  if (tag && tag.trim() && tag !== "default") {
+    params.set("tag", tag);
+  }
 
   return `/api/og?${params.toString()}`;
 }

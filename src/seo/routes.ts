@@ -1,3 +1,4 @@
+// seo/routes.ts
 export const staticRoutes = [
   { path: '', priority: 1.0, freq: 'daily' },
   { path: '/about', priority: 0.8, freq: 'monthly' },

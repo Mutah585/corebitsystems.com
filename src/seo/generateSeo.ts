@@ -11,7 +11,11 @@ import {
 } from "./config";
 
 import { buildOgImageURL } from "./og";
-import { generateSmartSubtitle, type ToneProfile } from "./subtitle";
+import {
+  generateSmartSubtitle,
+  detectLang,
+  type ToneProfile,
+} from "./subtitle";
 import { translateSubtitle } from "./ai/translate";
 
 /* --------------------------------------------------------
@@ -176,7 +180,7 @@ const inferToneByPath = (cleanPath: string): ToneProfile => {
 };
 
 /* --------------------------------------------------------
- * generateSeo — Corebit SEO V8.6 Archive-Aware OG
+ * generateSeo — Corebit SEO V8.6+
  * ------------------------------------------------------ */
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const {
@@ -226,7 +230,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   }
 
   /* --------------------------------------------------------
-   * Subtitle Engine V9
+   * Subtitle Engine V9 (safe)
    * ------------------------------------------------------ */
   const subtitleTone: ToneProfile = tone ?? inferToneByPath(cleanPath);
 
@@ -236,7 +240,10 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     includeCta: includeCtaInSubtitle ?? false,
   }).slice(0, 100);
 
-  const subtitle = translateSubtitle(lang, aiSubtitleRaw);
+  const subtitle =
+    detectLang(aiSubtitleRaw) === lang
+      ? aiSubtitleRaw
+      : translateSubtitle(lang, aiSubtitleRaw);
 
   /* --------------------------------------------------------
    * OG Image (Archive-Aware)
@@ -248,7 +255,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     subtitle,
     lang,
     accentKey,
-    tag: ogTag ?? undefined, // support archive-year / archive-month
+    tag: ogTag ?? undefined,
   });
 
   const images = [
@@ -260,6 +267,15 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       alt: baseTitle,
     },
   ];
+
+  /* --------------------------------------------------------
+   * OG type (article vs website)
+   * ------------------------------------------------------ */
+  const ogType: "website" | "article" =
+    cleanPath.includes("/blog/") &&
+    cleanPath.split("/").filter(Boolean).length >= 3
+      ? "article"
+      : "website";
 
   /* --------------------------------------------------------
    * Final Metadata
@@ -285,7 +301,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       description: desc,
       url: canonical,
       siteName: SEO_BASE.siteName,
-      type: "website",
+      type: ogType,
       locale: SEO_LANG_TO_LOCALE[lang],
       images,
     },

@@ -1,7 +1,7 @@
 // src/app/sitemap.xml/route.ts
 import { NextResponse } from "next/server";
 
-import { locales, type Locale } from "@/lib/i18n";
+import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 import { SEO_BASE } from "@/seo/config";
 
@@ -102,12 +102,17 @@ export async function GET() {
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
 ${[...urlMap.entries()]
-  .map(([_, variants]) => {
-    const langs = locales.filter((l) => Boolean(variants[l]));
+  .map(([canonicalPath, variants]) => {
+    // порядок языков: defaultLocale → остальные
+    const langs = [
+      defaultLocale,
+      ...locales.filter((l) => l !== defaultLocale),
+    ].filter((l) => Boolean(variants[l]));
+
     if (!langs.length) return "";
 
-    const primary = langs[0];
-    const loc = variants[primary];
+    const loc = variants[langs[0]];
+    const xDefault = `${SEO_BASE.siteUrl}${canonicalPath}`;
 
     const alternates = langs
       .map(
@@ -124,7 +129,7 @@ ${[...urlMap.entries()]
     <lastmod>${escapeXml(lastmod)}</lastmod>
 ${alternates}
     <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(
-      loc
+      xDefault
     )}" />
   </url>`;
   })
