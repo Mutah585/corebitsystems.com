@@ -1,4 +1,3 @@
-// src/components/StaticBackground.tsx
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
@@ -6,35 +5,42 @@ import { useRef, useEffect, useState } from 'react';
 export default function StaticBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // ⚠️ ВАЖНО: по умолчанию считаем mobile,
-  // чтобы видео не мелькало на первом рендере
-  const [isMobile, setIsMobile] = useState(true);
+  // По умолчанию — mobile / fallback
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const mq = window.matchMedia('(min-width: 768px)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const update = () => {
+      setIsDesktop(mq.matches && !reducedMotion.matches);
+    };
+
+    update();
+    mq.addEventListener('change', update);
+    reducedMotion.addEventListener('change', update);
+
+    return () => {
+      mq.removeEventListener('change', update);
+      reducedMotion.removeEventListener('change', update);
+    };
   }, []);
 
-  // ВКЛЮЧАЕМ ВИДЕО ТОЛЬКО НА ДЕСКТОПЕ
   useEffect(() => {
-    if (!isMobile && videoRef.current) {
+    if (isDesktop && videoRef.current) {
       videoRef.current.play().catch(() => {});
     }
-  }, [isMobile]);
+  }, [isDesktop]);
 
   return (
-    <div className="fixed inset-0 -z-50 overflow-x-clip">
-      {/* ВИДЕО ИЛИ КАРТИНКА */}
-      {!isMobile ? (
+    <div className="fixed inset-0 -z-50 overflow-hidden">
+      {isDesktop ? (
         <video
           ref={videoRef}
           muted
-          autoPlay
           loop
           playsInline
-          preload="auto"
+          preload="none"
           poster="/hero-bg.jpg"
           className="absolute inset-0 w-full h-full object-cover"
         >
@@ -47,7 +53,7 @@ export default function StaticBackground() {
         />
       )}
 
-      {/* ТЁМНЫЙ ОВЕРЛЕЙ — ПОВЕРХ ВИДЕО! */}
+      {/* ТЁМНЫЙ ОВЕРЛЕЙ */}
       <div className="absolute inset-0 bg-black/60 pointer-events-none" />
     </div>
   );
