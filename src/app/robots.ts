@@ -3,9 +3,9 @@ import { MetadataRoute } from 'next'
 import { SEO_BASE } from '@/seo/config'
 
 export default function robots(): MetadataRoute.Robots {
-  const isProd = SEO_BASE.siteUrl.startsWith('https://corebitsystems.com')
+  const isProd = process.env.NODE_ENV === 'production'
 
-  // ❌ Dev / staging — полностью закрыто
+  // 🔒 Dev / Staging — полностью закрыто
   if (!isProd) {
     return {
       rules: [
@@ -17,7 +17,7 @@ export default function robots(): MetadataRoute.Robots {
     }
   }
 
-  // ✅ Production — открыто + явные поисковые боты
+  // 🚀 Production — открыто + явные поисковые боты
   return {
     rules: [
       {

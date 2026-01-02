@@ -46,7 +46,20 @@ export default function Header({ dict, lang }: HeaderProps) {
   useScrollLock(menuOpen)
 
   /* ---------------- NAV ---------------- */
-  const navItems: NavItem[] = useMemo(
+
+  // ❌ Desktop — БЕЗ Home
+  const desktopNavItems: NavItem[] = useMemo(
+    () => [
+      { name: dict.nav.services, path: "/services" },
+      { name: dict.nav.blog, path: "/blog" },
+      { name: dict.nav.about, path: "/about" },
+      { name: dict.nav.contact, path: "/contact" },
+    ],
+    [dict.nav]
+  )
+
+  // ✅ Mobile — С Home
+  const mobileNavItems: NavItem[] = useMemo(
     () => [
       { name: dict.nav.home, path: "/" },
       { name: dict.nav.services, path: "/services" },
@@ -138,7 +151,7 @@ export default function Header({ dict, lang }: HeaderProps) {
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          {/* LOGO */}
+          {/* LOGO → HOME */}
           <Link
             href={`/${lang}`}
             onClick={closeMenu}
@@ -163,7 +176,7 @@ export default function Header({ dict, lang }: HeaderProps) {
           {/* DESKTOP NAV + CTA */}
           <div className="hidden md:flex items-center gap-10">
             <nav className="flex gap-10 text-sm">
-              {navItems.map(item => {
+              {desktopNavItems.map(item => {
                 const active = isActive(item.path)
                 return (
                   <Link
@@ -186,7 +199,7 @@ export default function Header({ dict, lang }: HeaderProps) {
               })}
             </nav>
 
-            {/* DESKTOP CTA */}
+            {/* CTA */}
             <button
               type="button"
               onClick={handleGetQuote}
@@ -274,7 +287,7 @@ export default function Header({ dict, lang }: HeaderProps) {
       >
         <div className="relative pt-28 px-8 flex flex-col h-full">
           <nav className="space-y-10 text-[18px] tracking-wide">
-            {navItems.map(item => (
+            {mobileNavItems.map(item => (
               <Link
                 key={item.path}
                 href={`/${lang}${item.path}`}
