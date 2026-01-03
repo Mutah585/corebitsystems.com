@@ -20,6 +20,8 @@ import { getAllPostsPreview, getAllCategories } from "@/lib/blog/mockPosts";
 
 import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
+import { fetchPosts } from '@/lib/strapi/posts';
+import { mapStrapiPostToPreview } from '@/lib/strapi/adapters';
 
 /* --------------------------------------------------------
  * TYPES
@@ -134,9 +136,15 @@ export default async function BlogIndexPage(props: PageProps) {
   const rawQ = search?.q;
   const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
-  const allPostsSorted = getAllPostsPreview()
-    .slice()
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const { posts } = await fetchPosts({
+  locale,
+  page: 1,
+  pageSize: 50,
+})
+
+const allPostsSorted = posts.map((post) =>
+  mapStrapiPostToPreview(post, locale)
+)
 
   const categories = getAllCategories();
 
