@@ -16,12 +16,14 @@ import BlogCategoryFilter from "@/components/blog/BlogCategoryFilter";
 import BlogSearchBar from "@/components/blog/BlogSearchBar";
 import BlogPagination from "@/components/blog/BlogPagination";
 
-import { getAllPostsPreview, getAllCategories } from "@/lib/blog/mockPosts";
-
 import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
-import { fetchPosts } from '@/lib/strapi/posts';
-import { mapStrapiPostToPreview } from '@/lib/strapi/adapters';
+
+import { fetchPosts } from "@/lib/strapi/posts";
+import { mapStrapiPostToPreview } from "@/lib/strapi/adapters";
+
+import type { BlogPostPreview } from "@/types/blog";
+import type { BlogCategory } from "@/types/blog-taxonomy";
 
 /* --------------------------------------------------------
  * TYPES
@@ -54,26 +56,12 @@ function normalize(str: string) {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-function matchesQuery(
-  post: ReturnType<typeof getAllPostsPreview>[number],
-  q: string
-) {
+function matchesQuery(post: BlogPostPreview, q: string) {
   const query = normalize(q);
 
-  const ru = post.localeData["ru"];
-  const en = post.localeData["en"];
-  const bg = post.localeData["bg"];
-
-  const strings = [
-    ru?.title,
-    ru?.description,
-    en?.title,
-    en?.description,
-    bg?.title,
-    bg?.description,
-  ]
+  const strings = [post.title, post.description]
     .filter(Boolean)
-    .map((s) => normalize(s as string));
+    .map((s) => normalize(s));
 
   return strings.some((text) => text.includes(query));
 }
@@ -86,18 +74,11 @@ export async function generateMetadata(props: PageProps) {
   const search = props.searchParams ? await props.searchParams : undefined;
 
   const locale = resolveLocale(lang);
-  const dict = await getDictionary(locale);
-
-  const rawCategory = search?.category;
-  const category =
-    typeof rawCategory === "string" && rawCategory.trim().length > 0
-      ? rawCategory
-      : null;
 
   const rawQ = search?.q;
   const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
-  const baseMeta = generateSeo({
+  return generateSeo({
     lang: locale,
     path: `/${locale}/blog`,
 
@@ -108,8 +89,6 @@ export async function generateMetadata(props: PageProps) {
 
     robotsOverride: query ? { index: false, follow: true } : undefined,
   });
-
-  return baseMeta;
 }
 
 /* --------------------------------------------------------
@@ -136,20 +115,25 @@ export default async function BlogIndexPage(props: PageProps) {
   const rawQ = search?.q;
   const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
+  // Fetch a reasonable amount for client-side filtering/search.
+  // Later we'll switch to server-side filtering/pagination via Strapi params.
   const { posts } = await fetchPosts({
-  locale,
-  page: 1,
-  pageSize: 50,
-})
+    locale,
+    page: 1,
+    pageSize: 50,
+  });
 
-const allPostsSorted = posts.map((post) =>
-  mapStrapiPostToPreview(post, locale)
-)
+  const allPostsSorted: BlogPostPreview[] = posts.map((post) =>
+    mapStrapiPostToPreview(post, locale)
+  );
 
-  const categories = getAllCategories();
+  // Build categories from the fetched posts (unique by slug).
+  const categories: BlogCategory[] = Array.from(
+    new Map(allPostsSorted.map((p) => [p.category.slug, p.category])).values()
+  ).sort((a, b) => a.title.localeCompare(b.title));
 
   let filteredPosts = category
-    ? allPostsSorted.filter((p) => p.category === category)
+    ? allPostsSorted.filter((p) => p.category.slug === category)
     : allPostsSorted;
 
   if (query) {
@@ -229,12 +213,12 @@ const allPostsSorted = posts.map((post) =>
               <Link
                 href={`/${locale}/blog/categories`}
                 className="
-        px-6 py-2.5 rounded-full border border-[#00C2C2]/40
-        text-[#00E2E2] bg-[#00C2C2]/10
-        hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
-        transition-all duration-300
-        shadow-[0_0_12px_rgba(0,194,194,0.25)]
-      "
+                  px-6 py-2.5 rounded-full border border-[#00C2C2]/40
+                  text-[#00E2E2] bg-[#00C2C2]/10
+                  hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
+                  transition-all duration-300
+                  shadow-[0_0_12px_rgba(0,194,194,0.25)]
+                "
               >
                 {locale === "ru"
                   ? "Все категории →"
@@ -246,11 +230,11 @@ const allPostsSorted = posts.map((post) =>
               <Link
                 href={`/${locale}/blog/archive`}
                 className="
-        px-6 py-2.5 rounded-full border border-white/20
-        text-white/80 bg-white/[0.03]
-        hover:text-[#00C2C2] hover:border-[#00C2C2]/40 hover:bg-white/[0.06]
-        transition-all duration-300
-      "
+                  px-6 py-2.5 rounded-full border border-white/20
+                  text-white/80 bg-white/[0.03]
+                  hover:text-[#00C2C2] hover:border-[#00C2C2]/40 hover:bg-white/[0.06]
+                  transition-all duration-300
+                "
               >
                 {dict.blog.archive} →
               </Link>

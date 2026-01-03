@@ -2,14 +2,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { BlogPostPreview } from "@/lib/blog/mockPosts";
 import type { Locale } from "@/lib/i18n";
+import type { BlogPostPreview } from "@/types/blog";
 
 import BlogCard from "@/components/blog/BlogCard";
 import BlogCardSkeleton from "@/components/blog/BlogCardSkeleton";
 
 interface BlogSectionProps {
-  posts: BlogPostPreview[]; // ← единый формат, нормализованный заранее
+  posts: BlogPostPreview[];
   locale: Locale;
   query?: string;
 }
@@ -37,7 +37,7 @@ export default function BlogSection({ posts, locale, query }: BlogSectionProps) 
   }, []);
 
   /* -----------------------------------------------------
-   * JSON-LD
+   * JSON-LD (ItemList)
    * --------------------------------------------------- */
   const jsonLd = {
     "@context": "https://schema.org",
@@ -46,9 +46,23 @@ export default function BlogSection({ posts, locale, query }: BlogSectionProps) 
       "@type": "ListItem",
       position: i + 1,
       url: `/${locale}/blog/${post.slug}`,
-      name: post.localeData[locale]?.title ?? post.slug,
+      name: post.title || post.slug,
     })),
   };
+
+  if (!posts.length) {
+    return (
+      <section className="mt-14 px-4 sm:px-0">
+        <div className="text-center text-neutral-400 py-24">
+          {locale === "ru"
+            ? "Статей не найдено"
+            : locale === "bg"
+            ? "Няма намерени статии"
+            : "No articles found"}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

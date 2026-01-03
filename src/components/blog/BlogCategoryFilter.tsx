@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { BlogSectionDictionary } from "@/types/i18n";
+import type { BlogCategory } from "@/types/blog-taxonomy";
+import type { Locale } from "@/lib/i18n";
 
 interface BlogCategoryFilterProps {
-  categories: string[];
-  activeCategory: string | null;
-  locale: string;
+  categories: BlogCategory[];
+  activeCategory: string | null; // slug
+  locale: Locale;
   dict: BlogSectionDictionary;
 }
 
@@ -20,13 +22,14 @@ export default function BlogCategoryFilter({
   const router = useRouter();
   const params = useSearchParams();
 
-  const handleClick = (category: string | null) => {
+  const handleClick = (categorySlug: string | null) => {
     const query = new URLSearchParams(params.toString());
 
-    if (category) query.set("category", category);
+    if (categorySlug) query.set("category", categorySlug);
     else query.delete("category");
 
-    router.push(`/${locale}/blog?${query.toString()}`);
+    const qs = query.toString();
+    router.push(`/${locale}/blog${qs ? `?${qs}` : ""}`);
   };
 
   return (
@@ -59,12 +62,12 @@ export default function BlogCategoryFilter({
 
         {/* CATEGORY BUTTONS */}
         {categories.map((cat) => {
-          const isActive = activeCategory === cat;
+          const isActive = activeCategory === cat.slug;
 
           return (
             <button
-              key={cat}
-              onClick={() => handleClick(cat)}
+              key={cat.slug}
+              onClick={() => handleClick(cat.slug)}
               className={`
                 px-5 py-[9px] rounded-full text-sm font-medium tracking-wide
                 transition-all duration-300 relative backdrop-blur-md
@@ -78,7 +81,7 @@ export default function BlogCategoryFilter({
                 hover:-translate-y-[2px]
               `}
             >
-              {cat}
+              {cat.title}
             </button>
           );
         })}

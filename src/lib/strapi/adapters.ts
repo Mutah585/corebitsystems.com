@@ -1,78 +1,98 @@
-import type { StrapiPost } from './posts'
-import type { BlogPostPreview } from '@/lib/blog/mockPosts'
-import { type Locale, locales } from '@/lib/i18n'
+import type { Locale } from "@/lib/i18n"
 
-function estimateReadingTime(text: string): number {
-  const wordsPerMinute = 200
-  const words = text.trim().split(/\s+/).length
-  return Math.max(1, Math.ceil(words / wordsPerMinute))
+import type { BlogPostPreview } from "@/types/blog"
+import type { BlogCategory, BlogTag } from "@/types/blog-taxonomy"
+
+/* ============================================================
+   Runtime helpers
+============================================================ */
+
+type FlatStrapiPost = {
+  id: number
+  slug?: string
+  title?: string
+  description?: string
+  publishedAt?: string
+  date?: string
+  readingTimeMinutes?: number
+  cover?: { url?: string }
+  category?: {
+    slug?: string
+    title?: string
+  }
+  tags?: {
+    slug?: string
+    title?: string
+  }[]
 }
 
-function extractPlainText(content: unknown): string {
-  if (!Array.isArray(content)) return ''
+function normalizePost(input: unknown): FlatStrapiPost {
+  if (typeof input !== "object" || input === null) {
+    throw new Error("Invalid Strapi post: not an object")
+  }
 
-  return content
-    .map((block) => {
-      if (
-        typeof block === 'object' &&
-        block !== null &&
-        'children' in block &&
-        Array.isArray((block as { children?: unknown[] }).children)
-      ) {
-        return (block as { children: { text?: string }[] }).children
-          .map((c) => c.text ?? '')
-          .join(' ')
-      }
-      return ''
-    })
-    .join(' ')
+  // Strapi v4 → { id, attributes }
+  if ("attributes" in input) {
+    const p = input as { id: number; attributes: FlatStrapiPost }
+
+    const { id: _ignored, ...attrs } = p.attributes
+
+    return {
+      id: p.id,
+      ...attrs,
+    }
+  }
+
+  // Strapi v5 / flat
+  return input as FlatStrapiPost
 }
 
-export function mapStrapiPostToPreview(
-  post: StrapiPost,
-  locale: Locale
-): BlogPostPreview {
-  // 🔒 1. localeData — ВСЕГДА полный объект
-  const localeData: BlogPostPreview['localeData'] = {
-    en: {
-      title: '',
-      description: '',
-      contentHtml: '',
-    },
-    ru: {
-      title: '',
-      description: '',
-      contentHtml: '',
-    },
-    bg: {
-      title: '',
-      description: '',
-      contentHtml: '',
-    },
-  }
+/* ============================================================
+   Taxonomy
+============================================================ */
 
-  // заполняем активную локаль
-  localeData[locale] = {
-    title: post.title,
-    description: post.excerpt,
-    contentHtml: '', // ⬅ пока пусто, позже подключим HTML
+function adaptCategory(raw?: FlatStrapiPost["category"]): BlogCategory {
+  if (!raw) {
+    return { slug: "uncategorized", title: "Uncategorized" }
   }
-
-  const plainText = extractPlainText(post.content)
 
   return {
-    slug: post.slug,
-    date: post.publishedAt,
+    slug: raw.slug ?? "uncategorized",
+    title: raw.title ?? raw.slug ?? "Uncategorized",
+  }
+}
 
-    // 🔒 2. category ВСЕГДА string
-    category: post.category?.slug ?? 'uncategorized',
+function adaptTags(raw?: FlatStrapiPost["tags"]): BlogTag[] {
+  if (!raw) return []
 
-    // 🔒 3. tags ВСЕГДА массив строк
-    tags: post.tags?.map((t) => t.slug) ?? [],
+  return raw.map((t) => ({
+    slug: t.slug ?? "",
+    title: t.title ?? t.slug ?? "",
+  }))
+}
 
-    // 🔒 4. readingTimeMinutes ОБЯЗАТЕЛЬНО
-    readingTimeMinutes: estimateReadingTime(plainText),
+/* ============================================================
+   MAIN ADAPTER
+============================================================ */
 
-    localeData,
+export function mapStrapiPostToPreview(
+  input: unknown,
+  locale: Locale
+): BlogPostPreview {
+  const post = normalizePost(input)
+
+  return {
+    slug: post.slug ?? String(post.id),
+
+    title: post.title ?? "",
+    description: post.description ?? "",
+
+    date: post.publishedAt ?? post.date ?? "",
+    readingTimeMinutes: post.readingTimeMinutes ?? 1,
+
+    cover: post.cover?.url ?? null,
+
+    category: adaptCategory(post.category),
+    tags: adaptTags(post.tags),
   }
 }

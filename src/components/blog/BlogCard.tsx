@@ -6,102 +6,8 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 
 import type { Locale } from "@/lib/i18n";
-import type { BlogPostPreview } from "@/lib/blog/mockPosts";
+import type { BlogPostPreview } from "@/types/blog";
 import { blogUI } from "@/components/blog/blogUI";
-import { getCoverV3, type CoverResult } from "@/lib/blog/getCoverV3";
-
-/* -------------------------------------------------------------
-   STRAPI SUPPORT TYPES
-------------------------------------------------------------- */
-
-export interface StrapiBlogPost {
-  id: number;
-  attributes: {
-    slug: string;
-    title: string;
-    description: string;
-    date: string;
-    readingTimeMinutes: number;
-    category: string;
-    tags: string[];
-
-    cover?: { data?: { attributes?: { url: string } } };
-    ogImage?: { data?: { attributes?: { url: string } } };
-
-    localizations?: {
-      data: Array<{
-        attributes: {
-          locale: string;
-          title?: string;
-          description?: string;
-          slug?: string;
-        };
-      }>;
-    };
-  };
-}
-
-type CombinedPost = BlogPostPreview | StrapiBlogPost;
-
-/* -------------------------------------------------------------
-   TYPE GUARDS
-------------------------------------------------------------- */
-
-function isStrapi(post: CombinedPost): post is StrapiBlogPost {
-  return (post as StrapiBlogPost).attributes !== undefined;
-}
-
-/* -------------------------------------------------------------
-   NORMALIZED GETTERS
-------------------------------------------------------------- */
-
-function getSlug(post: CombinedPost, locale: Locale) {
-  if (isStrapi(post)) {
-    const loc = post.attributes.localizations?.data?.find(
-      (l) => l.attributes.locale === locale
-    );
-    return loc?.attributes.slug ?? post.attributes.slug;
-  }
-  return post.slug;
-}
-
-function getTitle(post: CombinedPost, locale: Locale) {
-  if (isStrapi(post)) {
-    const loc = post.attributes.localizations?.data?.find(
-      (l) => l.attributes.locale === locale
-    );
-    return loc?.attributes.title ?? post.attributes.title;
-  }
-  return post.localeData[locale]?.title ?? post.slug;
-}
-
-function getDescription(post: CombinedPost, locale: Locale) {
-  if (isStrapi(post)) {
-    const loc = post.attributes.localizations?.data?.find(
-      (l) => l.attributes.locale === locale
-    );
-    return loc?.attributes.description ?? post.attributes.description;
-  }
-  return post.localeData[locale]?.description ?? "";
-}
-
-function getCategory(post: CombinedPost) {
-  return isStrapi(post) ? post.attributes.category : post.category;
-}
-
-function getTags(post: CombinedPost) {
-  return isStrapi(post) ? post.attributes.tags : post.tags;
-}
-
-function getReadingTime(post: CombinedPost) {
-  return isStrapi(post)
-    ? post.attributes.readingTimeMinutes
-    : post.readingTimeMinutes;
-}
-
-function getDate(post: CombinedPost) {
-  return isStrapi(post) ? post.attributes.date : post.date;
-}
 
 /* -------------------------------------------------------------
    HIGHLIGHTING
@@ -127,7 +33,8 @@ function highlightText(text: string, query?: string): React.ReactNode {
       out.push(
         <span
           key={i}
-          className="px-1 py-[1px] rounded-md bg-[#00C2C2]/25 text-[#00E2E2] shadow-[0_0_10px_rgba(0,226,226,0.35)]"
+          className="px-1 py-[1px] rounded-md bg-[#00C2C2]/25 text-[#00E2E2]
+                     shadow-[0_0_10px_rgba(0,226,226,0.35)]"
         >
           {matches[i]}
         </span>
@@ -143,7 +50,7 @@ function highlightText(text: string, query?: string): React.ReactNode {
 ------------------------------------------------------------- */
 
 interface BlogCardProps {
-  post: CombinedPost;
+  post: BlogPostPreview;
   locale: Locale;
   index?: number;
   isMobile?: boolean;
@@ -163,18 +70,19 @@ export default function BlogCard({
 }: BlogCardProps) {
   const ui = blogUI[locale];
 
-  const slug = getSlug(post, locale);
-  const title = getTitle(post, locale);
-  const description = getDescription(post, locale);
-  const category = getCategory(post);
-  const tags = getTags(post);
-  const published = getDate(post);
-  const readingTime = getReadingTime(post);
-
-  const cover: CoverResult = getCoverV3(post);
+  const {
+    slug,
+    title,
+    description,
+    category,
+    tags,
+    date: published,
+    readingTimeMinutes: readingTime,
+    cover,
+  } = post;
 
   const postHref = `/${locale}/blog/${slug}`;
-  const categoryHref = `/${locale}/blog/category/${category}`;
+  const categoryHref = `/${locale}/blog/category/${category.slug}`;
 
   const formattedDate = new Date(published).toLocaleDateString(
     locale === "ru" ? "ru-RU" : locale === "bg" ? "bg-BG" : "en-US",
@@ -188,7 +96,9 @@ export default function BlogCard({
       viewport={{ once: true }}
       transition={{ duration: 0.55, ease: "easeOut", delay: index * 0.08 }}
       whileHover={
-        isMobile ? undefined : { scale: 1.02, y: -4, transition: { duration: 0.35 } }
+        isMobile
+          ? undefined
+          : { scale: 1.02, y: -4, transition: { duration: 0.35 } }
       }
       className="relative transform-gpu transition duration-500"
     >
@@ -202,45 +112,36 @@ export default function BlogCard({
       >
         <div className="absolute inset-0 rounded-3xl bg-black/60 pointer-events-none z-[0]" />
 
-        {/* IMAGE or GRADIENT */}
-        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
-          {!isMobile && (
+        {/* COVER */}
+        {cover && (
+          <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
+            {!isMobile && (
+              <div
+                className="
+                  absolute inset-0 rounded-t-3xl pointer-events-none
+                  bg-gradient-to-br from-[#00C2C2]/26 via-transparent to-[#008b8b]/22
+                  opacity-60 group-hover:opacity-80 transition-opacity duration-500
+                  mix-blend-screen z-[2]
+                "
+              />
+            )}
+
+            <Image
+              src={cover}
+              alt={title}
+              fill
+              className="object-cover object-center saturate-[1.15] contrast-[1.08]"
+            />
+
             <div
               className="
-                absolute inset-0 rounded-t-3xl pointer-events-none
-                bg-gradient-to-br from-[#00C2C2]/26 via-transparent to-[#008b8b]/22
-                opacity-60 group-hover:opacity-80 transition-opacity duration-500
-                mix-blend-screen z-[2]
+                absolute inset-0 bg-gradient-to-t
+                from-black/60 via-black/10 to-transparent
+                pointer-events-none z-[3]
               "
             />
-          )}
-
-          <motion.div
-            className="w-full h-full"
-            whileHover={
-              isMobile ? undefined : { scale: 1.06, transition: { duration: 0.6 } }
-            }
-          >
-            {cover.type === "image" ? (
-              <Image
-                src={cover.value}
-                alt={title}
-                fill
-                className="object-cover object-center saturate-[1.15] contrast-[1.08]"
-              />
-            ) : (
-              <div className="w-full h-full" style={{ background: cover.value }} />
-            )}
-          </motion.div>
-
-          <div
-            className="
-              absolute inset-0 bg-gradient-to-t
-              from-black/60 via-black/10 to-transparent
-              pointer-events-none z-[3]
-            "
-          />
-        </div>
+          </div>
+        )}
 
         {/* CONTENT */}
         <div
@@ -264,7 +165,7 @@ export default function BlogCard({
               px-2 py-[2px] bg-[#00C2C2]/5
             "
           >
-            {category}
+            {category.title}
           </Link>
 
           <Link
@@ -281,15 +182,15 @@ export default function BlogCard({
           <div className="flex flex-wrap gap-2 mb-6">
             {tags.slice(0, 3).map((tag) => (
               <Link
-                key={tag}
-                href={`/${locale}/blog/tag/${tag}`}
+                key={tag.slug}
+                href={`/${locale}/blog/tag/${tag.slug}`}
                 className="
                   h-[26px] px-3 rounded-full flex items-center
                   text-[11px] uppercase tracking-wide
                   border border-neutral-700/60 bg-neutral-900/70 text-neutral-400
                 "
               >
-                #{tag}
+                #{tag.title}
               </Link>
             ))}
           </div>
