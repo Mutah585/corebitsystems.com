@@ -112,38 +112,55 @@ export default function BlogCard({
       >
         <div className="absolute inset-0 rounded-3xl bg-black/60 pointer-events-none z-[0]" />
 
-        {/* COVER */}
-        {cover && (
-          <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
-            {!isMobile && (
-              <div
-                className="
-                  absolute inset-0 rounded-t-3xl pointer-events-none
-                  bg-gradient-to-br from-[#00C2C2]/26 via-transparent to-[#008b8b]/22
-                  opacity-60 group-hover:opacity-80 transition-opacity duration-500
-                  mix-blend-screen z-[2]
-                "
-              />
-            )}
+        {/* -------------------------------------------------
+           COVER / PLACEHOLDER
+        ------------------------------------------------- */}
+        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
+          {/* Glow overlay */}
+          {!isMobile && (
+            <div
+              className="
+                absolute inset-0 pointer-events-none
+                bg-gradient-to-br from-[#00C2C2]/30 via-transparent to-[#008b8b]/25
+                opacity-60 group-hover:opacity-90 transition-opacity duration-500
+                mix-blend-screen z-[2]
+              "
+            />
+          )}
 
+          {cover ? (
             <Image
               src={cover}
               alt={title}
               fill
               className="object-cover object-center saturate-[1.15] contrast-[1.08]"
             />
-
+          ) : (
             <div
               className="
-                absolute inset-0 bg-gradient-to-t
-                from-black/60 via-black/10 to-transparent
-                pointer-events-none z-[3]
+                absolute inset-0 flex items-center justify-center
+                bg-gradient-to-br from-[#0b1f1f] via-[#081818] to-[#050d0d]
+                text-[#00C2C2]/80
               "
-            />
-          </div>
-        )}
+            >
+              <span className="text-xs uppercase tracking-widest">
+                {category.title || "Corebit Blog"}
+              </span>
+            </div>
+          )}
 
-        {/* CONTENT */}
+          <div
+            className="
+              absolute inset-0 bg-gradient-to-t
+              from-black/70 via-black/20 to-transparent
+              pointer-events-none z-[3]
+            "
+          />
+        </div>
+
+        {/* -------------------------------------------------
+           CONTENT
+        ------------------------------------------------- */}
         <div
           className="
             relative z-[2]

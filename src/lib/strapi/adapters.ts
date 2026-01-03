@@ -7,48 +7,50 @@ import type { BlogCategory, BlogTag } from "@/types/blog-taxonomy"
    Runtime helpers
 ============================================================ */
 
+/**
+ * Normalized flat representation of Strapi v4 post
+ * after extracting `attributes`
+ */
 type FlatStrapiPost = {
   id: number
   slug?: string
   title?: string
-  description?: string
+  excerpt?: string
   publishedAt?: string
   date?: string
   readingTimeMinutes?: number
-  cover?: { url?: string }
-  category?: {
-    slug?: string
-    title?: string
+  cover?: {
+    url?: string
   }
-  tags?: {
+
+  category?: {
+    id: number
+    name?: string
     slug?: string
-    title?: string
+  }
+
+  tags?: {
+    id: number
+    name?: string
+    slug?: string
   }[]
 }
 
+/**
+ * Normalize Strapi response:
+ * - supports Strapi v4 `{ id, attributes }`
+ * - supports flat objects (future-proof)
+ */
 function normalizePost(input: unknown): FlatStrapiPost {
   if (typeof input !== "object" || input === null) {
     throw new Error("Invalid Strapi post: not an object")
   }
 
-  // Strapi v4 → { id, attributes }
-  if ("attributes" in input) {
-    const p = input as { id: number; attributes: FlatStrapiPost }
-
-    const { id: _ignored, ...attrs } = p.attributes
-
-    return {
-      id: p.id,
-      ...attrs,
-    }
-  }
-
-  // Strapi v5 / flat
   return input as FlatStrapiPost
 }
 
 /* ============================================================
-   Taxonomy
+   Taxonomy adapters
 ============================================================ */
 
 function adaptCategory(raw?: FlatStrapiPost["category"]): BlogCategory {
@@ -58,7 +60,7 @@ function adaptCategory(raw?: FlatStrapiPost["category"]): BlogCategory {
 
   return {
     slug: raw.slug ?? "uncategorized",
-    title: raw.title ?? raw.slug ?? "Uncategorized",
+    title: raw.name ?? raw.slug ?? "Uncategorized",
   }
 }
 
@@ -67,7 +69,7 @@ function adaptTags(raw?: FlatStrapiPost["tags"]): BlogTag[] {
 
   return raw.map((t) => ({
     slug: t.slug ?? "",
-    title: t.title ?? t.slug ?? "",
+    title: t.name ?? t.slug ?? "",
   }))
 }
 
@@ -85,7 +87,7 @@ export function mapStrapiPostToPreview(
     slug: post.slug ?? String(post.id),
 
     title: post.title ?? "",
-    description: post.description ?? "",
+    description: post.excerpt ?? "",
 
     date: post.publishedAt ?? post.date ?? "",
     readingTimeMinutes: post.readingTimeMinutes ?? 1,

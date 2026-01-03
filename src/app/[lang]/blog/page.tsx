@@ -1,5 +1,3 @@
-// src/app/[lang]/blog/page.tsx
-
 import Link from "next/link";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
@@ -26,8 +24,38 @@ import type { BlogPostPreview } from "@/types/blog";
 import type { BlogCategory } from "@/types/blog-taxonomy";
 
 /* --------------------------------------------------------
- * TYPES
+ * TYPES (Strapi v5 DTO – minimal, UI-oriented)
  * ------------------------------------------------------ */
+
+type StrapiCategory = {
+  slug?: string;
+  name?: string;
+};
+
+type StrapiTag = {
+  slug?: string;
+  name?: string;
+};
+
+type StrapiPost = {
+  id: number;
+  slug?: string;
+  title?: string;
+  excerpt?: string;
+  publishedAt?: string;
+  date?: string;
+  readingTimeMinutes?: number;
+  cover?: {
+    url?: string;
+  };
+  category?: StrapiCategory | null;
+  tags?: StrapiTag[];
+};
+
+/* --------------------------------------------------------
+ * PAGE PROPS
+ * ------------------------------------------------------ */
+
 interface PageProps {
   params: Promise<{ lang: string }>;
   searchParams?: Promise<{
@@ -42,6 +70,7 @@ const PER_PAGE = 9;
 /* --------------------------------------------------------
  * Locale resolver
  * ------------------------------------------------------ */
+
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
@@ -49,6 +78,7 @@ function resolveLocale(lang: string): Locale {
 /* --------------------------------------------------------
  * Search normalization
  * ------------------------------------------------------ */
+
 function normalize(str: string) {
   return str
     .toLowerCase()
@@ -69,6 +99,7 @@ function matchesQuery(post: BlogPostPreview, q: string) {
 /* --------------------------------------------------------
  * SEO metadata
  * ------------------------------------------------------ */
+
 export async function generateMetadata(props: PageProps) {
   const { lang } = await props.params;
   const search = props.searchParams ? await props.searchParams : undefined;
@@ -81,12 +112,9 @@ export async function generateMetadata(props: PageProps) {
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog`,
-
     title: blogUI[locale].listing.title,
     description: blogUI[locale].listing.subtitle,
-
     ogTag: locale === "ru" ? "Блог" : locale === "bg" ? "Блог" : "Blog",
-
     robotsOverride: query ? { index: false, follow: true } : undefined,
   });
 }
@@ -94,6 +122,7 @@ export async function generateMetadata(props: PageProps) {
 /* --------------------------------------------------------
  * PAGE — Blog Index
  * ------------------------------------------------------ */
+
 export default async function BlogIndexPage(props: PageProps) {
   const { lang } = await props.params;
   const search = props.searchParams ? await props.searchParams : undefined;
@@ -115,22 +144,48 @@ export default async function BlogIndexPage(props: PageProps) {
   const rawQ = search?.q;
   const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
-  // Fetch a reasonable amount for client-side filtering/search.
-  // Later we'll switch to server-side filtering/pagination via Strapi params.
+  /* ---------------------------------------------
+   * Fetch + normalize Strapi data
+   * ------------------------------------------- */
+
   const { posts } = await fetchPosts({
     locale,
     page: 1,
     pageSize: 50,
   });
 
-  const allPostsSorted: BlogPostPreview[] = posts.map((post) =>
-    mapStrapiPostToPreview(post, locale)
+  const allPostsSorted: BlogPostPreview[] = (posts as StrapiPost[]).map(
+    (post) =>
+      mapStrapiPostToPreview(
+        {
+          ...post,
+          category: post.category
+            ? {
+                slug: post.category.slug,
+                name: post.category.name,
+              }
+            : undefined,
+          tags:
+            post.tags?.map((t) => ({
+              slug: t.slug,
+              name: t.name,
+            })) ?? [],
+        },
+        locale
+      )
   );
 
-  // Build categories from the fetched posts (unique by slug).
+  /* ---------------------------------------------
+   * Categories
+   * ------------------------------------------- */
+
   const categories: BlogCategory[] = Array.from(
     new Map(allPostsSorted.map((p) => [p.category.slug, p.category])).values()
   ).sort((a, b) => a.title.localeCompare(b.title));
+
+  /* ---------------------------------------------
+   * Filtering & pagination
+   * ------------------------------------------- */
 
   let filteredPosts = category
     ? allPostsSorted.filter((p) => p.category.slug === category)
@@ -152,6 +207,10 @@ export default async function BlogIndexPage(props: PageProps) {
   const pagePosts =
     totalFiltered > 0 ? filteredPosts.slice(start, start + PER_PAGE) : [];
 
+  /* ---------------------------------------------
+   * SEO / JSON-LD
+   * ------------------------------------------- */
+
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
 
   const crumbs = await buildBreadcrumbs(locale, `/${locale}/blog`, dict);
@@ -162,6 +221,10 @@ export default async function BlogIndexPage(props: PageProps) {
       url: c.href ?? pageUrl,
     })),
   });
+
+  /* ---------------------------------------------
+   * Render
+   * ------------------------------------------- */
 
   return (
     <>
@@ -193,7 +256,6 @@ export default async function BlogIndexPage(props: PageProps) {
           </div>
         )}
 
-        {/* HEADER CONTROLS */}
         <div className="mb-12 flex flex-wrap items-center justify-between gap-6">
           <h2 className="text-3xl md:text-4xl font-light text-white">
             {locale === "ru"
@@ -206,19 +268,18 @@ export default async function BlogIndexPage(props: PageProps) {
           <div className="flex-1 min-w-[260px] max-w-xl">
             <BlogSearchBar locale={locale} initialQuery={query} />
           </div>
-
           {/* ACTION BUTTONS */}
           <div className="relative flex items-center">
             <div className="flex gap-3 flex-wrap">
               <Link
                 href={`/${locale}/blog/categories`}
                 className="
-                  px-6 py-2.5 rounded-full border border-[#00C2C2]/40
-                  text-[#00E2E2] bg-[#00C2C2]/10
-                  hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
-                  transition-all duration-300
-                  shadow-[0_0_12px_rgba(0,194,194,0.25)]
-                "
+        px-6 py-2.5 rounded-full border border-[#00C2C2]/40
+        text-[#00E2E2] bg-[#00C2C2]/10
+        hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
+        transition-all duration-300
+        shadow-[0_0_12px_rgba(0,194,194,0.25)]
+      "
               >
                 {locale === "ru"
                   ? "Все категории →"
@@ -230,17 +291,16 @@ export default async function BlogIndexPage(props: PageProps) {
               <Link
                 href={`/${locale}/blog/archive`}
                 className="
-                  px-6 py-2.5 rounded-full border border-white/20
-                  text-white/80 bg-white/[0.03]
-                  hover:text-[#00C2C2] hover:border-[#00C2C2]/40 hover:bg-white/[0.06]
-                  transition-all duration-300
-                "
+        px-6 py-2.5 rounded-full border border-white/20
+        text-white/80 bg-white/[0.03]
+        hover:text-[#00C2C2] hover:border-[#00C2C2]/40 hover:bg-white/[0.06]
+        transition-all duration-300
+      "
               >
                 {dict.blog.archive} →
               </Link>
             </div>
 
-            {/* ARCHIVE HINT — не влияет на layout */}
             <div className="absolute top-full right-0 mt-1">
               <div className="text-white/55 text-[11px] leading-relaxed">
                 {dict.blog.archiveHint}
