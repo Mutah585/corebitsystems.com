@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import RootClientWrapper from "@/components/RootClientWrapper";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
+import LanguageSwitcher from "@/components/GlobalLanguageSwitcher";
 import GDPRBanner from "@/components/GDPRBanner";
 import Reveal from "@/components/ui/Reveal";
 
@@ -14,6 +14,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import { SeoHead } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { generateSeo } from "@/seo/generateSeo";
+import GlobalLanguageSwitcher from "@/components/GlobalLanguageSwitcher";
 
 interface LayoutProps {
   children: ReactNode;
@@ -63,7 +64,7 @@ export default async function LocaleLayout({
         <Reveal />
 
         <Header dict={dict} lang={locale} />
-        <LanguageSwitcher currentLang={locale} />
+        <GlobalLanguageSwitcher currentLang={locale} />
 
         <main className="relative z-10 min-h-screen pt-0">
           {children}

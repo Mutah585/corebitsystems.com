@@ -1,7 +1,5 @@
-// src/app/[lang]/blog/[slug]/page.tsx
-
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
@@ -10,7 +8,10 @@ import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import { fetchPostBySlug } from "@/lib/strapi/posts";
+import {
+  fetchPostBySlug,
+  fetchPostByAnySlug,
+} from "@/lib/strapi/posts";
 import { mapStrapiPostToFull } from "@/lib/strapi/adapters";
 
 import { getAllPostsPreview } from "@/lib/blog/posts";
@@ -29,7 +30,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
+import BlogLanguageSwitcher from "@/components/blog/BlogLanguageSwitcher";
 
 /* --------------------------------------------------------
  * Locale
@@ -48,18 +49,37 @@ export async function generateMetadata(props: {
   const { lang, slug } = await props.params;
   const resolved = resolveLocale(lang);
 
-  const raw = await fetchPostBySlug({ slug, locale: resolved });
-  if (!raw) return {};
+  const  raw = await fetchPostBySlug({ slug, locale: resolved });
+
+  if (!raw) {
+    const global = await fetchPostByAnySlug({ slug });
+    if (!global) return {};
+
+    const localized =
+      global.locale === resolved
+        ? global
+        : global.localizations?.find((l) => l.locale === resolved);
+
+    if (!localized?.slug) return {};
+
+    return generateSeo({
+      lang: resolved,
+      path: `/${resolved}/blog/${localized.slug}`,
+      title: localized.title ?? "",
+      description: localized.excerpt ?? "",
+      ogTag: global.category?.slug,
+    });
+  }
 
   const post = mapStrapiPostToFull(raw, resolved);
+  const localized =
+    post.localeData[resolved] ?? post.localeData[defaultLocale];
 
-  const localized = post.localeData[resolved] ?? post.localeData[defaultLocale];
-
-  if (!localized) return {};
+  if (!localized?.slug) return {};
 
   return generateSeo({
     lang: resolved,
-    path: `/${resolved}/blog/${post.slug}`,
+    path: `/${resolved}/blog/${localized.slug}`,
     title: localized.title,
     description: localized.description,
     ogTag: post.category,
@@ -78,17 +98,39 @@ export default async function ArticlePage(props: {
   const dict = await getDictionary(resolvedLang);
   const ui = blogUI[resolvedLang];
 
+  /* --------------------------------------------------------
+   * FETCH (STEP 1: slug + locale)
+   * ------------------------------------------------------ */
   const raw = await fetchPostBySlug({ slug, locale: resolvedLang });
-  if (!raw) return notFound();
 
+  /* --------------------------------------------------------
+   * FETCH (STEP 2: any-locale fallback + redirect)
+   * ------------------------------------------------------ */
+  if (!raw) {
+    const global = await fetchPostByAnySlug({ slug });
+    if (!global) return notFound();
+
+    const target =
+      global.locale === resolvedLang
+        ? global
+        : global.localizations?.find((l) => l.locale === resolvedLang);
+
+    if (!target?.slug) return notFound();
+
+    redirect(`/${resolvedLang}/blog/${target.slug}`);
+  }
+
+  /* --------------------------------------------------------
+   * NORMAL FLOW (200 OK)
+   * ------------------------------------------------------ */
   const post = mapStrapiPostToFull(raw, resolvedLang);
-
   const localized =
     post.localeData[resolvedLang] ?? post.localeData[defaultLocale];
 
-  if (!localized) return notFound();
+  if (!localized?.slug) return notFound();
 
-  const articleUrl = `${SEO_BASE.siteUrl}/${resolvedLang}/blog/${post.slug}`;
+  const currentSlug = localized.slug;
+  const articleUrl = `${SEO_BASE.siteUrl}/${resolvedLang}/blog/${currentSlug}`;
 
   /* --------------------------------------------------------
    * COVER V3
@@ -103,10 +145,10 @@ export default async function ArticlePage(props: {
   const hasImageCover = coverData.type === "image";
 
   /* --------------------------------------------------------
-   * PREV / NEXT (PREVIEW)
+   * PREV / NEXT
    * ------------------------------------------------------ */
   const previews = await getAllPostsPreview(resolvedLang);
-  const index = previews.findIndex((p) => p.slug === post.slug);
+  const index = previews.findIndex((p) => p.slug === currentSlug);
 
   const prevPost = index > 0 ? previews[index - 1] : null;
   const nextPost =
@@ -120,11 +162,11 @@ export default async function ArticlePage(props: {
   const toc = generateToc(safeHtml);
 
   /* --------------------------------------------------------
-   * Breadcrumbs
+   * BREADCRUMBS
    * ------------------------------------------------------ */
   const crumbs = await buildBreadcrumbs(
     resolvedLang,
-    `/${resolvedLang}/blog/${post.slug}`,
+    `/${resolvedLang}/blog/${currentSlug}`,
     dict
   );
 
@@ -162,11 +204,12 @@ export default async function ArticlePage(props: {
       <CodeHighlightClient />
       <TocSidebar toc={toc} />
 
-      {/* BREADCRUMBS */}
       <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
-      <LanguageSwitcher currentLang={resolvedLang} post={post} />
+
+      <BlogLanguageSwitcher currentLang={resolvedLang} post={post} />
+
       <article className="article-container relative max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 py-24">
         <div
           className="pointer-events-none absolute inset-x-0 -top-10 bottom-10 
@@ -175,9 +218,6 @@ export default async function ArticlePage(props: {
         />
 
         <div className="relative space-y-10">
-          {/* --------------------------------------------------------
-              COVER — only if IMAGE exists
-          --------------------------------------------------------- */}
           {hasImageCover && (
             <div className="relative w-full">
               <div
@@ -198,9 +238,6 @@ export default async function ArticlePage(props: {
             </div>
           )}
 
-          {/* --------------------------------------------------------
-              CONTENT CARD
-          --------------------------------------------------------- */}
           <div
             className="relative rounded-[32px] border border-white/8 
                         bg-black/70 backdrop-blur-2xl
@@ -240,7 +277,6 @@ export default async function ArticlePage(props: {
               <ShareWidget url={articleUrl} title={localized.title} />
             </header>
 
-            {/* SUMMARY (RESTORED) */}
             {localized.seoSummary && (
               <section className="mb-12">
                 <div
@@ -258,7 +294,6 @@ export default async function ArticlePage(props: {
               </section>
             )}
 
-            {/* ARTICLE HTML */}
             <section
               className="prose prose-lg max-w-none mb-16 text-white
               prose-headings:text-white prose-p:text-white
@@ -268,7 +303,6 @@ export default async function ArticlePage(props: {
               dangerouslySetInnerHTML={{ __html: safeHtml }}
             />
 
-            {/* TAGS */}
             <section className="flex gap-3 flex-wrap mb-4">
               {post.tags.map((tag) => (
                 <Link
@@ -283,9 +317,6 @@ export default async function ArticlePage(props: {
             </section>
           </div>
 
-          {/* --------------------------------------------------------
-              PREV / NEXT (PREVIEW) — with your glow layers restored
-          --------------------------------------------------------- */}
           <div className="mt-24 flex flex-col md:flex-row gap-10">
             {prevPost && (
               <Link
@@ -313,7 +344,6 @@ export default async function ArticlePage(props: {
                   {prevPost.title}
                 </h3>
 
-                {/* left glow */}
                 <div
                   className="pointer-events-none absolute inset-y-0 left-0 w-28
                              bg-gradient-to-r from-[#00C2C2]/12 to-transparent
@@ -350,7 +380,6 @@ export default async function ArticlePage(props: {
                   {nextPost.title}
                 </h3>
 
-                {/* right glow */}
                 <div
                   className="pointer-events-none absolute inset-y-0 right-0 w-28
                              bg-gradient-to-l from-[#00C2C2]/12 to-transparent
