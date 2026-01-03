@@ -123,3 +123,51 @@ export async function fetchPosts({
     pagination: json.meta.pagination,
   }
 }
+type FetchPostBySlugParams = {
+  slug: string
+  locale: string
+}
+
+export async function fetchPostBySlug({
+  slug,
+  locale,
+}: FetchPostBySlugParams): Promise<StrapiPost | null> {
+  const params = new URLSearchParams()
+
+  // filter by slug
+  params.set("filters[slug][$eq]", slug)
+
+  // locale
+  params.set("locale", locale)
+
+  // only one post
+  params.set("pagination[pageSize]", "1")
+
+  // populate — чуть шире, чем в листинге
+  params.set("populate[category][fields][0]", "slug")
+  params.set("populate[category][fields][1]", "name")
+
+  params.set("populate[tags][fields][0]", "slug")
+  params.set("populate[tags][fields][1]", "name")
+
+  params.set("populate[cover][fields][0]", "url")
+
+  const url = `${STRAPI_URL}/api/posts?${params.toString()}`
+
+  console.log("STRAPI SLUG URL:", url)
+
+  const res = await fetch(url, {
+    cache: "no-store",
+  })
+
+  if (!res.ok) {
+    const text = await res.text()
+    throw new Error(`Strapi ${res.status}: ${text}`)
+  }
+
+  const json: {
+    data: StrapiPost[]
+  } = await res.json()
+
+  return json.data[0] ?? null
+}

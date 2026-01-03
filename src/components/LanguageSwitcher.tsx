@@ -1,11 +1,19 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { languages, Locale } from '@/lib/i18n';
+import { languages, type Locale } from '@/lib/i18n';
+import type { BlogPost } from '@/types/blog';
+
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
-export default function LanguageSwitcher({ currentLang }: { currentLang: Locale }) {
+export default function LanguageSwitcher({
+  currentLang,
+  post,
+}: {
+  currentLang: Locale;
+  post?: BlogPost;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -17,7 +25,24 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
   const itemsRef = useRef<Array<HTMLButtonElement | null>>([]);
 
   /* -------------------------------------------------------------
-     CHANGE LANGUAGE — ROBUST PATH HANDLING
+     BLOG — localized path resolver
+  ------------------------------------------------------------- */
+  function getLocalizedBlogPath(
+    post: BlogPost,
+    targetLocale: Locale
+  ): string {
+    const localized = post.localeData[targetLocale];
+
+    if (!localized?.slug) {
+      // fallback (лучше, чем 404)
+      return `/${targetLocale}/blog/${post.slug}`;
+    }
+
+    return `/${targetLocale}/blog/${localized.slug}`;
+  }
+
+  /* -------------------------------------------------------------
+     CHANGE LANGUAGE — i18n SAFE
   ------------------------------------------------------------- */
   const changeLanguage = (lang: Locale) => {
     if (lang === currentLang) {
@@ -25,8 +50,18 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
       return;
     }
 
+    // сохраняем cookie (middleware / SSR)
     document.cookie = `NEXT_LOCALE=${lang}; path=/; max-age=31536000`;
 
+    // 🧠 BLOG POST PAGE — slug-aware
+    if (post && pathname.includes('/blog/')) {
+      const newPath = getLocalizedBlogPath(post, lang);
+      setIsOpen(false);
+      router.push(newPath);
+      return;
+    }
+
+    // 🌍 DEFAULT BEHAVIOR (всё как раньше)
     const parts = pathname.split('/').filter(Boolean);
 
     if (languages[parts[0] as Locale]) {
@@ -36,7 +71,6 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
     }
 
     const newPath = '/' + parts.join('/');
-
     setIsOpen(false);
     router.push(newPath);
   };
@@ -62,7 +96,7 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
   }, []);
 
   /* -------------------------------------------------------------
-     KEYBOARD NAVIGATION (BUTTON LIST)
+     KEYBOARD NAVIGATION
   ------------------------------------------------------------- */
   useEffect(() => {
     if (!isOpen) return;
@@ -137,11 +171,16 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Locale 
           viewBox="0 0 24 24"
           aria-hidden="true"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 9l-7 7-7-7"
+          />
         </svg>
       </motion.button>
 
-      {/* MENU (visual only, no role on items) */}
+      {/* MENU */}
       <AnimatePresence>
         {isOpen && (
           <motion.div

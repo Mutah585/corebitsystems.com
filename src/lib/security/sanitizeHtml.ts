@@ -8,16 +8,30 @@ import type { Schema } from "hast-util-sanitize";
 const schema: Schema = {
   ...defaultSchema,
 
-  tagNames: (defaultSchema.tagNames || []).filter(
-    (tag) => !["svg", "math", "iframe", "object", "embed"].includes(tag)
-  ),
+  // ✅ ЯВНО расширяем, а не фильтруем дефолт
+  tagNames: [
+    "h1","h2","h3","h4","h5","h6",
+    "p","br","hr",
+    "ul","ol","li",
+    "strong","em","b","i","u","s",
+    "a",
+    "blockquote",
+    "pre","code",
+    "img","figure","figcaption",
+    "table","thead","tbody","tr","th","td",
+    "span","div",
+  ],
 
   attributes: {
     ...defaultSchema.attributes,
-    "*": ["className", "id"],
+
+    // ✅ class, НЕ className
+    "*": ["class", "id"],
+
     a: ["href", "title", "rel", "target"],
     img: ["src", "alt", "width", "height", "loading"],
-    code: ["className"],
+    code: ["class"],
+    pre: ["class"],
   },
 
   protocols: {
@@ -26,6 +40,7 @@ const schema: Schema = {
     src: ["http", "https"],
   },
 
+  // защита от DOM clobbering
   clobberPrefix: "user-content-",
 };
 

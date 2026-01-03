@@ -10,8 +10,10 @@ import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import { getBlogPostBySlug, getAllPostsPreview } from "@/lib/blog/mockPosts";
+import { fetchPostBySlug } from "@/lib/strapi/posts";
+import { mapStrapiPostToFull } from "@/lib/strapi/adapters";
 
+import { getAllPostsPreview } from "@/lib/blog/posts";
 import { getCoverV3 } from "@/lib/blog/getCoverV3";
 
 import TocSidebar from "@/components/blog/TocSidebar";
@@ -27,6 +29,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 /* --------------------------------------------------------
  * Locale
@@ -45,10 +48,14 @@ export async function generateMetadata(props: {
   const { lang, slug } = await props.params;
   const resolved = resolveLocale(lang);
 
-  const post = getBlogPostBySlug(slug);
-  if (!post) return {};
+  const raw = await fetchPostBySlug({ slug, locale: resolved });
+  if (!raw) return {};
 
-  const localized = post.localeData[resolved];
+  const post = mapStrapiPostToFull(raw, resolved);
+
+  const localized = post.localeData[resolved] ?? post.localeData[defaultLocale];
+
+  if (!localized) return {};
 
   return generateSeo({
     lang: resolved,
@@ -71,10 +78,16 @@ export default async function ArticlePage(props: {
   const dict = await getDictionary(resolvedLang);
   const ui = blogUI[resolvedLang];
 
-  const post = getBlogPostBySlug(slug);
-  if (!post) return notFound();
+  const raw = await fetchPostBySlug({ slug, locale: resolvedLang });
+  if (!raw) return notFound();
 
-  const localized = post.localeData[resolvedLang];
+  const post = mapStrapiPostToFull(raw, resolvedLang);
+
+  const localized =
+    post.localeData[resolvedLang] ?? post.localeData[defaultLocale];
+
+  if (!localized) return notFound();
+
   const articleUrl = `${SEO_BASE.siteUrl}/${resolvedLang}/blog/${post.slug}`;
 
   /* --------------------------------------------------------
@@ -89,25 +102,35 @@ export default async function ArticlePage(props: {
 
   const hasImageCover = coverData.type === "image";
 
-  /* Prev / Next */
-  const allPosts = getAllPostsPreview();
-  const index = allPosts.findIndex((p) => p.slug === post.slug);
-  const nextPost = allPosts[index + 1] || null;
-  const prevPost = allPosts[index - 1] || null;
+  /* --------------------------------------------------------
+   * PREV / NEXT (PREVIEW)
+   * ------------------------------------------------------ */
+  const previews = await getAllPostsPreview(resolvedLang);
+  const index = previews.findIndex((p) => p.slug === post.slug);
 
-  /* TOC */
+  const prevPost = index > 0 ? previews[index - 1] : null;
+  const nextPost =
+    index >= 0 && index < previews.length - 1 ? previews[index + 1] : null;
+
+  /* --------------------------------------------------------
+   * TOC
+   * ------------------------------------------------------ */
   const htmlWithIds = addIdsToHeadings(localized.contentHtml);
   const safeHtml = await sanitizeHtml(htmlWithIds);
   const toc = generateToc(safeHtml);
 
-  /* Breadcrumbs */
+  /* --------------------------------------------------------
+   * Breadcrumbs
+   * ------------------------------------------------------ */
   const crumbs = await buildBreadcrumbs(
     resolvedLang,
     `/${resolvedLang}/blog/${post.slug}`,
     dict
   );
 
-  /* JSON-LD — изображение только если картинка есть */
+  /* --------------------------------------------------------
+   * JSON-LD
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
@@ -143,7 +166,7 @@ export default async function ArticlePage(props: {
       <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />
       </div>
-
+      <LanguageSwitcher currentLang={resolvedLang} post={post} />
       <article className="article-container relative max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 py-24">
         <div
           className="pointer-events-none absolute inset-x-0 -top-10 bottom-10 
@@ -153,7 +176,7 @@ export default async function ArticlePage(props: {
 
         <div className="relative space-y-10">
           {/* --------------------------------------------------------
-              COVER — отображается только если есть IMAGE
+              COVER — only if IMAGE exists
           --------------------------------------------------------- */}
           {hasImageCover && (
             <div className="relative w-full">
@@ -217,7 +240,7 @@ export default async function ArticlePage(props: {
               <ShareWidget url={articleUrl} title={localized.title} />
             </header>
 
-            {/* SUMMARY */}
+            {/* SUMMARY (RESTORED) */}
             {localized.seoSummary && (
               <section className="mb-12">
                 <div
@@ -261,40 +284,40 @@ export default async function ArticlePage(props: {
           </div>
 
           {/* --------------------------------------------------------
-              PREV / NEXT
+              PREV / NEXT (PREVIEW) — with your glow layers restored
           --------------------------------------------------------- */}
           <div className="mt-24 flex flex-col md:flex-row gap-10">
             {prevPost && (
               <Link
                 href={`/${resolvedLang}/blog/${prevPost.slug}`}
                 className="
-        group relative
-        w-full md:max-w-[520px]
-        min-h-[140px]
-        p-8
-        rounded-[32px]
-        border border-white/10
-        bg-white/[0.025] backdrop-blur-xl
-        overflow-hidden
-        flex flex-col justify-between
-        transition-all duration-700 ease-out
-        hover:-translate-y-[8px]
-        hover:-rotate-[1.2deg]
-      "
+                  group relative
+                  w-full md:max-w-[520px]
+                  min-h-[140px]
+                  p-8
+                  rounded-[32px]
+                  border border-white/10
+                  bg-white/[0.025] backdrop-blur-xl
+                  overflow-hidden
+                  flex flex-col justify-between
+                  transition-all duration-700 ease-out
+                  hover:-translate-y-[8px]
+                  hover:-rotate-[1.2deg]
+                "
               >
                 <span className="text-neutral-400 text-[11px] uppercase tracking-wider">
                   ← Previous
                 </span>
 
                 <h3 className="text-[22px] text-neutral-100 font-light leading-snug">
-                  {prevPost.localeData[resolvedLang].title}
+                  {prevPost.title}
                 </h3>
 
                 {/* left glow */}
                 <div
                   className="pointer-events-none absolute inset-y-0 left-0 w-28
-                   bg-gradient-to-r from-[#00C2C2]/12 to-transparent
-                   opacity-0 group-hover:opacity-100 transition"
+                             bg-gradient-to-r from-[#00C2C2]/12 to-transparent
+                             opacity-0 group-hover:opacity-100 transition"
                 />
               </Link>
             )}
@@ -303,35 +326,35 @@ export default async function ArticlePage(props: {
               <Link
                 href={`/${resolvedLang}/blog/${nextPost.slug}`}
                 className="
-        group relative
-        w-full md:max-w-[520px]
-        min-h-[140px]
-        p-8
-        rounded-[32px]
-        border border-white/10
-        bg-white/[0.025] backdrop-blur-xl
-        overflow-hidden
-        flex flex-col justify-between
-        transition-all duration-700 ease-out
-        hover:-translate-y-[8px]
-        hover:rotate-[1.2deg]
-        md:ml-auto
-        text-left
-      "
+                  group relative
+                  w-full md:max-w-[520px]
+                  min-h-[140px]
+                  p-8
+                  rounded-[32px]
+                  border border-white/10
+                  bg-white/[0.025] backdrop-blur-xl
+                  overflow-hidden
+                  flex flex-col justify-between
+                  transition-all duration-700 ease-out
+                  hover:-translate-y-[8px]
+                  hover:rotate-[1.2deg]
+                  md:ml-auto
+                  text-left
+                "
               >
                 <span className="text-neutral-400 text-[11px] uppercase tracking-wider">
                   Next →
                 </span>
 
                 <h3 className="text-[22px] text-neutral-100 font-light leading-snug">
-                  {nextPost.localeData[resolvedLang].title}
+                  {nextPost.title}
                 </h3>
 
                 {/* right glow */}
                 <div
                   className="pointer-events-none absolute inset-y-0 right-0 w-28
-                   bg-gradient-to-l from-[#00C2C2]/12 to-transparent
-                   opacity-0 group-hover:opacity-100 transition"
+                             bg-gradient-to-l from-[#00C2C2]/12 to-transparent
+                             opacity-0 group-hover:opacity-100 transition"
                 />
               </Link>
             )}

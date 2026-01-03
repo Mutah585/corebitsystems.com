@@ -197,9 +197,9 @@ export default function BlogCard({
           </p>
 
           <div className="flex flex-wrap gap-2 mb-6">
-            {tags.slice(0, 3).map((tag) => (
+            {tags.slice(0, 3).map((tag, index) => (
               <Link
-                key={tag.slug}
+                key={`${tag.slug || "tag"}-${index}`}
                 href={`/${locale}/blog/tag/${tag.slug}`}
                 className="
                   h-[26px] px-3 rounded-full flex items-center

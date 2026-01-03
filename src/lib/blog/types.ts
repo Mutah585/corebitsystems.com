@@ -19,27 +19,26 @@ export interface CoverPost {
 }
 
 /* =========================================================
-   BLOG POST — BASE (совместим с mockPosts)
+   BLOG POST — BASE (archive / navigation)
    ========================================================= */
 
 /**
  * Базовый тип поста для навигации и архива.
- * ❗ НЕ требует id/title
+ * ❗ НЕ требует content / localeData
  * ❗ Совместим с mockPosts
  */
 export interface BlogPostArchiveBase extends CoverPost {
   slug: string;
-  date: string; // ISO string
+  date: string; // ISO
   readingTimeMinutes?: number;
 }
 
 /* =========================================================
-   BLOG POST — FULL (Strapi / future)
+   BLOG POST — ARCHIVE ITEM
    ========================================================= */
 
 /**
- * Полный тип поста.
- * Используется, когда доступны id/title (Strapi).
+ * Элемент архива / prev-next.
  */
 export interface BlogPostArchiveItem extends BlogPostArchiveBase {
   id: number | string;
@@ -47,11 +46,11 @@ export interface BlogPostArchiveItem extends BlogPostArchiveBase {
 }
 
 /* =========================================================
-   STRAPI HELPERS
+   STRAPI SHAPES
    ========================================================= */
 
 /**
- * Общая форма ответа Strapi (упрощённая)
+ * Strapi v4 entity wrapper
  */
 export interface StrapiEntity<T> {
   id: number;
@@ -59,13 +58,15 @@ export interface StrapiEntity<T> {
 }
 
 /**
- * Минимальный shape поста из Strapi,
- * который реально используется в блоге
+ * Минимальный shape поста (v4 attributes ИЛИ v5 flat)
  */
-export interface StrapiBlogPostAttributes {
-  slug: string;
-  title: string;
-  date: string;
+export interface StrapiBlogPostLike {
+  id: number;
+
+  slug?: string;
+  title?: string;
+  date?: string;
+  publishedAt?: string;
   readingTimeMinutes?: number;
 
   manualCover?: string | null;
@@ -74,12 +75,41 @@ export interface StrapiBlogPostAttributes {
   coverImage?: {
     data?: {
       attributes?: {
-        url: string;
+        url?: string;
       };
     };
   };
 
+  cover?: {
+    url?: string;
+  };
+
   category?: string | null;
+}
+
+/* =========================================================
+   NORMALIZER
+   ========================================================= */
+
+/**
+ * Поддержка:
+ * - Strapi v4 ({ id, attributes })
+ * - Strapi v5 (flat)
+ */
+function normalizeStrapiPost(
+  input: StrapiEntity<StrapiBlogPostLike> | StrapiBlogPostLike
+): { id: number; data: StrapiBlogPostLike } {
+  if ("attributes" in input) {
+    return {
+      id: input.id,
+      data: input.attributes,
+    };
+  }
+
+  return {
+    id: input.id,
+    data: input,
+  };
 }
 
 /* =========================================================
@@ -87,22 +117,33 @@ export interface StrapiBlogPostAttributes {
    ========================================================= */
 
 /**
- * Адаптер Strapi → BlogPostArchiveItem
- * UI НЕ меняется при переходе на Strapi
+ * Универсальный адаптер Strapi → BlogPostArchiveItem
+ * ✔ работает для v4 и v5
+ * ✔ UI не меняется
  */
 export function mapStrapiPostToArchiveItem(
-  post: StrapiEntity<StrapiBlogPostAttributes>
+  input: StrapiEntity<StrapiBlogPostLike> | StrapiBlogPostLike
 ): BlogPostArchiveItem {
-  return {
-    id: post.id,
-    slug: post.attributes.slug,
-    title: post.attributes.title,
-    date: post.attributes.date,
-    readingTimeMinutes: post.attributes.readingTimeMinutes,
+  const { id, data } = normalizeStrapiPost(input);
 
-    manualCover: post.attributes.manualCover ?? null,
-    coverOg: post.attributes.coverOg ?? null,
-    coverImage: post.attributes.coverImage?.data?.attributes?.url ?? null,
-    category: post.attributes.category ?? null,
+  return {
+    id,
+    slug: data.slug ?? String(id),
+    title: data.title ?? "",
+
+    date: data.date ?? data.publishedAt ?? "",
+    readingTimeMinutes: data.readingTimeMinutes,
+
+    manualCover: data.manualCover ?? null,
+    coverOg: data.coverOg ?? null,
+
+    // v4
+    coverImage:
+      data.coverImage?.data?.attributes?.url ??
+      // v5
+      data.cover?.url ??
+      null,
+
+    category: data.category ?? null,
   };
 }
