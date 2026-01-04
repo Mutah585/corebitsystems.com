@@ -1,6 +1,5 @@
 // src/app/[lang]/blog/tag/[tag]/page.tsx
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -14,9 +13,10 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import BlogSection from "@/components/blog/BlogSection";
-import { filterByTag } from "@/lib/blog/mockPosts";
 import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
+
+import { fetchPostsByTag } from "@/lib/strapi/posts";
 
 /* --------------------------------------------------------
  * Types
@@ -37,7 +37,6 @@ function resolveLocale(l: string): Locale {
  * ------------------------------------------------------ */
 export async function generateMetadata(props: PageProps) {
   const { lang, tag } = await props.params;
-
   const locale = resolveLocale(lang);
 
   const title =
@@ -57,12 +56,10 @@ export async function generateMetadata(props: PageProps) {
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/tag/${tag}`,
-
     title,
     description,
-
-    ogTag: tag,      // корректно для OG
-    ogAccent: "blog" // тема блога
+    ogTag: tag,
+    ogAccent: "blog",
   });
 }
 
@@ -76,7 +73,10 @@ export default async function TagPage(props: PageProps) {
   const dict = await getDictionary(locale);
   const ui = blogUI[locale];
 
-  const posts = filterByTag(tag);
+  /* --------------------------------------------------------
+   * DATA (Strapi)
+   * ------------------------------------------------------ */
+  const { posts } = await fetchPostsByTag(tag, locale);
 
   if (!posts.length) return notFound();
 
@@ -85,15 +85,19 @@ export default async function TagPage(props: PageProps) {
   /* --------------------------------------------------------
    * BREADCRUMBS
    * ------------------------------------------------------ */
-  const crumbs = await buildBreadcrumbs(locale, `/${locale}/blog/tag/${tag}`, dict);
+  const crumbs = await buildBreadcrumbs(
+    locale,
+    `/${locale}/blog/tag/${tag}`,
+    dict
+  );
 
   /* --------------------------------------------------------
-   * JSON-LD (FULL, VALID)
+   * JSON-LD (CollectionPage)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
-      url: c.href ?? pageUrl,
+      url: c.href ? `${SEO_BASE.siteUrl}${c.href}` : pageUrl,
     })),
 
     specific: {
@@ -106,23 +110,14 @@ export default async function TagPage(props: PageProps) {
         inLanguage: locale,
         dateModified: new Date().toISOString(),
 
-        /** Semantic meaning (valid) */
         about: {
           "@type": "Thing",
           name: tag,
         },
 
-        /**
-         * must match EXACT type:
-         * {
-         *   "@type": string;
-         *   name: string;
-         *   url: string;
-         * }[]
-         */
         hasPart: posts.map((p) => ({
           "@type": "Article",
-          name: p.localeData[locale].title,
+          name: p.title ?? "",
           url: `${SEO_BASE.siteUrl}/${locale}/blog/${p.slug}`,
         })),
       },

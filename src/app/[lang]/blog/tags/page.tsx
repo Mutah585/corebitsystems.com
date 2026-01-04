@@ -10,7 +10,7 @@ import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import { getAllPostsPreview } from "@/lib/blog/mockPosts";
+import { fetchTags } from "@/lib/strapi/tags";
 import { SEO_BASE } from "@/seo/config";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -49,12 +49,10 @@ export async function generateMetadata(props: {
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/tags`,
-
     title,
     description,
-
-    ogAccent: "blog", // правильно для OG V8.5
-    ogTag: "tags", // чип на OG-картинке
+    ogAccent: "blog",
+    ogTag: "tags",
   });
 }
 
@@ -68,32 +66,32 @@ export default async function TagsPage(props: {
   const locale = resolveLocale(lang);
 
   const dict = await getDictionary(locale);
-  const posts = getAllPostsPreview();
 
-  if (!posts || !posts.length) return notFound();
+  /* --------------------------------------------------------
+   * DATA (Strapi)
+   * ------------------------------------------------------ */
+  const tags = await fetchTags();
+
+  if (!tags.length) return notFound();
+
+  const sortedTags = [...tags].sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog/tags`;
 
-  /* --------------------------------------------
-   * Build tag list
-   * -------------------------------------------- */
-  const tagMap: Record<string, number> = {};
-  posts.forEach((p) => {
-    p.tags.forEach((t) => {
-      tagMap[t] = (tagMap[t] || 0) + 1;
-    });
-  });
+  /* --------------------------------------------------------
+   * BREADCRUMBS
+   * ------------------------------------------------------ */
+  const crumbs = await buildBreadcrumbs(
+    locale,
+    `/${locale}/blog/tags`,
+    dict
+  );
 
-  const tags = Object.entries(tagMap).sort(([a], [b]) => a.localeCompare(b));
-
-  /* --------------------------------------------
-   * AUTO-BREADCRUMBS
-   * -------------------------------------------- */
-  const crumbs = await buildBreadcrumbs(locale, `/${locale}/blog/tags`, dict);
-
-  /* --------------------------------------------
-   * JSON-LD (valid CollectionPage structure)
-   * -------------------------------------------- */
+  /* --------------------------------------------------------
+   * JSON-LD (CollectionPage)
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
@@ -112,29 +110,23 @@ export default async function TagsPage(props: {
         dateModified: new Date().toISOString(),
         inLanguage: locale,
 
-        // semantic meaning
         about: {
           "@type": "Thing",
           name: "Blog Tags Index",
         },
 
-        /**
-         * hasPart — list of tag pages
-         * format must be:
-         * { "@type": "WebPage", name, url }
-         */
-        hasPart: tags.map(([tag]) => ({
+        hasPart: sortedTags.map((tag) => ({
           "@type": "WebPage",
-          name: `#${tag}`,
-          url: `${SEO_BASE.siteUrl}/${locale}/blog/tag/${tag}`,
+          name: `#${tag.name}`,
+          url: `${SEO_BASE.siteUrl}/${locale}/blog/tag/${tag.slug}`,
         })),
       },
     },
   });
 
-  /* --------------------------------------------
-   * Render
-   * -------------------------------------------- */
+  /* --------------------------------------------------------
+   * RENDER
+   * ------------------------------------------------------ */
   return (
     <>
       <SeoHead />
@@ -151,10 +143,10 @@ export default async function TagsPage(props: {
         </h1>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {tags.map(([tag, count]) => (
+          {sortedTags.map((tag) => (
             <Link
-              key={tag}
-              href={`/${locale}/blog/tag/${tag}`}
+              key={tag.slug}
+              href={`/${locale}/blog/tag/${tag.slug}`}
               className="
                 group relative p-7 rounded-[28px] border border-white/10 
                 bg-white/[0.02] backdrop-blur-xl overflow-hidden
@@ -194,11 +186,7 @@ export default async function TagsPage(props: {
               <div className="relative space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="text-[20px] text-white font-light">
-                    #{tag}
-                  </span>
-
-                  <span className="text-neutral-400 text-[15px]">
-                    {count} {dict.blog.articlesLower}
+                    #{tag.name}
                   </span>
                 </div>
 

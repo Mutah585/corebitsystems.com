@@ -1,6 +1,9 @@
 // src/lib/strapi/posts.ts
 import "server-only";
 
+import type { BlogPostPreview } from "@/types/blog";
+import { mapStrapiPostToPreview } from "./adapters";
+
 const STRAPI_URL = process.env.STRAPI_URL;
 
 if (!STRAPI_URL) {
@@ -41,7 +44,7 @@ export type StrapiPost = {
   updatedAt?: string;
   locale?: string;
 
-  category?: StrapiCategory | null;
+  categories?: StrapiCategory[];
   tags?: StrapiTag[];
   cover?: StrapiMedia | null;
 
@@ -63,7 +66,7 @@ export async function fetchPosts({
   page = 1,
   pageSize = 10,
 }: FetchPostsParams): Promise<{
-  posts: StrapiPost[];
+  posts: BlogPostPreview[];
   pagination: {
     page: number;
     pageSize: number;
@@ -78,8 +81,8 @@ export async function fetchPosts({
   params.set("pagination[pageSize]", String(pageSize));
   params.set("locale", locale);
 
-  params.set("populate[category][fields][0]", "slug");
-  params.set("populate[category][fields][1]", "name");
+  params.set("populate[categories][fields][0]", "slug");
+  params.set("populate[categories][fields][1]", "name");
 
   params.set("populate[tags][fields][0]", "slug");
   params.set("populate[tags][fields][1]", "name");
@@ -87,10 +90,8 @@ export async function fetchPosts({
   params.set("populate[cover][fields][0]", "url");
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  console.log("STRAPI LIST URL:", url);
 
   const res = await fetch(url, { cache: "no-store" });
-
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`Strapi ${res.status}: ${text}`);
@@ -99,7 +100,58 @@ export async function fetchPosts({
   const json = await res.json();
 
   return {
-    posts: json.data,
+    posts: json.data.map(mapStrapiPostToPreview),
+    pagination: json.meta.pagination,
+  };
+}
+
+/* ------------------------------------------------------------
+ * Fetch posts by TAG
+ * ---------------------------------------------------------- */
+
+export async function fetchPostsByTag(
+  tag: string,
+  locale: string,
+  page = 1,
+  pageSize = 10
+): Promise<{
+  posts: BlogPostPreview[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    pageCount: number;
+    total: number;
+  };
+}> {
+  const params = new URLSearchParams();
+
+  params.set("filters[tags][slug][$eq]", tag);
+  params.set("locale", locale);
+
+  params.set("sort[0]", "publishedAt:desc");
+  params.set("pagination[page]", String(page));
+  params.set("pagination[pageSize]", String(pageSize));
+
+  params.set("populate[categories][fields][0]", "slug");
+  params.set("populate[categories][fields][1]", "name");
+
+  params.set("populate[tags][fields][0]", "slug");
+  params.set("populate[tags][fields][1]", "name");
+
+  params.set("populate[cover][fields][0]", "url");
+
+  const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
+
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Strapi ${res.status}: ${text}`);
+  }
+
+  const json = await res.json();
+
+  return {
+    posts: json.data.map(mapStrapiPostToPreview),
     pagination: json.meta.pagination,
   };
 }
@@ -119,19 +171,16 @@ export async function fetchPostBySlug({
 }: FetchPostBySlugParams): Promise<StrapiPost | null> {
   const params = new URLSearchParams();
 
-  // 🎯 СТРОГО: slug + locale (быстрый поиск)
   params.set("filters[slug][$eq]", slug);
   params.set("locale", locale);
   params.set("pagination[pageSize]", "1");
 
-  // Localizations: Content НЕ НУЖЕН, только ссылки для переключателя
   params.set("populate[localizations][fields][0]", "slug");
   params.set("populate[localizations][fields][1]", "locale");
   params.set("populate[localizations][fields][2]", "title");
 
-  // Стандартные поля
-  params.set("populate[category][fields][0]", "slug");
-  params.set("populate[category][fields][1]", "name");
+  params.set("populate[categories][fields][0]", "slug");
+  params.set("populate[categories][fields][1]", "name");
 
   params.set("populate[tags][fields][0]", "slug");
   params.set("populate[tags][fields][1]", "name");
@@ -139,22 +188,19 @@ export async function fetchPostBySlug({
   params.set("populate[cover][fields][0]", "url");
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  // console.log("STRAPI EXACT SLUG URL:", url);
 
   const res = await fetch(url, { cache: "no-store" });
-
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`Strapi ${res.status}: ${text}`);
   }
 
   const json: { data: StrapiPost[] } = await res.json();
-
   return json.data[0] ?? null;
 }
 
 /* ------------------------------------------------------------
- * 3. Fetch post by ANY slug (Fallback/Redirect)
+ * 3. Fetch post by ANY slug (Fallback / Redirect)
  * ---------------------------------------------------------- */
 
 type FetchPostByAnySlugParams = {
@@ -166,21 +212,17 @@ export async function fetchPostByAnySlug({
 }: FetchPostByAnySlugParams): Promise<StrapiPost | null> {
   const params = new URLSearchParams();
 
-  // 🔍 Ищем slug где угодно (основной или в переводах)
   params.set("filters[$or][0][slug][$eq]", slug);
   params.set("filters[$or][1][localizations][slug][$eq]", slug);
-  
   params.set("pagination[pageSize]", "1");
 
-  // Нам нужны данные для генерации SEO (title, excerpt, category) даже перед редиректом
-  params.set("populate[category][fields][0]", "slug");
-  
-  // Localizations нужен, чтобы найти правильный slug для редиректа
+  params.set("populate[categories][fields][0]", "slug");
+  params.set("populate[categories][fields][1]", "name");
+
   params.set("populate[localizations][fields][0]", "slug");
   params.set("populate[localizations][fields][1]", "locale");
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  console.log("STRAPI GLOBAL SLUG URL:", url);
 
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) return null;
