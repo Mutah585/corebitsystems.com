@@ -1,10 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { languages, type Locale } from '@/lib/i18n';
 import type { BlogPost } from '@/types/blog';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 export default function BlogLanguageSwitcher({
@@ -15,16 +15,22 @@ export default function BlogLanguageSwitcher({
   post: BlogPost;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const reduceMotion = useReducedMotion();
-  const [isOpen, setIsOpen] = useState(false);
 
-  // ✅ учитываем только реально доступные локали (slug должен быть)
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // вычисляем ДО хуков, но НЕ делаем early-return
   const locales = (Object.keys(post.localeData) as Locale[]).filter(
     (l) => !!post.localeData[l]?.slug
   );
 
-  if (locales.length < 2) return null;
+  const hasMultipleLocales = locales.length > 1;
 
+  /* -------------------------------------------------------------
+     PATH RESOLVER (slug-aware)
+  ------------------------------------------------------------- */
   function resolveBlogPath(targetLocale: Locale): string | null {
     if (targetLocale === currentLang) return null;
 
@@ -34,6 +40,9 @@ export default function BlogLanguageSwitcher({
     return `/${targetLocale}/blog/${localized.slug}`;
   }
 
+  /* -------------------------------------------------------------
+     CHANGE LANGUAGE
+  ------------------------------------------------------------- */
   function changeLanguage(lang: Locale) {
     const path = resolveBlogPath(lang);
     if (!path) return;
@@ -43,15 +52,45 @@ export default function BlogLanguageSwitcher({
     router.push(path);
   }
 
+  /* -------------------------------------------------------------
+     CLOSE ON ROUTE CHANGE
+  ------------------------------------------------------------- */
+  useEffect(() => {
+    if (!hasMultipleLocales) return;
+    setIsOpen(false);
+  }, [pathname, hasMultipleLocales]);
+
+  /* -------------------------------------------------------------
+     CLOSE ON OUTSIDE CLICK
+  ------------------------------------------------------------- */
+  useEffect(() => {
+    if (!isOpen || !hasMultipleLocales) return;
+
+    const handler = (e: MouseEvent) => {
+      if (!dropdownRef.current?.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [isOpen, hasMultipleLocales]);
+
+  // ✅ EARLY RETURN ТОЛЬКО ПОСЛЕ ВСЕХ ХУКОВ
+  if (!hasMultipleLocales) return null;
+
   const currentLanguageName = languages[currentLang];
 
   return (
-    <div className="fixed z-50 right-6 bottom-6 select-none">
+    <div
+      ref={dropdownRef}
+      className="fixed z-50 right-6 bottom-6 select-none"
+    >
       <motion.button
         type="button"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen(v => !v)}
+        onClick={() => setIsOpen((v) => !v)}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         className="
           px-4 py-2 rounded-full
@@ -64,12 +103,19 @@ export default function BlogLanguageSwitcher({
       >
         {currentLanguageName}
         <svg
-          className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 transition-transform ${
+            isOpen ? 'rotate-180' : ''
+          }`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M19 9l-7 7-7-7"
+          />
         </svg>
       </motion.button>
 
@@ -92,8 +138,6 @@ export default function BlogLanguageSwitcher({
             {Object.entries(languages).map(([code, name]) => {
               const locale = code as Locale;
               const isCurrent = locale === currentLang;
-
-              // ✅ доступна только если есть slug
               const hasLocale = !!post.localeData[locale]?.slug;
 
               return (
