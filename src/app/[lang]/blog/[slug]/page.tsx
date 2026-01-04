@@ -82,7 +82,7 @@ export async function generateMetadata(props: {
     path: `/${resolved}/blog/${localized.slug}`,
     title: localized.title,
     description: localized.description,
-    ogTag: post.category,
+    ogTag: post.category ?? undefined,
   });
 }
 
@@ -165,10 +165,13 @@ export default async function ArticlePage(props: {
    * BREADCRUMBS
    * ------------------------------------------------------ */
   const crumbs = await buildBreadcrumbs(
-    resolvedLang,
-    `/${resolvedLang}/blog/${currentSlug}`,
-    dict
-  );
+  resolvedLang,
+  `/${resolvedLang}/blog/${currentSlug}`,
+  dict,
+  {
+    blogPostTitle: localized.title,
+  }
+);
 
   /* --------------------------------------------------------
    * JSON-LD

@@ -41,7 +41,10 @@ function formatSegment(s: string): string {
 export async function buildBreadcrumbs(
   locale: string,
   path: string,
-  dict: Dictionary
+  dict: Dictionary,
+  options?: {
+    blogPostTitle?: string;
+  }
 ): Promise<CorebitCrumb[]> {
   if (!path) return [];
 
@@ -150,16 +153,46 @@ export async function buildBreadcrumbs(
         const monthNum = Number(month);
         const monthNames: Record<string, string[]> = {
           ru: [
-            "Январь","Февраль","Март","Апрель","Май","Июнь",
-            "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь",
+            "Январь",
+            "Февраль",
+            "Март",
+            "Апрель",
+            "Май",
+            "Июнь",
+            "Июль",
+            "Август",
+            "Сентябрь",
+            "Октябрь",
+            "Ноябрь",
+            "Декабрь",
           ],
           bg: [
-            "Януари","Февруари","Март","Април","Май","Юни",
-            "Юли","Август","Септември","Октомври","Ноември","Декември",
+            "Януари",
+            "Февруари",
+            "Март",
+            "Април",
+            "Май",
+            "Юни",
+            "Юли",
+            "Август",
+            "Септември",
+            "Октомври",
+            "Ноември",
+            "Декември",
           ],
           en: [
-            "January","February","March","April","May","June",
-            "July","August","September","October","November","December",
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
           ],
         };
 
@@ -172,21 +205,12 @@ export async function buildBreadcrumbs(
     }
 
     /* BLOG: ARTICLE */
-    try {
-      const { getAllPostsPreview } = await import("@/lib/blog/mockPosts");
-      const posts = getAllPostsPreview();
-      const post = posts.find((p) => p.slug === second);
-
-      if (post) {
-        const localized =
-          post.localeData?.[locale as keyof typeof post.localeData]?.title ??
-          post.localeData?.en?.title ??
-          formatSegment(second);
-
-        crumbs.push({ label: localized });
-        return crumbs;
-      }
-    } catch {}
+    if (options?.blogPostTitle) {
+      crumbs.push({
+        label: options.blogPostTitle,
+      });
+      return crumbs;
+    }
 
     crumbs.push({ label: formatSegment(second) });
     return crumbs;
