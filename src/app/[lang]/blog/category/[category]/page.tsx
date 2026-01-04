@@ -1,6 +1,5 @@
 // src/app/[lang]/blog/category/[category]/page.tsx
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -14,9 +13,10 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import BlogSection from "@/components/blog/BlogSection";
-import { filterByCategory } from "@/lib/blog/mockPosts";
 import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
+
+import { fetchPostsByCategory } from "@/lib/strapi/posts";
 
 /* --------------------------------------------------------
  * Types
@@ -37,7 +37,6 @@ function resolveLocale(l: string): Locale {
  * ------------------------------------------------------ */
 export async function generateMetadata(props: PageProps) {
   const { lang, category } = await props.params;
-
   const locale = resolveLocale(lang);
   const decodedCategory = decodeURIComponent(category);
 
@@ -53,16 +52,13 @@ export async function generateMetadata(props: PageProps) {
       ? `Статьи в категории «${decodedCategory}».`
       : locale === "bg"
       ? `Статии в категория „${decodedCategory}“.`
-      : `Articles in category "${decodedCategory}".`;
+      : `Articles in category “${decodedCategory}”.`;
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/category/${category}`,
-
     title,
     description,
-
-    /* OG V8.5 */
     ogTag: decodedCategory,
     ogAccent: "blog",
   });
@@ -79,7 +75,8 @@ export default async function CategoryPage(props: PageProps) {
   const ui = blogUI[locale];
 
   const decodedCategory = decodeURIComponent(category);
-  const posts = filterByCategory(decodedCategory);
+
+  const { posts } = await fetchPostsByCategory(category, locale);
 
   if (!posts.length) return notFound();
 
@@ -95,7 +92,7 @@ export default async function CategoryPage(props: PageProps) {
   );
 
   /* --------------------------------------------------------
-   * JSON-LD — improved CollectionPage
+   * JSON-LD (CollectionPage)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
@@ -120,7 +117,7 @@ export default async function CategoryPage(props: PageProps) {
 
         hasPart: posts.map((p) => ({
           "@type": "Article",
-          name: p.localeData[locale].title,
+          name: p.title,
           url: `${SEO_BASE.siteUrl}/${locale}/blog/${p.slug}`,
         })),
       },
@@ -149,7 +146,7 @@ export default async function CategoryPage(props: PageProps) {
           px-6 lg:px-10
         "
       >
-        {/* BG */}
+        {/* Background glow */}
         <div
           className="
             pointer-events-none absolute inset-0

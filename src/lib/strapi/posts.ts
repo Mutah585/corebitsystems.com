@@ -155,7 +155,56 @@ export async function fetchPostsByTag(
     pagination: json.meta.pagination,
   };
 }
+/* ------------------------------------------------------------
+* Fetch posts by CATEGORY
+* ---------------------------------------------------------- */
+export async function fetchPostsByCategory(
+  category: string,
+  locale: string,
+  page = 1,
+  pageSize = 10
+): Promise<{
+  posts: BlogPostPreview[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    pageCount: number;
+    total: number;
+  };
+}> {
+  const params = new URLSearchParams();
 
+  params.set("filters[categories][slug][$eq]", category);
+  params.set("locale", locale);
+
+  params.set("sort[0]", "publishedAt:desc");
+  params.set("pagination[page]", String(page));
+  params.set("pagination[pageSize]", String(pageSize));
+
+  params.set("populate[categories][fields][0]", "slug");
+  params.set("populate[categories][fields][1]", "name");
+
+  params.set("populate[tags][fields][0]", "slug");
+  params.set("populate[tags][fields][1]", "name");
+
+  params.set("populate[cover][fields][0]", "url");
+
+  const res = await fetch(
+    `${process.env.STRAPI_URL}/api/posts?${params.toString()}`,
+    { cache: "no-store" }
+  );
+
+  if (!res.ok) {
+    throw new Error(`Strapi error: ${res.status}`);
+  }
+
+  const json = await res.json();
+
+  return {
+    posts: json.data.map(mapStrapiPostToPreview),
+    pagination: json.meta.pagination,
+  };
+}
 /* ------------------------------------------------------------
  * 2. Fetch single post by slug + locale (Primary)
  * ---------------------------------------------------------- */

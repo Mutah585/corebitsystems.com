@@ -1,19 +1,21 @@
 // src/app/[lang]/blog/categories/page.tsx
 
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
-import { getCategoriesWithCounts } from "@/lib/blog/mockPosts";
 import { getDictionary } from "@/lib/dictionary";
+import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SeoHead, StructuredData } from "@/seo/SeoHead";
 
-import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { SEO_BASE } from "@/seo/config";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
+
+import { fetchCategoriesWithCounts } from "@/lib/strapi/categories";
 
 /* --------------------------------------------------------
  * Locale resolver
@@ -37,11 +39,12 @@ export async function generateMetadata({
     lang,
     path: `/${lang}/blog/categories`,
 
-    title: lang === "ru"
-      ? "Категории блога"
-      : lang === "bg"
-      ? "Категории"
-      : "Blog Categories",
+    title:
+      lang === "ru"
+        ? "Категории блога"
+        : lang === "bg"
+        ? "Категории"
+        : "Blog Categories",
 
     description:
       lang === "ru"
@@ -67,17 +70,28 @@ export default async function CategoriesPage({
   const lang = resolveLocale(rawLang);
 
   const dict = await getDictionary(lang);
-  const categories = getCategoriesWithCounts();
+
+  /* --------------------------------------------------------
+   * DATA (Strapi)
+   * ------------------------------------------------------ */
+  const categories = await fetchCategoriesWithCounts();
+
+  if (!categories.length) return notFound();
+
   const pageUrl = `${SEO_BASE.siteUrl}/${lang}/blog/categories`;
 
-  /* AUTO-BREADCRUMBS */
+  /* --------------------------------------------------------
+   * AUTO-BREADCRUMBS
+   * ------------------------------------------------------ */
   const crumbs = await buildBreadcrumbs(
-  lang,
-  `/${lang}/blog/categories`,
-  dict
-);
+    lang,
+    `/${lang}/blog/categories`,
+    dict
+  );
 
-  /* JSON-LD (strict, valid, corrected) */
+  /* --------------------------------------------------------
+   * JSON-LD (strict, valid)
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
@@ -88,33 +102,39 @@ export default async function CategoriesPage({
       kind: "WebPage",
       data: {
         "@type": "CollectionPage",
-        name: "Blog Categories",
-        description: "Browse all blog categories.",
+        name:
+          lang === "ru"
+            ? "Категории блога"
+            : lang === "bg"
+            ? "Категории"
+            : "Blog Categories",
+        description:
+          lang === "ru"
+            ? "Все категории статей блога."
+            : lang === "bg"
+            ? "Всички категории в блога."
+            : "Browse all blog categories.",
         url: pageUrl,
         dateModified: new Date().toISOString(),
         inLanguage: lang,
 
-        // semantic meaning
         about: {
           "@type": "Thing",
           name: "Blog Categories Collection",
         },
 
-        /**
-         * hasPart MUST use valid structure:
-         *   @type: WebPage | Article | CollectionPage
-         *   name: string
-         *   url: string
-         */
         hasPart: categories.map((c) => ({
           "@type": "WebPage",
-          name: c.category,
-          url: `${SEO_BASE.siteUrl}/${lang}/blog/category/${c.category}`,
+          name: c.name,
+          url: `${SEO_BASE.siteUrl}/${lang}/blog/category/${c.slug}`,
         })),
       },
     },
   });
 
+  /* --------------------------------------------------------
+   * RENDER
+   * ------------------------------------------------------ */
   return (
     <>
       <SeoHead />
@@ -180,8 +200,8 @@ export default async function CategoriesPage({
         <div className="relative grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {categories.map((c) => (
             <Link
-              key={c.category}
-              href={`/${lang}/blog/category/${c.category}`}
+              key={c.id}
+              href={`/${lang}/blog/category/${c.slug}`}
               className="
                 group relative p-7 rounded-[28px] border border-white/10 
                 bg-white/[0.02] backdrop-blur-xl overflow-hidden
@@ -203,16 +223,11 @@ export default async function CategoriesPage({
               <div className="relative space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="text-[22px] text-white font-light">
-                    {c.category}
+                    {c.name}
                   </span>
 
                   <span className="text-neutral-400 text-[15px]">
-                    {c.count}{" "}
-                    {lang === "ru"
-                      ? "статей"
-                      : lang === "bg"
-                      ? "статии"
-                      : "articles"}
+                    {c.count} {dict.blog.articlesLower}
                   </span>
                 </div>
 
