@@ -81,7 +81,7 @@ export default function BlogCategoryFilter({
                 hover:-translate-y-[2px]
               `}
             >
-              {cat.title}
+              {cat.name}
             </button>
           );
         })}

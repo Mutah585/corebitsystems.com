@@ -154,42 +154,28 @@ export default async function BlogIndexPage(props: PageProps) {
     pageSize: 50,
   });
 
-  const allPostsSorted: BlogPostPreview[] = (posts as StrapiPost[]).map(
-    (post) =>
-      mapStrapiPostToPreview(
-        {
-          ...post,
-          category: post.category
-            ? {
-                slug: post.category.slug,
-                name: post.category.name,
-              }
-            : undefined,
-          tags:
-            post.tags?.map((t) => ({
-              slug: t.slug,
-              name: t.name,
-            })) ?? [],
-        },
-        locale
-      )
-  );
+  const allPostsSorted: BlogPostPreview[] = posts;
 
   /* ---------------------------------------------
    * Categories
    * ------------------------------------------- */
 
   const categories: BlogCategory[] = Array.from(
-    new Map(allPostsSorted.map((p) => [p.category.slug, p.category])).values()
-  ).sort((a, b) => a.title.localeCompare(b.title));
+  new Map(
+    allPostsSorted
+      .map((p) => p.category)
+      .filter((c): c is BlogCategory => Boolean(c))
+      .map((c) => [c.slug, c])
+  ).values()
+).sort((a, b) => a.name.localeCompare(b.name));
 
   /* ---------------------------------------------
    * Filtering & pagination
    * ------------------------------------------- */
 
   let filteredPosts = category
-    ? allPostsSorted.filter((p) => p.category.slug === category)
-    : allPostsSorted;
+  ? allPostsSorted.filter((p) => p.category?.slug === category)
+  : allPostsSorted;
 
   if (query) {
     filteredPosts = filteredPosts.filter((p) => matchesQuery(p, query));
@@ -287,7 +273,7 @@ export default async function BlogIndexPage(props: PageProps) {
                   ? "Всички категории →"
                   : "All categories →"}
               </Link>
-
+              
               <Link
                 href={`/${locale}/blog/archive`}
                 className="

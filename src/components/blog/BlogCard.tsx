@@ -81,8 +81,15 @@ export default function BlogCard({
     cover,
   } = post;
 
+  /* -------------------------------------------------
+     SAFE CATEGORY (UI LAYER)
+  ------------------------------------------------- */
+
+  const categorySlug = category?.slug ?? "uncategorized";
+  const categoryName = category?.name ?? "Uncategorized";
+
   const postHref = `/${locale}/blog/${slug}`;
-  const categoryHref = `/${locale}/blog/category/${category.slug}`;
+  const categoryHref = `/${locale}/blog/category/${categorySlug}`;
 
   const formattedDate = new Date(published).toLocaleDateString(
     locale === "ru" ? "ru-RU" : locale === "bg" ? "bg-BG" : "en-US",
@@ -116,7 +123,6 @@ export default function BlogCard({
            COVER / PLACEHOLDER
         ------------------------------------------------- */}
         <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
-          {/* Glow overlay */}
           {!isMobile && (
             <div
               className="
@@ -144,7 +150,7 @@ export default function BlogCard({
               "
             >
               <span className="text-xs uppercase tracking-widest">
-                {category.title || "Corebit Blog"}
+                {categoryName}
               </span>
             </div>
           )}
@@ -174,16 +180,18 @@ export default function BlogCard({
             {formattedDate} · {readingTime} {ui.article.minutes}
           </span>
 
-          <Link
-            href={categoryHref}
-            className="
-              mb-3 inline-block text-[11px] uppercase tracking-wider
-              text-[#00C2C2]/90 border border-[#00C2C2]/40 rounded-full
-              px-2 py-[2px] bg-[#00C2C2]/5
-            "
-          >
-            {category.title}
-          </Link>
+          {category && (
+            <Link
+              href={categoryHref}
+              className="
+                mb-3 inline-block text-[11px] uppercase tracking-wider
+                text-[#00C2C2]/90 border border-[#00C2C2]/40 rounded-full
+                px-2 py-[2px] bg-[#00C2C2]/5
+              "
+            >
+              {categoryName}
+            </Link>
+          )}
 
           <Link
             href={postHref}
@@ -199,7 +207,7 @@ export default function BlogCard({
           <div className="flex flex-wrap gap-2 mb-6">
             {tags.slice(0, 3).map((tag, index) => (
               <Link
-                key={`${tag.slug || "tag"}-${index}`}
+                key={`${tag.slug}-${index}`}
                 href={`/${locale}/blog/tag/${tag.slug}`}
                 className="
                   h-[26px] px-3 rounded-full flex items-center
@@ -207,7 +215,7 @@ export default function BlogCard({
                   border border-neutral-700/60 bg-neutral-900/70 text-neutral-400
                 "
               >
-                #{tag.title}
+                #{tag.name}
               </Link>
             ))}
           </div>

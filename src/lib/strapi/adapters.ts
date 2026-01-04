@@ -1,5 +1,3 @@
-// src/lib/strapi/adapters.ts
-
 import { locales, type Locale } from "@/lib/i18n";
 import type { BlogPost, BlogPostPreview } from "@/types/blog";
 import type { BlogCategory, BlogTag } from "@/types/blog-taxonomy";
@@ -33,7 +31,7 @@ type FlatStrapiPost = {
     id: number;
     name?: string;
     slug?: string;
-  };
+  } | null;
 
   tags?: {
     id: number;
@@ -46,12 +44,11 @@ function normalizePost(input: unknown): FlatStrapiPost {
   if (typeof input !== "object" || input === null) {
     throw new Error("Invalid Strapi post: not an object");
   }
-
   return input as FlatStrapiPost;
 }
 
 /* ============================================================
-   Locale guard (SCALE-SAFE)
+   Locale guard
 ============================================================ */
 
 function isLocale(value: unknown): value is Locale {
@@ -59,37 +56,47 @@ function isLocale(value: unknown): value is Locale {
 }
 
 /* ============================================================
-   Taxonomy adapters
+   Taxonomy adapters (STRICT & SAFE)
 ============================================================ */
 
-function adaptCategory(raw?: FlatStrapiPost["category"]): BlogCategory {
-  if (!raw) {
-    return { slug: "uncategorized", title: "Uncategorized" };
-  }
+function adaptCategory(
+  raw?: FlatStrapiPost["category"]
+): BlogCategory | null {
+  if (!raw || !raw.slug || !raw.name) return null;
 
   return {
-    slug: raw.slug ?? "uncategorized",
-    title: raw.name ?? raw.slug ?? "Uncategorized",
+    id: raw.id,
+    slug: raw.slug,
+    name: raw.name,
+    count: 0, // ✅ обязательно, агрегируется отдельно
   };
 }
 
 function adaptTags(raw?: FlatStrapiPost["tags"]): BlogTag[] {
   if (!raw) return [];
 
-  return raw.map((t) => ({
-    slug: t.slug ?? "",
-    title: t.name ?? t.slug ?? "",
-  }));
+  return raw
+    .filter(
+      (t): t is { id: number; slug: string; name: string } =>
+        typeof t.id === "number" &&
+        typeof t.slug === "string" &&
+        typeof t.name === "string"
+    )
+    .map((t) => ({
+      id: t.id,
+      slug: t.slug,
+      name: t.name,
+      count: 0, // ✅ обязательно
+    }));
 }
 
 /* ============================================================
-   i18n NORMALIZER (FINAL, CORRECT)
+   i18n NORMALIZER
 ============================================================ */
 
 function buildLocaleData(post: FlatStrapiPost): BlogPost["localeData"] {
   const result: BlogPost["localeData"] = {};
 
-  // текущая локаль
   if (isLocale(post.locale)) {
     result[post.locale] = {
       slug: post.slug ?? "",
@@ -100,7 +107,6 @@ function buildLocaleData(post: FlatStrapiPost): BlogPost["localeData"] {
     };
   }
 
-  // локализации
   if (Array.isArray(post.localizations)) {
     for (const loc of post.localizations) {
       if (!isLocale(loc.locale)) continue;
@@ -130,13 +136,10 @@ export function mapStrapiPostToPreview(
 
   return {
     slug: post.slug ?? String(post.id),
-
     title: post.title ?? "",
     description: post.excerpt ?? "",
-
     date: post.publishedAt ?? post.date ?? "",
     readingTimeMinutes: post.readingTimeMinutes ?? 1,
-
     cover: post.cover?.url ?? null,
 
     category: adaptCategory(post.category),
@@ -145,7 +148,7 @@ export function mapStrapiPostToPreview(
 }
 
 /* ============================================================
-   FULL POST ADAPTER (FINAL, i18n-SAFE)
+   FULL POST ADAPTER
 ============================================================ */
 
 export function mapStrapiPostToFull(
@@ -157,7 +160,7 @@ export function mapStrapiPostToFull(
   return {
     slug: post.slug ?? String(post.id),
 
-    category: post.category?.slug ?? "uncategorized",
+    category: post.category?.slug ?? null,
     tags: adaptTags(post.tags).map((t) => t.slug),
 
     date: post.publishedAt ?? "",
@@ -167,7 +170,6 @@ export function mapStrapiPostToFull(
     coverImage: post.cover?.url ?? null,
     coverOg: null,
 
-    // ✅ полностью корректный i18n
     localeData: buildLocaleData(post),
   };
 }

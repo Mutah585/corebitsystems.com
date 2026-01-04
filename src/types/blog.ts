@@ -13,7 +13,12 @@ export interface BlogPostPreview {
   readingTimeMinutes?: number
   cover: string | null
 
-  category: BlogCategory
+  /**
+   * Категория может отсутствовать (реально),
+   * fallback решается ТОЛЬКО на уровне UI
+   */
+  category?: BlogCategory | null
+
   tags: BlogTag[]
 }
 
@@ -22,7 +27,7 @@ export interface BlogPostPreview {
 ============================================================ */
 
 export interface BlogPostLocaleData {
-  slug: string              // ✅ ЛОКАЛИЗОВАННЫЙ SLUG
+  slug: string              // локализованный slug
   title: string
   description: string
   seoSummary?: string
@@ -32,7 +37,12 @@ export interface BlogPostLocaleData {
 export interface BlogPost {
   slug: string              // canonical slug (текущая локаль)
 
-  category: string
+  /**
+   * В full-посте категория — slug или null.
+   * Никаких "uncategorized" на уровне данных.
+   */
+  category?: string | null
+
   tags: string[]
 
   date: string
@@ -42,6 +52,5 @@ export interface BlogPost {
   coverImage?: string | null
   coverOg?: string | null
 
-  // ✅ теперь slug разрешён и типобезопасен
   localeData: Partial<Record<Locale, BlogPostLocaleData>>
 }
