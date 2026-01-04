@@ -61,7 +61,14 @@ export async function generateMetadata(props: {
   const locale = resolveLocale(lang);
 
   const monthNum = Number(month);
-  if (monthNum < 1 || monthNum > 12) return {};
+  if (monthNum < 1 || monthNum > 12) {
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}/blog/archive/${year}/${month}`,
+    title: "Not found",
+    description: "Page not found",
+  });
+}
 
   const monthLabel = monthNamesFull[locale][monthNum - 1];
 
@@ -75,11 +82,11 @@ export async function generateMetadata(props: {
         ? `Архив: ${monthLabel} ${year}`
         : `Archive: ${monthLabel} ${year}`,
     description:
-      locale === "ru"
-        ? `Статьи блога Corebit Systems за ${monthLabel.toLowerCase()} ${year}.`
-        : locale === "bg"
-        ? `Статиите на Corebit Systems от ${monthLabel.toLowerCase()} ${year}.`
-        : `Articles from ${monthLabel} ${year} on the Corebit Systems blog.`,
+  locale === "ru"
+    ? `Статьи блога Corebit Systems за ${monthLabel} ${year}.`
+    : locale === "bg"
+    ? `Статиите на Corebit Systems от ${monthLabel} ${year}.`
+    : `Articles from ${monthLabel} ${year} on the Corebit Systems blog.`,
     ogTag: "archive-month",
     ogAccent: "archiveMonth",
   });

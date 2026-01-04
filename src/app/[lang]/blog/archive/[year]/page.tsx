@@ -1,4 +1,3 @@
-// src/app/[lang]/blog/archive/[year]/page.tsx
 import { notFound } from "next/navigation";
 
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
@@ -71,20 +70,32 @@ export default async function ArchiveYearPage(props: {
   if (postsForYear.length === 0) return notFound();
 
   /* ----------------------------------------------------
-   * Group posts by month (UI logic)
+   * Group posts by month
    * -------------------------------------------------- */
   const groupedPosts = new Map<number, BlogPostPreview[]>();
   for (let i = 1; i <= 12; i++) groupedPosts.set(i, []);
 
   for (const post of postsForYear) {
-    const m = new Date(post.date).getMonth() + 1;
-    groupedPosts.get(m)!.push(post);
+    const month = new Date(post.date).getMonth() + 1;
+    groupedPosts.get(month)!.push(post);
   }
 
-  const groupedForNav = groupedPosts as unknown as Map<
-    number,
-    BlogPostArchiveBase[]
-  >;
+  /* ----------------------------------------------------
+   * Data for ArchiveYearClient (strict types)
+   * -------------------------------------------------- */
+  const groupedForNav = new Map<number, BlogPostArchiveBase[]>();
+
+for (const [month, posts] of groupedPosts.entries()) {
+  groupedForNav.set(
+    month,
+    posts.map((p) => ({
+      slug: p.slug,
+      date: p.date,
+      category: p.category?.slug ?? null,
+      cover: p.cover ?? null,
+    }))
+  );
+}
 
   /* ----------------------------------------------------
    * Month labels

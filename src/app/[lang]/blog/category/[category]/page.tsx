@@ -1,5 +1,3 @@
-// src/app/[lang]/blog/category/[category]/page.tsx
-
 import { notFound } from "next/navigation";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -17,6 +15,7 @@ import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
 
 import { fetchPostsByCategory } from "@/lib/strapi/posts";
+import { fetchAllCategories } from "@/lib/strapi/taxonomy";
 
 /* --------------------------------------------------------
  * Types
@@ -38,28 +37,39 @@ function resolveLocale(l: string): Locale {
 export async function generateMetadata(props: PageProps) {
   const { lang, category } = await props.params;
   const locale = resolveLocale(lang);
-  const decodedCategory = decodeURIComponent(category);
+
+  const categories = await fetchAllCategories(locale);
+  const categoryEntity = categories.find((c) => c.slug === category);
+
+  if (!categoryEntity) {
+    return generateSeo({
+      lang: locale,
+      path: `/${locale}/blog/category/${category}`,
+      title: "Not found",
+      description: "Page not found",
+    });
+  }
 
   const title =
     locale === "ru"
-      ? `Категория: ${decodedCategory}`
+      ? `Категория: ${categoryEntity.name}`
       : locale === "bg"
-      ? `Категория: ${decodedCategory}`
-      : `Category: ${decodedCategory}`;
+      ? `Категория: ${categoryEntity.name}`
+      : `Category: ${categoryEntity.name}`;
 
   const description =
     locale === "ru"
-      ? `Статьи в категории «${decodedCategory}».`
+      ? `Статьи в категории «${categoryEntity.name}».`
       : locale === "bg"
-      ? `Статии в категория „${decodedCategory}“.`
-      : `Articles in category “${decodedCategory}”.`;
+      ? `Статии в категория „${categoryEntity.name}“.`
+      : `Articles in category “${categoryEntity.name}”.`;
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/category/${category}`,
     title,
     description,
-    ogTag: decodedCategory,
+    ogTag: categoryEntity.name,
     ogAccent: "blog",
   });
 }
@@ -74,8 +84,17 @@ export default async function CategoryPage(props: PageProps) {
   const dict = await getDictionary(locale);
   const ui = blogUI[locale];
 
-  const decodedCategory = decodeURIComponent(category);
+  /* --------------------------------------------------------
+   * TAXONOMY (CMS-first)
+   * ------------------------------------------------------ */
+  const categories = await fetchAllCategories(locale);
+  const categoryEntity = categories.find((c) => c.slug === category);
 
+  if (!categoryEntity) return notFound();
+
+  /* --------------------------------------------------------
+   * POSTS (Strapi)
+   * ------------------------------------------------------ */
   const { posts } = await fetchPostsByCategory(category, locale);
 
   if (!posts.length) return notFound();
@@ -90,7 +109,7 @@ export default async function CategoryPage(props: PageProps) {
     `/${locale}/blog/category/${category}`,
     dict,
     {
-      blogCategoryTitle: decodedCategory,
+      blogCategoryTitle: categoryEntity.name,
     }
   );
 
@@ -99,30 +118,38 @@ export default async function CategoryPage(props: PageProps) {
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
-  name: c.label,
-  url: c.href
-    ? `${SEO_BASE.siteUrl}${c.href}`
-    : pageUrl,
-})),
+      name: c.label,
+      url: c.href ? `${SEO_BASE.siteUrl}${c.href}` : pageUrl,
+    })),
 
     specific: {
       kind: "WebPage",
       data: {
         "@type": "CollectionPage",
-        name: `Category: ${decodedCategory}`,
-        description: `Articles related to ${decodedCategory}`,
+        name:
+          locale === "ru"
+            ? `Категория: ${categoryEntity.name}`
+            : locale === "bg"
+            ? `Категория: ${categoryEntity.name}`
+            : `Category: ${categoryEntity.name}`,
+        description:
+          locale === "ru"
+            ? `Статьи в категории «${categoryEntity.name}».`
+            : locale === "bg"
+            ? `Статии в категория „${categoryEntity.name}“.`
+            : `Articles in category “${categoryEntity.name}”.`,
         url: pageUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
 
         about: {
           "@type": "Thing",
-          name: decodedCategory,
+          name: categoryEntity.name,
         },
 
         hasPart: posts.map((p) => ({
           "@type": "Article",
-          name: p.title,
+          name: p.title ?? "",
           url: `${SEO_BASE.siteUrl}/${locale}/blog/${p.slug}`,
         })),
       },
@@ -171,21 +198,21 @@ export default async function CategoryPage(props: PageProps) {
               drop-shadow-[0_0_20px_rgba(0,194,194,0.35)]
             "
           >
-            {decodedCategory}
+            {categoryEntity.name}
           </h1>
 
           <p
             className="
-              text-neutral-300 
+              text-neutral-300
               text-lg md:text-xl
               mt-4 max-w-2xl leading-relaxed
             "
           >
             {locale === "ru"
-              ? `Статьи в категории «${decodedCategory}»`
+              ? `Статьи в категории «${categoryEntity.name}»`
               : locale === "bg"
-              ? `Статии в категория „${decodedCategory}“`
-              : `Articles in category “${decodedCategory}”`}
+              ? `Статии в категория „${categoryEntity.name}“`
+              : `Articles in category “${categoryEntity.name}”`}
           </p>
         </header>
 

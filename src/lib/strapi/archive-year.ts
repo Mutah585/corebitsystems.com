@@ -6,7 +6,9 @@ import { mapStrapiPostToPreview } from "@/lib/strapi/adapters";
 
 const RAW_STRAPI_URL = process.env.STRAPI_URL;
 if (!RAW_STRAPI_URL) throw new Error("STRAPI_URL missing");
-
+const POPULATE =
+  "&populate[category][fields][0]=name&populate[category][fields][1]=slug" +
+  "&populate[tags][fields][0]=name&populate[tags][fields][1]=slug";
 const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
   ? RAW_STRAPI_URL
   : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
@@ -26,7 +28,8 @@ export async function fetchArchiveYear(
       `?locale=${locale}` +
       `&filters[publishedAt][$gte]=${from}` +
       `&filters[publishedAt][$lt]=${to}` +
-      `&sort[0]=publishedAt:desc`,
+      `&sort[0]=publishedAt:desc` +
+      POPULATE,
     { next: { revalidate: 300 } }
   );
 
@@ -64,7 +67,8 @@ export async function fetchArchiveMonth(
       `?locale=${locale}` +
       `&filters[publishedAt][$gte]=${from}` +
       `&filters[publishedAt][$lt]=${to}` +
-      `&sort[0]=publishedAt:desc`,
+      `&sort[0]=publishedAt:desc` +
+      POPULATE,
     { next: { revalidate: 300 } }
   );
 

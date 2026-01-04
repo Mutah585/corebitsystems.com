@@ -1,5 +1,3 @@
-// src/app/[lang]/blog/tag/[tag]/page.tsx
-
 import { notFound } from "next/navigation";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -17,6 +15,7 @@ import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
 
 import { fetchPostsByTag } from "@/lib/strapi/posts";
+import { fetchAllTags } from "@/lib/strapi/taxonomy";
 
 /* --------------------------------------------------------
  * Types
@@ -39,26 +38,38 @@ export async function generateMetadata(props: PageProps) {
   const { lang, tag } = await props.params;
   const locale = resolveLocale(lang);
 
+  const tags = await fetchAllTags(locale);
+  const tagEntity = tags.find((t) => t.slug === tag);
+
+  if (!tagEntity) {
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}/blog/tag/${tag}`,
+    title: "Not found",
+    description: "Page not found",
+  });
+  }
+
   const title =
     locale === "ru"
-      ? `Тег: ${tag}`
+      ? `Тег: ${tagEntity.name}`
       : locale === "bg"
-      ? `Таг: ${tag}`
-      : `Tag: ${tag}`;
+      ? `Таг: ${tagEntity.name}`
+      : `Tag: ${tagEntity.name}`;
 
   const description =
     locale === "ru"
-      ? `Статьи с тегом «${tag}».`
+      ? `Статьи с тегом «${tagEntity.name}».`
       : locale === "bg"
-      ? `Статии с таг „${tag}“.`
-      : `Articles tagged with “${tag}”.`;
+      ? `Статии с таг „${tagEntity.name}“.`
+      : `Articles tagged with “${tagEntity.name}”.`;
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/tag/${tag}`,
     title,
     description,
-    ogTag: tag,
+    ogTag: tagEntity.name,
     ogAccent: "blog",
   });
 }
@@ -74,7 +85,15 @@ export default async function TagPage(props: PageProps) {
   const ui = blogUI[locale];
 
   /* --------------------------------------------------------
-   * DATA (Strapi)
+   * TAXONOMY (CMS-first)
+   * ------------------------------------------------------ */
+  const tags = await fetchAllTags(locale);
+  const tagEntity = tags.find((t) => t.slug === tag);
+
+  if (!tagEntity) return notFound();
+
+  /* --------------------------------------------------------
+   * POSTS (Strapi)
    * ------------------------------------------------------ */
   const { posts } = await fetchPostsByTag(tag, locale);
 
@@ -85,14 +104,12 @@ export default async function TagPage(props: PageProps) {
   /* --------------------------------------------------------
    * BREADCRUMBS
    * ------------------------------------------------------ */
-  const decodedTag = decodeURIComponent(tag);
-
   const crumbs = await buildBreadcrumbs(
     locale,
     `/${locale}/blog/tag/${tag}`,
     dict,
     {
-      blogTagTitle: decodedTag,
+      blogTagTitle: tagEntity.name,
     }
   );
 
@@ -109,15 +126,25 @@ export default async function TagPage(props: PageProps) {
       kind: "WebPage",
       data: {
         "@type": "CollectionPage",
-        name: `Tag: ${tag}`,
-        description: `Articles tagged with ${tag}`,
+        name:
+          locale === "ru"
+            ? `Тег: ${tagEntity.name}`
+            : locale === "bg"
+            ? `Таг: ${tagEntity.name}`
+            : `Tag: ${tagEntity.name}`,
+        description:
+          locale === "ru"
+            ? `Статьи с тегом «${tagEntity.name}».`
+            : locale === "bg"
+            ? `Статии с таг „${tagEntity.name}“.`
+            : `Articles tagged with “${tagEntity.name}”.`,
         url: pageUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
 
         about: {
           "@type": "Thing",
-          name: tag,
+          name: tagEntity.name,
         },
 
         hasPart: posts.map((p) => ({
@@ -171,21 +198,21 @@ export default async function TagPage(props: PageProps) {
               drop-shadow-[0_0_22px_rgba(0,194,194,0.35)]
             "
           >
-            #{tag}
+            #{tagEntity.name}
           </h1>
 
           <p
             className="
-              text-neutral-300 
+              text-neutral-300
               text-lg md:text-xl
               mt-4 max-w-2xl leading-relaxed
             "
           >
             {locale === "ru"
-              ? `Статьи с тегом «${tag}»`
+              ? `Статьи с тегом «${tagEntity.name}»`
               : locale === "bg"
-              ? `Статии с таг „${tag}“`
-              : `Articles tagged with “${tag}”`}
+              ? `Статии с таг „${tagEntity.name}“`
+              : `Articles tagged with “${tagEntity.name}”`}
           </p>
         </header>
 
