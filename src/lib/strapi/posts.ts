@@ -250,3 +250,40 @@ export async function fetchPostByAnySlug({
   const json = await res.json();
   return json.data[0] ?? null;
 }
+/* ------------------------------------------------------------
+ * 6. Fetch posts by SEARCH (title + excerpt)
+ * ---------------------------------------------------------- */
+
+export async function fetchPostsBySearch(
+  query: string,
+  locale: Locale,
+  page = 1,
+  pageSize = 10
+): Promise<{
+  posts: BlogPostPreview[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    pageCount: number;
+    total: number;
+  };
+}> {
+  const params = buildBaseParams(locale);
+
+  // title OR excerpt contains query
+  params.set("filters[$or][0][title][$containsi]", query);
+  params.set("filters[$or][1][excerpt][$containsi]", query);
+
+  params.set("pagination[page]", String(page));
+  params.set("pagination[pageSize]", String(pageSize));
+
+  const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
+  const json = await fetchFromStrapi(url);
+
+  return {
+    posts: json.data.map((p: unknown) =>
+      mapStrapiPostToPreview(p, locale)
+    ),
+    pagination: json.meta.pagination,
+  };
+}

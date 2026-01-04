@@ -85,10 +85,15 @@ export default async function TagPage(props: PageProps) {
   /* --------------------------------------------------------
    * BREADCRUMBS
    * ------------------------------------------------------ */
+  const decodedTag = decodeURIComponent(tag);
+
   const crumbs = await buildBreadcrumbs(
     locale,
     `/${locale}/blog/tag/${tag}`,
-    dict
+    dict,
+    {
+      blogTagTitle: decodedTag,
+    }
   );
 
   /* --------------------------------------------------------

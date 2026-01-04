@@ -44,6 +44,8 @@ export async function buildBreadcrumbs(
   dict: Dictionary,
   options?: {
     blogPostTitle?: string;
+    blogCategoryTitle?: string;
+    blogTagTitle?: string;
   }
 ): Promise<CorebitCrumb[]> {
   if (!path) return [];
@@ -92,15 +94,15 @@ export async function buildBreadcrumbs(
 
     /* BLOG: CATEGORY PAGE */
     if (second === "category" && third) {
-      const decodedCategory = decodeURIComponent(third);
-
       crumbs.push({
         label: categoriesLabel,
         href: `/${lang}/blog/categories`,
       });
 
       crumbs.push({
-        label: decodedCategory,
+        label:
+          options?.blogCategoryTitle ??
+          formatSegment(decodeURIComponent(third)),
         href: `/${lang}/blog/category/${third}`,
       });
 
@@ -108,29 +110,21 @@ export async function buildBreadcrumbs(
     }
 
     /* BLOG: TAGS */
-    if (second === "tags" && !third) {
-      crumbs.push({
-        label: allTagsLabel,
-        href: `/${lang}/blog/tags`,
-      });
-      return crumbs;
-    }
-
     if (second === "tag" && third) {
-      const decodedTag = decodeURIComponent(third);
+  crumbs.push({
+    label: allTagsLabel,
+    href: `/${lang}/blog/tags`,
+  });
 
-      crumbs.push({
-        label: allTagsLabel,
-        href: `/${lang}/blog/tags`,
-      });
+  crumbs.push({
+    label:
+      options?.blogTagTitle ??
+      `#${formatSegment(decodeURIComponent(third))}`,
+    href: `/${lang}/blog/tag/${third}`,
+  });
 
-      crumbs.push({
-        label: `#${decodedTag}`,
-        href: `/${lang}/blog/tag/${third}`,
-      });
-
-      return crumbs;
-    }
+  return crumbs;
+}
 
     /* BLOG: ARCHIVE */
     if (second === "archive") {

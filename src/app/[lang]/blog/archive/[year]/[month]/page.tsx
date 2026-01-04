@@ -1,13 +1,12 @@
-// src/app/[lang]/blog/archive/[year]/[month]/page.tsx
-
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 
-import { getAllPostsPreview } from "@/lib/blog/mockPosts";
 import BlogCard from "@/components/blog/BlogCard";
+
+import type { BlogPostPreview } from "@/types/blog";
 
 import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
@@ -17,6 +16,8 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
+import { mapStrapiPostToPreview } from "@/lib/strapi/adapters";
+
 /* -------------------------------------------------------------
  * Locale resolver
  * ------------------------------------------------------------- */
@@ -25,95 +26,69 @@ function resolveLocale(l: string): Locale {
   return locales.includes(short) ? short : defaultLocale;
 }
 
-const monthNamesFull: Record<string, string[]> = {
+/* -------------------------------------------------------------
+ * Month labels
+ * ------------------------------------------------------------- */
+const monthNamesFull: Record<Locale, string[]> = {
   ru: [
-    "Январь",
-    "Февраль",
-    "Март",
-    "Апрель",
-    "Май",
-    "Июнь",
-    "Июль",
-    "Август",
-    "Сентябрь",
-    "Октябрь",
-    "Ноябрь",
-    "Декабрь",
+    "Январь","Февраль","Март","Апрель","Май","Июнь",
+    "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь",
   ],
   bg: [
-    "Януари",
-    "Февруари",
-    "Март",
-    "Април",
-    "Май",
-    "Юни",
-    "Юли",
-    "Август",
-    "Септември",
-    "Октомври",
-    "Ноември",
-    "Декември",
+    "Януари","Февруари","Март","Април","Май","Юни",
+    "Юли","Август","Септември","Октомври","Ноември","Декември",
   ],
   en: [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December",
   ],
 };
 
-const monthNamesShort: Record<string, string[]> = {
-  ru: [
-    "Янв",
-    "Фев",
-    "Мар",
-    "Апр",
-    "Май",
-    "Июн",
-    "Июл",
-    "Авг",
-    "Сен",
-    "Окт",
-    "Ноя",
-    "Дек",
-  ],
-  bg: [
-    "Ян",
-    "Фев",
-    "Мар",
-    "Апр",
-    "Май",
-    "Юни",
-    "Юли",
-    "Авг",
-    "Сеп",
-    "Окт",
-    "Ное",
-    "Дек",
-  ],
-  en: [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ],
+const monthNamesShort: Record<Locale, string[]> = {
+  ru: ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],
+  bg: ["Ян","Фев","Мар","Апр","Май","Юни","Юли","Авг","Сеп","Окт","Ное","Дек"],
+  en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
 };
+
+/* -------------------------------------------------------------
+ * Strapi fetch
+ * ------------------------------------------------------------- */
+const RAW_STRAPI_URL = process.env.STRAPI_URL;
+if (!RAW_STRAPI_URL) throw new Error("STRAPI_URL missing");
+
+const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
+  ? RAW_STRAPI_URL
+  : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
+
+async function fetchPostsForMonth(
+  year: string,
+  month: number,
+  locale: Locale
+): Promise<BlogPostPreview[]> {
+  const res = await fetch(
+    `${STRAPI_API_URL}/posts?locale=${locale}&pagination[pageSize]=1000`,
+    { next: { revalidate: 300 } }
+  );
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Strapi error ${res.status}: ${text}`);
+  }
+
+  const json: { data: unknown[] } = await res.json();
+
+  const previews = json.data.map((post) =>
+    mapStrapiPostToPreview(post, locale)
+  );
+
+  return previews.filter((p) => {
+    const d = new Date(p.date);
+    return (
+      d.getFullYear() === Number(year) &&
+      d.getMonth() + 1 === month
+    );
+  });
+}
 
 /* -------------------------------------------------------------
  * SEO
@@ -124,78 +99,26 @@ export async function generateMetadata(props: {
   const { lang, year, month } = await props.params;
   const locale = resolveLocale(lang);
 
-  const monthIndex = Number(month) - 1;
+  const monthNum = Number(month);
+  if (monthNum < 1 || monthNum > 12) return {};
 
-  // ✅ SAFE GUARD — предотвращает падение metadata
-  if (Number.isNaN(monthIndex) || monthIndex < 0 || monthIndex > 11) {
-    return {};
-  }
-
-  const monthNames: Record<Locale, string[]> = {
-    ru: [
-      "Январь",
-      "Февраль",
-      "Март",
-      "Апрель",
-      "Май",
-      "Июнь",
-      "Июль",
-      "Август",
-      "Сентябрь",
-      "Октябрь",
-      "Ноябрь",
-      "Декабрь",
-    ],
-    bg: [
-      "Януари",
-      "Февруари",
-      "Март",
-      "Април",
-      "Май",
-      "Юни",
-      "Юли",
-      "Август",
-      "Септември",
-      "Октомври",
-      "Ноември",
-      "Декември",
-    ],
-    en: [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ],
-  };
-
-  const monthName = monthNames[locale][monthIndex];
+  const monthLabel = monthNamesFull[locale][monthNum - 1];
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/blog/archive/${year}/${month}`,
-
     title:
       locale === "ru"
-        ? `Архив: ${monthName} ${year}`
+        ? `Архив: ${monthLabel} ${year}`
         : locale === "bg"
-        ? `Архив: ${monthName} ${year}`
-        : `Archive: ${monthName} ${year}`,
-
+        ? `Архив: ${monthLabel} ${year}`
+        : `Archive: ${monthLabel} ${year}`,
     description:
       locale === "ru"
-        ? `Статьи блога Corebit Systems за ${monthName.toLowerCase()} ${year} года.`
+        ? `Статьи блога Corebit Systems за ${monthLabel.toLowerCase()} ${year}.`
         : locale === "bg"
-        ? `Статиите на Corebit Systems от ${monthName.toLowerCase()} ${year}.`
-        : `Articles from ${monthName} ${year} on the Corebit Systems blog.`,
-
+        ? `Статиите на Corebit Systems от ${monthLabel.toLowerCase()} ${year}.`
+        : `Articles from ${monthLabel} ${year} on the Corebit Systems blog.`,
     ogTag: "archive-month",
     ogAccent: "archiveMonth",
   });
@@ -214,15 +137,39 @@ export default async function ArchiveMonthPage(props: {
   const monthNum = Number(month);
   if (monthNum < 1 || monthNum > 12) return notFound();
 
-  const allPosts = getAllPostsPreview();
-  const filtered = allPosts.filter((p) => {
-    const d = new Date(p.date);
-    return d.getFullYear() === Number(year) && d.getMonth() + 1 === monthNum;
-  });
+  const posts = await fetchPostsForMonth(year, monthNum, locale);
+  if (posts.length === 0) {
+    const monthLabel = monthNamesFull[locale][monthNum - 1];
 
-  const fullNames = monthNamesFull[locale];
+    return (
+      <>
+        <SeoHead />
+        <div className="max-w-4xl mx-auto px-6 pt-24 pb-32 text-center">
+          <h1 className="text-4xl font-light text-white mb-6">
+            {locale === "ru"
+              ? "Нет статей за этот месяц"
+              : locale === "bg"
+              ? "Няма статии за този месец"
+              : "No articles for this month"}
+          </h1>
+
+          <p className="text-neutral-400 mb-10 text-lg">
+            {monthLabel} {year}
+          </p>
+
+          <Link
+            href={`/${locale}/blog/archive/${year}`}
+            className="text-[#00C2C2] hover:text-[#00E2E2] transition text-lg"
+          >
+            ← {dict.blog.archiveByYear}
+          </Link>
+        </div>
+      </>
+    );
+  }
+
+  const monthLabel = monthNamesFull[locale][monthNum - 1];
   const shortNames = monthNamesShort[locale];
-  const monthLabel = fullNames[monthNum - 1];
 
   const pagePath = `/${locale}/blog/archive/${year}/${month}`;
   const crumbs = await buildBreadcrumbs(locale, pagePath, dict);
@@ -251,36 +198,6 @@ export default async function ArchiveMonthPage(props: {
     },
   });
 
-  /* ---------------- EMPTY STATE ---------------- */
-  if (filtered.length === 0) {
-    return (
-      <>
-        <SeoHead />
-
-        <div className="max-w-4xl mx-auto px-6 pt-24 pb-32 text-center">
-          <h1 className="text-4xl font-light text-white mb-6">
-            {locale === "ru"
-              ? "Нет статей за этот месяц"
-              : locale === "bg"
-              ? "Няма статии за този месец"
-              : "No articles for this month"}
-          </h1>
-
-          <p className="text-neutral-400 mb-10 text-lg">
-            {monthLabel} {year}
-          </p>
-
-          <Link
-            href={`/${locale}/blog/archive/${year}`}
-            className="text-[#00C2C2] hover:text-[#00E2E2] transition text-lg"
-          >
-            ← {dict.blog.archiveByYear}
-          </Link>
-        </div>
-      </>
-    );
-  }
-
   return (
     <>
       <SeoHead />
@@ -298,7 +215,7 @@ export default async function ArchiveMonthPage(props: {
             {monthLabel} {year}
           </h1>
           <p className="text-neutral-400 text-lg">
-            {filtered.length} {dict.blog.articlesLower}
+            {posts.length} {dict.blog.articlesLower}
           </p>
         </div>
 
@@ -310,10 +227,7 @@ export default async function ArchiveMonthPage(props: {
             return (
               <Link
                 key={m}
-                href={`/${locale}/blog/archive/${year}/${String(m).padStart(
-                  2,
-                  "0"
-                )}`}
+                href={`/${locale}/blog/archive/${year}/${String(m).padStart(2, "0")}`}
                 className={`
                   px-4 py-2 rounded-full text-sm font-light tracking-wide
                   transition-all
@@ -332,7 +246,7 @@ export default async function ArchiveMonthPage(props: {
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-10 relative z-[2]">
-          {filtered.map((post, i) => (
+          {posts.map((post, i) => (
             <BlogCard key={post.slug} post={post} locale={locale} index={i} />
           ))}
         </div>

@@ -88,7 +88,10 @@ export default async function CategoryPage(props: PageProps) {
   const crumbs = await buildBreadcrumbs(
     locale,
     `/${locale}/blog/category/${category}`,
-    dict
+    dict,
+    {
+      blogCategoryTitle: decodedCategory,
+    }
   );
 
   /* --------------------------------------------------------

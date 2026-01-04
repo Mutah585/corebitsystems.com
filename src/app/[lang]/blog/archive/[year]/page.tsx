@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 
-import { getAllPostsPreview } from "@/lib/blog/mockPosts";
-import type { BlogPostPreview } from "@/lib/blog/mockPosts";
 import BlogCard from "@/components/blog/BlogCard";
+import { ArchiveYearClient } from "@/components/blog/archive/ArchiveYearClient";
 
+import type { BlogPostPreview } from "@/types/blog";
 import type { BlogPostArchiveBase } from "@/lib/blog/types";
 
 import { SeoHead, StructuredData } from "@/seo/SeoHead";
@@ -17,15 +17,52 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
-import { ArchiveYearClient } from "@/components/blog/archive/ArchiveYearClient";
+import { mapStrapiPostToPreview } from "@/lib/strapi/adapters";
 
-/* locale resolver */
+/* --------------------------------------------------------
+ * Locale resolver
+ * ------------------------------------------------------ */
 function resolveLocale(l: string): Locale {
   const short = l.split("-")[0] as Locale;
   return locales.includes(short) ? short : defaultLocale;
 }
 
-/* SEO metadata */
+/* --------------------------------------------------------
+ * Strapi fetch (RAW, без трансформаций)
+ * ------------------------------------------------------ */
+const RAW_STRAPI_URL = process.env.STRAPI_URL;
+if (!RAW_STRAPI_URL) throw new Error("STRAPI_URL missing");
+
+const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
+  ? RAW_STRAPI_URL
+  : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
+
+async function fetchPostsForYear(
+  year: string,
+  locale: Locale
+): Promise<BlogPostPreview[]> {
+  const res = await fetch(
+    `${STRAPI_API_URL}/posts?locale=${locale}&pagination[pageSize]=1000`,
+    { next: { revalidate: 300 } }
+  );
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Strapi error ${res.status}: ${text}`);
+  }
+
+  const json: { data: unknown[] } = await res.json();
+
+const previews = json.data.map((post) =>
+  mapStrapiPostToPreview(post, locale)
+);
+
+return previews.filter((p) => p.date.startsWith(year));
+}
+
+/* --------------------------------------------------------
+ * SEO metadata
+ * ------------------------------------------------------ */
 export async function generateMetadata(props: {
   params: Promise<{ lang: string; year: string }>;
 }) {
@@ -52,6 +89,9 @@ export async function generateMetadata(props: {
   });
 }
 
+/* --------------------------------------------------------
+ * PAGE
+ * ------------------------------------------------------ */
 export default async function ArchiveYearPage(props: {
   params: Promise<{ lang: string; year: string }>;
 }) {
@@ -59,16 +99,10 @@ export default async function ArchiveYearPage(props: {
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const allPosts = getAllPostsPreview();
-
-  // оставляем preview-тип (он нужен BlogCard)
-  const postsForYear: BlogPostPreview[] = allPosts.filter((p) =>
-    p.date.startsWith(String(year))
-  );
-
+  const postsForYear = await fetchPostsForYear(year, locale);
   if (postsForYear.length === 0) return notFound();
 
-  /* group by month (для рендера BlogCard) */
+  /* group by month */
   const groupedPosts = new Map<number, BlogPostPreview[]>();
   for (let i = 1; i <= 12; i++) groupedPosts.set(i, []);
 
@@ -77,11 +111,6 @@ export default async function ArchiveYearPage(props: {
     groupedPosts.get(m)!.push(post);
   }
 
-  /**
-   * groupedForNav — типизированный grouped для ArchiveYearClient/MonthNav/MonthGrid.
-   * BlogPostPreview структурно подходит BlogPostArchiveBase, если у preview есть slug/date.
-   * Если TS вдруг ругнётся на slug — скажи, я подстрою adapter под твой реальный shape.
-   */
   const groupedForNav = groupedPosts as unknown as Map<
     number,
     BlogPostArchiveBase[]
@@ -89,92 +118,23 @@ export default async function ArchiveYearPage(props: {
 
   const monthNamesFull = {
     ru: [
-      "Январь",
-      "Февраль",
-      "Март",
-      "Апрель",
-      "Май",
-      "Июнь",
-      "Июль",
-      "Август",
-      "Сентябрь",
-      "Октябрь",
-      "Ноябрь",
-      "Декабрь",
+      "Январь","Февраль","Март","Апрель","Май","Июнь",
+      "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь",
     ],
     bg: [
-      "Януари",
-      "Февруари",
-      "Март",
-      "Април",
-      "Май",
-      "Юни",
-      "Юли",
-      "Август",
-      "Септември",
-      "Октомври",
-      "Ноември",
-      "Декември",
+      "Януари","Февруари","Март","Април","Май","Юни",
+      "Юли","Август","Септември","Октомври","Ноември","Декември",
     ],
     en: [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
+      "January","February","March","April","May","June",
+      "July","August","September","October","November","December",
     ],
   }[locale];
 
   const monthNamesShort = {
-    ru: [
-      "Янв",
-      "Фев",
-      "Мар",
-      "Апр",
-      "Май",
-      "Июн",
-      "Июл",
-      "Авг",
-      "Сен",
-      "Окт",
-      "Ноя",
-      "Дек",
-    ],
-    bg: [
-      "Ян",
-      "Фев",
-      "Мар",
-      "Апр",
-      "Май",
-      "Юни",
-      "Юли",
-      "Авг",
-      "Сеп",
-      "Окт",
-      "Ное",
-      "Дек",
-    ],
-    en: [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ],
+    ru: ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],
+    bg: ["Ян","Фев","Мар","Апр","Май","Юни","Юли","Авг","Сеп","Окт","Ное","Дек"],
+    en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
   }[locale];
 
   const pagePath = `/${locale}/blog/archive/${year}`;
@@ -221,7 +181,6 @@ export default async function ArchiveYearPage(props: {
           {dict.blog.archive} — {year}
         </h1>
 
-        {/* ScrollSpy-powered premium navigation */}
         <ArchiveYearClient
           locale={locale}
           year={year}
@@ -230,7 +189,6 @@ export default async function ArchiveYearPage(props: {
           monthNamesShort={monthNamesShort}
         />
 
-        {/* Articles (это важно для ScrollSpy: section[data-month]) */}
         <div className="space-y-20">
           {Array.from(groupedPosts.entries())
             .filter(([, posts]) => posts.length > 0)

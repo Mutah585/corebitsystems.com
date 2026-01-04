@@ -1,5 +1,3 @@
-// src/app/[lang]/blog/archive/page.tsx
-
 import Link from "next/link";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -9,7 +7,7 @@ import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import { getAllPostsPreview } from "@/lib/blog/mockPosts";
+import { fetchArchiveYears } from "@/lib/strapi/archive";
 import { SEO_BASE } from "@/seo/config";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -55,31 +53,6 @@ export async function generateMetadata(props: {
 }
 
 /* --------------------------------------------------------
- * Helper: group posts by year
- * ------------------------------------------------------ */
-interface YearEntry {
-  year: string;
-  count: number;
-}
-
-function buildYearArchive() {
-  const posts = getAllPostsPreview();
-  const map = new Map<string, number>();
-
-  for (const p of posts) {
-    const year = new Date(p.date).getFullYear().toString();
-    map.set(year, (map.get(year) ?? 0) + 1);
-  }
-
-  const years: YearEntry[] = Array.from(map.entries())
-    .map(([year, count]) => ({ year, count }))
-    // последние годы — первыми
-    .sort((a, b) => Number(b.year) - Number(a.year));
-
-  return years;
-}
-
-/* --------------------------------------------------------
  * PAGE
  * ------------------------------------------------------ */
 export default async function ArchivePage(props: {
@@ -89,7 +62,7 @@ export default async function ArchivePage(props: {
   const locale = resolveLocale(lang);
 
   const dict = await getDictionary(locale);
-  const years = buildYearArchive();
+  const years = await fetchArchiveYears();
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog/archive`;
 
@@ -133,12 +106,10 @@ export default async function ArchivePage(props: {
         url: pageUrl,
         dateModified: new Date().toISOString(),
         inLanguage: locale,
-
         about: {
           "@type": "Thing",
           name: "Corebit Systems Blog Archive",
         },
-
         hasPart: years.map((y) => ({
           "@type": "WebPage",
           name:
@@ -159,7 +130,6 @@ export default async function ArchivePage(props: {
   const articlesWord =
     locale === "ru" ? "статей" : locale === "bg" ? "статии" : "articles";
 
-  const headingText = archiveTitle;
   const subText =
     locale === "ru"
       ? "Все материалы блога, аккуратно разложенные по годам."
@@ -178,73 +148,31 @@ export default async function ArchivePage(props: {
 
       <main className="max-w-5xl lg:max-w-6xl mx-auto px-6 lg:px-8 pt-14 pb-28 relative">
         {/* Background glow */}
-        <div
-          className="
-            pointer-events-none absolute inset-0
-            bg-gradient-to-b
-            from-[#00C2C2]/12 via-transparent to-transparent
-            blur-3xl opacity-60
-          "
-        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#00C2C2]/12 via-transparent to-transparent blur-3xl opacity-60" />
 
         {/* HEADER */}
         <header className="relative mb-14">
           <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white mb-4">
-            {headingText}
+            {archiveTitle}
           </h1>
           <p className="text-neutral-300 text-lg md:text-xl max-w-2xl leading-relaxed">
             {subText}
           </p>
         </header>
 
-        {/* GRID OF YEAR CARDS — визуал как в tags */}
+        {/* GRID */}
         <div className="relative grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {years.map((y) => (
             <Link
               key={y.year}
               href={`/${locale}/blog/archive/${y.year}`}
-              className="
-                group relative p-7 rounded-[28px] border border-white/10 
-                bg-white/[0.02] backdrop-blur-xl overflow-hidden
-                transition-all duration-700 ease-out
-
-                hover:-translate-y-[6px]
-                [transform-style:preserve-3d]
-                hover:[transform:perspective(1100px)_rotateX(4deg)_rotateY(4deg)]
-              "
+              className="group relative p-7 rounded-[28px] border border-white/10 bg-white/[0.02] backdrop-blur-xl overflow-hidden transition-all duration-700 ease-out hover:-translate-y-[6px]"
             >
-              {/* Shine sweep */}
-              <div
-                className="
-                  absolute inset-0 pointer-events-none 
-                  bg-gradient-to-br from-white/5 via-transparent to-transparent
-                  opacity-0 group-hover:opacity-30
-                  transition duration-700
-                "
-              />
-
-              {/* Bottom hologram strip */}
-              <div className="absolute bottom-0 inset-x-0 h-[36px] opacity-[0.25] group-hover:opacity-[0.45] transition-opacity duration-700 overflow-hidden rounded-b-[28px]">
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-              </div>
-
-              {/* Glow frame */}
-              <div
-                className="
-                  absolute -inset-px rounded-[28px]
-                  border border-[#00C2C2]/35 opacity-0 
-                  group-hover:opacity-100
-                  transition duration-[900ms]
-                "
-              />
-
-              {/* CONTENT */}
               <div className="relative space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="text-[22px] text-white font-light">
                     {y.year}
                   </span>
-
                   <span className="text-neutral-400 text-[15px]">
                     {y.count} {articlesWord}
                   </span>
@@ -253,13 +181,7 @@ export default async function ArchivePage(props: {
                 <div className="w-full h-px bg-gradient-to-r from-white/10 via-white/5 to-transparent" />
 
                 <div className="flex justify-end">
-                  <span
-                    className="
-                      inline-flex items-center gap-1 text-[13px]
-                      text-neutral-500 group-hover:text-[#00C2C2]
-                      transition-colors
-                    "
-                  >
+                  <span className="text-[13px] text-neutral-500 group-hover:text-[#00C2C2] transition-colors">
                     {dict.blog.open} →
                   </span>
                 </div>

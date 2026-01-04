@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+
 import { getDictionary } from "@/lib/dictionary";
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 
@@ -17,40 +19,14 @@ import BlogPagination from "@/components/blog/BlogPagination";
 import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
 
-import { fetchPosts } from "@/lib/strapi/posts";
-import { mapStrapiPostToPreview } from "@/lib/strapi/adapters";
+import {
+  fetchPosts,
+  fetchPostsByCategory,
+  fetchPostsBySearch,
+} from "@/lib/strapi/posts";
 
 import type { BlogPostPreview } from "@/types/blog";
 import type { BlogCategory } from "@/types/blog-taxonomy";
-
-/* --------------------------------------------------------
- * TYPES (Strapi v5 DTO – minimal, UI-oriented)
- * ------------------------------------------------------ */
-
-type StrapiCategory = {
-  slug?: string;
-  name?: string;
-};
-
-type StrapiTag = {
-  slug?: string;
-  name?: string;
-};
-
-type StrapiPost = {
-  id: number;
-  slug?: string;
-  title?: string;
-  excerpt?: string;
-  publishedAt?: string;
-  date?: string;
-  readingTimeMinutes?: number;
-  cover?: {
-    url?: string;
-  };
-  category?: StrapiCategory | null;
-  tags?: StrapiTag[];
-};
 
 /* --------------------------------------------------------
  * PAGE PROPS
@@ -75,26 +51,6 @@ function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
-/* --------------------------------------------------------
- * Search normalization
- * ------------------------------------------------------ */
-
-function normalize(str: string) {
-  return str
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
-function matchesQuery(post: BlogPostPreview, q: string) {
-  const query = normalize(q);
-
-  const strings = [post.title, post.description]
-    .filter(Boolean)
-    .map((s) => normalize(s));
-
-  return strings.some((text) => text.includes(query));
-}
 
 /* --------------------------------------------------------
  * SEO metadata
@@ -106,12 +62,20 @@ export async function generateMetadata(props: PageProps) {
 
   const locale = resolveLocale(lang);
 
+  const rawPage = search?.page;
+  const page =
+    typeof rawPage === "string" && Number(rawPage) > 1
+      ? Number(rawPage)
+      : null;
+
   const rawQ = search?.q;
   const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
   return generateSeo({
     lang: locale,
-    path: `/${locale}/blog`,
+    path: page
+      ? `/${locale}/blog?page=${page}`
+      : `/${locale}/blog`,
     title: blogUI[locale].listing.title,
     description: blogUI[locale].listing.subtitle,
     ogTag: locale === "ru" ? "Блог" : locale === "bg" ? "Блог" : "Blog",
@@ -120,7 +84,7 @@ export async function generateMetadata(props: PageProps) {
 }
 
 /* --------------------------------------------------------
- * PAGE — Blog Index
+ * PAGE — Blog Index (SSR Pagination)
  * ------------------------------------------------------ */
 
 export default async function BlogIndexPage(props: PageProps) {
@@ -145,66 +109,88 @@ export default async function BlogIndexPage(props: PageProps) {
   const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
   /* ---------------------------------------------
-   * Fetch + normalize Strapi data
+   * Fetch posts (SERVER pagination)
    * ------------------------------------------- */
 
-  const { posts } = await fetchPosts({
-    locale,
-    page: 1,
-    pageSize: 50,
-  });
+  let posts: BlogPostPreview[] = [];
+let pagination = {
+  page: currentPage,
+  pageSize: PER_PAGE,
+  pageCount: 1,
+  total: 0,
+};
 
-  const allPostsSorted: BlogPostPreview[] = posts;
+if (query && category) {
+  // 🔥 SEARCH + CATEGORY (advanced)
+  const res = await fetchPostsBySearch(query, locale, currentPage, PER_PAGE);
+  posts = res.posts.filter(
+    (p) => p.category?.slug === category
+  );
+  pagination = res.pagination;
+
+} else if (query) {
+  // 🔍 SEARCH ONLY
+  const res = await fetchPostsBySearch(query, locale, currentPage, PER_PAGE);
+  posts = res.posts;
+  pagination = res.pagination;
+
+} else if (category) {
+  // 📂 CATEGORY ONLY
+  const res = await fetchPostsByCategory(
+    category,
+    locale,
+    currentPage,
+    PER_PAGE
+  );
+  posts = res.posts;
+  pagination = res.pagination;
+
+} else {
+  // 📰 DEFAULT LISTING
+  const res = await fetchPosts({
+    locale,
+    page: currentPage,
+    pageSize: PER_PAGE,
+  });
+  posts = res.posts;
+  pagination = res.pagination;
+}
+
+if (pagination.pageCount > 0 && currentPage > pagination.pageCount) {
+  notFound();
+}
+
 
   /* ---------------------------------------------
-   * Categories
+   * Categories (from visible posts)
    * ------------------------------------------- */
 
   const categories: BlogCategory[] = Array.from(
-  new Map(
-    allPostsSorted
-      .map((p) => p.category)
-      .filter((c): c is BlogCategory => Boolean(c))
-      .map((c) => [c.slug, c])
-  ).values()
-).sort((a, b) => a.name.localeCompare(b.name));
-
-  /* ---------------------------------------------
-   * Filtering & pagination
-   * ------------------------------------------- */
-
-  let filteredPosts = category
-  ? allPostsSorted.filter((p) => p.category?.slug === category)
-  : allPostsSorted;
-
-  if (query) {
-    filteredPosts = filteredPosts.filter((p) => matchesQuery(p, query));
-  }
-
-  const totalFiltered = filteredPosts.length;
-  const totalPages =
-    totalFiltered > 0 ? Math.ceil(totalFiltered / PER_PAGE) : 0;
-
-  if (currentPage > totalPages && totalPages > 0) {
-    currentPage = totalPages;
-  }
-
-  const start = (currentPage - 1) * PER_PAGE;
-  const pagePosts =
-    totalFiltered > 0 ? filteredPosts.slice(start, start + PER_PAGE) : [];
+    new Map(
+      posts
+        .map((p) => p.category)
+        .filter((c): c is BlogCategory => Boolean(c))
+        .map((c) => [c.slug, c])
+    ).values()
+  ).sort((a, b) => a.name.localeCompare(b.name));
 
   /* ---------------------------------------------
    * SEO / JSON-LD
    * ------------------------------------------- */
 
-  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog`;
+  const pagePath =
+    currentPage > 1
+      ? `/${locale}/blog?page=${currentPage}`
+      : `/${locale}/blog`;
 
   const crumbs = await buildBreadcrumbs(locale, `/${locale}/blog`, dict);
 
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
-      url: c.href ?? pageUrl,
+      url: c.href
+        ? `${SEO_BASE.siteUrl}${c.href}`
+        : `${SEO_BASE.siteUrl}${pagePath}`,
     })),
   });
 
@@ -254,18 +240,13 @@ export default async function BlogIndexPage(props: PageProps) {
           <div className="flex-1 min-w-[260px] max-w-xl">
             <BlogSearchBar locale={locale} initialQuery={query} />
           </div>
-          {/* ACTION BUTTONS */}
+
           <div className="relative flex items-center">
             <div className="flex gap-3 flex-wrap">
               <Link
                 href={`/${locale}/blog/categories`}
-                className="
-        px-6 py-2.5 rounded-full border border-[#00C2C2]/40
-        text-[#00E2E2] bg-[#00C2C2]/10
-        hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/50
-        transition-all duration-300
-        shadow-[0_0_12px_rgba(0,194,194,0.25)]
-      "
+                className="px-6 py-2.5 rounded-full border border-[#00C2C2]/40
+                text-[#00E2E2] bg-[#00C2C2]/10 hover:bg-[#00C2C2]/20 transition"
               >
                 {locale === "ru"
                   ? "Все категории →"
@@ -273,15 +254,11 @@ export default async function BlogIndexPage(props: PageProps) {
                   ? "Всички категории →"
                   : "All categories →"}
               </Link>
-              
+
               <Link
                 href={`/${locale}/blog/archive`}
-                className="
-        px-6 py-2.5 rounded-full border border-white/20
-        text-white/80 bg-white/[0.03]
-        hover:text-[#00C2C2] hover:border-[#00C2C2]/40 hover:bg-white/[0.06]
-        transition-all duration-300
-      "
+                className="px-6 py-2.5 rounded-full border border-white/20
+                text-white/80 bg-white/[0.03] hover:text-[#00C2C2] transition"
               >
                 {dict.blog.archive} →
               </Link>
@@ -295,13 +272,13 @@ export default async function BlogIndexPage(props: PageProps) {
           </div>
         </div>
 
-        <BlogSection posts={pagePosts} locale={locale} query={query} />
+        <BlogSection posts={posts} locale={locale} query={query} />
 
-        {totalPages > 1 && (
+        {pagination.pageCount > 1 && (
           <BlogPagination
             locale={locale}
             currentPage={currentPage}
-            totalPages={totalPages}
+            totalPages={pagination.pageCount}
             category={category}
             query={query}
           />
