@@ -1,3 +1,4 @@
+// src/app/[lang]/blog/archive/[year]/[month]/page.tsx
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -16,7 +17,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
-import { mapStrapiPostToPreview } from "@/lib/strapi/adapters";
+import { fetchArchiveMonth } from "@/lib/strapi/archive-year";
 
 /* -------------------------------------------------------------
  * Locale resolver
@@ -49,46 +50,6 @@ const monthNamesShort: Record<Locale, string[]> = {
   bg: ["Ян","Фев","Мар","Апр","Май","Юни","Юли","Авг","Сеп","Окт","Ное","Дек"],
   en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
 };
-
-/* -------------------------------------------------------------
- * Strapi fetch
- * ------------------------------------------------------------- */
-const RAW_STRAPI_URL = process.env.STRAPI_URL;
-if (!RAW_STRAPI_URL) throw new Error("STRAPI_URL missing");
-
-const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
-  ? RAW_STRAPI_URL
-  : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
-
-async function fetchPostsForMonth(
-  year: string,
-  month: number,
-  locale: Locale
-): Promise<BlogPostPreview[]> {
-  const res = await fetch(
-    `${STRAPI_API_URL}/posts?locale=${locale}&pagination[pageSize]=1000`,
-    { next: { revalidate: 300 } }
-  );
-
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Strapi error ${res.status}: ${text}`);
-  }
-
-  const json: { data: unknown[] } = await res.json();
-
-  const previews = json.data.map((post) =>
-    mapStrapiPostToPreview(post, locale)
-  );
-
-  return previews.filter((p) => {
-    const d = new Date(p.date);
-    return (
-      d.getFullYear() === Number(year) &&
-      d.getMonth() + 1 === month
-    );
-  });
-}
 
 /* -------------------------------------------------------------
  * SEO
@@ -137,7 +98,12 @@ export default async function ArchiveMonthPage(props: {
   const monthNum = Number(month);
   if (monthNum < 1 || monthNum > 12) return notFound();
 
-  const posts = await fetchPostsForMonth(year, monthNum, locale);
+  const posts: BlogPostPreview[] = await fetchArchiveMonth(
+    year,
+    monthNum,
+    locale
+  );
+
   if (posts.length === 0) {
     const monthLabel = monthNamesFull[locale][monthNum - 1];
 
@@ -227,7 +193,10 @@ export default async function ArchiveMonthPage(props: {
             return (
               <Link
                 key={m}
-                href={`/${locale}/blog/archive/${year}/${String(m).padStart(2, "0")}`}
+                href={`/${locale}/blog/archive/${year}/${String(m).padStart(
+                  2,
+                  "0"
+                )}`}
                 className={`
                   px-4 py-2 rounded-full text-sm font-light tracking-wide
                   transition-all

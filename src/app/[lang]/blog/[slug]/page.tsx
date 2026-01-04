@@ -8,10 +8,7 @@ import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import {
-  fetchPostBySlug,
-  fetchPostByAnySlug,
-} from "@/lib/strapi/posts";
+import { fetchPostBySlug, fetchPostByAnySlug } from "@/lib/strapi/posts";
 import { mapStrapiPostToFull } from "@/lib/strapi/adapters";
 
 import { getAllPostsPreview } from "@/lib/blog/posts";
@@ -49,7 +46,7 @@ export async function generateMetadata(props: {
   const { lang, slug } = await props.params;
   const resolved = resolveLocale(lang);
 
-  const  raw = await fetchPostBySlug({ slug, locale: resolved });
+  const raw = await fetchPostBySlug({ slug, locale: resolved });
 
   if (!raw) {
     const global = await fetchPostByAnySlug({ slug });
@@ -72,8 +69,7 @@ export async function generateMetadata(props: {
   }
 
   const post = mapStrapiPostToFull(raw, resolved);
-  const localized =
-    post.localeData[resolved] ?? post.localeData[defaultLocale];
+  const localized = post.localeData[resolved] ?? post.localeData[defaultLocale];
 
   if (!localized?.slug) return {};
 
@@ -165,13 +161,13 @@ export default async function ArticlePage(props: {
    * BREADCRUMBS
    * ------------------------------------------------------ */
   const crumbs = await buildBreadcrumbs(
-  resolvedLang,
-  `/${resolvedLang}/blog/${currentSlug}`,
-  dict,
-  {
-    blogPostTitle: localized.title,
-  }
-);
+    resolvedLang,
+    `/${resolvedLang}/blog/${currentSlug}`,
+    dict,
+    {
+      blogPostTitle: localized.title,
+    }
+  );
 
   /* --------------------------------------------------------
    * JSON-LD
@@ -179,7 +175,7 @@ export default async function ArticlePage(props: {
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
-      url: c.href ?? articleUrl,
+      url: c.href ? `${SEO_BASE.siteUrl}${c.href}` : articleUrl,
     })),
     specific: {
       kind: "article",

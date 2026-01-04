@@ -1,3 +1,4 @@
+// src/app/[lang]/blog/archive/[year]/page.tsx
 import { notFound } from "next/navigation";
 
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
@@ -17,7 +18,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
-import { mapStrapiPostToPreview } from "@/lib/strapi/adapters";
+import { fetchArchiveYear } from "@/lib/strapi/archive-year";
 
 /* --------------------------------------------------------
  * Locale resolver
@@ -25,39 +26,6 @@ import { mapStrapiPostToPreview } from "@/lib/strapi/adapters";
 function resolveLocale(l: string): Locale {
   const short = l.split("-")[0] as Locale;
   return locales.includes(short) ? short : defaultLocale;
-}
-
-/* --------------------------------------------------------
- * Strapi fetch (RAW, без трансформаций)
- * ------------------------------------------------------ */
-const RAW_STRAPI_URL = process.env.STRAPI_URL;
-if (!RAW_STRAPI_URL) throw new Error("STRAPI_URL missing");
-
-const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
-  ? RAW_STRAPI_URL
-  : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
-
-async function fetchPostsForYear(
-  year: string,
-  locale: Locale
-): Promise<BlogPostPreview[]> {
-  const res = await fetch(
-    `${STRAPI_API_URL}/posts?locale=${locale}&pagination[pageSize]=1000`,
-    { next: { revalidate: 300 } }
-  );
-
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Strapi error ${res.status}: ${text}`);
-  }
-
-  const json: { data: unknown[] } = await res.json();
-
-const previews = json.data.map((post) =>
-  mapStrapiPostToPreview(post, locale)
-);
-
-return previews.filter((p) => p.date.startsWith(year));
 }
 
 /* --------------------------------------------------------
@@ -99,10 +67,12 @@ export default async function ArchiveYearPage(props: {
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const postsForYear = await fetchPostsForYear(year, locale);
+  const postsForYear = await fetchArchiveYear(year, locale);
   if (postsForYear.length === 0) return notFound();
 
-  /* group by month */
+  /* ----------------------------------------------------
+   * Group posts by month (UI logic)
+   * -------------------------------------------------- */
   const groupedPosts = new Map<number, BlogPostPreview[]>();
   for (let i = 1; i <= 12; i++) groupedPosts.set(i, []);
 
@@ -116,6 +86,9 @@ export default async function ArchiveYearPage(props: {
     BlogPostArchiveBase[]
   >;
 
+  /* ----------------------------------------------------
+   * Month labels
+   * -------------------------------------------------- */
   const monthNamesFull = {
     ru: [
       "Январь","Февраль","Март","Апрель","Май","Июнь",
@@ -137,6 +110,9 @@ export default async function ArchiveYearPage(props: {
     en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
   }[locale];
 
+  /* ----------------------------------------------------
+   * Breadcrumbs + JSON-LD
+   * -------------------------------------------------- */
   const pagePath = `/${locale}/blog/archive/${year}`;
   const crumbs = await buildBreadcrumbs(locale, pagePath, dict);
 

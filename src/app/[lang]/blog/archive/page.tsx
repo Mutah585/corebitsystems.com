@@ -1,3 +1,4 @@
+// src/app/[lang]/blog/archive/page.tsx
 import Link from "next/link";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -62,7 +63,7 @@ export default async function ArchivePage(props: {
   const locale = resolveLocale(lang);
 
   const dict = await getDictionary(locale);
-  const years = await fetchArchiveYears();
+  const years = await fetchArchiveYears(locale);
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog/archive`;
 

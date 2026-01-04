@@ -99,9 +99,11 @@ export default async function CategoryPage(props: PageProps) {
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
-      name: c.label,
-      url: c.href ?? pageUrl,
-    })),
+  name: c.label,
+  url: c.href
+    ? `${SEO_BASE.siteUrl}${c.href}`
+    : pageUrl,
+})),
 
     specific: {
       kind: "WebPage",
