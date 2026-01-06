@@ -53,7 +53,7 @@ export default function Footer({ dict, lang }: FooterProps) {
                   label: "Email",
                 },
                 {
-                  href: "tel:+359882905657",
+                  href: "tel:+359 88 290 5657",
                   Icon: PhoneIcon,
                   label: "Phone",
                 },

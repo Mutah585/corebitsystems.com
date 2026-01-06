@@ -73,7 +73,7 @@ export const SEO_BASE = {
   /* Contact */
   contacts: {
     email: "info@corebitsystems.io",
-    phone: "+359882905657",
+    phone: "+359 88 290 5657",
     address: "Bulgaria, Burgas", // можно обновить при переезде
     country: "BG",
   } as const,
