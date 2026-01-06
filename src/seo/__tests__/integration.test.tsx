@@ -11,18 +11,18 @@ const orgSchema: JSONLD = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Corebit Systems",
-  url: "https://corebitsystems.com",
-  logo: "https://corebitsystems.com/logo.png",
+  url: "https://corebitsystems.io",
+  logo: "https://corebitsystems.io/logo.png",
 };
 
 const websiteSchema: JSONLD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  url: "https://corebitsystems.com",
+  url: "https://corebitsystems.io",
   name: "Corebit Systems — Premium Web Development",
   potentialAction: {
     "@type": "SearchAction",
-    target: "https://corebitsystems.com/?q={search_term_string}",
+    target: "https://corebitsystems.io/?q={search_term_string}",
     "query-input": "required name=search_term_string",
   },
 };
@@ -35,13 +35,13 @@ const breadcrumbSchema: JSONLD = {
       "@type": "ListItem",
       position: 1,
       name: "Home",
-      item: "https://corebitsystems.com/",
+      item: "https://corebitsystems.io/",
     },
     {
       "@type": "ListItem",
       position: 2,
       name: "Services",
-      item: "https://corebitsystems.com/services",
+      item: "https://corebitsystems.io/services",
     },
   ],
 };
@@ -55,7 +55,7 @@ const articleSchema: JSONLD = {
     name: "Corebit Systems Team",
   },
   datePublished: "2024-01-01",
-  image: ["https://corebitsystems.com/img/hero.jpg"],
+  image: ["https://corebitsystems.io/img/hero.jpg"],
 };
 
 // duplicate for dedup integration testing

@@ -1,6 +1,6 @@
 // next-sitemap.config.js
 module.exports = {
-  siteUrl: 'https://corebitsystems.com',
+  siteUrl: 'https://corebitsystems.io',
   generateRobotsTxt: true,
   sitemapSize: 5000,
   changefreq: 'weekly',

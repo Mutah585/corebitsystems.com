@@ -7,28 +7,28 @@ exports[`SeoHead / integration snapshot: full stack SEO JSON-LD output 1`] = `
     id="corebit-jsonld-gta9zt"
     type="application/ld+json"
   >
-    {"@context":"https://schema.org","@type":"Organization","name":"Corebit Systems","url":"https://corebitsystems.com","logo":"https://corebitsystems.com/logo.png"}
+    {"@context":"https://schema.org","@type":"Organization","name":"Corebit Systems","url":"https://corebitsystems.io","logo":"https://corebitsystems.io/logo.png"}
   </script>
   <script
     data-schema-type="WebSite"
     id="corebit-jsonld-9owjg9"
     type="application/ld+json"
   >
-    {"@context":"https://schema.org","@type":"WebSite","url":"https://corebitsystems.com","name":"Corebit Systems — Premium Web Development","potentialAction":{"@type":"SearchAction","target":"https://corebitsystems.com/?q={search_term_string}","query-input":"required name=search_term_string"}}
+    {"@context":"https://schema.org","@type":"WebSite","url":"https://corebitsystems.io","name":"Corebit Systems — Premium Web Development","potentialAction":{"@type":"SearchAction","target":"https://corebitsystems.io/?q={search_term_string}","query-input":"required name=search_term_string"}}
   </script>
   <script
     data-schema-type="BreadcrumbList"
     id="corebit-jsonld-g8e2lb"
     type="application/ld+json"
   >
-    {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://corebitsystems.com/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://corebitsystems.com/services"}]}
+    {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://corebitsystems.io/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://corebitsystems.io/services"}]}
   </script>
   <script
     data-schema-type="Article"
     id="corebit-jsonld-8v9he7"
     type="application/ld+json"
   >
-    {"@context":"https://schema.org","@type":"Article","headline":"Why Your Business Needs a Premium Website","author":{"@type":"Person","name":"Corebit Systems Team"},"datePublished":"2024-01-01","image":["https://corebitsystems.com/img/hero.jpg"]}
+    {"@context":"https://schema.org","@type":"Article","headline":"Why Your Business Needs a Premium Website","author":{"@type":"Person","name":"Corebit Systems Team"},"datePublished":"2024-01-01","image":["https://corebitsystems.io/img/hero.jpg"]}
   </script>
 </div>
 `;

@@ -2,7 +2,7 @@ import { SEO_BASE, SEO_LANGUAGES, getCanonical, getAlternateLinks } from "../con
 
 describe("SEO CONFIG — domain + canonical + languages", () => {
   test("SEO_BASE.domain matches expected", () => {
-    expect(SEO_BASE.domain).toBe("https://corebitsystems.com");
+    expect(SEO_BASE.domain).toBe("https://corebitsystems.io");
   });
 
   test("languages list matches snapshot", () => {
@@ -31,27 +31,27 @@ describe("SEO CONFIG — domain + canonical + languages", () => {
   describe("getCanonical()", () => {
     test("returns full domain + path", () => {
       const c = getCanonical("/about");
-      expect(c).toBe("https://corebitsystems.com/about");
+      expect(c).toBe("https://corebitsystems.io/about");
     });
 
     test("normalizes missing leading slash", () => {
       const c = getCanonical("contact");
-      expect(c).toBe("https://corebitsystems.com/contact");
+      expect(c).toBe("https://corebitsystems.io/contact");
     });
 
     test("preserves query strings and hashes", () => {
       const c = getCanonical("/search?q=test#top");
-      expect(c).toBe("https://corebitsystems.com/search?q=test#top");
+      expect(c).toBe("https://corebitsystems.io/search?q=test#top");
     });
 
     test("empty input returns base domain", () => {
       const c = getCanonical("");
-      expect(c).toBe("https://corebitsystems.com/");
+      expect(c).toBe("https://corebitsystems.io/");
     });
 
     test("external full URLs collapse to base domain", () => {
       const c = getCanonical("https://google.com/about");
-      expect(c).toBe("https://corebitsystems.com/about");
+      expect(c).toBe("https://corebitsystems.io/about");
     });
 
     test("snapshot full canonical behavior", () => {
@@ -62,10 +62,10 @@ describe("SEO CONFIG — domain + canonical + languages", () => {
         canonical4: getCanonical("/bg"),
       }).toMatchInlineSnapshot(`
 {
-  "canonical1": "https://corebitsystems.com/",
-  "canonical2": "https://corebitsystems.com/services",
-  "canonical3": "https://corebitsystems.com/ru/about",
-  "canonical4": "https://corebitsystems.com/bg",
+  "canonical1": "https://corebitsystems.io/",
+  "canonical2": "https://corebitsystems.io/services",
+  "canonical3": "https://corebitsystems.io/ru/about",
+  "canonical4": "https://corebitsystems.io/bg",
 }
 `);
     });
@@ -78,29 +78,29 @@ describe("SEO CONFIG — domain + canonical + languages", () => {
     test("x-default always points to default language URL", () => {
       const links = getAlternateLinks("/about");
       const xDefault = links.find((l) => l.hrefLang === "x-default");
-      expect(xDefault?.href).toBe("https://corebitsystems.com/about");
+      expect(xDefault?.href).toBe("https://corebitsystems.io/about");
     });
 
     test("snapshot structure for /about", () => {
       expect(getAlternateLinks("/about")).toMatchInlineSnapshot(`
 [
   {
-    "href": "https://corebitsystems.com/en/about",
+    "href": "https://corebitsystems.io/en/about",
     "hrefLang": "en-US",
     "rel": "alternate",
   },
   {
-    "href": "https://corebitsystems.com/ru/about",
+    "href": "https://corebitsystems.io/ru/about",
     "hrefLang": "ru-RU",
     "rel": "alternate",
   },
   {
-    "href": "https://corebitsystems.com/bg/about",
+    "href": "https://corebitsystems.io/bg/about",
     "hrefLang": "bg-BG",
     "rel": "alternate",
   },
   {
-    "href": "https://corebitsystems.com/about",
+    "href": "https://corebitsystems.io/about",
     "hrefLang": "x-default",
     "rel": "alternate",
   },

@@ -3,7 +3,7 @@ Premium Web · Mobile · AI Development Infrastructure
 
 ---
 
-![Corebit Banner](https://corebitsystems.com/og/corebit-default.png)
+![Corebit Banner](https://corebitsystems.io/og/corebit-default.png)
 
 ## 🖤 About This Repository
 

@@ -33,7 +33,7 @@ export const buildArticleJsonLd = (params: {
     name: "Corebit Systems",
     logo: {
       "@type": "ImageObject",
-      url: "https://corebitsystems.com/logo.png"
+      url: "https://corebitsystems.io/logo.png"
     }
   },
 

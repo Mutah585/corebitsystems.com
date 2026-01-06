@@ -116,7 +116,7 @@ export default function Contact({ t, lang }: ContactProps) {
           </p>
 
           <div className="space-y-2 text-sm">
-            <p>Email: info@corebitsystems.com</p>
+            <p>Email: info@corebitsystems.io</p>
             <p>Phone: +359 2 123 4567</p>
           </div>
         </motion.div>

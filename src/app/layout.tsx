@@ -13,7 +13,7 @@ const globalJsonLd = buildAllJsonLd({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://corebitsystems.com"),
+  metadataBase: new URL("https://corebitsystems.io"),
 };
 
 export default function RootLayout({

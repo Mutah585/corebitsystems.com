@@ -20,7 +20,7 @@ describe("normalizePath() — Level 3 Edge Cases", () => {
   });
 
   test("handles full valid URLs", () => {
-    expect(normalizePath("https://corebitsystems.com/about")).toBe("/about");
+    expect(normalizePath("https://corebitsystems.io/about")).toBe("/about");
     expect(normalizePath("http://example.com/x/y")).toBe("/x/y");
   });
 

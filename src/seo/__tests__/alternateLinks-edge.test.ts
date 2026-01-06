@@ -7,10 +7,10 @@ describe("getAlternateLinks() — Ultra edge cases", () => {
     const links = getAlternateLinks("/about?x=1")
 
     expect(links.map((l) => l.href)).toEqual([
-      "https://corebitsystems.com/en/about?x=1",
-      "https://corebitsystems.com/ru/about?x=1",
-      "https://corebitsystems.com/bg/about?x=1",
-      "https://corebitsystems.com/about?x=1"
+      "https://corebitsystems.io/en/about?x=1",
+      "https://corebitsystems.io/ru/about?x=1",
+      "https://corebitsystems.io/bg/about?x=1",
+      "https://corebitsystems.io/about?x=1"
     ])
   })
 
@@ -18,17 +18,17 @@ describe("getAlternateLinks() — Ultra edge cases", () => {
     const links = getAlternateLinks("/services#pricing")
 
     expect(links.map((l) => l.href)).toEqual([
-      "https://corebitsystems.com/en/services#pricing",
-      "https://corebitsystems.com/ru/services#pricing",
-      "https://corebitsystems.com/bg/services#pricing",
-      "https://corebitsystems.com/services#pricing"
+      "https://corebitsystems.io/en/services#pricing",
+      "https://corebitsystems.io/ru/services#pricing",
+      "https://corebitsystems.io/bg/services#pricing",
+      "https://corebitsystems.io/services#pricing"
     ])
   })
 
   test("double prefixes cleaned properly", () => {
     const links = getAlternateLinks("/ru/ru/web")
 
-    expect(links[0].href).toBe("https://corebitsystems.com/en/web")
-    expect(links[3].href).toBe("https://corebitsystems.com/web")
+    expect(links[0].href).toBe("https://corebitsystems.io/en/web")
+    expect(links[3].href).toBe("https://corebitsystems.io/web")
   })
 })

@@ -22,8 +22,8 @@ export type SEOHrefLang = SEOLanguageEntry["hrefLang"] | "x-default";
  * ------------------------------------------------------ */
 export const SEO_BASE = {
   /* Host */
-  siteUrl: "https://corebitsystems.com",
-  domain: "https://corebitsystems.com",
+  siteUrl: "https://corebitsystems.io",
+  domain: "https://corebitsystems.io",
 
   /* Multi-language Titles */
   defaultTitle: {
@@ -72,7 +72,7 @@ export const SEO_BASE = {
 
   /* Contact */
   contacts: {
-    email: "info@corebitsystems.com",
+    email: "info@corebitsystems.io",
     phone: "+359882905657",
     address: "Bulgaria, Burgas", // можно обновить при переезде
     country: "BG",

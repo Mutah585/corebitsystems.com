@@ -48,7 +48,7 @@ export default function Footer({ dict, lang }: FooterProps) {
             <div className="flex items-center gap-3 pt-2">
               {[
                 {
-                  href: "mailto:info@corebitsystems.com",
+                  href: "mailto:info@corebitsystems.io",
                   Icon: EmailIcon,
                   label: "Email",
                 },
@@ -157,7 +157,7 @@ export default function Footer({ dict, lang }: FooterProps) {
             </h4>
 
             <div className="space-y-2 text-sm text-[#bdbdbd]">
-              <p>info@corebitsystems.com</p>
+              <p>info@corebitsystems.io</p>
               <p>+359 88 290 5657</p>
               <p>Bulgaria, Burgas</p>
               <p className="pt-2 text-xs text-[#888]">
