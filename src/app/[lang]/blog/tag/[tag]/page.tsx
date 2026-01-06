@@ -1,4 +1,4 @@
-// src/app/[lang]/blog/category/[category]/page.tsx
+// src/app/[lang]/blog/tag/[tag]/page.tsx
 import { notFound } from "next/navigation";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -42,13 +42,9 @@ export async function generateMetadata(props: PageProps) {
   const tags = await fetchAllTags(locale);
   const tagEntity = tags.find((t) => t.slug === tag);
 
+  // ⛔ НИКАКОГО SEO для несуществующего тега
   if (!tagEntity) {
-  return generateSeo({
-    lang: locale,
-    path: `/${locale}/blog/tag/${tag}`,
-    title: "Not found",
-    description: "Page not found",
-  });
+    return {};
   }
 
   const title =
@@ -70,7 +66,9 @@ export async function generateMetadata(props: PageProps) {
     path: `/${locale}/blog/tag/${tag}`,
     title,
     description,
-    ogTag: tagEntity.name,
+
+    // стабильный OG (НЕ завязан на имя тега)
+    ogTag: "blog-tag",
     ogAccent: "blog",
   });
 }

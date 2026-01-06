@@ -1,3 +1,4 @@
+// src/lib/blog-route-parser.ts
 import type { BlogRoute } from "./blog-routes";
 
 export function parseBlogRoute(

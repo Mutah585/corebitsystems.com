@@ -1,3 +1,4 @@
+// src/app/api/contact/route.ts
 import { NextResponse } from "next/server"
 
 /* -------------------------------------------------------------
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const { name, email, message, lang, website } = body
+    const { name, email, message, formLocale, website } = body
     // website — honeypot (должно быть пусто)
 
     /* ---------------- HONEYPOT ---------------- */
@@ -100,6 +101,13 @@ export async function POST(req: Request) {
       )
     }
 
+    if (!formLocale || typeof formLocale !== "string") {
+      return NextResponse.json(
+        { ok: false, error: "LOCALE_INVALID" },
+        { status: 400 }
+      )
+    }
+
     /* ---------------- BASIC SPAM HEURISTICS ---------------- */
     const spamPatterns = [
       /http(s)?:\/\//i,
@@ -113,37 +121,40 @@ export async function POST(req: Request) {
     }
 
     /* ---------------- ENV CHECK ---------------- */
-    const STRAPI_URL = process.env.STRAPI_URL
-    const STRAPI_TOKEN = process.env.STRAPI_TOKEN
+    const RAW_STRAPI_URL = process.env.STRAPI_URL
+    const STRAPI_TOKEN = process.env.STRAPI_CONTACT_TOKEN
 
-    if (!STRAPI_URL || !STRAPI_TOKEN) {
+    if (!RAW_STRAPI_URL || !STRAPI_TOKEN) {
       console.warn("⚠️ Contact API: STRAPI env missing")
-      return NextResponse.json(
-        { ok: true, warning: "STRAPI_ENV_MISSING" },
-        { status: 200 }
-      )
+      return NextResponse.json({ ok: true }, { status: 200 })
     }
+
+    const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
+      ? RAW_STRAPI_URL
+      : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`
 
     /* ---------------- SEND TO STRAPI ---------------- */
     let strapiResponse
     try {
-      strapiResponse = await fetch(`${STRAPI_URL}/api/messages`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${STRAPI_TOKEN}`,
-        },
-        body: JSON.stringify({
-          data: {
-            name: name.trim(),
-            email: email.trim().toLowerCase(),
-            message: message.trim(),
-            lang,
-            ip,
-            sentAt: new Date().toISOString(),
+      strapiResponse = await fetch(
+        `${STRAPI_API_URL}/contact-requests`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${STRAPI_TOKEN}`,
           },
-        }),
-      })
+          body: JSON.stringify({
+            data: {
+              name: name.trim(),
+              email: email.trim().toLowerCase(),
+              message: message.trim(),
+              formLocale,
+              ip,
+            },
+          }),
+        }
+      )
     } catch (networkError) {
       console.error("❌ Strapi offline:", networkError)
       return NextResponse.json({ ok: true }, { status: 200 })

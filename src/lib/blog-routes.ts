@@ -1,3 +1,4 @@
+// src/lib/blog-routes.ts
 export type BlogRoute =
   | { kind: "index" }
   | { kind: "tags" }

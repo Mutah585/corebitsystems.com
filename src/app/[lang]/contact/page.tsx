@@ -112,7 +112,7 @@ export default async function ContactPage({ params }: PageProps) {
       <StructuredData jsonLd={jsonLd} />
 
       {/* UI breadcrumbs */}
-      <div className="max-w-7xl mx-auto mb-10">
+      <div className="max-w-7xl mx-auto px-6 lg:px-10">
         <Breadcrumbs crumbs={uiCrumbs} />
       </div>
 

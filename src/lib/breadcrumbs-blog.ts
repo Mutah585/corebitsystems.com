@@ -1,3 +1,4 @@
+// src/lib/breadcrumbs-blog.ts
 import type { Dictionary } from "@/types/i18n";
 import type { BlogRoute } from "./blog-routes";
 import { assertNever } from "./blog-routes";

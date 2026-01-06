@@ -42,13 +42,9 @@ export async function generateMetadata(props: PageProps) {
   const categories = await fetchAllCategories(locale);
   const categoryEntity = categories.find((c) => c.slug === category);
 
+  // ⛔ никакого SEO для несуществующей категории
   if (!categoryEntity) {
-    return generateSeo({
-      lang: locale,
-      path: `/${locale}/blog/category/${category}`,
-      title: "Not found",
-      description: "Page not found",
-    });
+    return {};
   }
 
   const title =
@@ -70,7 +66,9 @@ export async function generateMetadata(props: PageProps) {
     path: `/${locale}/blog/category/${category}`,
     title,
     description,
-    ogTag: categoryEntity.name,
+
+    // стабильный OG
+    ogTag: "blog-category",
     ogAccent: "blog",
   });
 }

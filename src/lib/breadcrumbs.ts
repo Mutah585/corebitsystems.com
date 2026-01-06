@@ -1,4 +1,14 @@
 // src/lib/breadcrumbs.ts
+
+/**
+ * ============================================================
+ * Breadcrumbs v1.0 — FROZEN
+ * ------------------------------------------------------------
+ * - Production-ready
+ * - Architecture locked
+ * - Any changes require version bump (v1.1+)
+ * ============================================================
+ */
 import type { Dictionary } from "@/types/i18n";
 import { servicesData } from "@/lib/services";
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services";
