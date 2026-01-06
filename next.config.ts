@@ -5,34 +5,44 @@ const isDev = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  poweredByHeader: false, // убираем X-Powered-By для безопасности
+  poweredByHeader: false,
+
+  images: {
+    remotePatterns: [
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "1337",
+        pathname: "/uploads/**",
+      },
+    ],
+  },
 
   async headers() {
     const securityHeaders = [
       {
         key: "X-Content-Type-Options",
-        value: "nosniff", // защита от MIME-sniffing
+        value: "nosniff",
       },
       {
         key: "X-Frame-Options",
-        value: "DENY", // запрет на встраивание в iframe
+        value: "DENY",
       },
       {
         key: "Referrer-Policy",
-        value: "strict-origin-when-cross-origin", // безопасная передача реферера
+        value: "strict-origin-when-cross-origin",
       },
       {
         key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=()", // запрет доступа к чувствительным API
+        value: "camera=(), microphone=(), geolocation=()",
       },
     ];
 
-    // CSP только в продакшене, чтобы не ломать dev (react-refresh требует unsafe-eval)
     const csp = [
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
-      "img-src 'self' data: https: blob:",
+      "img-src 'self' data: https: blob:", // 👈 CSP уже разрешает https/blob/data
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",

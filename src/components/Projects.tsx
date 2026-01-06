@@ -1,3 +1,4 @@
+// src/components/Projects.tsx
 "use client";
 
 import Link from "next/link";
@@ -10,10 +11,14 @@ import SupportIcon from "@/components/icons/SupportIcon";
 import PackageIcon from "@/components/icons/PackageIcon";
 
 import type { ProjectsSection } from "@/types/i18n";
+import type { ProjectPreview } from "@/types/project";
+
+import ProjectsGrid from "@/components/projects/ProjectsGrid";
 
 interface ProjectsProps {
   lang: string;
   t: ProjectsSection;
+  projects?: ProjectPreview[];
 }
 
 function SoftDivider() {
@@ -38,11 +43,11 @@ function BulletList({ items }: { items: string[] }) {
   );
 }
 
-export default function Projects({ t, lang }: ProjectsProps) {
+export default function Projects({ t, lang, projects }: ProjectsProps) {
+  const hasProjects = Boolean(projects?.length);
+
   return (
-    <SectionWrapper
-      className="text-[#ededed] pt-12 pb-24"
-    >
+    <SectionWrapper className="text-[#ededed] pt-12 pb-24">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* -------------------------------------------------------------
            HERO
@@ -113,18 +118,22 @@ export default function Projects({ t, lang }: ProjectsProps) {
           </header>
         </div>
 
-        <SoftDivider />
+        {/* -------------------------------------------------------------
+           REAL PROJECTS (CMS SLOT)
+        ------------------------------------------------------------- */}
+        {hasProjects && (
+          <>
+            <ProjectsGrid projects={projects!} lang={lang} />
+            <SoftDivider />
+          </>
+        )}
 
         {/* -------------------------------------------------------------
            CAPABILITY ESSAYS
         ------------------------------------------------------------- */}
         <div className="space-y-20">
           {/* WEB */}
-          <section
-            data-reveal
-            data-reveal-delay="40"
-            className="grid lg:grid-cols-[120px_1fr] gap-8"
-          >
+          <section data-reveal data-reveal-delay="40" className="grid lg:grid-cols-[120px_1fr] gap-8">
             <div className="flex lg:justify-center">
               <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex items-center justify-center text-[#00C2C2]">
                 <WebDevIcon className="w-8 h-8" />
@@ -145,28 +154,17 @@ export default function Projects({ t, lang }: ProjectsProps) {
               <div className="mt-8">
                 <Link
                   href={`/${lang}/services/web-development`}
-                  className="
-                    inline-flex items-center gap-2
-                    text-sm font-medium text-[#00C2C2]
-                    transition-all duration-300
-                    hover:opacity-90
-                  "
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
                 >
                   {t.essays.web.cta}
-                  <span aria-hidden className="translate-y-[1px]">
-                    →
-                  </span>
+                  <span aria-hidden className="translate-y-[1px]">→</span>
                 </Link>
               </div>
             </div>
           </section>
 
           {/* MOBILE */}
-          <section
-            data-reveal
-            data-reveal-delay="80"
-            className="relative"
-          >
+          <section data-reveal data-reveal-delay="80" className="relative">
             <div className="absolute inset-0 rounded-[28px] bg-white/3 border border-white/10 backdrop-blur-md" />
             <div className="relative p-8 sm:p-10">
               <div className="flex items-start gap-6">
@@ -191,9 +189,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
                       className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
                     >
                       {t.essays.mobile.cta}
-                      <span aria-hidden className="translate-y-[1px]">
-                        →
-                      </span>
+                      <span aria-hidden className="translate-y-[1px]">→</span>
                     </Link>
                   </div>
                 </div>
@@ -202,11 +198,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
           </section>
 
           {/* INTEGRATIONS */}
-          <section
-            data-reveal
-            data-reveal-delay="120"
-            className="grid lg:grid-cols-2 gap-10 items-start"
-          >
+          <section data-reveal data-reveal-delay="120" className="grid lg:grid-cols-2 gap-10 items-start">
             <div className="flex gap-6">
               <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex items-center justify-center text-[#00C2C2] shrink-0">
                 <IntegrationIcon className="w-8 h-8" />
@@ -229,9 +221,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
                     className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
                   >
                     {t.essays.integrations.cta}
-                    <span aria-hidden className="translate-y-[1px]">
-                      →
-                    </span>
+                    <span aria-hidden className="translate-y-[1px]">→</span>
                   </Link>
                 </div>
               </div>
@@ -246,11 +236,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
           </section>
 
           {/* SUPPORT */}
-          <section
-            data-reveal
-            data-reveal-delay="160"
-            className="relative"
-          >
+          <section data-reveal data-reveal-delay="160" className="relative">
             <div className="flex items-center gap-6 mb-6">
               <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex items-center justify-center text-[#00C2C2]">
                 <SupportIcon className="w-8 h-8" />
@@ -274,9 +260,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
                     className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
                   >
                     {t.essays.support.cta}
-                    <span aria-hidden className="translate-y-[1px]">
-                      →
-                    </span>
+                    <span aria-hidden className="translate-y-[1px]">→</span>
                   </Link>
                 </div>
               </div>
@@ -297,11 +281,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
           </section>
 
           {/* PACKAGES */}
-          <section
-            data-reveal
-            data-reveal-delay="200"
-            className="rounded-[28px] bg-white/5 border border-white/10 backdrop-blur-md p-8 sm:p-10"
-          >
+          <section data-reveal data-reveal-delay="200" className="rounded-[28px] bg-white/5 border border-white/10 backdrop-blur-md p-8 sm:p-10">
             <div className="flex items-start gap-6">
               <div className="h-14 w-14 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-center text-[#00C2C2] shrink-0">
                 <PackageIcon className="w-8 h-8" />
@@ -335,9 +315,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
                         className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
                       >
                         {t.essays.packages.cta}
-                        <span aria-hidden className="translate-y-[1px]">
-                          →
-                        </span>
+                        <span aria-hidden className="translate-y-[1px]">→</span>
                       </Link>
                     </div>
                   </div>
@@ -350,11 +328,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
         <SoftDivider />
 
         {/* SYSTEM THINKING */}
-        <section
-          data-reveal
-          data-reveal-delay="240"
-          className="rounded-[32px] bg-black/22 border border-white/10 backdrop-blur-md p-8 sm:p-10"
-        >
+        <section data-reveal data-reveal-delay="240" className="rounded-[32px] bg-black/22 border border-white/10 backdrop-blur-md p-8 sm:p-10">
           <p className="text-xs uppercase tracking-[0.26em] text-white/55">
             {t.systemThinking.kicker}
           </p>
@@ -369,10 +343,7 @@ export default function Projects({ t, lang }: ProjectsProps) {
 
           <div className="mt-10 grid md:grid-cols-2 gap-6">
             {t.systemThinking.principles.map((p, i) => (
-              <div
-                key={`${p.title}-${i}`}
-                className="rounded-[24px] bg-white/5 border border-white/10 p-6"
-              >
+              <div key={`${p.title}-${i}`} className="rounded-[24px] bg-white/5 border border-white/10 p-6">
                 <h3 className="text-sm font-semibold text-[#ededed] tracking-tight">
                   {p.title}
                 </h3>
@@ -385,16 +356,16 @@ export default function Projects({ t, lang }: ProjectsProps) {
         </section>
 
         {/* FUTURE CASES */}
-        <div
-                    className="mt-16 rounded-[28px] bg-white/3 border border-white/10 p-8"
-        >
-          <p className="text-sm font-semibold text-[#ededed]">
-            {t.labels.futureCases}
-          </p>
-          <p className="mt-2 text-sm text-[#b9b9b9] leading-relaxed">
-            {t.labels.futureCasesNote}
-          </p>
-        </div>
+        {!hasProjects && (
+          <div className="mt-16 rounded-[28px] bg-white/3 border border-white/10 p-8">
+            <p className="text-sm font-semibold text-[#ededed]">
+              {t.labels.futureCases}
+            </p>
+            <p className="mt-2 text-sm text-[#b9b9b9] leading-relaxed">
+              {t.labels.futureCasesNote}
+            </p>
+          </div>
+        )}
 
         {/* FINAL CTA */}
         <div className="mt-14 text-center">

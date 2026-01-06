@@ -8,7 +8,7 @@ import type { Schema } from "hast-util-sanitize";
 const schema: Schema = {
   ...defaultSchema,
 
-  // ✅ ЯВНО расширяем, а не фильтруем дефолт
+  // ✅ ЯВНО разрешённые теги
   tagNames: [
     "h1","h2","h3","h4","h5","h6",
     "p","br","hr",
@@ -20,16 +20,16 @@ const schema: Schema = {
     "img","figure","figcaption",
     "table","thead","tbody","tr","th","td",
     "span","div",
+    // iframe ❌ intentionally omitted
   ],
 
   attributes: {
     ...defaultSchema.attributes,
 
-    // ✅ class, НЕ className
     "*": ["class", "id"],
 
     a: ["href", "title", "rel", "target"],
-    img: ["src", "alt", "width", "height", "loading"],
+    img: ["src", "alt", "width", "height", "loading", "decoding"],
     code: ["class"],
     pre: ["class"],
   },

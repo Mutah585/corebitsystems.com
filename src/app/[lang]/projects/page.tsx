@@ -12,6 +12,8 @@ import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
+import { fetchProjects } from "@/lib/strapi/projects";
+
 interface PageProps {
   params: Promise<{ lang: string }>;
 }
@@ -43,30 +45,32 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function ProjectsPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
-  const dict = await getDictionary(locale);
+
+  const [dict, projects] = await Promise.all([
+    getDictionary(locale),
+    fetchProjects(locale),
+  ]);
 
   const relativePath = `/${locale}/projects`;
   const pageUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
-   * Breadcrumbs — новый движок V10
+   * Breadcrumbs — V10
    * ------------------------------------------------------ */
   const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
-  // JSON-LD requires: { name: string; url: string }
   const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
     name: c.label,
     url: getCanonical(c.href ?? relativePath),
   }));
 
-  /* UI breadcrumbs for component */
   const uiCrumbs = rawCrumbs.map((c) => ({
     label: c.label,
     href: c.href ?? relativePath,
   }));
 
   /* --------------------------------------------------------
-   * JSON-LD V8 — WebPage (authority)
+   * JSON-LD — WebPage (authority)
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
@@ -83,7 +87,7 @@ export default async function ProjectsPage({ params }: PageProps) {
         description: dict.projects.subtitle,
         dateModified: new Date().toISOString(),
         inLanguage: locale,
-        availableLanguage: [...locales], // ✅ FIX
+        availableLanguage: [...locales],
 
         isPartOf: {
           "@type": "WebSite",
@@ -116,7 +120,11 @@ export default async function ProjectsPage({ params }: PageProps) {
       </div>
 
       {/* Projects */}
-      <Projects t={dict.projects} lang={locale} />
+      <Projects
+        t={dict.projects}
+        lang={locale}
+        projects={projects}
+      />
     </main>
   );
 }
