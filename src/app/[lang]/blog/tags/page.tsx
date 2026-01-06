@@ -10,7 +10,7 @@ import { SeoHead, StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
-import { fetchTags } from "@/lib/strapi/tags";
+import { fetchTagsWithCount } from "@/lib/strapi/tags";
 import { SEO_BASE } from "@/seo/config";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -70,13 +70,11 @@ export default async function TagsPage(props: {
   /* --------------------------------------------------------
    * DATA (Strapi)
    * ------------------------------------------------------ */
-  const tags = await fetchTags();
+  const tags = await fetchTagsWithCount(locale);
 
   if (!tags.length) return notFound();
 
-  const sortedTags = [...tags].sort((a, b) =>
-    a.name.localeCompare(b.name)
-  );
+  const sortedTags = [...tags].sort((a, b) => a.name.localeCompare(b.name));
 
   const pageUrl = `${SEO_BASE.siteUrl}/${locale}/blog/tags`;
 
@@ -84,10 +82,13 @@ export default async function TagsPage(props: {
    * BREADCRUMBS
    * ------------------------------------------------------ */
   const crumbs = await buildBreadcrumbs(
-    locale,
-    `/${locale}/blog/tags`,
-    dict
-  );
+  locale,
+  `/${locale}/blog/tags`,
+  dict,
+  {
+    blogTagsTitle: dict.blog.allTags,
+  }
+);
 
   /* --------------------------------------------------------
    * JSON-LD (CollectionPage)
@@ -184,9 +185,25 @@ export default async function TagsPage(props: {
 
               {/* CONTENT */}
               <div className="relative space-y-4">
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-3">
+                  {/* TAG NAME */}
                   <span className="text-[20px] text-white font-light">
                     #{tag.name}
+                  </span>
+
+                  {/* COUNT BADGE */}
+                  <span
+                    className="
+        inline-flex items-center px-2 py-0.5
+        text-[12px] rounded-full
+        border border-white/15
+        text-white/60
+        group-hover:border-[#00C2C2]/50
+        group-hover:text-[#00C2C2]
+        transition-colors
+      "
+                  >
+                    {tag.count}
                   </span>
                 </div>
 
@@ -195,10 +212,10 @@ export default async function TagsPage(props: {
                 <div className="flex justify-end">
                   <span
                     className="
-                      inline-flex items-center gap-1 text-[13px]
-                      text-neutral-500 group-hover:text-[#00C2C2]
-                      transition-colors
-                    "
+        inline-flex items-center gap-1 text-[13px]
+        text-neutral-500 group-hover:text-[#00C2C2]
+        transition-colors
+      "
                   >
                     {dict.blog.open} →
                   </span>
