@@ -7,7 +7,6 @@ import HomeServicesSection from "@/components/services/HomeServicesSection";
 import Contact from "@/components/Contact";
 
 import HomeBlogSection from "@/components/blog/HomeBlogSection";
-import { getAllPosts, getAllPostsPreview } from "@/lib/blog/mockPosts";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -18,14 +17,20 @@ import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
+import { fetchPosts } from "@/lib/strapi/posts";
+import type { BlogPostPreview } from "@/types/blog";
+
 /* --------------------------------------------------------
  * Helpers
  * ------------------------------------------------------ */
+
 function normalizeLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
-async function getLocale(params: Promise<{ lang: string }>): Promise<Locale> {
+async function getLocale(
+  params: Promise<{ lang: string }>
+): Promise<Locale> {
   const { lang } = await params;
   return normalizeLocale(lang);
 }
@@ -33,20 +38,21 @@ async function getLocale(params: Promise<{ lang: string }>): Promise<Locale> {
 /* --------------------------------------------------------
  * SEO
  * ------------------------------------------------------ */
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }) {
   const lang = await getLocale(params);
-  const t = await getDictionary(lang);
+  const dict = await getDictionary(lang);
 
-  const contentForDescription = `${t.home.title}. ${t.home.subtitle}. ${t.services.title}`;
+  const contentForDescription = `${dict.home.title}. ${dict.home.subtitle}. ${dict.services.title}`;
 
   return generateSeo({
     lang,
     path: `/${lang}`,
-    title: t.home.title,
+    title: dict.home.title,
     description: undefined,
     autoDescriptionFromContent: contentForDescription,
   });
@@ -55,6 +61,7 @@ export async function generateMetadata({
 /* --------------------------------------------------------
  * PAGE
  * ------------------------------------------------------ */
+
 export default async function HomePage({
   params,
 }: {
@@ -63,11 +70,19 @@ export default async function HomePage({
   const lang = await getLocale(params);
   const dict = await getDictionary(lang);
 
+  /* ---------------------------------------------
+   * Hero texts
+   * ------------------------------------------- */
+
   const heroT = {
     title: dict.home.title,
     subtitle: dict.home.subtitle,
     cta: dict.home.cta,
   };
+
+  /* ---------------------------------------------
+   * SEO / JSON-LD
+   * ------------------------------------------- */
 
   /**
    * Главная страница — breadcrumbs не нужны.
@@ -97,7 +112,20 @@ export default async function HomePage({
     },
   });
 
-  const blogPosts = getAllPosts();
+  /* ---------------------------------------------
+   * BLOG — fetch from Strapi (latest 3 posts)
+   * ------------------------------------------- */
+
+  const { posts: blogPosts }: { posts: BlogPostPreview[] } =
+    await fetchPosts({
+      locale: lang,
+      page: 1,
+      pageSize: 3,
+    });
+
+  /* ---------------------------------------------
+   * Render
+   * ------------------------------------------- */
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light relative overflow-x-clip">
@@ -108,8 +136,8 @@ export default async function HomePage({
       <About t={dict.aboutPreview} lang={lang} />
       <HomeServicesSection locale={lang} dict={dict.services} />
 
-      {/* BLOG PREVIEW SECTION (3 поста) */}
-      <HomeBlogSection posts={getAllPostsPreview().slice(0, 3)} locale={lang} />
+      {/* BLOG PREVIEW SECTION (Strapi, 3 latest posts) */}
+      <HomeBlogSection posts={blogPosts} locale={lang} />
 
       <Contact t={dict.contact} lang={lang} />
     </main>

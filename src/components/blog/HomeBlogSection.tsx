@@ -6,7 +6,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 
 import BlogSection from "@/components/blog/BlogSection";
-import type { BlogPostPreview } from "@/lib/blog/mockPosts";
+import type { BlogPostPreview } from "@/types/blog";
 import type { Locale } from "@/lib/i18n";
 import { blogUI } from "@/components/blog/blogUI";
 
@@ -15,7 +15,10 @@ interface HomeBlogSectionProps {
   locale: Locale;
 }
 
-export default function HomeBlogSection({ posts, locale }: HomeBlogSectionProps) {
+export default function HomeBlogSection({
+  posts,
+  locale,
+}: HomeBlogSectionProps) {
   const ui = blogUI[locale].section;
   const sectionRef = useRef<HTMLDivElement | null>(null);
 
@@ -72,14 +75,16 @@ export default function HomeBlogSection({ posts, locale }: HomeBlogSectionProps)
             "
           >
             {ui.viewAllLabel}
-            <span className="transition-transform group-hover:translate-x-1">↗</span>
+            <span className="transition-transform group-hover:translate-x-1">
+              ↗
+            </span>
           </Link>
         </motion.div>
 
         {/* BLOG GRID */}
         <BlogSection posts={posts} locale={locale} />
 
-        {/* MICRO CONTEXT — blog philosophy (NOT a CTA) */}
+        {/* MICRO CONTEXT */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
