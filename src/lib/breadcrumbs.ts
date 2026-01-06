@@ -290,6 +290,14 @@ export async function buildBreadcrumbs(
     return crumbs;
   }
 
+  /* ---------------- NAV PAGES ---------------- */
+if (section in dict.nav) {
+  crumbs.push({
+    label: dict.nav[section as keyof typeof dict.nav],
+  });
+  return crumbs;
+}
+
   /* ---------------- GENERIC FALLBACK ---------------- */
   crumbs.push({ label: formatSegment(section) });
   return crumbs;
