@@ -1,3 +1,4 @@
+// src/app/[lang]/blog/archive/[year]/page.tsx
 import { notFound } from "next/navigation";
 
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";

@@ -1,3 +1,4 @@
+// src/app/[lang]/blog/page.tsx
 import Link from "next/link";
 import { notFound } from "next/navigation";
 

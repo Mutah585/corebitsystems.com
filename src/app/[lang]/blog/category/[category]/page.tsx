@@ -1,3 +1,4 @@
+// src/app/[lang]/blog/category/[category]/page.tsx
 import { notFound } from "next/navigation";
 
 import { getDictionary } from "@/lib/dictionary";
