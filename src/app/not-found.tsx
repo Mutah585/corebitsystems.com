@@ -6,15 +6,11 @@ import NotFound404Icon from "@/components/icons/NotFoundIcon";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
-import { SeoHead } from "@/seo/SeoHead";
-import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { generateSeo } from "@/seo/generateSeo";
-
 /* --------------------------------------------------------
- * Определяем язык (await обязательный в not-found.tsx)
+ * Detect locale (safe, async)
  * ------------------------------------------------------ */
 async function detectLocale(): Promise<Locale> {
-  const h = await headers(); // ← TS требует await в not-found.tsx
+  const h = await headers();
   const accept = h.get("accept-language");
 
   if (!accept) return defaultLocale;
@@ -28,42 +24,36 @@ async function detectLocale(): Promise<Locale> {
 }
 
 /* --------------------------------------------------------
- * SEO для 404 страницы (динамическое)
+ * SEO: HARD noindex for 404
  * ------------------------------------------------------ */
 export async function generateMetadata() {
   const lang = await detectLocale();
   const dict = await getDictionary(lang);
 
-  return generateSeo({
-    lang,
-    path: "/404",
+  return {
     title: dict.notFound.title,
     description: dict.notFound.descriptionMeta,
-  });
+
+    robots: {
+      index: false,
+      follow: false,
+    },
+
+    alternates: {
+      canonical: `/${lang}`,
+    },
+  };
 }
 
 /* --------------------------------------------------------
- * Страница 404
+ * 404 Page
  * ------------------------------------------------------ */
 export default async function NotFound() {
   const lang = await detectLocale();
   const dict = await getDictionary(lang);
 
-  // JSON-LD строго валидный
-  const jsonLd = buildAllJsonLd({
-    includeOrganization: false,
-    includeWebsite: false,
-    breadcrumbs: [
-      { name: "Home", url: "/" },
-      { name: "404 — Not Found", url: "/404" },
-    ],
-    specific: { kind: "none" },
-  });
-
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light flex items-center justify-center px-4 sm:px-6 lg:px-8">
-      <SeoHead jsonLd={jsonLd} />
-
       <div className="max-w-xl text-center space-y-8">
         <div className="animate-bounce">
           <NotFound404Icon className="mx-auto w-32 h-32 text-[#00C2C2] drop-shadow-xl" />
@@ -74,7 +64,7 @@ export default async function NotFound() {
         </p>
 
         <Link
-          href="/"
+          href={`/${lang}`}
           className="inline-block bg-gradient-to-r from-[#00C2C2] to-[#009999]
                      text-black font-bold px-8 py-4 rounded-lg
                      hover:shadow-2xl hover:shadow-[#00C2C2]/40
