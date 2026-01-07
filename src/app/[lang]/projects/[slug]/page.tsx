@@ -1,5 +1,6 @@
 // src/app/[lang]/projects/[slug]/page.tsx
 import { notFound } from "next/navigation";
+import Image from "next/image";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -12,11 +13,7 @@ import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE, getCanonical } from "@/seo/config";
 
-import {
-  fetchProjectBySlug,
-  fetchProjects,
-} from "@/lib/strapi/projects";
-
+import { fetchProjectBySlug, fetchProjects } from "@/lib/strapi/projects";
 import { sanitizeHtml } from "@/lib/security/sanitizeHtml";
 
 interface PageProps {
@@ -66,6 +63,14 @@ export default async function ProjectPage({ params }: PageProps) {
   const pageUrl = getCanonical(relativePath);
 
   /* --------------------------------------------------------
+   * Cover guard
+   * ------------------------------------------------------ */
+  const coverSrc =
+    typeof project.cover === "string" && project.cover.trim().length > 0
+      ? project.cover
+      : null;
+
+  /* --------------------------------------------------------
    * Breadcrumbs
    * ------------------------------------------------------ */
   const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
@@ -86,9 +91,7 @@ export default async function ProjectPage({ params }: PageProps) {
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-
     breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
-
     specific: {
       kind: "WebPage",
       data: {
@@ -99,7 +102,6 @@ export default async function ProjectPage({ params }: PageProps) {
         dateModified: project.updatedAt ?? new Date().toISOString(),
         inLanguage: locale,
         availableLanguage: [...locales],
-
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
@@ -134,12 +136,15 @@ export default async function ProjectPage({ params }: PageProps) {
 
       {/* HERO */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-        {project.cover && (
+        {coverSrc && (
           <div className="relative aspect-[16/9] rounded-[32px] overflow-hidden mb-10">
-            <img
-              src={project.cover}
+            <Image
+              src={coverSrc}
               alt={project.title}
-              className="absolute inset-0 w-full h-full object-cover"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-black/45" />
           </div>
@@ -156,18 +161,24 @@ export default async function ProjectPage({ params }: PageProps) {
 
       {/* CONTENT */}
       {safeContent && (
-        <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[28px] bg-white/5 border border-white/10 p-6 sm:p-8">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-[28px] bg-white/5 border border-white/10 p-6 sm:p-10">
             <article
               className="
-                prose prose-invert max-w-none
-                prose-p:text-white
-                prose-headings:text-white
-                prose-strong:text-white
-                prose-a:text-[#00C2C2]
-                prose-li:text-white
-                prose-blockquote:text-white/90
-              "
+    prose prose-invert max-w-none text-white
+    text-left md:text-justify
+
+    [&_p]:leading-relaxed
+    [&_p]:my-6
+
+    [&_p]:[text-indent:0]
+    md:[&_p]:[text-indent:1.5em]
+    md:[&_p:first-of-type]:[text-indent:0]
+
+    [&_a]:text-[#00C2C2]
+    [&_strong]:text-white
+    [&_h1]:text-white [&_h2]:text-white [&_h3]:text-white
+  "
               dangerouslySetInnerHTML={{ __html: safeContent }}
             />
           </div>
