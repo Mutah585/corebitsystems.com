@@ -4,22 +4,12 @@ import type { NextRequest } from "next/server";
 import { locales, defaultLocale } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
 
-/**
- * Match real static files only (avoid overly greedy regex)
- * e.g. /image.png, /file.css
- */
 const PUBLIC_FILE = /\.[a-z0-9]+$/i;
 
-/* -------------------------------------------------------------
-   TYPE GUARD
-------------------------------------------------------------- */
 function isLocale(value: string): value is Locale {
   return locales.includes(value as Locale);
 }
 
-/* -------------------------------------------------------------
-   MIDDLEWARE
-------------------------------------------------------------- */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -33,7 +23,9 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/assets") ||
     PUBLIC_FILE.test(pathname)
   ) {
-    return NextResponse.next();
+    const res = NextResponse.next();
+    res.headers.set("x-pathname", pathname);
+    return res;
   }
 
   /* -----------------------------------------
@@ -44,7 +36,9 @@ export function middleware(request: NextRequest) {
   );
 
   if (pathnameHasLocale) {
-    return NextResponse.next();
+    const res = NextResponse.next();
+    res.headers.set("x-pathname", pathname);
+    return res;
   }
 
   /* -----------------------------------------
@@ -69,9 +63,6 @@ export function middleware(request: NextRequest) {
       .find(isLocale);
   }
 
-  /* -----------------------------------------
-     PRIORITY: COOKIE → HEADER → DEFAULT
-  ----------------------------------------- */
   const locale: Locale = cookieLocale || detectedLocale || defaultLocale;
 
   /* -----------------------------------------
@@ -82,23 +73,23 @@ export function middleware(request: NextRequest) {
 
   const response = NextResponse.redirect(url, 307);
 
+  /* 🔑 IMPORTANT: propagate future pathname */
+  response.headers.set("x-pathname", `/${locale}${pathname}`);
+
   /* -----------------------------------------
      SET COOKIE (PREFERENCE COOKIE)
   ----------------------------------------- */
   response.cookies.set("NEXT_LOCALE", locale, {
     path: "/",
-    maxAge: 60 * 60 * 24 * 365, // 1 year
+    maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
-    httpOnly: false, // locale is NOT sensitive, must be writable by client
+    httpOnly: false,
     secure: process.env.NODE_ENV === "production",
   });
 
   return response;
 }
 
-/* -------------------------------------------------------------
-   MATCHER
-------------------------------------------------------------- */
 export const config = {
   matcher: [
     "/((?!_next/|api/|favicon.ico|sitemap.xml|robots.txt|static/|assets/).*)",
