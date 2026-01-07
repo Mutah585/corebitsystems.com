@@ -75,15 +75,17 @@ export default async function ProjectPage({ params }: PageProps) {
    * ------------------------------------------------------ */
   const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
-  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+  const breadcrumbs: BreadcrumbItem[] = rawCrumbs
+  .filter((c) => c.href) // ⬅️ ВАЖНО
+  .map((c) => ({
     name: c.label,
-    url: getCanonical(c.href ?? relativePath),
+    url: getCanonical(c.href!),
   }));
 
   const uiCrumbs = rawCrumbs.map((c) => ({
-    label: c.label,
-    href: c.href ?? relativePath,
-  }));
+  label: c.label,
+  ...(c.href ? { href: c.href } : {}),
+}));
 
   /* --------------------------------------------------------
    * JSON-LD

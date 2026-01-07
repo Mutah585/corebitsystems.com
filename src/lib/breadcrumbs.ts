@@ -23,14 +23,13 @@ export interface CorebitCrumb {
  * ------------------------------------------------------ */
 
 interface BlogBreadcrumbOptions {
-  /** Article page title (from CMS) */
   blogPostTitle?: string;
-  /** Category display title (from CMS) */
   blogCategoryTitle?: string;
-  /** Tag display title (from CMS) — WITHOUT leading # */
   blogTagTitle?: string;
-  /** Tags index title (override, usually dict.blog.allTags) */
   blogTagsTitle?: string;
+
+  /** Project page title (from CMS) */
+  projectTitle?: string;
 }
 
 /* --------------------------------------------------------
@@ -262,13 +261,20 @@ export async function buildBreadcrumbs(
 
   /* ---------------- PROJECTS ---------------- */
   if (section === "projects") {
-    crumbs.push({
-      label: dict.nav.projects,
-      href: `/${lang}/projects`,
-    });
+  crumbs.push({
+    label: dict.nav.projects,
+    href: `/${lang}/projects`,
+  });
 
-    return crumbs;
+  const projectSlug = parts[2];
+  if (projectSlug) {
+    crumbs.push({
+      label: options?.projectTitle ?? formatSegment(projectSlug),
+    });
   }
+
+  return crumbs;
+}
 
   /* ---------------- SERVICES ---------------- */
   if (section === "services") {
