@@ -1,4 +1,5 @@
-'use client';
+// src/components/Footer.tsx
+"use client";
 
 import { useEffect } from "react";
 import Link from "next/link";
@@ -20,11 +21,16 @@ interface FooterProps {
 
 export default function Footer({ dict, lang }: FooterProps) {
   /* --------------------------------------------------------
+   * Auto year (NOT i18n, NOT hardcoded)
+   * ------------------------------------------------------ */
+  const currentYear = new Date().getFullYear();
+
+  /* --------------------------------------------------------
    * Implicit browse-wrap Terms acceptance
    * ------------------------------------------------------ */
   useEffect(() => {
     if (!hasAcceptedTerms()) {
-      acceptTerms('footer');
+      acceptTerms("footer");
     }
   }, []);
 
@@ -53,7 +59,7 @@ export default function Footer({ dict, lang }: FooterProps) {
                   label: "Email",
                 },
                 {
-                  href: "tel:+359 88 290 5657",
+                  href: "tel:+359882905657",
                   Icon: PhoneIcon,
                   label: "Phone",
                 },
@@ -114,7 +120,7 @@ export default function Footer({ dict, lang }: FooterProps) {
                 { label: dict.servicesList.support, slug: "support-maintenance" },
                 { label: dict.servicesList.integrations, slug: "it-integrations" },
                 { label: dict.servicesList.packages, slug: "packages" },
-              ].map(service => (
+              ].map((service) => (
                 <Link
                   key={service.slug}
                   href={`/${lang}/services/${service.slug}`}
@@ -138,7 +144,7 @@ export default function Footer({ dict, lang }: FooterProps) {
                 { name: dict.navList.blog, href: "/blog" },
                 { name: dict.navList.projects, href: "/projects" },
                 { name: dict.navList.contact, href: "/contact" },
-              ].map(link => (
+              ].map((link) => (
                 <Link
                   key={link.name}
                   href={`/${lang}${link.href}`}
@@ -160,9 +166,7 @@ export default function Footer({ dict, lang }: FooterProps) {
               <p>info@corebitsystems.io</p>
               <p>+359 88 290 5657</p>
               <p>Bulgaria, Burgas</p>
-              <p className="pt-2 text-xs text-[#888]">
-                {dict.replyTime}
-              </p>
+              <p className="pt-2 text-xs text-[#888]">{dict.replyTime}</p>
             </div>
 
             <div className="pt-3">
@@ -186,9 +190,11 @@ export default function Footer({ dict, lang }: FooterProps) {
 
         {/* BOTTOM */}
         <div className="border-t border-white/10 pt-4 sm:pt-6 flex flex-col gap-3 text-xs text-[#888]">
-          <p>{dict.rights}</p>
+          <p>
+            © {currentYear} Corebit Systems. {dict.rights}
+          </p>
 
-          {/* Explicit Terms acceptance text */}
+          {/* Explicit Terms acceptance */}
           <p className="text-[11px] text-[#777] leading-relaxed">
             {dict.termsAcceptance}{" "}
             <Link
@@ -196,7 +202,8 @@ export default function Footer({ dict, lang }: FooterProps) {
               className="text-[#00C2C2] hover:underline"
             >
               {dict.termsOfService}
-            </Link>.
+            </Link>
+            .
           </p>
 
           <div className="flex flex-wrap gap-4 pt-1">
