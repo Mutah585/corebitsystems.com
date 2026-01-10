@@ -1,3 +1,4 @@
+// src/lib/strapi/client.ts
 const STRAPI_URL = process.env.STRAPI_URL!;
 const STRAPI_TOKEN = process.env.STRAPI_TOKEN;
 

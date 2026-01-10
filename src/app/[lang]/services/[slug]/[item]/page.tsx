@@ -22,6 +22,9 @@ import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { getCanonical } from "@/seo/config";
 
+import { fetchServiceItemFromCms } from "@/lib/strapi/service-items";
+import { adaptServiceItemCms } from "@/lib/adapters/adaptServiceItemCms";
+
 /* --------------------------------------------------------
  * Helpers
  * ------------------------------------------------------ */
@@ -212,31 +215,49 @@ export default async function ServiceItemPage({
   const serviceSlug = slug as ServiceSlug;
   const itemKey = item as ServiceItemKey;
 
-  const data = getServiceItem(serviceSlug, itemKey);
-  if (!data) notFound();
+  const staticData = getServiceItem(serviceSlug, itemKey);
+if (!staticData) notFound();
+
+const cmsItem = await fetchServiceItemFromCms(
+  serviceSlug,
+  itemKey,
+  locale
+);
+
+const cmsData = adaptServiceItemCms(cmsItem);
+
+
 
   const seoItem = seoItems?.[serviceSlug]?.[itemKey];
 
-  const title = seoItem?.h1 ?? section.serviceItems[itemKey] ?? data.title;
+  const title =
+  cmsData?.h1 ??
+  seoItem?.h1 ??
+  section.serviceItems[itemKey] ??
+  staticData.title;
 
   const intro =
-    seoItem?.intro ??
-    section.serviceDetails?.[itemKey]?.description ??
-    data.description ??
-    "";
+  cmsData?.intro ??
+  seoItem?.intro ??
+  section.serviceDetails?.[itemKey]?.description ??
+  staticData.description ??
+  "";
 
-  const problems = seoItem?.problems ?? [];
-  const process = seoItem?.process ?? [];
-  const useCases = seoItem?.useCases ?? [];
+  const problems = cmsData?.problems ?? seoItem?.problems ?? [];
+const process = cmsData?.process ?? seoItem?.process ?? [];
+const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
 
   const outcomes =
-    seoItem?.outcomes ??
-    section.serviceDetails?.[itemKey]?.benefits ??
-    data.benefits ??
-    [];
+  seoItem?.outcomes ??
+  cmsData?.outcomes ??
+  section.serviceDetails?.[itemKey]?.benefits ??
+  staticData.benefits ??
+  [];
 
   const deliverables =
-    section.serviceDetails?.[itemKey]?.deliverables ?? data.deliverables ?? [];
+  section.serviceDetails?.[itemKey]?.deliverables ??
+  staticData.deliverables ??
+  [];
 
   const whyChoose = seoItem?.whyChoose ?? [];
 
@@ -261,7 +282,7 @@ export default async function ServiceItemPage({
     outcome: ui?.delivery.values.outcomeDefault,
   };
 
-  const price = data.price;
+  const price = staticData.price;
 
   const relativePath = `/${locale}/services/${serviceSlug}/${itemKey}`;
   const canonicalUrl = getCanonical(relativePath);
@@ -304,7 +325,7 @@ export default async function ServiceItemPage({
     0.2
   );
 
-  const faq = (seoItem?.faq ?? []) as FaqLike[];
+  const faq = cmsData?.faq ?? (seoItem?.faq ?? []);
   return (
     <main className="min-h-screen relative pt-14 md:pt-16 pb-28 md:pb-32">
       <StructuredData jsonLd={jsonLd} />
@@ -327,7 +348,7 @@ export default async function ServiceItemPage({
                 {dict.services.serviceTitles?.[serviceSlug] ??
                   ui?.hero.kickerFallbackService}
                 <span className="text-white/35">•</span>
-                {section.serviceItems[itemKey] ?? data.title}
+                {section.serviceItems[itemKey] ?? staticData.title}
               </Kicker>
             </div>
 
