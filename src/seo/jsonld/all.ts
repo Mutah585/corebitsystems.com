@@ -6,6 +6,7 @@ import { buildBreadcrumbJsonLd } from "./breadcrumb";
 import { buildServiceJsonLd } from "./service";
 import { buildProductJsonLd } from "./product";
 import { buildArticleJsonLd } from "./article";
+import { buildFaqJsonLd } from "./faq";
 
 /* --------------------------------------------------------
  * Breadcrumb
@@ -117,6 +118,10 @@ export interface BuildAllJsonLdOptions {
   includeOrganization?: boolean;
   includeWebsite?: boolean;
   specific?: SpecificJsonLdConfig;
+  faq?: {
+    question: string;
+    answer: string;
+  }[];
 }
 
 /* --------------------------------------------------------
@@ -125,7 +130,8 @@ export interface BuildAllJsonLdOptions {
 
 /** Уникальный ключ схемы (для дедупликации) */
 const buildSchemaKey = (schema: JSONLD): string => {
-  const type = typeof schema["@type"] === "string" ? schema["@type"] : "unknown";
+  const type =
+    typeof schema["@type"] === "string" ? schema["@type"] : "unknown";
   const url = typeof schema["url"] === "string" ? schema["url"] : "";
   return `${type}::${url}`;
 };
@@ -146,7 +152,8 @@ const buildWebPageJsonLd = (data: WebPageJsonLdOptions): JSONLD => {
   if (data.availableLanguage) base.availableLanguage = data.availableLanguage;
   if (data.image) base.image = data.image;
 
-  if (data.primaryImageOfPage) base.primaryImageOfPage = data.primaryImageOfPage;
+  if (data.primaryImageOfPage)
+    base.primaryImageOfPage = data.primaryImageOfPage;
   if (data.isPartOf) base.isPartOf = data.isPartOf;
   if (data.about) base.about = data.about;
   if (data.hasPart) base.hasPart = data.hasPart;
@@ -174,6 +181,7 @@ export const buildAllJsonLd = (
     includeOrganization = true,
     includeWebsite = true,
     specific,
+    faq,
   } = options;
 
   const result: JSONLD[] = [];
@@ -186,6 +194,14 @@ export const buildAllJsonLd = (
   if (breadcrumbs && breadcrumbs.length > 0) {
     result.push(buildBreadcrumbJsonLd(breadcrumbs));
   }
+
+  /* FAQ */
+  if (faq && faq.length > 0) {
+  const faqSchema = buildFaqJsonLd({ faq });
+  if (faqSchema) {
+    result.push(faqSchema);
+  }
+}
 
   /* PAGE-SPECIFIC */
   if (specific && specific.kind !== "none") {

@@ -195,13 +195,23 @@ export async function generateMetadata({
     };
   }
 
+  const cmsSeo = await fetchServiceSeoBySlug(slug, locale);
+
+  const title =
+    cmsSeo?.h1 ||
+    dict.servicesSeo?.[slug]?.h1 ||
+    dict.services.serviceTitles[slug];
+
+  const description =
+    cmsSeo?.intro ||
+    dict.servicesSeo?.[slug]?.intro ||
+    dict.services.serviceDescriptions[slug];
+
   return generateSeo({
     lang: locale,
     path: `/${locale}/services/${slug}`,
-    title: dict.servicesSeo?.[slug]?.h1 ?? dict.services.serviceTitles[slug],
-    description:
-      dict.servicesSeo?.[slug]?.intro ??
-      dict.services.serviceDescriptions[slug],
+    title,
+    description,
     ogAccent: "serviceDetail",
   });
 }
@@ -235,6 +245,13 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
 
   const relativePath = `/${locale}/services/${slug}`;
   const canonicalUrl = getCanonical(relativePath);
+  const faqItems =
+  seo?.faq?.length
+    ? seo.faq.map((f) => ({
+        question: f.question,
+        answer: f.answer,
+      }))
+    : undefined;
 
   /* ---------------- Breadcrumbs ---------------- */
   const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
@@ -251,18 +268,19 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
 
   /* ---------------- JSON-LD ---------------- */
   const jsonLd = buildAllJsonLd({
-    includeOrganization: false,
-    includeWebsite: false,
-    breadcrumbs,
-    specific: {
-      kind: "service",
-      data: {
-        name: seo?.h1 ?? title,
-        description: seo?.intro ?? description,
-        url: canonicalUrl,
-      },
+  includeOrganization: false,
+  includeWebsite: false,
+  breadcrumbs,
+  faq: faqItems,
+  specific: {
+    kind: "service",
+    data: {
+      name: seo?.h1 ?? title,
+      description: seo?.intro ?? description,
+      url: canonicalUrl,
     },
-  });
+  },
+});
 
   const trustChips = dict.servicesUi.hero.trustChips;
 
@@ -361,7 +379,7 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
         {/* ------------------------------------------------------
          * PROBLEMS
          * ---------------------------------------------------- */}
-        {seo?.problems && (
+        {seo?.problems?.length ? (
           <section
             id="problems"
             className="relative mt-12 md:mt-14 mb-16 md:mb-20"
@@ -410,12 +428,12 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
               <Divider />
             </div>
           </section>
-        )}
+        ) : null}
 
         {/* ------------------------------------------------------
          * PROCESS
          * ---------------------------------------------------- */}
-        {seo?.process && (
+        {seo?.process?.length ? (
           <section id="process" className="relative mb-16 md:mb-20" data-reveal>
             <SectionHalo strength={0.11} className="top-[-44px]" />
 
@@ -493,12 +511,12 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
               <Divider />
             </div>
           </section>
-        )}
+        ) : null}
 
         {/* ------------------------------------------------------
          * USE CASES
          * ---------------------------------------------------- */}
-        {seo?.useCases && (
+        {seo?.useCases?.length ? (
           <section
             id="use-cases"
             className="relative mb-16 md:mb-20"
@@ -585,12 +603,12 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
               <Divider />
             </div>
           </section>
-        )}
+        ) : null}
 
         {/* ------------------------------------------------------
          * OUTCOMES
          * ---------------------------------------------------- */}
-        {seo?.outcomes && (
+        {seo?.outcomes?.length ? (
           <section
             id="outcomes"
             className="relative mb-16 md:mb-20"
@@ -649,12 +667,12 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
               <Divider />
             </div>
           </section>
-        )}
+        ): null}
 
         {/* ------------------------------------------------------
          * WHY CHOOSE
          * ---------------------------------------------------- */}
-        {seo?.whyChoose && (
+        {seo?.whyChoose?.length ? (
           <section id="why" className="relative mb-16 md:mb-20" data-reveal>
             <SectionHalo strength={0.11} className="top-[-40px]" />
 
@@ -686,7 +704,7 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
               </SoftPanel>
             </div>
           </section>
-        )}
+        ) : null}
 
         {/* ------------------------------------------------------
          * PRICING (PREMIUM CATALOG)
@@ -904,7 +922,7 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
         {/* ------------------------------------------------------
          * FAQ
          * ---------------------------------------------------- */}
-        {seo?.faq && (
+        {seo?.faq?.length ? (
           <section id="faq" className="mt-16 md:mt-20" data-reveal>
             <div className="max-w-3xl mx-auto">
               <SectionHeading
@@ -940,7 +958,7 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
               </div>
             </div>
           </section>
-        )}
+        ) : null}
 
         {/* ------------------------------------------------------
          * FINAL CTA
