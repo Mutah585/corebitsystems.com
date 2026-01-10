@@ -1,6 +1,8 @@
 // src/app/[lang]/about/page.tsx
 
 import Breadcrumbs from "@/components/Breadcrumbs";
+import AboutPageClient from "./AboutPageClient";
+
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
@@ -10,7 +12,8 @@ import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { SEO_BASE } from "@/seo/config";
 
-import AboutPageClient from "./AboutPageClient";
+import { fetchAboutPage } from "@/lib/strapi/about";
+import { resolveAbout } from "@/lib/resolvers/resolveAbout";
 
 /* -------------------------------------------------------- */
 interface PageProps {
@@ -26,13 +29,16 @@ function resolveLocale(lang: string): Locale {
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
+
   const dict = await getDictionary(locale);
+  const cmsAbout = await fetchAboutPage(locale);
+  const about = resolveAbout(cmsAbout, dict.about);
 
   return generateSeo({
     lang: locale,
     path: `/${locale}/about`,
-    title: dict.about.title,
-    description: dict.about.intro.slice(0, 160),
+    title: about.title,
+    description: about.intro.slice(0, 160),
   });
 }
 
@@ -41,7 +47,10 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function AboutPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
+
   const dict = await getDictionary(locale);
+  const cmsAbout = await fetchAboutPage(locale);
+  const about = resolveAbout(cmsAbout, dict.about);
 
   const relativePath = `/${locale}/about`;
   const pageUrl = `${SEO_BASE.siteUrl}${relativePath}`;
@@ -61,8 +70,8 @@ export default async function AboutPage({ params }: PageProps) {
       kind: "WebPage",
       data: {
         "@type": "AboutPage",
-        name: dict.about.title,
-        description: dict.about.intro,
+        name: about.title,
+        description: about.intro,
         url: pageUrl,
         inLanguage: locale,
         dateModified: new Date().toISOString(),
@@ -92,8 +101,8 @@ export default async function AboutPage({ params }: PageProps) {
         <Breadcrumbs crumbs={breadcrumbs} />
       </div>
 
-      {/* 👉 ВЕСЬ UI УЕХАЛ В CLIENT */}
-      <AboutPageClient about={dict.about} />
+      {/* 👉 ВЕСЬ UI В CLIENT, ДАННЫЕ УЖЕ РЕЗОЛВЛЕНЫ */}
+      <AboutPageClient about={about} />
     </main>
   );
 }

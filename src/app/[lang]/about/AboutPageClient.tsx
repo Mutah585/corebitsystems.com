@@ -1,3 +1,4 @@
+// src/app/[lang]/about/AboutPageClient.tsx
 'use client'
 
 import { motion } from 'framer-motion'
