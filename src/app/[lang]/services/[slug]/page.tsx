@@ -23,6 +23,9 @@ import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { getCanonical } from "@/seo/config";
 
+import { fetchServiceSeoBySlug } from "@/lib/strapi/service-seo";
+import { resolveServiceSeo } from "@/lib/adapters/serviceSeo";
+
 /* -------------------------------------------------------- */
 /* Helpers */
 /* -------------------------------------------------------- */
@@ -219,7 +222,9 @@ export default async function ServicePage({
   const dict = await getDictionary(locale);
 
   const brand = dict.services;
-  const seo = dict.servicesSeo?.[slug];
+
+  const cmsSeo = await fetchServiceSeoBySlug(slug, locale);
+const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
 
   const service = servicesData[slug];
   const itemsMap = getServiceItemsMap(slug);
