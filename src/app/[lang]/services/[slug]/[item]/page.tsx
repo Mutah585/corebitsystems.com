@@ -224,7 +224,7 @@ const cmsItem = await fetchServiceItemFromCms(
   locale
 );
 
-const cmsData = adaptServiceItemCms(cmsItem);
+const cmsData = cmsItem ? adaptServiceItemCms(cmsItem) : null;
 
 
 
@@ -666,10 +666,10 @@ const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
 
                     <div
                       className="
-    mt-2
-    flex items-end justify-end gap-2
-    tracking-[-0.02em]
-  "
+                        mt-2
+                        flex items-end justify-end gap-2
+                        tracking-[-0.02em]
+                      "
                     >
                       <span className="text-[12px] leading-[1] font-medium text-white/45">
                         {dict.pricingUi.from}

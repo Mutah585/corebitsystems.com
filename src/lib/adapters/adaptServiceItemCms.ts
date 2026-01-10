@@ -6,16 +6,23 @@ import type {
 /* --------------------------------------------------------
  * Helpers
  * ------------------------------------------------------ */
-function normalizeTextItems(items?: CmsTextItem[]): string[] {
-  if (!items) return [];
-  return items
+
+function normalizeTextItems(
+  items?: CmsTextItem[]
+): string[] | undefined {
+  if (!items) return undefined;
+
+  const values = items
     .map((i) => i.value?.trim())
     .filter((v): v is string => Boolean(v));
+
+  return values.length > 0 ? values : undefined;
 }
 
 /* --------------------------------------------------------
- * Types — CMS override contract (НЕ ServiceItemDetails)
+ * Types — CMS override contract (presentation only)
  * ------------------------------------------------------ */
+
 export type ServiceItemCmsOverride = {
   h1?: string;
   intro?: string;
@@ -39,6 +46,7 @@ export type ServiceItemCmsOverride = {
 /* --------------------------------------------------------
  * Adapter
  * ------------------------------------------------------ */
+
 export function adaptServiceItemCms(
   cms: CmsServiceItem | null
 ): ServiceItemCmsOverride | null {
@@ -56,15 +64,19 @@ export function adaptServiceItemCms(
     whyChoose: normalizeTextItems(a.whyChoose),
 
     useCases:
-      a.useCases?.map((u) => ({
-        title: u.title ?? "",
-        description: u.description ?? "",
-      })) ?? [],
+      a.useCases && a.useCases.length > 0
+        ? a.useCases.map((u) => ({
+            title: u.title ?? "",
+            description: u.description ?? "",
+          }))
+        : undefined,
 
     faq:
-      a.faq?.map((f) => ({
-        question: f.question ?? "",
-        answer: f.answer ?? "",
-      })) ?? [],
+      a.faq && a.faq.length > 0
+        ? a.faq.map((f) => ({
+            question: f.question ?? "",
+            answer: f.answer ?? "",
+          }))
+        : undefined,
   };
 }
