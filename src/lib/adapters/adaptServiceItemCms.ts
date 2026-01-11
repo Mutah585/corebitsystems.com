@@ -1,3 +1,4 @@
+// src/lib/adapters/adaptServiceItemCms.ts
 import type {
   CmsServiceItem,
   CmsTextItem,
@@ -8,7 +9,7 @@ import type {
  * ------------------------------------------------------ */
 
 function normalizeTextItems(
-  items?: CmsTextItem[]
+  items?: CmsTextItem[] | null
 ): string[] | undefined {
   if (!items) return undefined;
 
@@ -44,7 +45,7 @@ export type ServiceItemCmsOverride = {
 };
 
 /* --------------------------------------------------------
- * Adapter
+ * Adapter — Strapi v5 (FLAT)
  * ------------------------------------------------------ */
 
 export function adaptServiceItemCms(
@@ -52,30 +53,28 @@ export function adaptServiceItemCms(
 ): ServiceItemCmsOverride | null {
   if (!cms) return null;
 
-  const a = cms.attributes;
-
   return {
-    h1: a.h1 ?? undefined,
-    intro: a.intro ?? undefined,
+    h1: cms.h1 ?? undefined,
+    intro: cms.intro ?? undefined,
 
-    problems: normalizeTextItems(a.problems),
-    process: normalizeTextItems(a.process),
-    outcomes: normalizeTextItems(a.outcomes),
-    whyChoose: normalizeTextItems(a.whyChoose),
+    problems: normalizeTextItems(cms.problems),
+    process: normalizeTextItems(cms.process),
+    outcomes: normalizeTextItems(cms.outcomes),
+    whyChoose: normalizeTextItems(cms.whyChoose),
 
     useCases:
-      a.useCases && a.useCases.length > 0
-        ? a.useCases.map((u) => ({
-            title: u.title ?? "",
-            description: u.description ?? "",
+      cms.useCases && cms.useCases.length > 0
+        ? cms.useCases.map((u) => ({
+            title: (u.title ?? "").trim(),
+            description: (u.description ?? "").trim(),
           }))
         : undefined,
 
     faq:
-      a.faq && a.faq.length > 0
-        ? a.faq.map((f) => ({
-            question: f.question ?? "",
-            answer: f.answer ?? "",
+      cms.faq && cms.faq.length > 0
+        ? cms.faq.map((f) => ({
+            question: (f.question ?? "").trim(),
+            answer: (f.answer ?? "").trim(),
           }))
         : undefined,
   };

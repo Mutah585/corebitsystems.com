@@ -31,7 +31,14 @@ export async function generateMetadata({ params }: PageProps) {
   const locale = resolveLocale(lang);
 
   const dict = await getDictionary(locale);
-  const cmsAbout = await fetchAboutPage(locale);
+  let cmsAbout = null;
+
+  try {
+    cmsAbout = await fetchAboutPage(locale);
+  } catch {
+    cmsAbout = null;
+  }
+
   const about = resolveAbout(cmsAbout, dict.about);
 
   return generateSeo({
@@ -49,7 +56,14 @@ export default async function AboutPage({ params }: PageProps) {
   const locale = resolveLocale(lang);
 
   const dict = await getDictionary(locale);
-  const cmsAbout = await fetchAboutPage(locale);
+  let cmsAbout = null;
+
+  try {
+    cmsAbout = await fetchAboutPage(locale);
+  } catch {
+    cmsAbout = null;
+  }
+
   const about = resolveAbout(cmsAbout, dict.about);
 
   const relativePath = `/${locale}/about`;

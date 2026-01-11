@@ -12,7 +12,7 @@ if (!STRAPI_URL) {
 }
 
 /* ------------------------------------------------------------
- * Types — Strapi v5 (FLAT, 1 CATEGORY PER POST)
+ * Types — Strapi v5 (FLAT)
  * ---------------------------------------------------------- */
 
 export type StrapiCategory = {
@@ -40,7 +40,6 @@ export type StrapiPost = {
   excerpt?: string;
   content?: unknown;
 
-  publishedAt?: string;
   createdAt?: string;
   updatedAt?: string;
   locale?: string;
@@ -53,55 +52,64 @@ export type StrapiPost = {
 };
 
 /* ------------------------------------------------------------
- * Shared helpers
+ * Safe helpers
  * ---------------------------------------------------------- */
 
-function buildBaseParams(locale: Locale) {
+function buildBaseParams(locale?: Locale) {
   const params = new URLSearchParams();
 
-  params.set("locale", locale);
-  params.set("sort[0]", "publishedAt:desc");
+  if (locale && locale !== "en") {
+    params.set("locale", locale);
+  }
 
-  // ✅ SINGLE CATEGORY
-  params.set("populate[category][fields][0]", "slug");
-  params.set("populate[category][fields][1]", "name");
+  params.set("sort[0]", "createdAt:desc");
 
-  // ✅ TAGS
-  params.set("populate[tags][fields][0]", "slug");
-  params.set("populate[tags][fields][1]", "name");
-
-  // ✅ COVER
-  params.set("populate[cover][fields][0]", "url");
+  // ✅ Strapi v5–safe populate
+  params.set("populate[category]", "true");
+  params.set("populate[tags]", "true");
+  params.set("populate[cover]", "true");
 
   return params;
 }
 
-async function fetchFromStrapi(url: string) {
-  const res = await fetch(url, { cache: "no-store" });
+async function safeFetchFromStrapi(url: string) {
+  try {
+    const res = await fetch(url, { cache: "no-store" });
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Strapi ${res.status}: ${text}`);
+    if (!res.ok) {
+      console.error("[Strapi error]", res.status, await res.text());
+      return null;
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error("[Strapi fetch failed]", err);
+    return null;
   }
+}
 
-  return res.json();
+function emptyPagination(page: number, pageSize: number) {
+  return {
+    page,
+    pageSize,
+    pageCount: 1,
+    total: 0,
+  };
 }
 
 /* ------------------------------------------------------------
  * 1. Fetch posts (Listing)
  * ---------------------------------------------------------- */
 
-type FetchPostsParams = {
-  locale: Locale;
-  page?: number;
-  pageSize?: number;
-};
-
 export async function fetchPosts({
   locale,
   page = 1,
   pageSize = 10,
-}: FetchPostsParams): Promise<{
+}: {
+  locale: Locale;
+  page?: number;
+  pageSize?: number;
+}): Promise<{
   posts: BlogPostPreview[];
   pagination: {
     page: number;
@@ -111,18 +119,21 @@ export async function fetchPosts({
   };
 }> {
   const params = buildBaseParams(locale);
-
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  const json = await fetchFromStrapi(url);
+  const json = await safeFetchFromStrapi(url);
+
+  if (!json || !Array.isArray(json.data)) {
+    return { posts: [], pagination: emptyPagination(page, pageSize) };
+  }
 
   return {
     posts: json.data.map((p: unknown) =>
       mapStrapiPostToPreview(p, locale)
     ),
-    pagination: json.meta.pagination,
+    pagination: json.meta?.pagination ?? emptyPagination(page, pageSize),
   };
 }
 
@@ -135,29 +146,24 @@ export async function fetchPostsByTag(
   locale: Locale,
   page = 1,
   pageSize = 10
-): Promise<{
-  posts: BlogPostPreview[];
-  pagination: {
-    page: number;
-    pageSize: number;
-    pageCount: number;
-    total: number;
-  };
-}> {
+) {
   const params = buildBaseParams(locale);
-
   params.set("filters[tags][slug][$eq]", tag);
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  const json = await fetchFromStrapi(url);
+  const json = await safeFetchFromStrapi(url);
+
+  if (!json || !Array.isArray(json.data)) {
+    return { posts: [], pagination: emptyPagination(page, pageSize) };
+  }
 
   return {
     posts: json.data.map((p: unknown) =>
       mapStrapiPostToPreview(p, locale)
     ),
-    pagination: json.meta.pagination,
+    pagination: json.meta?.pagination ?? emptyPagination(page, pageSize),
   };
 }
 
@@ -170,29 +176,24 @@ export async function fetchPostsByCategory(
   locale: Locale,
   page = 1,
   pageSize = 10
-): Promise<{
-  posts: BlogPostPreview[];
-  pagination: {
-    page: number;
-    pageSize: number;
-    pageCount: number;
-    total: number;
-  };
-}> {
+) {
   const params = buildBaseParams(locale);
-
   params.set("filters[category][slug][$eq]", category);
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  const json = await fetchFromStrapi(url);
+  const json = await safeFetchFromStrapi(url);
+
+  if (!json || !Array.isArray(json.data)) {
+    return { posts: [], pagination: emptyPagination(page, pageSize) };
+  }
 
   return {
     posts: json.data.map((p: unknown) =>
       mapStrapiPostToPreview(p, locale)
     ),
-    pagination: json.meta.pagination,
+    pagination: json.meta?.pagination ?? emptyPagination(page, pageSize),
   };
 }
 
@@ -212,18 +213,17 @@ export async function fetchPostBySlug({
   params.set("filters[slug][$eq]", slug);
   params.set("pagination[pageSize]", "1");
 
-  params.set("populate[localizations][fields][0]", "slug");
-  params.set("populate[localizations][fields][1]", "locale");
-  params.set("populate[localizations][fields][2]", "title");
+  // + localizations
+  params.set("populate[localizations]", "true");
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  const json = await fetchFromStrapi(url);
+  const json = await safeFetchFromStrapi(url);
 
-  return json.data[0] ?? null;
+  return json?.data?.[0] ?? null;
 }
 
 /* ------------------------------------------------------------
- * 5. Fetch post by ANY slug (fallback / redirect)
+ * 5. Fetch post by ANY slug (fallback)
  * ---------------------------------------------------------- */
 
 export async function fetchPostByAnySlug({
@@ -237,21 +237,17 @@ export async function fetchPostByAnySlug({
   params.set("filters[$or][1][localizations][slug][$eq]", slug);
   params.set("pagination[pageSize]", "1");
 
-  params.set("populate[category][fields][0]", "slug");
-  params.set("populate[category][fields][1]", "name");
-  params.set("populate[localizations][fields][0]", "slug");
-  params.set("populate[localizations][fields][1]", "locale");
+  params.set("populate[category]", "true");
+  params.set("populate[localizations]", "true");
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  const res = await fetch(url, { cache: "no-store" });
+  const json = await safeFetchFromStrapi(url);
 
-  if (!res.ok) return null;
-
-  const json = await res.json();
-  return json.data[0] ?? null;
+  return json?.data?.[0] ?? null;
 }
+
 /* ------------------------------------------------------------
- * 6. Fetch posts by SEARCH (title + excerpt)
+ * 6. Fetch posts by SEARCH
  * ---------------------------------------------------------- */
 
 export async function fetchPostsBySearch(
@@ -259,31 +255,25 @@ export async function fetchPostsBySearch(
   locale: Locale,
   page = 1,
   pageSize = 10
-): Promise<{
-  posts: BlogPostPreview[];
-  pagination: {
-    page: number;
-    pageSize: number;
-    pageCount: number;
-    total: number;
-  };
-}> {
+) {
   const params = buildBaseParams(locale);
 
-  // title OR excerpt contains query
   params.set("filters[$or][0][title][$containsi]", query);
   params.set("filters[$or][1][excerpt][$containsi]", query);
-
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
-  const json = await fetchFromStrapi(url);
+  const json = await safeFetchFromStrapi(url);
+
+  if (!json || !Array.isArray(json.data)) {
+    return { posts: [], pagination: emptyPagination(page, pageSize) };
+  }
 
   return {
     posts: json.data.map((p: unknown) =>
       mapStrapiPostToPreview(p, locale)
     ),
-    pagination: json.meta.pagination,
+    pagination: json.meta?.pagination ?? emptyPagination(page, pageSize),
   };
 }

@@ -248,8 +248,8 @@ const process = cmsData?.process ?? seoItem?.process ?? [];
 const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
 
   const outcomes =
-  seoItem?.outcomes ??
   cmsData?.outcomes ??
+  seoItem?.outcomes ??
   section.serviceDetails?.[itemKey]?.benefits ??
   staticData.benefits ??
   [];
@@ -259,7 +259,10 @@ const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
   staticData.deliverables ??
   [];
 
-  const whyChoose = seoItem?.whyChoose ?? [];
+  const whyChoose =
+  cmsData?.whyChoose ??
+  seoItem?.whyChoose ??
+  [];
 
   const notIncluded = String(itemKey).includes("support")
     ? ui?.details.notIncluded.variants?.support ??
@@ -325,7 +328,10 @@ const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
     0.2
   );
 
-  const faq = cmsData?.faq ?? (seoItem?.faq ?? []);
+  const faq =
+  cmsData?.faq ??
+  seoItem?.faq ??
+  [];
   return (
     <main className="min-h-screen relative pt-14 md:pt-16 pb-28 md:pb-32">
       <StructuredData jsonLd={jsonLd} />

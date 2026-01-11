@@ -1,15 +1,19 @@
-import { strapiFetch } from "./client"
-import { adaptServiceSeo } from "@/lib/adapters/serviceSeo"
-import type { ServiceSeo } from "@/lib/adapters/serviceSeo"
-import type { StrapiServiceSeo } from "@/lib/strapi/types/service-seo"
+// src/lib/strapi/service-seo.ts
+import { strapiFetch } from "./client";
+import { adaptServiceSeo } from "@/lib/adapters/serviceSeo";
+import type { ServiceSeo } from "@/lib/adapters/serviceSeo";
+import type { StrapiServiceSeo } from "@/lib/strapi/types/service-seo";
 
 /**
  * Strapi collection response shape
  */
 interface StrapiCollectionResponse<T> {
-  data: T[]
+  data: T[];
 }
 
+/**
+ * Fetch service SEO override from Strapi (CMS optional layer)
+ */
 export async function fetchServiceSeoBySlug(
   slug: string,
   locale: string
@@ -17,16 +21,19 @@ export async function fetchServiceSeoBySlug(
   const params = new URLSearchParams({
     "filters[slug][$eq]": slug,
     locale,
-    "populate[useCases]": "true",
-    "populate[faq]": "true",
-  })
+  });
 
-  const res = await strapiFetch<StrapiCollectionResponse<StrapiServiceSeo>>(
-    `/service-seos?${params.toString()}`
-  )
+  try {
+    const res = await strapiFetch<StrapiCollectionResponse<StrapiServiceSeo>>(
+      `/service-seos?${params.toString()}`
+    );
 
-  const item = res.data[0]
-  if (!item) return null
+    const item = res.data?.[0];
+    if (!item || !item.attributes) return null;
 
-  return adaptServiceSeo(item)
+    return adaptServiceSeo(item);
+  } catch {
+    // CMS optional: любая ошибка = fallback на словари
+    return null;
+  }
 }

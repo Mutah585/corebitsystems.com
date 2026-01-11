@@ -105,7 +105,11 @@ export default function BlogCard({
       whileHover={
         isMobile
           ? undefined
-          : { scale: 1.02, y: -4, transition: { duration: 0.35 } }
+          : {
+              scale: 1.02,
+              y: -4,
+              transition: { duration: 0.22, ease: "easeOut" },
+            }
       }
       className="relative transform-gpu transition duration-500"
     >
@@ -195,7 +199,10 @@ export default function BlogCard({
 
           <Link
             href={postHref}
-            className="block text-xl font-semibold text-white leading-snug mb-4 min-h-[56px]"
+            className="
+              block text-xl font-semibold text-white leading-snug mb-4
+              line-clamp-3 min-h-[4.5em]
+            "
           >
             {highlightText(title, highlightQuery)}
           </Link>

@@ -645,82 +645,82 @@
       "cta": "Review the scope of our Web Development services and discuss how a scalable platform can support your business growth."
     },
     "mobile-apps": {
-      "h1": "Разработка мобильных приложений для масштабируемых цифровых продуктов",
+      "h1": "Mobile App Development for Scalable Digital Products",
 
-      "intro": "Мобильное приложение — это не самостоятельный продукт, а часть более широкой цифровой системы. Оно должно надёжно работать под реальной пользовательской нагрузкой, поддерживать бизнес-процессы, интегрироваться с бэкендом и внутренними системами и масштабироваться по мере развития продукта. Наши услуги по разработке мобильных приложений ориентированы на создание стабильных, масштабируемых мобильных платформ, рассчитанных на долгосрочный рост, а не на краткосрочные запуски.",
+      "intro": "A mobile application is not a standalone product — it is part of a broader digital system. It must operate reliably under real user load, support business processes, integrate with backend and internal systems, and scale as the product evolves. Our mobile app development services focus on building stable, scalable mobile platforms designed for long-term growth rather than short-term launches.",
 
       "problems": [
-        "Мобильные приложения, которые не выдерживают рост пользователей и расширение функциональности",
-        "Проблемы с производительностью и стабильностью в реальной эксплуатации",
-        "Приложения с аккуратным дизайном, но без поддержки реальных бизнес-процессов",
-        "Рост стоимости разработки из-за слабого планирования и нечеткого объёма работ",
-        "Сложные или нестабильные интеграции с API, CRM и внутренними системами"
+        "Mobile applications that fail to scale with user growth and expanding functionality",
+        "Performance and stability issues under real-world usage conditions",
+        "Well-designed apps that do not support actual business processes",
+        "Rising development costs caused by weak planning and unclear scope",
+        "Complex or unstable integrations with APIs, CRMs, and internal systems"
       ],
 
       "process": [
-        "Анализ продукта и бизнеса с чёткими целями и метриками успеха",
-        "Проектирование UX и UI с фокусом на удобство, удержание и ясность",
-        "Планирование масштабируемой мобильной архитектуры до начала разработки",
-        "Нативная или кроссплатформенная разработка в соответствии с требованиями к производительности",
-        "Интеграция бэкенда, API и сторонних сервисов с полным тестовым покрытием",
-        "Запуск приложения, публикация в сторах, настройка аналитики и структурированная поддержка"
+        "Product and business analysis with clearly defined goals and success metrics",
+        "UX and UI design focused on usability, retention, and clarity",
+        "Scalable mobile architecture planning before development begins",
+        "Native or cross-platform development aligned with performance requirements",
+        "Backend, API, and third-party service integration with full test coverage",
+        "App launch, store publication, analytics setup, and structured post-launch support"
       ],
 
       "useCases": [
         {
-          "title": "MVP-мобильные приложения",
-          "description": "Продукты для проверки идей, тестирования спроса и снижения рисков на ранней стадии."
+          "title": "MVP Mobile Applications",
+          "description": "Products built to validate ideas, test market demand, and reduce early-stage risks."
         },
         {
-          "title": "Корпоративные и внутренние приложения",
-          "description": "Внутренние мобильные инструменты для команд, дашборды, отчётность и операционные процессы."
+          "title": "Corporate and Internal Applications",
+          "description": "Internal mobile tools for teams, dashboards, reporting, and operational workflows."
         },
         {
-          "title": "E-commerce и сервисные приложения",
-          "description": "Клиентские мобильные приложения для продаж, бронирований, платежей и уведомлений."
+          "title": "E-commerce and Service Applications",
+          "description": "Customer-facing mobile apps for sales, bookings, payments, and notifications."
         },
         {
-          "title": "Кастомные мобильные решения",
-          "description": "Индивидуальные мобильные системы под конкретную бизнес-логику, интеграции и требования к масштабируемости."
+          "title": "Custom Mobile Solutions",
+          "description": "Tailored mobile systems built around specific business logic, integrations, and scalability requirements."
         }
       ],
 
       "outcomes": [
-        "Быстрый запуск продукта с контролируемыми рисками разработки",
-        "Масштабируемая мобильная архитектура, готовая к долгосрочному росту",
-        "Рост вовлечённости и удержания пользователей",
-        "Надёжная интеграция с бэкендом и API",
-        "Предсказуемая производительность под реальной нагрузкой"
+        "Faster product launch with controlled development risks",
+        "Scalable mobile architecture ready for long-term growth",
+        "Improved user engagement and retention",
+        "Reliable backend and API integration",
+        "Predictable performance under real user load"
       ],
 
       "whyChoose": [
-        "Решения, принимаемые с учётом продукта и бизнес-целей",
-        "Масштабируемая мобильная архитектура, заложенная с самого начала",
-        "Опыт работы с MVP, растущими и enterprise-продуктами",
-        "Прозрачный процесс реализации с предсказуемыми этапами",
-        "Долгосрочное владение продуктом, поддержка и развитие"
+        "Product- and business-driven decision making",
+        "Scalable mobile architecture designed from the start",
+        "Experience with MVPs, growing products, and enterprise solutions",
+        "Transparent delivery process with predictable milestones",
+        "Long-term product ownership, support, and evolution"
       ],
 
       "faq": [
         {
-          "question": "Вы разрабатываете нативные или кроссплатформенные приложения?",
-          "answer": "Да. Мы создаём нативные приложения для iOS и Android, а также кроссплатформенные решения — в зависимости от требований к производительности, бюджету и масштабируемости."
+          "question": "Do you develop native or cross-platform mobile applications?",
+          "answer": "Yes. We build native applications for iOS and Android, as well as cross-platform solutions — depending on performance requirements, budget, and scalability goals."
         },
         {
-          "question": "Можно ли интегрировать мобильное приложение с существующими системами?",
-          "answer": "Да. Мы интегрируем мобильные приложения с CRM, API, платёжными провайдерами, аналитическими платформами и внутренними бизнес-системами."
+          "question": "Can a mobile app be integrated with existing systems?",
+          "answer": "Yes. We integrate mobile applications with CRMs, APIs, payment providers, analytics platforms, and internal business systems."
         },
         {
-          "question": "Предоставляете ли вы поддержку после запуска?",
-          "answer": "Да. Мы обеспечиваем структурированное обслуживание, мониторинг, обновления и расширение функциональности по мере развития продукта."
+          "question": "Do you provide support after launch?",
+          "answer": "Yes. We offer structured maintenance, monitoring, updates, and feature expansion as the product evolves."
         },
         {
-          "question": "Берёте ли вы на себя публикацию в App Store и Google Play?",
-          "answer": "Да. Мы сопровождаем подготовку приложения, публикацию в сторах и последующую техническую поддержку."
+          "question": "Do you handle App Store and Google Play publication?",
+          "answer": "Yes. We manage application preparation, store submission, and ongoing technical support."
         }
       ],
 
-      "cta": "Ознакомьтесь с объёмом наших услуг по разработке мобильных приложений и обсудите, как масштабируемая мобильная платформа может поддержать цели вашего продукта и бизнеса."
+      "cta": "Explore our mobile app development services and discuss how a scalable mobile platform can support your product and business objectives."
     },
     "support-maintenance": {
       "h1": "Technical Support & Maintenance for Mission-Critical Digital Systems",
@@ -2019,118 +2019,118 @@
   },
 
   "projects": {
-  "title": "Projects and delivery approach",
-  "subtitle": "How we design, build, and support systems that remain stable after launch.",
+    "title": "Projects and delivery approach",
+    "subtitle": "How we design, build, and support systems that remain stable after launch.",
 
-  "labels": {
-    "exploreServices": "Explore services",
-    "viewPricing": "View pricing",
-    "contact": "Contact us",
-    "contactNote": "Early discussion helps avoid costly decisions later.",
-    "futureCases": "Delivery cases",
-    "futureCasesNote": "Selected delivery cases will appear here as systems go live. We don’t publish unfinished work or hypothetical results."
-  },
-
-  "essays": {
-    "web": {
-      "title": "Web platforms, not just websites",
-      "body": "Web development is not about pages or visuals. It is about architecture, performance, content structure, and long-term maintainability. We design web platforms as systems that can evolve — technically, operationally, and commercially.",
-      "bullets": [
-        "Scalable architecture with predictable performance",
-        "SEO-ready structure built into the system, not added later",
-        "Clear separation between content, logic, and presentation"
-      ],
-      "cta": "Web development services"
+    "labels": {
+      "exploreServices": "Explore services",
+      "viewPricing": "View pricing",
+      "contact": "Contact us",
+      "contactNote": "Early discussion helps avoid costly decisions later.",
+      "futureCases": "Delivery cases",
+      "futureCasesNote": "Selected delivery cases will appear here as systems go live. We don’t publish unfinished work or hypothetical results."
     },
 
-    "mobile": {
-      "title": "Mobile products with controlled risk",
-      "body": "Mobile decisions are expensive and hard to reverse. Platform choice, architecture, and feature scope define long-term cost and stability. We approach mobile development as product engineering, not feature delivery.",
-      "bullets": [
-        "Clear distinction between MVP and production products",
-        "Balanced trade-off between speed, quality, and budget",
-        "Architecture that supports growth without rewrites"
-      ],
-      "cta": "Mobile app development"
-    },
-
-    "integrations": {
-      "title": "Automation and system integrations",
-      "body": "Most operational problems are not caused by people, but by systems that don’t communicate. We design integrations and automation layers that reduce manual work, errors, and hidden operational costs.",
-      "bullets": [
-        "API-first integrations between internal and external systems",
-        "Automation of repetitive and error-prone processes",
-        "Improved data consistency and operational visibility"
-      ],
-      "cta": "Integrations & automation"
-    },
-
-    "support": {
-      "title": "Support as ownership, not a subscription",
-      "body": "Long-term support is not an optional add-on. It is a continuation of delivery responsibility. We treat support and maintenance as technical ownership of systems we build or take over.",
-      "bullets": [
-        "Predictable maintenance and update cycles",
-        "Operational monitoring and incident response",
-        "Technical continuity without knowledge loss"
-      ],
-      "cta": "Support & maintenance"
-    },
-
-    "packages": {
-      "title": "Structured delivery through service packages",
-      "body": "Packages are not compromises or shortcuts. They are structured delivery models designed to control scope, budget, and risk — especially when speed and predictability matter.",
-      "bullets": [
-        "Clear scope boundaries and deliverables",
-        "Predictable timelines and investment levels",
-        "Reduced decision fatigue during delivery"
-      ],
-      "cta": "Service packages"
-    }
-  },
-
-  "projectsUi": {
-    "heroKicker": "PROJECTS",
-
-    "integrations": {
-      "outcomesTitle": "TYPICAL OUTCOMES"
-    },
-
-    "support": {
-      "quote": "Long-term ownership is a technical decision. Support is not a service add-on — it is part of delivery quality.",
-      "focusTitle": "OPERATIONAL FOCUS",
-      "focusList": "Monitoring • incident response • updates • performance • security hardening"
-    },
-
-    "packages": {
-      "whyTitle": "WHY PACKAGES WORK",
-      "quote": "Packages are not bundles. They are a way to keep scope measurable and delivery predictable — especially when speed matters."
-    }
-  },
-
-  "systemThinking": {
-    "kicker": "System thinking",
-    "title": "How we approach delivery decisions",
-    "body": "Every technical decision creates long-term consequences. We focus on scope control, risk management, and ownership clarity to ensure systems remain maintainable after launch — not just functional on day one.",
-    "principles": [
-      {
-        "title": "Scope discipline",
-        "description": "We define what will not be built as clearly as what will. Controlled scope protects timelines, budgets, and product quality."
+    "essays": {
+      "web": {
+        "title": "Web platforms, not just websites",
+        "body": "Web development is not about pages or visuals. It is about architecture, performance, content structure, and long-term maintainability. We design web platforms as systems that can evolve — technically, operationally, and commercially.",
+        "bullets": [
+          "Scalable architecture with predictable performance",
+          "SEO-ready structure built into the system, not added later",
+          "Clear separation between content, logic, and presentation"
+        ],
+        "cta": "Web development services"
       },
-      {
-        "title": "Risk awareness",
-        "description": "Technology choices are evaluated based on long-term cost, stability, and operational impact — not trends or convenience."
+
+      "mobile": {
+        "title": "Mobile products with controlled risk",
+        "body": "Mobile decisions are expensive and hard to reverse. Platform choice, architecture, and feature scope define long-term cost and stability. We approach mobile development as product engineering, not feature delivery.",
+        "bullets": [
+          "Clear distinction between MVP and production products",
+          "Balanced trade-off between speed, quality, and budget",
+          "Architecture that supports growth without rewrites"
+        ],
+        "cta": "Mobile app development"
       },
-      {
-        "title": "Ownership mindset",
-        "description": "We design systems that can be supported, transferred, and evolved without dependency on specific individuals."
+
+      "integrations": {
+        "title": "Automation and system integrations",
+        "body": "Most operational problems are not caused by people, but by systems that don’t communicate. We design integrations and automation layers that reduce manual work, errors, and hidden operational costs.",
+        "bullets": [
+          "API-first integrations between internal and external systems",
+          "Automation of repetitive and error-prone processes",
+          "Improved data consistency and operational visibility"
+        ],
+        "cta": "Integrations & automation"
       },
-      {
-        "title": "Selective engagement",
-        "description": "We do not accept every project. Clear alignment is required to deliver predictable outcomes."
+
+      "support": {
+        "title": "Support as ownership, not a subscription",
+        "body": "Long-term support is not an optional add-on. It is a continuation of delivery responsibility. We treat support and maintenance as technical ownership of systems we build or take over.",
+        "bullets": [
+          "Predictable maintenance and update cycles",
+          "Operational monitoring and incident response",
+          "Technical continuity without knowledge loss"
+        ],
+        "cta": "Support & maintenance"
+      },
+
+      "packages": {
+        "title": "Structured delivery through service packages",
+        "body": "Packages are not compromises or shortcuts. They are structured delivery models designed to control scope, budget, and risk — especially when speed and predictability matter.",
+        "bullets": [
+          "Clear scope boundaries and deliverables",
+          "Predictable timelines and investment levels",
+          "Reduced decision fatigue during delivery"
+        ],
+        "cta": "Service packages"
       }
-    ]
-  }
-},
+    },
+
+    "projectsUi": {
+      "heroKicker": "PROJECTS",
+
+      "integrations": {
+        "outcomesTitle": "TYPICAL OUTCOMES"
+      },
+
+      "support": {
+        "quote": "Long-term ownership is a technical decision. Support is not a service add-on — it is part of delivery quality.",
+        "focusTitle": "OPERATIONAL FOCUS",
+        "focusList": "Monitoring • incident response • updates • performance • security hardening"
+      },
+
+      "packages": {
+        "whyTitle": "WHY PACKAGES WORK",
+        "quote": "Packages are not bundles. They are a way to keep scope measurable and delivery predictable — especially when speed matters."
+      }
+    },
+
+    "systemThinking": {
+      "kicker": "System thinking",
+      "title": "How we approach delivery decisions",
+      "body": "Every technical decision creates long-term consequences. We focus on scope control, risk management, and ownership clarity to ensure systems remain maintainable after launch — not just functional on day one.",
+      "principles": [
+        {
+          "title": "Scope discipline",
+          "description": "We define what will not be built as clearly as what will. Controlled scope protects timelines, budgets, and product quality."
+        },
+        {
+          "title": "Risk awareness",
+          "description": "Technology choices are evaluated based on long-term cost, stability, and operational impact — not trends or convenience."
+        },
+        {
+          "title": "Ownership mindset",
+          "description": "We design systems that can be supported, transferred, and evolved without dependency on specific individuals."
+        },
+        {
+          "title": "Selective engagement",
+          "description": "We do not accept every project. Clear alignment is required to deliver predictable outcomes."
+        }
+      ]
+    }
+  },
 
   "terms": {
     "title": "Terms of Service — Corebit Systems",

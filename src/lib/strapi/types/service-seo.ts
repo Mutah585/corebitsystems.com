@@ -1,21 +1,38 @@
+// src/lib/strapi/types/service-seo.ts
+
+export type StrapiTextItem = {
+  value?: string | null;
+};
+
+export type StrapiUseCase = {
+  title?: string | null;
+  description?: string | null;
+};
+
+export type StrapiFaqItem = {
+  question?: string | null;
+  answer?: string | null;
+};
+
+/**
+ * Strapi v5 entity shape
+ */
 export interface StrapiServiceSeo {
-  h1?: string
-  intro?: string
-  problems?: string[] | null
-  process?: string[] | null
+  id: number;
+  attributes: {
+    slug: string;
 
-  useCases?: {
-    title?: string | null
-    description?: string | null
-  }[] | null
+    h1?: string | null;
+    intro?: string | null;
 
-  outcomes?: string[] | null
-  whyChoose?: string[] | null
+    problems?: StrapiTextItem[];
+    process?: StrapiTextItem[];
+    outcomes?: StrapiTextItem[];
+    whyChoose?: StrapiTextItem[];
 
-  faq?: {
-    question?: string | null
-    answer?: string | null
-  }[] | null
+    useCases?: StrapiUseCase[];
+    faq?: StrapiFaqItem[];
 
-  cta?: string | null
+    cta?: string | null;
+  };
 }

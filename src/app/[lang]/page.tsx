@@ -116,12 +116,20 @@ export default async function HomePage({
    * BLOG — fetch from Strapi (latest 3 posts)
    * ------------------------------------------- */
 
-  const { posts: blogPosts }: { posts: BlogPostPreview[] } =
-    await fetchPosts({
-      locale: lang,
-      page: 1,
-      pageSize: 3,
-    });
+  let blogPosts: BlogPostPreview[] = [];
+
+try {
+  const res = await fetchPosts({
+    locale: lang,
+    page: 1,
+    pageSize: 3,
+  });
+
+  blogPosts = res.posts;
+} catch (err) {
+  // ❗ HomePage НЕ должна падать из-за Strapi
+  blogPosts = [];
+}
 
   /* ---------------------------------------------
    * Render

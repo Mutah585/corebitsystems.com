@@ -1,3 +1,9 @@
+// src/types/service-item.ts
+
+/* --------------------------------------------------------
+ * Shared CMS primitives
+ * ------------------------------------------------------ */
+
 export type CmsTextItem = {
   value?: string | null;
 };
@@ -12,21 +18,30 @@ export type CmsFaqItem = {
   answer?: string | null;
 };
 
+/* --------------------------------------------------------
+ * Service Item — Strapi v5 (FLAT)
+ * ------------------------------------------------------ */
+
 export type CmsServiceItem = {
   id: number;
-  attributes: {
-    slug: string;
-    serviceSlug: string;
+  documentId?: string;
 
-    h1?: string | null;
-    intro?: string | null;
+  slug: string;
+  serviceSlug: string;
+  locale: string;
 
-    problems?: CmsTextItem[];
-    process?: CmsTextItem[];
-    outcomes?: CmsTextItem[];
-    whyChoose?: CmsTextItem[];
+  h1?: string | null;
+  intro?: string | null;
 
-    useCases?: CmsUseCase[];
-    faq?: CmsFaqItem[];
-  };
+  problems?: CmsTextItem[] | null;
+  process?: CmsTextItem[] | null;
+  outcomes?: CmsTextItem[] | null;
+  whyChoose?: CmsTextItem[] | null;
+
+  useCases?: CmsUseCase[] | null;
+  faq?: CmsFaqItem[] | null;
+
+  createdAt?: string;
+  updatedAt?: string;
+  publishedAt?: string | null;
 };

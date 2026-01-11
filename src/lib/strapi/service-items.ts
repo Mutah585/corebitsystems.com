@@ -9,7 +9,7 @@ import type { CmsServiceItem } from "@/types/service-item";
  * ------------------------------------------------------ */
 
 interface StrapiListResponse<T> {
-  data: T[] | null;
+  data: T[];
 }
 
 /* --------------------------------------------------------
@@ -17,19 +17,19 @@ interface StrapiListResponse<T> {
  * ------------------------------------------------------ */
 
 function buildQuery(params: Record<string, string>) {
-  const q = new URLSearchParams(params);
-  return q.toString();
+  return new URLSearchParams(params).toString();
 }
 
+/**
+ * CMS optional:
+ * отсутствие записи — валидный сценарий
+ */
 function isNotFoundError(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    error.message.includes("404")
-  );
+  return error instanceof Error && error.message.includes("404");
 }
 
 /* --------------------------------------------------------
- * Fetch
+ * Fetch — Service Item (Layer 3)
  * ------------------------------------------------------ */
 
 export async function fetchServiceItemFromCms(
@@ -40,9 +40,7 @@ export async function fetchServiceItemFromCms(
   const query = buildQuery({
     "filters[slug][$eq]": itemKey,
     "filters[serviceSlug][$eq]": serviceSlug,
-    populate: "deep",
     locale,
-    publicationState: "live",
   });
 
   try {
@@ -50,9 +48,8 @@ export async function fetchServiceItemFromCms(
       `/service-items?${query}`
     );
 
-    return res.data?.[0] ?? null;
-  } catch (error: unknown) {
-    // CMS optional: отсутствие записи — валидный сценарий
+    return res.data.length > 0 ? res.data[0] : null;
+  } catch (error) {
     if (isNotFoundError(error)) {
       return null;
     }
