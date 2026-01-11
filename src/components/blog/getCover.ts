@@ -1,6 +1,13 @@
 import { fallbackGradients } from "@/components/blog/fallbackGradients";
 
-export function getCoverV3(post: any) {
+type CoverSourcePost = {
+  manualCover?: string | null;
+  coverImage?: string | null;
+  coverOg?: string | null;
+  category?: string | null;
+};
+
+export function getCoverV3(post: CoverSourcePost) {
   // 1 — ручная обложка
   if (post.manualCover) {
     return { type: "image", value: post.manualCover };
@@ -11,13 +18,13 @@ export function getCoverV3(post: any) {
     return { type: "image", value: post.coverImage };
   }
 
-  // 3 — OG? (пока пропускаем для карточек)
+  // 3 — OG (пока пропускаем для карточек)
   if (post.coverOg) {
     return { type: "image", value: post.coverOg };
   }
 
   // 4 — CSS fallback gradient
-  const category = (post.category || "").toLowerCase();
+  const category = post.category?.toLowerCase() ?? "default";
 
   const gradient =
     fallbackGradients[category] || fallbackGradients.default;
