@@ -47,13 +47,18 @@ export async function generateMetadata({
   const lang = await getLocale(params);
   const dict = await getDictionary(lang);
 
-  const contentForDescription = `${dict.home.title}. ${dict.home.subtitle}. ${dict.services.title}`;
+  const contentForDescription = [
+    dict.home.subtitle,
+    dict.services.title,
+    dict.services.subtitle ?? dict.services.intro,
+  ]
+    .filter(Boolean)
+    .join(". ");
 
   return generateSeo({
     lang,
     path: `/${lang}`,
     title: dict.home.title,
-    description: undefined,
     autoDescriptionFromContent: contentForDescription,
   });
 }

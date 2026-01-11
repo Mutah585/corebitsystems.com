@@ -10,7 +10,7 @@ export const runtime = "edge";
    SECURITY LIMITS
 ------------------------------------------------------------- */
 const RATE_LIMIT_WINDOW = 60_000; // 1 минута
-const RATE_LIMIT_MAX = 3;         // 3 OG / минута / IP
+const RATE_LIMIT_MAX = 3; // 3 OG / минута / IP
 
 const ipStore = new Map<string, { count: number; ts: number }>();
 
@@ -47,19 +47,11 @@ function safeYear(input: string): string | null {
 ------------------------------------------------------------- */
 export async function GET(
   request: NextRequest,
-  context: { params: { year: string } }
+  context: { params: Promise<{ year: string }> }
 ) {
-  /* IP RATE LIMIT */
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
+  const { year: rawYear } = await context.params;
 
-  if (!rateLimit(ip)) {
-    return new Response("Too Many Requests", { status: 429 });
-  }
-
-  /* PARAMS */
-  const year = safeYear(context.params.year);
+  const year = safeYear(rawYear);
   if (!year) {
     return new Response("Invalid year", { status: 400 });
   }
@@ -90,15 +82,16 @@ export async function GET(
     (
       <div
         style={{
-          width: "1200px",
-          height: "630px",
+          width: 1200,
+          height: 630,
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          padding: "80px",
+          padding: 80,
           background: "linear-gradient(135deg, #001018, #001F29)",
           color: "white",
-          fontFamily: "Geist, sans-serif",
+          fontFamily:
+            "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
           position: "relative",
         }}
       >
@@ -110,16 +103,17 @@ export async function GET(
             background:
               "radial-gradient(circle at 30% 40%, rgba(0,194,194,0.35), transparent 60%)",
             filter: "blur(80px)",
+            pointerEvents: "none",
           }}
         />
 
         {/* Title */}
         <div
           style={{
-            fontSize: "92px",
+            fontSize: 92,
             fontWeight: 300,
-            marginBottom: "20px",
-            letterSpacing: "-1px",
+            marginBottom: 20,
+            letterSpacing: -1,
           }}
         >
           {title}
@@ -128,10 +122,10 @@ export async function GET(
         {/* Subtitle */}
         <div
           style={{
-            fontSize: "32px",
+            fontSize: 32,
             opacity: 0.8,
-            marginTop: "10px",
-            letterSpacing: "0.5px",
+            marginTop: 10,
+            letterSpacing: 0.5,
           }}
         >
           {subtitle}

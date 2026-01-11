@@ -1,4 +1,3 @@
-// src/seo/generateSeo.ts
 import type { Metadata } from "next";
 
 import {
@@ -40,8 +39,8 @@ export interface GenerateSeoOptions {
 
   robotsOverride?: RobotsConfig;
 
-  ogAccent?: string; // explicit color theme override
-  ogTag?: string; // explicit OG route/tag override
+  ogAccent?: string;
+  ogTag?: string;
 
   tone?: ToneProfile;
   includeCtaInSubtitle?: boolean;
@@ -76,7 +75,6 @@ const resolveRobots = (
   const follow = override?.follow ?? base.follow ?? true;
 
   if (index && follow) return undefined;
-
   return { index, follow };
 };
 
@@ -98,7 +96,7 @@ const buildAlternates = (path: string): Metadata["alternates"] => {
 };
 
 /* --------------------------------------------------------
- * SEO_LANG_TO_LOCALE (OpenGraph locale)
+ * SEO_LANG_TO_LOCALE
  * ------------------------------------------------------ */
 const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
   en: "en_US",
@@ -107,22 +105,25 @@ const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
 };
 
 /* --------------------------------------------------------
- * inferOgAccent — extended for Archive
+ * absoluteOgUrl
+ * ------------------------------------------------------ */
+const absoluteOgUrl = (url: string): string => {
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  return `${SEO_BASE.domain}${url}`;
+};
+
+/* --------------------------------------------------------
+ * inferOgAccent (archive-aware)
  * ------------------------------------------------------ */
 const inferOgAccent = (cleanPath: string, explicit?: string): string => {
   if (explicit) return explicit;
 
   const segments = cleanPath.split("/").filter(Boolean);
 
-  // URL: /lang/blog/archive
   if (segments[1] === "blog" && segments[2] === "archive") {
-    // /blog/archive/<year>/<month>
     if (segments.length >= 4) return "archiveMonth";
-
-    // /blog/archive/<year>
     if (segments.length >= 3) return "archiveYear";
-
-    return "archive"; // main archive page
+    return "archive";
   }
 
   const section = segments[1] || "";
@@ -155,8 +156,6 @@ const inferOgAccent = (cleanPath: string, explicit?: string): string => {
  * ------------------------------------------------------ */
 const inferToneByPath = (cleanPath: string): ToneProfile => {
   const segments = cleanPath.split("/").filter(Boolean);
-
-  // Achieve minimal tone for blog & archive
   if (segments[1] === "blog") return "minimal";
 
   const section = segments[1] ?? "";
@@ -169,15 +168,25 @@ const inferToneByPath = (cleanPath: string): ToneProfile => {
     case "about":
     case "contact":
       return "human";
-    case "privacy":
-    case "terms":
-    case "cookie-policy":
-    case "sitemap":
-      return "corporate";
     default:
       return "corporate";
   }
 };
+
+/* --------------------------------------------------------
+ * OG subtitle fallback
+ * ------------------------------------------------------ */
+const OG_SUBTITLE_FALLBACK: Record<SEOLang, string> = {
+  en: "Focused on scalable digital platforms and real business use.",
+  ru: "С фокусом на масштабируемые цифровые платформы и реальные бизнес-задачи.",
+  bg: "С фокус върху мащабируеми дигитални платформи и реална бизнес стойност.",
+};
+
+/* --------------------------------------------------------
+ * normalize helper
+ * ------------------------------------------------------ */
+const normalize = (s: string) =>
+  s.toLowerCase().replace(/[^a-zа-я0-9]+/gi, " ").trim();
 
 /* --------------------------------------------------------
  * generateSeo — Corebit SEO V8.6+
@@ -222,11 +231,9 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     SEO_BASE.siteDescription.en;
 
   if (autoDescriptionFromContent) {
-    desc = generateSmartSubtitle(
-      autoDescriptionFromContent,
-      undefined,
-      { lang }
-    ).slice(0, 160);
+    desc = generateSmartSubtitle(autoDescriptionFromContent, undefined, {
+      lang,
+    }).slice(0, 160);
   }
 
   /* --------------------------------------------------------
@@ -234,19 +241,41 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
    * ------------------------------------------------------ */
   const subtitleTone: ToneProfile = tone ?? inferToneByPath(cleanPath);
 
-  const aiSubtitleRaw = generateSmartSubtitle(baseTitle, desc, {
+  let aiSubtitleRaw = generateSmartSubtitle(desc, undefined, {
     lang,
     tone: subtitleTone,
     includeCta: includeCtaInSubtitle ?? false,
   }).slice(0, 100);
 
-  const subtitle =
-    detectLang(aiSubtitleRaw) === lang
-      ? aiSubtitleRaw
-      : translateSubtitle(lang, aiSubtitleRaw);
+  // language guard
+  if (detectLang(aiSubtitleRaw) !== lang) {
+    aiSubtitleRaw = translateSubtitle(lang, aiSubtitleRaw);
+  }
+
+  let subtitle = aiSubtitleRaw;
+
+  // remove leading title duplication
+  if (subtitle.toLowerCase().startsWith(baseTitle.toLowerCase())) {
+    subtitle = subtitle
+      .slice(baseTitle.length)
+      .replace(/^[\s\.\-–—:]+/, "")
+      .trim();
+  }
+
+  // semantic overlap guard
+  const titleWords = normalize(baseTitle).split(" ").filter(Boolean);
+  const subtitleWords = normalize(subtitle).split(" ").filter(Boolean);
+
+  const overlap =
+    subtitleWords.filter((w) => titleWords.includes(w)).length /
+    Math.max(1, subtitleWords.length);
+
+  if (overlap > 0.6 || subtitleWords.length < 4) {
+    subtitle = `${desc}. ${OG_SUBTITLE_FALLBACK[lang]}`;
+  }
 
   /* --------------------------------------------------------
-   * OG Image (Archive-Aware)
+   * OG Image
    * ------------------------------------------------------ */
   const accentKey = inferOgAccent(cleanPath, ogAccent);
 
@@ -255,13 +284,15 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     subtitle,
     lang,
     accentKey,
-    tag: ogTag ?? undefined,
+    tag: ogTag,
   });
+
+  const absoluteOg = absoluteOgUrl(ogUrl);
 
   const images = [
     {
-      url: ogUrl,
-      secure_url: ogUrl,
+      url: absoluteOg,
+      secure_url: absoluteOg,
       width: 1200,
       height: 630,
       alt: baseTitle,
@@ -269,7 +300,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   ];
 
   /* --------------------------------------------------------
-   * OG type (article vs website)
+   * OG type
    * ------------------------------------------------------ */
   const ogType: "website" | "article" =
     cleanPath.includes("/blog/") &&

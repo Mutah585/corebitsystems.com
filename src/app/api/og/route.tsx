@@ -7,7 +7,7 @@ export const runtime = "edge";
    SECURITY LIMITS (CRITICAL)
 ------------------------------------------------------------- */
 const RATE_LIMIT_WINDOW = 60_000; // 1 минута
-const RATE_LIMIT_MAX = 3;         // 3 OG в минуту с IP
+const RATE_LIMIT_MAX = 3; // 3 OG в минуту с IP
 const MAX_TITLE_LENGTH = 80;
 const MAX_SUBTITLE_LENGTH = 160;
 
@@ -67,11 +67,7 @@ function sanitizeAccent(accent: string | null): string {
 function autoFontSize(title: string, lang: Lang) {
   const len = title.length;
 
-  let base =
-    len < 14 ? 92 :
-    len < 22 ? 82 :
-    len < 32 ? 70 :
-    len < 42 ? 58 : 48;
+  let base = len < 14 ? 92 : len < 22 ? 82 : len < 32 ? 70 : len < 42 ? 58 : 48;
 
   if ((lang === "ru" || lang === "bg") && base >= 82) {
     base -= 4;
@@ -106,8 +102,8 @@ const createStyles = (
       display: "flex",
       justifyContent: "center",
       flexDirection: "column" as const,
-      paddingLeft: "90px",
-      paddingRight: "90px",
+      paddingLeft: "120px",
+      paddingRight: "80px",
       background: "linear-gradient(155deg, #020203, #05070B 55%, #020203)",
       fontFamily:
         "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
@@ -116,43 +112,50 @@ const createStyles = (
 
     glow: {
       position: "absolute" as const,
-      left: "-14%",
-      top: "44%",
-      width: "440px",
-      height: "440px",
+      left: "-16%",
+      top: "42%",
+      width: "460px",
+      height: "460px",
       borderRadius: "50%",
       background: `${accent}22`,
-      filter: "blur(120px)",
-      opacity: 0.5,
+      filter: "blur(160px)",
+      opacity: 0.65,
     },
 
     content: {
       position: "relative" as const,
-      zIndex: 10,
+      display: "flex",
+      flexDirection: "column" as const,
       maxWidth: contentMaxWidth,
     },
 
     chip: {
       display: tagLabel ? "inline-flex" : "none",
-      padding: "6px 18px",
+      padding: "7px 22px",
       borderRadius: "999px",
-      border: `1px solid ${accent}66`,
-      fontSize: 18,
-      letterSpacing: "0.16em",
-      marginBottom: "24px",
+      border: `1px solid ${accent}55`,
+      fontSize: 16,
+      letterSpacing: "0.22em",
+      marginBottom: "28px",
+      textTransform: "uppercase" as const,
+      opacity: 0.9,
     },
 
     title: {
       fontSize: titleFontSize,
       fontWeight: 700,
       color: accent,
-      marginBottom: "16px",
+      marginBottom: "18px",
+      letterSpacing: "-0.02em",
+      lineHeight: 1.1,
     },
 
     subtitle: {
       fontSize: 34,
       fontWeight: 300,
       maxWidth: subtitleMaxWidth,
+      opacity: 0.88,
+      lineHeight: 1.35,
     },
   };
 };
@@ -162,8 +165,7 @@ const createStyles = (
 ------------------------------------------------------------- */
 export async function GET(req: Request) {
   const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 
   if (!rateLimit(ip)) {
     return new Response("Too Many Requests", { status: 429 });
@@ -171,15 +173,12 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
 
-  const title = safeText(
-    searchParams.get("title"),
-    MAX_TITLE_LENGTH
-  ) || "Corebit Systems";
+  const title =
+    safeText(searchParams.get("title"), MAX_TITLE_LENGTH) || "Corebit Systems";
 
-  const subtitle = safeText(
-    searchParams.get("subtitle"),
-    MAX_SUBTITLE_LENGTH
-  ) || "Premium Web Development & Mobile Apps";
+  const subtitle =
+    safeText(searchParams.get("subtitle"), MAX_SUBTITLE_LENGTH) ||
+    "Premium Web Development & Mobile Apps";
 
   const accent = sanitizeAccent(searchParams.get("accent"));
   const lang = resolveLang(searchParams.get("lang"));
@@ -194,8 +193,8 @@ export async function GET(req: Request) {
 
         <div style={styles.content}>
           {tagLabel && <div style={styles.chip}>{tagLabel}</div>}
-          <h1 style={styles.title}>{title}</h1>
-          <p style={styles.subtitle}>{subtitle}</p>
+          <div style={styles.title}>{title}</div>
+          <div style={styles.subtitle}>{subtitle}</div>
         </div>
       </div>
     ),

@@ -1,3 +1,4 @@
+// src/components/blog/BlogCard.tsx
 "use client";
 
 import React from "react";
@@ -8,6 +9,7 @@ import { motion } from "framer-motion";
 import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/types/blog";
 import { blogUI } from "@/components/blog/blogUI";
+import { getCoverV3 } from "@/lib/blog/getCoverV3";
 
 /* -------------------------------------------------------------
    HIGHLIGHTING
@@ -96,6 +98,17 @@ export default function BlogCard({
     { year: "numeric", month: "short", day: "numeric" }
   );
 
+  /* -------------------------------------------------
+     COVER RESOLUTION (UI HELPER)
+  ------------------------------------------------- */
+
+  const coverSource = getCoverV3({
+    manualCover: cover,
+    coverImage: null,
+    coverOg: null,
+    category: categorySlug,
+  });
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 28 }}
@@ -124,7 +137,7 @@ export default function BlogCard({
         <div className="absolute inset-0 rounded-3xl bg-black/60 pointer-events-none z-[0]" />
 
         {/* -------------------------------------------------
-           COVER / PLACEHOLDER
+           COVER / FALLBACK
         ------------------------------------------------- */}
         <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
           {!isMobile && (
@@ -138,22 +151,23 @@ export default function BlogCard({
             />
           )}
 
-          {cover ? (
+          {coverSource.type === "image" ? (
             <Image
-              src={cover}
+              src={coverSource.value}
               alt={title}
               fill
               className="object-cover object-center saturate-[1.15] contrast-[1.08]"
             />
           ) : (
             <div
-              className="
-                absolute inset-0 flex items-center justify-center
-                bg-gradient-to-br from-[#0b1f1f] via-[#081818] to-[#050d0d]
-                text-[#00C2C2]/80
-              "
-            >
-              <span className="text-xs uppercase tracking-widest">
+              className="absolute inset-0"
+              style={{ background: coverSource.value }}
+            />
+          )}
+
+          {coverSource.type === "gradient" && (
+            <div className="absolute inset-0 flex items-center justify-center z-[3]">
+              <span className="text-xs uppercase tracking-widest text-[#00C2C2]/80">
                 {categoryName}
               </span>
             </div>
@@ -163,7 +177,7 @@ export default function BlogCard({
             className="
               absolute inset-0 bg-gradient-to-t
               from-black/70 via-black/20 to-transparent
-              pointer-events-none z-[3]
+              pointer-events-none z-[4]
             "
           />
         </div>

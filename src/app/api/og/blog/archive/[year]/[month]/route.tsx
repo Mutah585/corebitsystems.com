@@ -10,7 +10,7 @@ export const runtime = "edge";
    SECURITY LIMITS
 ------------------------------------------------------------- */
 const RATE_LIMIT_WINDOW = 60_000; // 1 минута
-const RATE_LIMIT_MAX = 3;         // 3 OG / минута / IP
+const RATE_LIMIT_MAX = 3; // 3 OG / минута / IP
 
 const ipStore = new Map<string, { count: number; ts: number }>();
 
@@ -40,8 +40,7 @@ function isLocale(x: string): x is Locale {
    PARAM VALIDATION
 ------------------------------------------------------------- */
 function safeYear(input: string): string | null {
-  if (/^\d{4}$/.test(input)) return input;
-  return null;
+  return /^\d{4}$/.test(input) ? input : null;
 }
 
 function safeMonth(input: string): number | null {
@@ -68,13 +67,13 @@ const monthNames: Record<Locale, string[]> = {
 };
 
 /* -------------------------------------------------------------
-   GET — VALIDATOR-COMPATIBLE
+   GET — NEXT 15 SAFE
 ------------------------------------------------------------- */
 export async function GET(
   request: NextRequest,
-  context: { params: { year: string; month: string } }
+  context: { params: Promise<{ year: string; month: string }> }
 ) {
-  /* IP RATE LIMIT */
+  /* RATE LIMIT */
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 
@@ -83,8 +82,10 @@ export async function GET(
   }
 
   /* PARAMS */
-  const year = safeYear(context.params.year);
-  const monthNum = safeMonth(context.params.month);
+  const { year: rawYear, month: rawMonth } = await context.params;
+
+  const year = safeYear(rawYear);
+  const monthNum = safeMonth(rawMonth);
 
   if (!year || !monthNum) {
     return new Response("Invalid params", { status: 400 });
@@ -94,7 +95,7 @@ export async function GET(
   const queryLang = request.nextUrl.searchParams.get("lang") ?? defaultLocale;
   const locale: Locale = isLocale(queryLang) ? queryLang : defaultLocale;
 
-  // Прогреваем словарь (и валидируем locale в рантайме)
+  // прогрев словаря + валидация locale
   await getDictionary(locale);
 
   /* TEXT */
@@ -116,15 +117,16 @@ export async function GET(
     (
       <div
         style={{
-          width: "1200px",
-          height: "630px",
+          width: 1200,
+          height: 630,
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          padding: "80px",
+          padding: 80,
           background: "linear-gradient(140deg, #001018 0%, #00202A 100%)",
           color: "white",
-          fontFamily: "Geist, sans-serif",
+          fontFamily:
+            "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
           position: "relative",
         }}
       >
@@ -136,6 +138,7 @@ export async function GET(
             background:
               "radial-gradient(circle at 35% 45%, rgba(0,194,194,0.35), transparent 65%)",
             filter: "blur(85px)",
+            pointerEvents: "none",
           }}
         />
 
@@ -146,20 +149,22 @@ export async function GET(
             top: 0,
             left: 0,
             right: 0,
-            height: "1px",
+            height: 1,
             background: "linear-gradient(to right, #00C2C2, transparent)",
             opacity: 0.4,
+            pointerEvents: "none",
           }}
         />
         <div
           style={{
             position: "absolute",
-            bottom: "90px",
+            bottom: 90,
             left: 0,
             right: 0,
-            height: "1px",
+            height: 1,
             background: "linear-gradient(to right, transparent, #00C2C2)",
             opacity: 0.3,
+            pointerEvents: "none",
           }}
         />
 
@@ -167,19 +172,19 @@ export async function GET(
         <div
           style={{
             position: "absolute",
-            top: "80px",
-            right: "80px",
-            width: "160px",
-            height: "160px",
-            borderRadius: "28px",
+            top: 80,
+            right: 80,
+            width: 160,
+            height: 160,
+            borderRadius: 28,
             background: "rgba(255,255,255,0.06)",
             border: "1px solid rgba(0,194,194,0.35)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "64px",
+            fontSize: 64,
             fontWeight: 300,
-            letterSpacing: "-2px",
+            letterSpacing: -2,
           }}
         >
           {monthBadge}
@@ -188,10 +193,10 @@ export async function GET(
         {/* Title */}
         <div
           style={{
-            fontSize: "82px",
+            fontSize: 82,
             fontWeight: 300,
-            marginBottom: "20px",
-            letterSpacing: "-1px",
+            marginBottom: 20,
+            letterSpacing: -1,
           }}
         >
           {title}
@@ -200,10 +205,10 @@ export async function GET(
         {/* Subtitle */}
         <div
           style={{
-            fontSize: "32px",
+            fontSize: 32,
             opacity: 0.8,
-            marginTop: "10px",
-            letterSpacing: "0.5px",
+            marginTop: 10,
+            letterSpacing: 0.5,
           }}
         >
           {subtitle}
