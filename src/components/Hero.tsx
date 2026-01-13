@@ -1,6 +1,7 @@
+// src/components/Hero.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useScroll, useTransform, motion } from "framer-motion";
 import SectionWrapper from "@/components/layout/SectionWrapper";
 import type { Locale } from "@/lib/i18n";
@@ -15,12 +16,18 @@ interface HeroProps {
 }
 
 export default function Hero({ t, lang }: HeroProps) {
-  const [displayedTitle, setDisplayedTitle] = useState("");
-  const [displayedSubtitle, setDisplayedSubtitle] = useState("");
-  const [isMobile, setIsMobile] = useState(false);
-
   const fullTitle = t.title;
   const fullSubtitle = t.subtitle;
+
+  /* ---------------------------------------------
+   * SSR-safe initial state
+   * ------------------------------------------- */
+  const [displayedTitle, setDisplayedTitle] = useState(fullTitle);
+  const [displayedSubtitle, setDisplayedSubtitle] = useState(fullSubtitle);
+  const [isMobile, setIsMobile] = useState(false);
+
+  const isMountedRef = useRef(false);
+  const timeoutsRef = useRef<number[]>([]);
 
   /* ---------------------------------------------
    * Mobile detection (safe)
@@ -44,39 +51,64 @@ export default function Hero({ t, lang }: HeroProps) {
   const opacity = isMobile ? 1 : opacityTransform;
 
   /* ---------------------------------------------
-   * Typing effect (desktop only)
+   * Typing effect (client enhancement only)
    * ------------------------------------------- */
   useEffect(() => {
+    isMountedRef.current = true;
+
+    // cleanup helper
+    const clearAll = () => {
+      timeoutsRef.current.forEach(clearTimeout);
+      timeoutsRef.current = [];
+    };
+
+    clearAll();
+
     if (isMobile) {
       setDisplayedTitle(fullTitle);
       setDisplayedSubtitle(fullSubtitle);
-      return;
+      return () => {
+        clearAll();
+        isMountedRef.current = false;
+      };
     }
 
     setDisplayedTitle("");
     setDisplayedSubtitle("");
 
-    let i = 0;
-    const titleInterval = setInterval(() => {
-      if (i <= fullTitle.length) {
-        setDisplayedTitle(fullTitle.slice(0, i));
-        i++;
+    let titleIndex = 0;
+    let subtitleIndex = 0;
+
+    const typeTitle = () => {
+      if (!isMountedRef.current) return;
+
+      setDisplayedTitle(fullTitle.slice(0, titleIndex));
+      titleIndex++;
+
+      if (titleIndex <= fullTitle.length) {
+        timeoutsRef.current.push(window.setTimeout(typeTitle, 70));
       } else {
-        clearInterval(titleInterval);
-
-        let j = 0;
-        const subtitleInterval = setInterval(() => {
-          if (j <= fullSubtitle.length) {
-            setDisplayedSubtitle(fullSubtitle.slice(0, j));
-            j++;
-          } else {
-            clearInterval(subtitleInterval);
-          }
-        }, 30);
+        timeoutsRef.current.push(window.setTimeout(typeSubtitle, 300));
       }
-    }, 70);
+    };
 
-    return () => clearInterval(titleInterval);
+    const typeSubtitle = () => {
+      if (!isMountedRef.current) return;
+
+      setDisplayedSubtitle(fullSubtitle.slice(0, subtitleIndex));
+      subtitleIndex++;
+
+      if (subtitleIndex <= fullSubtitle.length) {
+        timeoutsRef.current.push(window.setTimeout(typeSubtitle, 30));
+      }
+    };
+
+    timeoutsRef.current.push(window.setTimeout(typeTitle, 200));
+
+    return () => {
+      clearAll();
+      isMountedRef.current = false;
+    };
   }, [lang, fullTitle, fullSubtitle, isMobile]);
 
   return (
