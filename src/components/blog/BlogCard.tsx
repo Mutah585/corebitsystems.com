@@ -1,4 +1,3 @@
-// src/components/blog/BlogCard.tsx
 "use client";
 
 import React from "react";
@@ -83,10 +82,6 @@ export default function BlogCard({
     cover,
   } = post;
 
-  /* -------------------------------------------------
-     SAFE CATEGORY (UI LAYER)
-  ------------------------------------------------- */
-
   const categorySlug = category?.slug ?? "uncategorized";
   const categoryName = category?.name ?? "Uncategorized";
 
@@ -97,10 +92,6 @@ export default function BlogCard({
     locale === "ru" ? "ru-RU" : locale === "bg" ? "bg-BG" : "en-US",
     { year: "numeric", month: "short", day: "numeric" }
   );
-
-  /* -------------------------------------------------
-     COVER RESOLUTION (UI HELPER)
-  ------------------------------------------------- */
 
   const coverSource = getCoverV3({
     manualCover: cover,
@@ -115,37 +106,44 @@ export default function BlogCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.55, ease: "easeOut", delay: index * 0.08 }}
-      whileHover={
-        isMobile
-          ? undefined
-          : {
-              scale: 1.02,
-              y: -4,
-              transition: { duration: 0.22, ease: "easeOut" },
-            }
-      }
-      className="relative transform-gpu transition duration-500"
+      className="group relative"
     >
+      {/* GLOW LAYER — Corebit Card Hover v1 */}
+      {!isMobile && (
+        <div
+          className="
+            pointer-events-none
+            absolute -inset-4 rounded-3xl
+            opacity-0 group-hover:opacity-100
+            transition-opacity duration-300
+            blur-2xl
+            bg-[radial-gradient(ellipse_at_center,rgba(0,194,194,0.35),transparent_65%)]
+          "
+        />
+      )}
+
+      {/* CARD */}
       <div
         className="
-          group block rounded-3xl overflow-hidden relative
+          relative z-[1]
+          rounded-3xl overflow-hidden
           bg-white/[0.03] border border-white/10
           backdrop-blur-2xl
-          flex flex-col h-full cursor-pointer
+          flex flex-col h-full
+          transition-transform transition-colors duration-300 ease-out
+          hover:border-[#00C2C2]/40
+          hover:scale-[1.03]
         "
       >
-        <div className="absolute inset-0 rounded-3xl bg-black/60 pointer-events-none z-[0]" />
-
-        {/* -------------------------------------------------
-           COVER / FALLBACK
-        ------------------------------------------------- */}
-        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl z-[1]">
+        {/* COVER */}
+        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl">
           {!isMobile && (
             <div
               className="
                 absolute inset-0 pointer-events-none
                 bg-gradient-to-br from-[#00C2C2]/30 via-transparent to-[#008b8b]/25
-                opacity-60 group-hover:opacity-90 transition-opacity duration-500
+                opacity-60 group-hover:opacity-90
+                transition-opacity duration-300
                 mix-blend-screen z-[2]
               "
             />
@@ -182,16 +180,13 @@ export default function BlogCard({
           />
         </div>
 
-        {/* -------------------------------------------------
-           CONTENT
-        ------------------------------------------------- */}
+        {/* CONTENT */}
         <div
           className="
             relative z-[2]
             flex flex-col flex-1 p-6
             bg-[rgba(8,8,8,0.96)] backdrop-blur-xl
             border-t border-white/5
-            transition-all duration-500
           "
         >
           <span className="text-xs text-neutral-500 mb-3">
@@ -242,7 +237,14 @@ export default function BlogCard({
           </div>
 
           <div className="mt-auto flex items-center justify-between">
-            <Link href={postHref} className="text-[#00C2C2] text-sm">
+            <Link
+              href={postHref}
+              className="
+                text-[#00C2C2] text-sm
+                opacity-80 group-hover:opacity-100
+                transition-opacity duration-300
+              "
+            >
               {ui.article.read} →
             </Link>
 

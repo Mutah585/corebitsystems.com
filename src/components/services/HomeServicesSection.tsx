@@ -1,4 +1,3 @@
-// src/components/services/HomeServicesSection.tsx
 "use client";
 
 import Link from "next/link";
@@ -54,22 +53,21 @@ export default function HomeServicesSection({
             {dict.subtitle}
           </p>
 
-          {/* CTA — уверенный, но не агрессивный */}
+          {/* CTA — unified interaction language */}
           <Link
             href={servicesHref}
             className="
-              inline-flex items-center gap-2 mt-7 px-5 py-2.5
+              group inline-flex items-center gap-2 mt-7 px-5 py-2.5
               rounded-full
               border border-[#00C2C2]/40
               bg-[#00C2C2]/10 backdrop-blur-xl
               text-sm font-medium text-[#00E2E2]
-              transition-all duration-300
+              transition-colors duration-300 ease-out
               hover:bg-[#00C2C2]/20 hover:border-[#00E2E2]/60
-              shadow-[0_0_14px_rgba(0,194,194,0.25)]
             "
           >
             {dict.learnMore}
-            <span className="transition-transform group-hover:translate-x-1">
+            <span className="transition-transform duration-300 ease-out group-hover:translate-x-1">
               →
             </span>
           </Link>
@@ -78,7 +76,7 @@ export default function HomeServicesSection({
         {/* SERVICES GRID */}
         <Services t={dict} lang={locale} />
 
-        {/* MID CTA — after services */}
+        {/* MID CTA */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -89,15 +87,15 @@ export default function HomeServicesSection({
           <Link
             href={aboutHref}
             className="
-              inline-flex items-center gap-2
+              group inline-flex items-center gap-2
               text-sm font-medium
               text-[#00E2E2]/90
+              transition-colors duration-300 ease-out
               hover:text-[#00E2E2]
-              transition-colors duration-300
             "
           >
             {dict.midCta}
-            <span className="transition-transform group-hover:translate-x-1">
+            <span className="transition-transform duration-300 ease-out group-hover:translate-x-1">
               →
             </span>
           </Link>
