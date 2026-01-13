@@ -1,4 +1,3 @@
-// src/app/api/og/route.tsx
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
@@ -26,6 +25,15 @@ function rateLimit(ip: string): boolean {
 
   entry.count++;
   return true;
+}
+
+/* -------------------------------------------------------------
+   IP HELPER (EDGE SAFE)
+------------------------------------------------------------- */
+function getClientIp(req: Request): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return "unknown";
 }
 
 /* -------------------------------------------------------------
@@ -67,7 +75,12 @@ function sanitizeAccent(accent: string | null): string {
 function autoFontSize(title: string, lang: Lang) {
   const len = title.length;
 
-  let base = len < 14 ? 92 : len < 22 ? 82 : len < 32 ? 70 : len < 42 ? 58 : 48;
+  let base =
+    len < 14 ? 92 :
+    len < 22 ? 82 :
+    len < 32 ? 70 :
+    len < 42 ? 58 :
+    48;
 
   if ((lang === "ru" || lang === "bg") && base >= 82) {
     base -= 4;
@@ -164,9 +177,8 @@ const createStyles = (
    HANDLER
 ------------------------------------------------------------- */
 export async function GET(req: Request) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-
+  /* RATE LIMIT */
+  const ip = getClientIp(req);
   if (!rateLimit(ip)) {
     return new Response("Too Many Requests", { status: 429 });
   }
@@ -174,7 +186,8 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
 
   const title =
-    safeText(searchParams.get("title"), MAX_TITLE_LENGTH) || "Corebit Systems";
+    safeText(searchParams.get("title"), MAX_TITLE_LENGTH) ||
+    "Corebit Systems";
 
   const subtitle =
     safeText(searchParams.get("subtitle"), MAX_SUBTITLE_LENGTH) ||
@@ -198,9 +211,6 @@ export async function GET(req: Request) {
         </div>
       </div>
     ),
-    {
-      width: 1200,
-      height: 630,
-    }
+    { width: 1200, height: 630 }
   );
 }

@@ -1,4 +1,3 @@
-// src/app/api/og/blog/archive/[year]/[month]/route.tsx
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { getDictionary } from "@/lib/dictionary";
@@ -27,6 +26,15 @@ function rateLimit(ip: string): boolean {
 
   entry.count++;
   return true;
+}
+
+/* -------------------------------------------------------------
+   IP HELPER (EDGE SAFE)
+------------------------------------------------------------- */
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return "unknown";
 }
 
 /* -------------------------------------------------------------
@@ -74,9 +82,7 @@ export async function GET(
   context: { params: Promise<{ year: string; month: string }> }
 ) {
   /* RATE LIMIT */
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-
+  const ip = getClientIp(request);
   if (!rateLimit(ip)) {
     return new Response("Too Many Requests", { status: 429 });
   }
@@ -95,7 +101,7 @@ export async function GET(
   const queryLang = request.nextUrl.searchParams.get("lang") ?? defaultLocale;
   const locale: Locale = isLocale(queryLang) ? queryLang : defaultLocale;
 
-  // прогрев словаря + валидация locale
+  // Прогрев словаря + валидация locale
   await getDictionary(locale);
 
   /* TEXT */
