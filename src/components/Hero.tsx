@@ -1,4 +1,3 @@
-// src/components/Hero.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -8,8 +7,8 @@ import type { Locale } from "@/lib/i18n";
 
 interface HeroProps {
   t: {
-    title: string;    // брендовый слоган
-    subtitle: string; // продающая конкретика
+    title: string;
+    subtitle: string;
     cta?: string;
   };
   lang: Locale;
@@ -18,20 +17,44 @@ interface HeroProps {
 export default function Hero({ t, lang }: HeroProps) {
   const [displayedTitle, setDisplayedTitle] = useState("");
   const [displayedSubtitle, setDisplayedSubtitle] = useState("");
-  const [titleComplete, setTitleComplete] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const fullTitle = t.title;
   const fullSubtitle = t.subtitle;
 
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 500], [0, 50]);
-  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
-
-  // Плавный typing effect при смене языка
+  /* ---------------------------------------------
+   * Mobile detection (safe)
+   * ------------------------------------------- */
   useEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  /* ---------------------------------------------
+   * Scroll motion (desktop only)
+   * ------------------------------------------- */
+  const { scrollY } = useScroll();
+  const yTransform = useTransform(scrollY, [0, 500], [0, 50]);
+  const opacityTransform = useTransform(scrollY, [0, 300], [1, 0]);
+
+  const y = isMobile ? 0 : yTransform;
+  const opacity = isMobile ? 1 : opacityTransform;
+
+  /* ---------------------------------------------
+   * Typing effect (desktop only)
+   * ------------------------------------------- */
+  useEffect(() => {
+    if (isMobile) {
+      setDisplayedTitle(fullTitle);
+      setDisplayedSubtitle(fullSubtitle);
+      return;
+    }
+
     setDisplayedTitle("");
     setDisplayedSubtitle("");
-    setTitleComplete(false);
 
     let i = 0;
     const titleInterval = setInterval(() => {
@@ -40,7 +63,6 @@ export default function Hero({ t, lang }: HeroProps) {
         i++;
       } else {
         clearInterval(titleInterval);
-        setTitleComplete(true);
 
         let j = 0;
         const subtitleInterval = setInterval(() => {
@@ -55,53 +77,57 @@ export default function Hero({ t, lang }: HeroProps) {
     }, 70);
 
     return () => clearInterval(titleInterval);
-  }, [lang, fullTitle, fullSubtitle]);
+  }, [lang, fullTitle, fullSubtitle, isMobile]);
 
   return (
-    <div key={lang} className="relative h-screen overflow-x-clip">
+    <div className="relative h-screen overflow-x-clip">
       <SectionWrapper
-        parallax
+        parallax={!isMobile}
         overlayOpacity={0.5}
-        className="h-full flex flex-col justify-center relative"
+        className="h-full flex items-center justify-center"
       >
         <motion.div
           style={{ opacity, y }}
           className="relative z-20 max-w-5xl mx-auto px-6 text-center"
         >
-          {/* TITLE / SLOGAN */}
-          <h1 className="text-[28px] sm:text-[32px] md:text-[40px] lg:text-[48px] font-black mb-6 uppercase tracking-wider leading-tight">
+          {/* TITLE */}
+          <h1
+            className="
+              text-[28px]
+              sm:text-[32px]
+              md:text-[40px]
+              lg:text-[48px]
+              font-black
+              mb-6
+              uppercase
+              tracking-wider
+              leading-tight
+            "
+          >
             <span className="bg-gradient-to-r from-[#ededed] to-[#ededed]/40 bg-clip-text text-transparent">
               {displayedTitle}
             </span>
           </h1>
 
-          {/* SUBTITLE / OFFER */}
-          <p className="text-base sm:text-lg md:text-2xl lg:text-3xl mb-12 max-w-3xl mx-auto leading-snug">
+          {/* SUBTITLE */}
+          <p
+            className="
+              text-base
+              sm:text-lg
+              md:text-2xl
+              lg:text-3xl
+              mb-10
+              max-w-3xl
+              mx-auto
+              leading-snug
+            "
+          >
             <span className="bg-gradient-to-r from-[#cccccc] to-[#cccccc]/40 bg-clip-text text-transparent">
               {displayedSubtitle}
             </span>
           </p>
         </motion.div>
       </SectionWrapper>
-
-      {/* Scroll indicator */}
-      <div className="absolute inset-x-0 bottom-8 z-30 overflow-x-clip">
-        <motion.div
-          style={{ opacity }}
-          className={`mx-auto flex flex-col items-center transition-opacity duration-500 ${
-            displayedSubtitle === fullSubtitle ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <div className="flex flex-col items-center cursor-pointer group">
-            <span className="text-[#00C2C2] text-xs tracking-widest mb-3 transition-colors">
-              SCROLL
-            </span>
-            <div className="w-6 h-10 border-2 border-[#00C2C2] rounded-full flex justify-center">
-              <div className="w-1 h-3 bg-[#00C2C2] rounded-full mt-2 animate-scroll-dot" />
-            </div>
-          </div>
-        </motion.div>
-      </div>
     </div>
   );
 }
