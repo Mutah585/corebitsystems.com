@@ -3,15 +3,6 @@ import "server-only";
 
 import type { Locale } from "@/lib/i18n";
 
-const RAW_STRAPI_URL = process.env.STRAPI_URL;
-if (!RAW_STRAPI_URL) {
-  throw new Error("STRAPI_URL is not defined");
-}
-
-const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
-  ? RAW_STRAPI_URL
-  : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
-
 interface StrapiPostDate {
   publishedAt?: string;
 }
@@ -19,33 +10,76 @@ interface StrapiPostDate {
 /**
  * Возвращает список лет с количеством постов
  * Строго по locale
+ * CMS optional — при ошибках возвращает []
  */
 export async function fetchArchiveYears(
   locale: Locale
 ): Promise<{ year: string; count: number }[]> {
-  const res = await fetch(
-    `${STRAPI_API_URL}/posts` +
-      `?locale=${locale}` +
-      `&fields[0]=publishedAt` +
-      `&sort[0]=publishedAt:desc`,
-    {
-      next: { revalidate: 300 },
-    }
-  );
+  const RAW_STRAPI_URL = process.env.STRAPI_URL;
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Strapi error ${res.status}: ${text}`);
+  // ❗ CMS optional
+  if (!RAW_STRAPI_URL) {
+    return [];
   }
 
-  const json: { data: StrapiPostDate[] } = await res.json();
+  const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
+    ? RAW_STRAPI_URL
+    : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
+
+  let res: Response;
+
+  try {
+    res = await fetch(
+      `${STRAPI_API_URL}/posts` +
+        `?locale=${locale}` +
+        `&fields[0]=publishedAt` +
+        `&sort[0]=publishedAt:desc`,
+      {
+        next: { revalidate: 300 },
+      }
+    );
+  } catch (err) {
+    // network / DNS / timeout
+    if (process.env.NODE_ENV === "development") {
+      console.info("[Strapi offline] archive years fallback");
+    } else {
+      console.error("[Strapi fetch failed]", err);
+    }
+    return [];
+  }
+
+  if (!res.ok) {
+    if (process.env.NODE_ENV === "development") {
+      console.info(
+        "[Strapi response error]",
+        res.status,
+        await res.text()
+      );
+    }
+    return [];
+  }
+
+  let json: { data?: StrapiPostDate[] };
+
+  try {
+    json = await res.json();
+  } catch {
+    return [];
+  }
+
+  if (!Array.isArray(json.data)) {
+    return [];
+  }
 
   const years = new Map<string, number>();
 
   for (const post of json.data) {
     if (!post.publishedAt) continue;
 
-    const year = new Date(post.publishedAt).getFullYear().toString();
+    const year = new Date(post.publishedAt)
+      .getFullYear()
+      .toString();
+
     years.set(year, (years.get(year) ?? 0) + 1);
   }
 
