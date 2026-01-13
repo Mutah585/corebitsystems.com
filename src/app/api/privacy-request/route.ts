@@ -9,14 +9,28 @@ const RATE_LIMIT_MAX = 3;         // 3 запроса / мин / IP
 const MAX_TEXT_LENGTH = 2000;
 const MAX_FIELDS = 10;
 
-/* In-memory rate limit */
+/* -------------------------------------------------------------
+   RATE LIMIT (in-memory + TTL)
+------------------------------------------------------------- */
 const ipStore = new Map<string, { count: number; ts: number }>();
+
+function pruneIpStore(now: number) {
+  for (const [ip, entry] of ipStore) {
+    if (now - entry.ts > RATE_LIMIT_WINDOW) {
+      ipStore.delete(ip);
+    }
+  }
+}
 
 function rateLimit(ip: string): boolean {
   const now = Date.now();
+
+  // Lazy TTL cleanup (GDPR-safe, serverless-safe)
+  pruneIpStore(now);
+
   const entry = ipStore.get(ip);
 
-  if (!entry || now - entry.ts > RATE_LIMIT_WINDOW) {
+  if (!entry) {
     ipStore.set(ip, { count: 1, ts: now });
     return true;
   }
@@ -28,13 +42,21 @@ function rateLimit(ip: string): boolean {
 }
 
 /* -------------------------------------------------------------
+   IP HELPER
+------------------------------------------------------------- */
+function getClientIp(req: Request): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return "unknown";
+}
+
+/* -------------------------------------------------------------
    POST /api/privacy-request
 ------------------------------------------------------------- */
 export async function POST(req: Request) {
   try {
     /* ---------------- IP + RATE LIMIT ---------------- */
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const ip = getClientIp(req);
 
     if (!rateLimit(ip)) {
       // GDPR формы не должны раскрывать ошибки
@@ -83,9 +105,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    if (
-      message.length > MAX_TEXT_LENGTH
-    ) {
+    if (message.length > MAX_TEXT_LENGTH) {
       return NextResponse.json({ ok: true });
     }
 

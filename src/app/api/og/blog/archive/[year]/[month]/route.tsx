@@ -13,11 +13,26 @@ const RATE_LIMIT_MAX = 3; // 3 OG / минута / IP
 
 const ipStore = new Map<string, { count: number; ts: number }>();
 
+/* -------------------------------------------------------------
+   RATE LIMIT + TTL PRUNE
+------------------------------------------------------------- */
+function pruneIpStore(now: number) {
+  for (const [ip, entry] of ipStore) {
+    if (now - entry.ts > RATE_LIMIT_WINDOW) {
+      ipStore.delete(ip);
+    }
+  }
+}
+
 function rateLimit(ip: string): boolean {
   const now = Date.now();
+
+  // Lazy TTL cleanup (edge-safe)
+  pruneIpStore(now);
+
   const entry = ipStore.get(ip);
 
-  if (!entry || now - entry.ts > RATE_LIMIT_WINDOW) {
+  if (!entry) {
     ipStore.set(ip, { count: 1, ts: now });
     return true;
   }

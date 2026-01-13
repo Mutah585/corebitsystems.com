@@ -1,4 +1,3 @@
-// src/app/api/article-cover/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
@@ -19,15 +18,27 @@ const INTERNAL_SECRET_HEADER = "x-internal-secret";
 const INTERNAL_SECRET = process.env.INTERNAL_API_SECRET;
 
 /* -------------------------------------------------------------
-   RATE LIMIT (in-memory, node-safe)
+   RATE LIMIT (in-memory + TTL)
 ------------------------------------------------------------- */
 const ipStore = new Map<string, { count: number; ts: number }>();
 
+function pruneIpStore(now: number) {
+  for (const [ip, entry] of ipStore) {
+    if (now - entry.ts > RATE_LIMIT_WINDOW) {
+      ipStore.delete(ip);
+    }
+  }
+}
+
 function rateLimit(ip: string): boolean {
   const now = Date.now();
+
+  // TTL cleanup (lazy, node-safe)
+  pruneIpStore(now);
+
   const entry = ipStore.get(ip);
 
-  if (!entry || now - entry.ts > RATE_LIMIT_WINDOW) {
+  if (!entry) {
     ipStore.set(ip, { count: 1, ts: now });
     return true;
   }
@@ -63,6 +74,12 @@ function safeText(input: string, max: number): string {
     .trim();
 }
 
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return "unknown";
+}
+
 /* -------------------------------------------------------------
    OPENAI CLIENT
 ------------------------------------------------------------- */
@@ -77,16 +94,17 @@ export async function GET(req: NextRequest) {
   /* ---------------------------------------------------------
      INTERNAL ACCESS CHECK (CRITICAL)
   --------------------------------------------------------- */
-  if (!INTERNAL_SECRET || req.headers.get(INTERNAL_SECRET_HEADER) !== INTERNAL_SECRET) {
+  if (
+    !INTERNAL_SECRET ||
+    req.headers.get(INTERNAL_SECRET_HEADER) !== INTERNAL_SECRET
+  ) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 
   /* ---------------------------------------------------------
      RATE LIMIT
   --------------------------------------------------------- */
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-
+  const ip = getClientIp(req);
   if (!rateLimit(ip)) {
     return new NextResponse("Too Many Requests", { status: 429 });
   }
@@ -106,10 +124,11 @@ export async function GET(req: NextRequest) {
     return new NextResponse("Invalid slug", { status: 400 });
   }
 
-  const title = safeText(
-    url.searchParams.get("title") ?? slug.replace(/-/g, " "),
-    MAX_TITLE_LENGTH
-  ) || "Corebit Systems Article";
+  const title =
+    safeText(
+      url.searchParams.get("title") ?? slug.replace(/-/g, " "),
+      MAX_TITLE_LENGTH
+    ) || "Corebit Systems Article";
 
   const category = safeText(url.searchParams.get("category") ?? "", 40);
   const lang = safeText(url.searchParams.get("lang") ?? "en", 5);
