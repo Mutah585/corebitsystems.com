@@ -3,11 +3,6 @@ import "server-only";
 
 import type { BlogCategory, BlogTag } from "@/types/blog-taxonomy";
 
-const STRAPI_URL = process.env.STRAPI_URL;
-if (!STRAPI_URL) {
-  throw new Error("STRAPI_URL is not defined");
-}
-
 /* --------------------------------------------------------
  * Strapi FLAT response types
  * ------------------------------------------------------ */
@@ -25,30 +20,60 @@ interface StrapiCategory extends StrapiTag {
 }
 
 interface StrapiListResponse<T> {
-  data: T[];
+  data?: T[];
 }
 
 /* --------------------------------------------------------
- * Low-level fetch
+ * Helpers
  * ------------------------------------------------------ */
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, {
-    next: { revalidate: 600 },
-  });
+function getApiUrl(): string | null {
+  const RAW_STRAPI_URL = process.env.STRAPI_URL;
+  if (!RAW_STRAPI_URL) return null;
 
-  if (!res.ok) {
-    throw new Error(`Strapi error ${res.status}`);
+  return RAW_STRAPI_URL.endsWith("/api")
+    ? RAW_STRAPI_URL
+    : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
+}
+
+async function safeFetchJson<T>(url: string): Promise<T | null> {
+  try {
+    const res = await fetch(url, {
+      next: { revalidate: 600 },
+    });
+
+    if (!res.ok) {
+      if (process.env.NODE_ENV === "development") {
+        console.info(
+          "[Strapi response error]",
+          res.status,
+          await res.text()
+        );
+      }
+      return null;
+    }
+
+    return (await res.json()) as T;
+  } catch (err) {
+    if (process.env.NODE_ENV === "development") {
+      console.info("[Strapi offline] taxonomy fallback");
+    } else {
+      console.error("[Strapi fetch failed]", err);
+    }
+    return null;
   }
-
-  return res.json() as Promise<T>;
 }
 
 /* ========================================================
  * TAGS — /api/tags (FLAT)
  * ====================================================== */
 
-export async function fetchAllTags(lang?: string): Promise<BlogTag[]> {
+export async function fetchAllTags(
+  lang?: string
+): Promise<BlogTag[]> {
+  const STRAPI_API_URL = getApiUrl();
+  if (!STRAPI_API_URL) return [];
+
   const qs = new URLSearchParams({
     "pagination[pageSize]": "500",
     "sort[0]": "name:asc",
@@ -56,9 +81,13 @@ export async function fetchAllTags(lang?: string): Promise<BlogTag[]> {
 
   if (lang) qs.set("locale", lang);
 
-  const url = `${STRAPI_URL}/api/tags?${qs.toString()}`;
+  const url = `${STRAPI_API_URL}/tags?${qs.toString()}`;
 
-  const json = await fetchJson<StrapiListResponse<StrapiTag>>(url);
+  const json = await safeFetchJson<StrapiListResponse<StrapiTag>>(url);
+
+  if (!json || !Array.isArray(json.data)) {
+    return [];
+  }
 
   return json.data.map(
     (t): BlogTag => ({
@@ -76,6 +105,9 @@ export async function fetchAllTags(lang?: string): Promise<BlogTag[]> {
 export async function fetchAllCategories(
   lang?: string
 ): Promise<BlogCategory[]> {
+  const STRAPI_API_URL = getApiUrl();
+  if (!STRAPI_API_URL) return [];
+
   const qs = new URLSearchParams({
     "pagination[pageSize]": "100",
     "sort[0]": "name:asc",
@@ -84,9 +116,14 @@ export async function fetchAllCategories(
 
   if (lang) qs.set("locale", lang);
 
-  const url = `${STRAPI_URL}/api/categories?${qs.toString()}`;
+  const url = `${STRAPI_API_URL}/categories?${qs.toString()}`;
 
-  const json = await fetchJson<StrapiListResponse<StrapiCategory>>(url);
+  const json =
+    await safeFetchJson<StrapiListResponse<StrapiCategory>>(url);
+
+  if (!json || !Array.isArray(json.data)) {
+    return [];
+  }
 
   return json.data.map(
     (c): BlogCategory => ({
