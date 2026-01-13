@@ -1,4 +1,3 @@
-// src/app/api/og/blog/archive/[year]/route.tsx
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { getDictionary } from "@/lib/dictionary";
@@ -37,9 +36,14 @@ function isLocale(x: string): x is Locale {
 }
 
 function safeYear(input: string): string | null {
-  // Разрешаем только 4-значный год
   if (/^\d{4}$/.test(input)) return input;
   return null;
+}
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return "unknown";
 }
 
 /* -------------------------------------------------------------
@@ -49,6 +53,12 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ year: string }> }
 ) {
+  /* RATE LIMIT */
+  const ip = getClientIp(request);
+  if (!rateLimit(ip)) {
+    return new Response("Too many requests", { status: 429 });
+  }
+
   const { year: rawYear } = await context.params;
 
   const year = safeYear(rawYear);
@@ -145,9 +155,6 @@ export async function GET(
         </div>
       </div>
     ),
-    {
-      width: 1200,
-      height: 630,
-    }
+    { width: 1200, height: 630 }
   );
 }
