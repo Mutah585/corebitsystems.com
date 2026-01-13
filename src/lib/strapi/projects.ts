@@ -9,16 +9,28 @@ import type {
 } from "@/types/project";
 
 /* ------------------------------------------------------------
- * Env
+ * Helpers: env-safe API url
  * ---------------------------------------------------------- */
-const RAW_STRAPI_URL = process.env.STRAPI_URL;
-if (!RAW_STRAPI_URL) {
-  throw new Error("STRAPI_URL is not defined");
+function getApiUrl(): string | null {
+  const RAW_STRAPI_URL = process.env.STRAPI_URL;
+  if (!RAW_STRAPI_URL) return null;
+
+  return RAW_STRAPI_URL.endsWith("/api")
+    ? RAW_STRAPI_URL
+    : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
 }
 
-const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
-  ? RAW_STRAPI_URL
-  : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
+function mediaUrl(
+  m?: { url?: string } | null
+): string | null {
+  if (!m?.url) return null;
+  if (m.url.startsWith("http")) return m.url;
+
+  const RAW_STRAPI_URL = process.env.STRAPI_URL;
+  if (!RAW_STRAPI_URL) return null;
+
+  return `${RAW_STRAPI_URL}${m.url}`;
+}
 
 /* ------------------------------------------------------------
  * Strapi v5 — REAL SHAPE
@@ -46,14 +58,6 @@ type StrapiProject = {
 };
 
 /* ------------------------------------------------------------
- * Helpers
- * ---------------------------------------------------------- */
-function mediaUrl(m?: { url?: string } | null): string | null {
-  if (!m?.url) return null;
-  return m.url.startsWith("http") ? m.url : `${RAW_STRAPI_URL}${m.url}`;
-}
-
-/* ------------------------------------------------------------
  * Type guards (CMS → Domain)
  * ---------------------------------------------------------- */
 function isStringArray(v: unknown): v is string[] {
@@ -75,7 +79,9 @@ function isProjectMetricArray(v: unknown): v is ProjectMetric[] {
 /* ------------------------------------------------------------
  * Adapters (Strapi → UI)
  * ---------------------------------------------------------- */
-function mapStrapiProjectToPreview(p: StrapiProject): ProjectPreview {
+function mapStrapiProjectToPreview(
+  p: StrapiProject
+): ProjectPreview {
   return {
     id: p.id,
     title: p.title ?? "",
@@ -89,7 +95,9 @@ function mapStrapiProjectToPreview(p: StrapiProject): ProjectPreview {
   };
 }
 
-function mapStrapiProjectToFull(p: StrapiProject): ProjectFull {
+function mapStrapiProjectToFull(
+  p: StrapiProject
+): ProjectFull {
   return {
     ...mapStrapiProjectToPreview(p),
 
@@ -109,6 +117,9 @@ function mapStrapiProjectToFull(p: StrapiProject): ProjectFull {
 export async function fetchProjects(
   locale: Locale
 ): Promise<ProjectPreview[]> {
+  const STRAPI_API_URL = getApiUrl();
+  if (!STRAPI_API_URL) return [];
+
   const url =
     `${STRAPI_API_URL}/projects` +
     `?locale=${locale}` +
@@ -120,12 +131,10 @@ export async function fetchProjects(
   try {
     res = await fetch(url, { next: { revalidate: 300 } });
   } catch {
-    // Strapi down / unreachable
     return [];
   }
 
   if (!res.ok) {
-    // no collection / no permissions
     return [];
   }
 
@@ -146,6 +155,9 @@ export async function fetchProjectBySlug(
   slug: string,
   locale: Locale
 ): Promise<ProjectFull | null> {
+  const STRAPI_API_URL = getApiUrl();
+  if (!STRAPI_API_URL) return null;
+
   const url =
     `${STRAPI_API_URL}/projects` +
     `?filters[slug][$eq]=${encodeURIComponent(slug)}` +
