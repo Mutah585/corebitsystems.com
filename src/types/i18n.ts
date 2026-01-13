@@ -907,11 +907,11 @@ export interface Dictionary {
   };
 
   stats: {
-    projects: string;
-    clients: string;
-    years: string;
-    countries: string;
-  };
+  engineering: string;
+  architecture: string;
+  process: string;
+  support: string;
+};
 
   about: {
     title: string;

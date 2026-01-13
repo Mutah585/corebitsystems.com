@@ -78,10 +78,10 @@ export function createDictionaryTemplate(): Dictionary {
        STATS
     ========================= */
     stats: {
-      projects: "",
-      clients: "",
-      years: "",
-      countries: "",
+      engineering: "",
+      architecture: "",
+      process: "",
+      support: "",
     },
 
     /* =========================
@@ -553,88 +553,88 @@ export function createDictionaryTemplate(): Dictionary {
        PROJECTS
     ========================= */
     projects: {
-  title: "",
-  subtitle: "",
-
-  labels: {
-    exploreServices: "",
-    viewPricing: "",
-    contact: "",
-    contactNote: "",
-    futureCases: "",
-    futureCasesNote: ""
-  },
-
-  essays: {
-    web: {
       title: "",
-      body: "",
-      bullets: [],
-      cta: ""
-    },
+      subtitle: "",
 
-    mobile: {
-      title: "",
-      body: "",
-      bullets: [],
-      cta: ""
-    },
+      labels: {
+        exploreServices: "",
+        viewPricing: "",
+        contact: "",
+        contactNote: "",
+        futureCases: "",
+        futureCasesNote: "",
+      },
 
-    integrations: {
-      title: "",
-      body: "",
-      bullets: [],
-      cta: ""
-    },
+      essays: {
+        web: {
+          title: "",
+          body: "",
+          bullets: [],
+          cta: "",
+        },
 
-    support: {
-      title: "",
-      body: "",
-      bullets: [],
-      cta: ""
-    },
+        mobile: {
+          title: "",
+          body: "",
+          bullets: [],
+          cta: "",
+        },
 
-    packages: {
-      title: "",
-      body: "",
-      bullets: [],
-      cta: ""
-    }
-  },
+        integrations: {
+          title: "",
+          body: "",
+          bullets: [],
+          cta: "",
+        },
 
-  /* ---------------- UI TEXTS (NO SEO) ---------------- */
-  projectsUi: {
-    heroKicker: "",
+        support: {
+          title: "",
+          body: "",
+          bullets: [],
+          cta: "",
+        },
 
-    integrations: {
-      outcomesTitle: ""
-    },
+        packages: {
+          title: "",
+          body: "",
+          bullets: [],
+          cta: "",
+        },
+      },
 
-    support: {
-      quote: "",
-      focusTitle: "",
-      focusList: ""
-    },
+      /* ---------------- UI TEXTS (NO SEO) ---------------- */
+      projectsUi: {
+        heroKicker: "",
 
-    packages: {
-      whyTitle: "",
-      quote: ""
-    }
-  },
+        integrations: {
+          outcomesTitle: "",
+        },
 
-  /* ---------------- SYSTEM THINKING ---------------- */
-  systemThinking: {
-    kicker: "",
-    title: "",
-    body: "",
-    principles: [
-      {
+        support: {
+          quote: "",
+          focusTitle: "",
+          focusList: "",
+        },
+
+        packages: {
+          whyTitle: "",
+          quote: "",
+        },
+      },
+
+      /* ---------------- SYSTEM THINKING ---------------- */
+      systemThinking: {
+        kicker: "",
         title: "",
-        description: ""
-      }
-    ]
-  }
-},
+        body: "",
+        principles: [
+          {
+            title: "",
+            description: "",
+          },
+        ],
+      },
+    },
 
     /* =========================
        TERMS

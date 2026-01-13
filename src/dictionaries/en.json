@@ -15,10 +15,10 @@
   },
 
   "stats": {
-    "projects": "Completed Projects",
-    "clients": "Happy Clients",
-    "years": "Years of Experience",
-    "countries": "Countries Served"
+    "engineering": "Engineering-first mindset",
+    "architecture": "Architecture before implementation",
+    "process": "Transparent development process",
+    "support": "Long-term technical support"
   },
 
   "about": {

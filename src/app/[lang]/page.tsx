@@ -145,7 +145,7 @@ try {
       <StructuredData jsonLd={jsonLd} />
 
       <Hero t={heroT} lang={lang} />
-      <Stats t={dict.stats} lang={lang} />
+      <Stats stats={dict.stats} />
       <About t={dict.aboutPreview} lang={lang} />
       <HomeServicesSection locale={lang} dict={dict.services} />
 
