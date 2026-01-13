@@ -4,9 +4,10 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/types/blog";
+import type { JSONLD } from "@/seo/jsonld/types";
 
 import BlogCard from "@/components/blog/BlogCard";
-import BlogCardSkeleton from "@/components/blog/BlogCardSkeleton";
+import { safeJsonLdString } from "@/seo/safeJsonLd";
 
 interface BlogSectionProps {
   posts: BlogPostPreview[];
@@ -14,26 +15,21 @@ interface BlogSectionProps {
   query?: string;
 }
 
-export default function BlogSection({ posts, locale, query }: BlogSectionProps) {
-  const [loaded, setLoaded] = useState(false);
+export default function BlogSection({
+  posts,
+  locale,
+  query,
+}: BlogSectionProps) {
   const [isMobile, setIsMobile] = useState(false);
 
   /* -----------------------------------------------------
-   * Detect mobile
+   * Detect mobile (client-only enhancement)
    * --------------------------------------------------- */
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  /* -----------------------------------------------------
-   * Skeleton delay
-   * --------------------------------------------------- */
-  useEffect(() => {
-    const t = setTimeout(() => setLoaded(true), 300);
-    return () => clearTimeout(t);
   }, []);
 
   /* -----------------------------------------------------
@@ -48,8 +44,11 @@ export default function BlogSection({ posts, locale, query }: BlogSectionProps) 
       url: `/${locale}/blog/${post.slug}`,
       name: post.title || post.slug,
     })),
-  };
+  } satisfies JSONLD;
 
+  /* -----------------------------------------------------
+   * Empty state
+   * --------------------------------------------------- */
   if (!posts.length) {
     return (
       <section className="mt-14 px-4 sm:px-0">
@@ -73,7 +72,9 @@ export default function BlogSection({ posts, locale, query }: BlogSectionProps) 
       {/* JSON-LD */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLdString(jsonLd),
+        }}
       />
 
       <div
@@ -83,40 +84,28 @@ export default function BlogSection({ posts, locale, query }: BlogSectionProps) 
           gap-6 sm:gap-8 lg:gap-10
         "
       >
-        {!loaded
-          ? Array.from({ length: posts.length || 3 }).map((_, i) => (
-              <div
-                key={i}
-                itemProp="itemListElement"
-                itemScope
-                itemType="https://schema.org/ListItem"
-              >
-                <BlogCardSkeleton />
-                <meta itemProp="position" content={String(i + 1)} />
-              </div>
-            ))
-          : posts.map((post, i) => (
-              <div
-                key={post.slug}
-                itemProp="itemListElement"
-                itemScope
-                itemType="https://schema.org/ListItem"
-              >
-                <meta itemProp="position" content={String(i + 1)} />
-                <meta
-                  itemProp="url"
-                  content={`/${locale}/blog/${post.slug}`}
-                />
+        {posts.map((post, i) => (
+          <div
+            key={post.slug}
+            itemProp="itemListElement"
+            itemScope
+            itemType="https://schema.org/ListItem"
+          >
+            <meta itemProp="position" content={String(i + 1)} />
+            <meta
+              itemProp="url"
+              content={`/${locale}/blog/${post.slug}`}
+            />
 
-                <BlogCard
-                  post={post}
-                  locale={locale}
-                  index={i}
-                  isMobile={isMobile}
-                  highlightQuery={query}
-                />
-              </div>
-            ))}
+            <BlogCard
+              post={post}
+              locale={locale}
+              index={i}
+              isMobile={isMobile}
+              highlightQuery={query}
+            />
+          </div>
+        ))}
       </div>
     </section>
   );
