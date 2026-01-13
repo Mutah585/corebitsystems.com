@@ -5,12 +5,6 @@ import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/types/blog";
 import { mapStrapiPostToPreview } from "./adapters";
 
-const STRAPI_URL = process.env.STRAPI_URL;
-
-if (!STRAPI_URL) {
-  throw new Error("STRAPI_URL is not defined");
-}
-
 /* ------------------------------------------------------------
  * Types — Strapi v5 (FLAT)
  * ---------------------------------------------------------- */
@@ -85,7 +79,6 @@ async function safeFetchFromStrapi(url: string) {
     const res = await fetch(url, { cache: "no-store" });
 
     if (!res.ok) {
-      // Strapi запущен, но ответил ошибкой → это важно
       console.error(
         "[Strapi response error]",
         res.status,
@@ -96,7 +89,6 @@ async function safeFetchFromStrapi(url: string) {
 
     return await res.json();
   } catch (err) {
-    // Strapi недоступен (ECONNREFUSED, timeout, DNS и т.п.)
     if (process.env.NODE_ENV === "development") {
       console.info("[Strapi offline] Fallback to dictionary");
     } else {
@@ -136,6 +128,11 @@ export async function fetchPosts({
     total: number;
   };
 }> {
+  const STRAPI_URL = process.env.STRAPI_URL;
+  if (!STRAPI_URL) {
+    return { posts: [], pagination: emptyPagination(page, pageSize) };
+  }
+
   const params = buildBaseParams(locale);
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
@@ -165,6 +162,11 @@ export async function fetchPostsByTag(
   page = 1,
   pageSize = 10
 ) {
+  const STRAPI_URL = process.env.STRAPI_URL;
+  if (!STRAPI_URL) {
+    return { posts: [], pagination: emptyPagination(page, pageSize) };
+  }
+
   const params = buildBaseParams(locale);
   params.set("filters[tags][slug][$eq]", tag);
   params.set("pagination[page]", String(page));
@@ -195,6 +197,11 @@ export async function fetchPostsByCategory(
   page = 1,
   pageSize = 10
 ) {
+  const STRAPI_URL = process.env.STRAPI_URL;
+  if (!STRAPI_URL) {
+    return { posts: [], pagination: emptyPagination(page, pageSize) };
+  }
+
   const params = buildBaseParams(locale);
   params.set("filters[category][slug][$eq]", category);
   params.set("pagination[page]", String(page));
@@ -226,12 +233,14 @@ export async function fetchPostBySlug({
   slug: string;
   locale: Locale;
 }): Promise<StrapiPost | null> {
-  const params = buildBaseParams(locale);
+  const STRAPI_URL = process.env.STRAPI_URL;
+  if (!STRAPI_URL) {
+    return null;
+  }
 
+  const params = buildBaseParams(locale);
   params.set("filters[slug][$eq]", slug);
   params.set("pagination[pageSize]", "1");
-
-  // + localizations
   params.set("populate[localizations]", "true");
 
   const url = `${STRAPI_URL}/api/posts?${params.toString()}`;
@@ -249,12 +258,15 @@ export async function fetchPostByAnySlug({
 }: {
   slug: string;
 }): Promise<StrapiPost | null> {
-  const params = new URLSearchParams();
+  const STRAPI_URL = process.env.STRAPI_URL;
+  if (!STRAPI_URL) {
+    return null;
+  }
 
+  const params = new URLSearchParams();
   params.set("filters[$or][0][slug][$eq]", slug);
   params.set("filters[$or][1][localizations][slug][$eq]", slug);
   params.set("pagination[pageSize]", "1");
-
   params.set("populate[category]", "true");
   params.set("populate[localizations]", "true");
 
@@ -274,8 +286,12 @@ export async function fetchPostsBySearch(
   page = 1,
   pageSize = 10
 ) {
-  const params = buildBaseParams(locale);
+  const STRAPI_URL = process.env.STRAPI_URL;
+  if (!STRAPI_URL) {
+    return { posts: [], pagination: emptyPagination(page, pageSize) };
+  }
 
+  const params = buildBaseParams(locale);
   params.set("filters[$or][0][title][$containsi]", query);
   params.set("filters[$or][1][excerpt][$containsi]", query);
   params.set("pagination[page]", String(page));
