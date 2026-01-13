@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
     if (!rateLimit(ip)) {
       return NextResponse.json(
-        { ok: false, error: "RATE_LIMIT_EXCEEDED" },
+        { ok: false, reason: "rate_limit" },
         { status: 429 }
       )
     }
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
 
     if (!body || typeof body !== "object") {
       return NextResponse.json(
-        { ok: false, error: "INVALID_JSON" },
+        { ok: false, reason: "invalid_json" },
         { status: 400 }
       )
     }
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
       name.length > MAX_NAME_LENGTH
     ) {
       return NextResponse.json(
-        { ok: false, error: "NAME_INVALID" },
+        { ok: false, reason: "name_invalid" },
         { status: 400 }
       )
     }
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
       !email.includes("@")
     ) {
       return NextResponse.json(
-        { ok: false, error: "EMAIL_INVALID" },
+        { ok: false, reason: "email_invalid" },
         { status: 400 }
       )
     }
@@ -96,14 +96,14 @@ export async function POST(req: Request) {
       message.length > MAX_MESSAGE_LENGTH
     ) {
       return NextResponse.json(
-        { ok: false, error: "MESSAGE_INVALID" },
+        { ok: false, reason: "message_invalid" },
         { status: 400 }
       )
     }
 
     if (!formLocale || typeof formLocale !== "string") {
       return NextResponse.json(
-        { ok: false, error: "LOCALE_INVALID" },
+        { ok: false, reason: "locale_invalid" },
         { status: 400 }
       )
     }
@@ -116,7 +116,7 @@ export async function POST(req: Request) {
     ]
 
     if (spamPatterns.some((p) => p.test(message))) {
-      // Не говорим, что это спам
+      // Тихо проглатываем спам
       return NextResponse.json({ ok: true }, { status: 200 })
     }
 
@@ -125,8 +125,11 @@ export async function POST(req: Request) {
     const STRAPI_TOKEN = process.env.STRAPI_CONTACT_TOKEN
 
     if (!RAW_STRAPI_URL || !STRAPI_TOKEN) {
-      console.warn("⚠️ Contact API: STRAPI env missing")
-      return NextResponse.json({ ok: true }, { status: 200 })
+      console.warn("⚠️ Contact API: Strapi disabled")
+      return NextResponse.json(
+        { ok: false, reason: "cms_disabled" },
+        { status: 200 }
+      )
     }
 
     const STRAPI_API_URL = RAW_STRAPI_URL.endsWith("/api")
@@ -134,7 +137,8 @@ export async function POST(req: Request) {
       : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`
 
     /* ---------------- SEND TO STRAPI ---------------- */
-    let strapiResponse
+    let strapiResponse: Response
+
     try {
       strapiResponse = await fetch(
         `${STRAPI_API_URL}/contact-requests`,
@@ -157,13 +161,19 @@ export async function POST(req: Request) {
       )
     } catch (networkError) {
       console.error("❌ Strapi offline:", networkError)
-      return NextResponse.json({ ok: true }, { status: 200 })
+      return NextResponse.json(
+        { ok: false, reason: "network_error" },
+        { status: 200 }
+      )
     }
 
     if (!strapiResponse.ok) {
       const errorText = await strapiResponse.text().catch(() => "NO_DETAILS")
       console.error("❌ Strapi error:", errorText)
-      return NextResponse.json({ ok: true }, { status: 200 })
+      return NextResponse.json(
+        { ok: false, reason: "strapi_error" },
+        { status: 200 }
+      )
     }
 
     /* ---------------- SUCCESS ---------------- */
@@ -172,7 +182,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("🔥 Contact API fatal error:", err)
     return NextResponse.json(
-      { ok: false, error: "SERVER_ERROR" },
+      { ok: false, reason: "server_error" },
       { status: 500 }
     )
   }
