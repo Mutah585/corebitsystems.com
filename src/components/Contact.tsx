@@ -8,7 +8,7 @@ import { validationMessages } from "@/lib/validation";
 
 interface ContactApiResponse {
   ok: boolean;
-  error?: string;
+  reason?: "cms_disabled" | "network_error" | "strapi_error";
 }
 
 interface ContactProps {
@@ -46,16 +46,27 @@ export default function Contact({ t, lang }: ContactProps) {
     offset: ["start end", "end start"],
   });
 
-  // 🔹 мягкое появление всей секции
+  // мягкое появление всей секции
   const opacity = useTransform(scrollYProgress, [0, 0.3], [0, 1]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (name.trim().length < 2) return setError(errors.nameRequired);
-    if (!email.includes("@")) return setError(errors.emailInvalid);
-    if (message.trim().length < 10) return setError(errors.messageShort);
+    if (name.trim().length < 2) {
+      setError(errors.nameRequired);
+      return;
+    }
+
+    if (!email.includes("@")) {
+      setError(errors.emailInvalid);
+      return;
+    }
+
+    if (message.trim().length < 10) {
+      setError(errors.messageShort);
+      return;
+    }
 
     setLoading(true);
 
@@ -68,17 +79,29 @@ export default function Contact({ t, lang }: ContactProps) {
           email,
           message,
           formLocale: lang,
-          website: "", // honeypot (обязательно)
+          website: "", // honeypot
         }),
       });
 
       const data = (await res.json()) as ContactApiResponse;
-      if (!data.ok) return setError(t.error);
+
+      if (!data.ok) {
+        if (data.reason === "cms_disabled") {
+          setError(
+            "The contact form is temporarily unavailable. Please email us at info@corebitsystems.io."
+          );
+          return;
+        }
+
+        setError(t.error);
+        return;
+      }
 
       setSuccess(true);
       setName("");
       setEmail("");
       setMessage("");
+
       setTimeout(() => setSuccess(false), 3000);
     } catch {
       setError(t.error);
@@ -99,7 +122,7 @@ export default function Contact({ t, lang }: ContactProps) {
         style={{ opacity }}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-12"
       >
-        {/* ================= LEFT — TEXT ================= */}
+        {/* LEFT — TEXT */}
         <motion.div
           className="md:w-1/2 flex flex-col justify-center"
           initial={{ opacity: 0, x: -48 }}
@@ -121,7 +144,7 @@ export default function Contact({ t, lang }: ContactProps) {
           </div>
         </motion.div>
 
-        {/* ================= RIGHT — FORM ================= */}
+        {/* RIGHT — FORM */}
         <motion.form
           onSubmit={handleSubmit}
           initial={{ opacity: 0, x: 48 }}
