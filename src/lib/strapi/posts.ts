@@ -73,17 +73,35 @@ function buildBaseParams(locale?: Locale) {
 }
 
 async function safeFetchFromStrapi(url: string) {
+  // Явно выключенный Strapi (dev / local режим)
+  if (process.env.STRAPI_ENABLED === "false") {
+    if (process.env.NODE_ENV === "development") {
+      console.info("[Strapi disabled] Fallback to dictionary");
+    }
+    return null;
+  }
+
   try {
     const res = await fetch(url, { cache: "no-store" });
 
     if (!res.ok) {
-      console.error("[Strapi error]", res.status, await res.text());
+      // Strapi запущен, но ответил ошибкой → это важно
+      console.error(
+        "[Strapi response error]",
+        res.status,
+        await res.text()
+      );
       return null;
     }
 
     return await res.json();
   } catch (err) {
-    console.error("[Strapi fetch failed]", err);
+    // Strapi недоступен (ECONNREFUSED, timeout, DNS и т.п.)
+    if (process.env.NODE_ENV === "development") {
+      console.info("[Strapi offline] Fallback to dictionary");
+    } else {
+      console.error("[Strapi fetch failed]", err);
+    }
     return null;
   }
 }
