@@ -70,16 +70,16 @@ const nextConfig: NextConfig = {
     ];
 
     const csp = [
-      "default-src 'self'",
-      "base-uri 'self'",
-      "object-src 'none'",
-      "img-src 'self' data: https: blob:",
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com",
-      "connect-src 'self' https:",
-      ...(isDev ? [] : ["frame-ancestors 'none'"]),
-    ].join("; ");
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  `img-src 'self' data: https: blob:${isDev ? " http://localhost:1337" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "connect-src 'self' https:",
+  ...(isDev ? [] : ["frame-ancestors 'none'"]),
+].join("; ");
 
     return [
       {

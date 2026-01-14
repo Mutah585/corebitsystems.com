@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/lib/dictionary";
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 
-import { SeoHead, StructuredData } from "@/seo/SeoHead";
+import { SeoHead } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 
@@ -118,7 +118,7 @@ export default async function ArticlePage(props: {
   }
 
   /* --------------------------------------------------------
-   * NORMAL FLOW (200 OK)
+   * NORMAL FLOW
    * ------------------------------------------------------ */
   const post = mapStrapiPostToFull(raw, resolvedLang);
   const localized =
@@ -130,7 +130,7 @@ export default async function ArticlePage(props: {
   const articleUrl = `${SEO_BASE.siteUrl}/${resolvedLang}/blog/${currentSlug}`;
 
   /* --------------------------------------------------------
-   * COVER V3
+   * COVER
    * ------------------------------------------------------ */
   const coverData = getCoverV3({
     manualCover: post.manualCover,
@@ -197,8 +197,7 @@ export default async function ArticlePage(props: {
    * ------------------------------------------------------ */
   return (
     <>
-      <SeoHead />
-      <StructuredData jsonLd={jsonLd} />
+      <SeoHead jsonLd={jsonLd} />
 
       <ReadingProgress />
       <CodeHighlightClient />

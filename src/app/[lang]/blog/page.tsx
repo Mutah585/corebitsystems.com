@@ -7,7 +7,7 @@ import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-import { StructuredData, SeoHead } from "@/seo/SeoHead";
+import { SeoHead } from "@/seo/SeoHead";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
@@ -28,6 +28,7 @@ import {
 
 import type { BlogPostPreview } from "@/types/blog";
 import type { BlogCategory } from "@/types/blog-taxonomy";
+import type { JSONLD } from "@/seo/jsonld/types";
 
 /* --------------------------------------------------------
  * PAGE PROPS
@@ -52,7 +53,6 @@ function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
 
-
 /* --------------------------------------------------------
  * SEO metadata
  * ------------------------------------------------------ */
@@ -65,18 +65,14 @@ export async function generateMetadata(props: PageProps) {
 
   const rawPage = search?.page;
   const page =
-    typeof rawPage === "string" && Number(rawPage) > 1
-      ? Number(rawPage)
-      : null;
+    typeof rawPage === "string" && Number(rawPage) > 1 ? Number(rawPage) : null;
 
   const rawQ = search?.q;
   const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
   return generateSeo({
     lang: locale,
-    path: page
-      ? `/${locale}/blog?page=${page}`
-      : `/${locale}/blog`,
+    path: page ? `/${locale}/blog?page=${page}` : `/${locale}/blog`,
     title: blogUI[locale].listing.title,
     description: blogUI[locale].listing.subtitle,
     ogTag: locale === "ru" ? "Блог" : locale === "bg" ? "Блог" : "Blog",
@@ -110,60 +106,52 @@ export default async function BlogIndexPage(props: PageProps) {
   const query = typeof rawQ === "string" ? rawQ.trim() : "";
 
   /* ---------------------------------------------
-   * Fetch posts (SERVER pagination)
+   * Fetch posts
    * ------------------------------------------- */
 
   let posts: BlogPostPreview[] = [];
-let pagination = {
-  page: currentPage,
-  pageSize: PER_PAGE,
-  pageCount: 1,
-  total: 0,
-};
-
-if (query && category) {
-  // 🔥 SEARCH + CATEGORY (advanced)
-  const res = await fetchPostsBySearch(query, locale, currentPage, PER_PAGE);
-  posts = res.posts.filter(
-    (p) => p.category?.slug === category
-  );
-  pagination = res.pagination;
-
-} else if (query) {
-  // 🔍 SEARCH ONLY
-  const res = await fetchPostsBySearch(query, locale, currentPage, PER_PAGE);
-  posts = res.posts;
-  pagination = res.pagination;
-
-} else if (category) {
-  // 📂 CATEGORY ONLY
-  const res = await fetchPostsByCategory(
-    category,
-    locale,
-    currentPage,
-    PER_PAGE
-  );
-  posts = res.posts;
-  pagination = res.pagination;
-
-} else {
-  // 📰 DEFAULT LISTING
-  const res = await fetchPosts({
-    locale,
+  let pagination = {
     page: currentPage,
     pageSize: PER_PAGE,
-  });
-  posts = res.posts;
-  pagination = res.pagination;
-}
+    pageCount: 1,
+    total: 0,
+  };
 
-if (pagination.pageCount > 0 && currentPage > pagination.pageCount) {
-  notFound();
-}
+  if (query && category) {
+    const res = await fetchPostsBySearch(query, locale, currentPage, PER_PAGE);
+    posts = res.posts.filter(
+      (p: BlogPostPreview) => p.category?.slug === category
+    );
+    pagination = res.pagination;
+  } else if (query) {
+    const res = await fetchPostsBySearch(query, locale, currentPage, PER_PAGE);
+    posts = res.posts;
+    pagination = res.pagination;
+  } else if (category) {
+    const res = await fetchPostsByCategory(
+      category,
+      locale,
+      currentPage,
+      PER_PAGE
+    );
+    posts = res.posts;
+    pagination = res.pagination;
+  } else {
+    const res = await fetchPosts({
+      locale,
+      page: currentPage,
+      pageSize: PER_PAGE,
+    });
+    posts = res.posts;
+    pagination = res.pagination;
+  }
 
+  if (pagination.pageCount > 0 && currentPage > pagination.pageCount) {
+    notFound();
+  }
 
   /* ---------------------------------------------
-   * Categories (from visible posts)
+   * Categories
    * ------------------------------------------- */
 
   const categories: BlogCategory[] = Array.from(
@@ -176,17 +164,15 @@ if (pagination.pageCount > 0 && currentPage > pagination.pageCount) {
   ).sort((a, b) => a.name.localeCompare(b.name));
 
   /* ---------------------------------------------
-   * SEO / JSON-LD
+   * JSON-LD
    * ------------------------------------------- */
 
   const pagePath =
-    currentPage > 1
-      ? `/${locale}/blog?page=${currentPage}`
-      : `/${locale}/blog`;
+    currentPage > 1 ? `/${locale}/blog?page=${currentPage}` : `/${locale}/blog`;
 
   const crumbs = await buildBreadcrumbs(locale, `/${locale}/blog`, dict);
 
-  const jsonLd = buildAllJsonLd({
+  const breadcrumbSchemas = buildAllJsonLd({
     breadcrumbs: crumbs.map((c) => ({
       name: c.label,
       url: c.href
@@ -195,14 +181,26 @@ if (pagination.pageCount > 0 && currentPage > pagination.pageCount) {
     })),
   });
 
+  const itemListSchema: JSONLD = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: posts.map((post, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${SEO_BASE.siteUrl}/${locale}/blog/${post.slug}`,
+      name: post.title || post.slug,
+    })),
+  };
+
+  const jsonLd: JSONLD[] = [...breadcrumbSchemas, itemListSchema];
+
   /* ---------------------------------------------
    * Render
    * ------------------------------------------- */
 
   return (
     <>
-      <SeoHead />
-      <StructuredData jsonLd={jsonLd} />
+      <SeoHead jsonLd={jsonLd} />
 
       <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-24">
         <Breadcrumbs crumbs={crumbs} />

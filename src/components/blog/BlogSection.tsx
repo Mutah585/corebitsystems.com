@@ -4,10 +4,8 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/types/blog";
-import type { JSONLD } from "@/seo/jsonld/types";
 
 import BlogCard from "@/components/blog/BlogCard";
-import { safeJsonLdString } from "@/seo/safeJsonLd";
 
 interface BlogSectionProps {
   posts: BlogPostPreview[];
@@ -33,20 +31,6 @@ export default function BlogSection({
   }, []);
 
   /* -----------------------------------------------------
-   * JSON-LD (ItemList)
-   * --------------------------------------------------- */
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    itemListElement: posts.map((post, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      url: `/${locale}/blog/${post.slug}`,
-      name: post.title || post.slug,
-    })),
-  } satisfies JSONLD;
-
-  /* -----------------------------------------------------
    * Empty state
    * --------------------------------------------------- */
   if (!posts.length) {
@@ -69,14 +53,6 @@ export default function BlogSection({
       itemScope
       itemType="https://schema.org/ItemList"
     >
-      {/* JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: safeJsonLdString(jsonLd),
-        }}
-      />
-
       <div
         className="
           grid

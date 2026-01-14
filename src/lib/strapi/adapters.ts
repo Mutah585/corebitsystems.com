@@ -3,6 +3,7 @@ import type { BlogPost, BlogPostPreview } from "@/types/blog";
 import type { BlogCategory, BlogTag } from "@/types/blog-taxonomy";
 
 import { richTextToHtml } from "@/lib/strapi/richtextToHtml";
+import { resolveMediaUrl } from "@/lib/strapi/resolveMediaUrl";
 
 /* ============================================================
    Runtime helpers
@@ -68,7 +69,7 @@ function adaptCategory(
     id: raw.id,
     slug: raw.slug,
     name: raw.name,
-    count: 0, // ✅ обязательно, агрегируется отдельно
+    count: 0, // ✅ агрегируется отдельно
   };
 }
 
@@ -86,7 +87,7 @@ function adaptTags(raw?: FlatStrapiPost["tags"]): BlogTag[] {
       id: t.id,
       slug: t.slug,
       name: t.name,
-      count: 0, // ✅ обязательно
+      count: 0, // ✅ агрегируется отдельно
     }));
 }
 
@@ -140,7 +141,9 @@ export function mapStrapiPostToPreview(
     description: post.excerpt ?? "",
     date: post.publishedAt ?? post.date ?? "",
     readingTimeMinutes: post.readingTimeMinutes ?? 1,
-    cover: post.cover?.url ?? null,
+
+    // ✅ НОРМАЛИЗОВАННЫЙ URL
+    cover: resolveMediaUrl(post.cover?.url),
 
     category: adaptCategory(post.category),
     tags: adaptTags(post.tags),
@@ -167,7 +170,9 @@ export function mapStrapiPostToFull(
     readingTimeMinutes: post.readingTimeMinutes ?? 1,
 
     manualCover: null,
-    coverImage: post.cover?.url ?? null,
+
+    // ✅ НОРМАЛИЗОВАННЫЕ URL
+    coverImage: resolveMediaUrl(post.cover?.url),
     coverOg: null,
 
     localeData: buildLocaleData(post),
