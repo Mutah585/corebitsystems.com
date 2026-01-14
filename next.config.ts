@@ -3,18 +3,49 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
+/**
+ * Безопасно вытаскиваем хост Strapi из ENV
+ * (STRAPI_URL или NEXT_PUBLIC_STRAPI_URL)
+ */
+function resolveStrapiRemotePattern() {
+  const raw =
+    process.env.STRAPI_URL ||
+    process.env.NEXT_PUBLIC_STRAPI_URL;
+
+  if (!raw) return null;
+
+  try {
+    const url = new URL(raw);
+
+    return {
+      protocol: url.protocol.replace(":", "") as "http" | "https",
+      hostname: url.hostname,
+      port: url.port || "",
+      pathname: "/uploads/**",
+    };
+  } catch {
+    return null;
+  }
+}
+
+const strapiRemotePattern = resolveStrapiRemotePattern();
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
   images: {
     remotePatterns: [
+      // Local Strapi (dev)
       {
         protocol: "http",
         hostname: "localhost",
         port: "1337",
         pathname: "/uploads/**",
       },
+
+      // Prod / staging Strapi (from ENV)
+      ...(strapiRemotePattern ? [strapiRemotePattern] : []),
     ],
   },
 
@@ -42,7 +73,7 @@ const nextConfig: NextConfig = {
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
-      "img-src 'self' data: https: blob:", // 👈 CSP уже разрешает https/blob/data
+      "img-src 'self' data: https: blob:",
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
