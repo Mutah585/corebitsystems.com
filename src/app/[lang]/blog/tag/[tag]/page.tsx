@@ -146,7 +146,7 @@ export default async function TagPage(props: PageProps) {
           name: tagEntity.name,
         },
 
-        hasPart: posts.map((p) => ({
+        hasPart: posts.map((p: { title?: string; slug?: string }) => ({
           "@type": "Article",
           name: p.title ?? "",
           url: `${SEO_BASE.siteUrl}/${locale}/blog/${p.slug}`,

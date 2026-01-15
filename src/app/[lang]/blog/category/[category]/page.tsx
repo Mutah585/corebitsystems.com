@@ -146,7 +146,7 @@ export default async function CategoryPage(props: PageProps) {
           name: categoryEntity.name,
         },
 
-        hasPart: posts.map((p) => ({
+        hasPart: posts.map((p: { title?: string; slug?: string }) => ({
           "@type": "Article",
           name: p.title ?? "",
           url: `${SEO_BASE.siteUrl}/${locale}/blog/${p.slug}`,
