@@ -1,3 +1,4 @@
+// src/app/api/article-cover/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
@@ -19,6 +20,12 @@ const MAX_SLUG_LENGTH = 80;
 const MAX_TITLE_LENGTH = 120;
 
 /* -------------------------------------------------------------
+   CACHE LIMITS (LRU)
+------------------------------------------------------------- */
+const MAX_COVERS = 500;              // максимум файлов
+const MAX_TOTAL_SIZE_MB = 500;       // общий лимит (~500MB)
+
+/* -------------------------------------------------------------
    HELPERS
 ------------------------------------------------------------- */
 function getClientIp(req: NextRequest): string {
@@ -27,8 +34,12 @@ function getClientIp(req: NextRequest): string {
   return "unknown";
 }
 
+/**
+ * ❗ НЕ public/
+ * Локальный кеш, легко заменить на R2/S3
+ */
 function getCoversDir() {
-  return path.join(process.cwd(), "public", "blog", "auto-covers");
+  return path.join(process.cwd(), ".cache", "article-covers");
 }
 
 function safeSlug(raw: string): string | null {
@@ -49,6 +60,59 @@ function safeText(input: string, max: number): string {
     .replace(/[\u0000-\u001F\u007F]/g, "")
     .slice(0, max)
     .trim();
+}
+
+/**
+ * Atomic write: tmp → rename
+ */
+async function atomicWrite(filePath: string, buffer: Buffer) {
+  const tmp = `${filePath}.tmp-${Math.random().toString(16).slice(2)}`;
+  await fs.writeFile(tmp, buffer);
+  await fs.rename(tmp, filePath);
+}
+
+/**
+ * LRU + size limit cleanup (best-effort)
+ */
+async function enforceCacheLimits(dir: string) {
+  let files: string[];
+  try {
+    files = await fs.readdir(dir);
+  } catch {
+    return;
+  }
+
+  if (!files.length) return;
+
+  const entries = await Promise.all(
+    files.map(async (name) => {
+      const p = path.join(dir, name);
+      const s = await fs.stat(p);
+      return {
+        path: p,
+        size: s.size,
+        mtime: s.mtimeMs,
+      };
+    })
+  );
+
+  // старые → новые (LRU)
+  entries.sort((a, b) => a.mtime - b.mtime);
+
+  let totalSize = entries.reduce((sum, e) => sum + e.size, 0);
+  const maxSize = MAX_TOTAL_SIZE_MB * 1024 * 1024;
+
+  while (entries.length > MAX_COVERS || totalSize > maxSize) {
+    const oldest = entries.shift();
+    if (!oldest) break;
+
+    try {
+      await fs.unlink(oldest.path);
+      totalSize -= oldest.size;
+    } catch {
+      // ignore
+    }
+  }
 }
 
 /* -------------------------------------------------------------
@@ -80,7 +144,7 @@ export async function GET(req: NextRequest) {
   }
 
   /* ---------------------------------------------------------
-     RATE LIMIT (GLOBAL, REDIS)
+     RATE LIMIT
   --------------------------------------------------------- */
   const ip = getClientIp(req);
   const rate = await checkRateLimit("og", ip);
@@ -101,7 +165,6 @@ export async function GET(req: NextRequest) {
 
   const slug = safeSlug(rawSlug);
   if (!slug) {
-    // тихая защита от перебора
     return new NextResponse("Not found", { status: 404 });
   }
 
@@ -122,7 +185,7 @@ export async function GET(req: NextRequest) {
   const filePath = path.join(coversDir, fileName);
 
   /* ---------------------------------------------------------
-     1) RETURN EXISTING FILE (CACHE HIT)
+     CACHE HIT
   --------------------------------------------------------- */
   try {
     const file = await fs.readFile(filePath);
@@ -134,7 +197,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch {
-    // continue
+    // miss → generate
   }
 
   /* ---------------------------------------------------------
@@ -156,7 +219,7 @@ export async function GET(req: NextRequest) {
   });
 
   /* ---------------------------------------------------------
-     IMAGE GENERATION (ONE-TIME)
+     IMAGE GENERATION
   --------------------------------------------------------- */
   try {
     const img = await openai.images.generate({
@@ -175,7 +238,10 @@ export async function GET(req: NextRequest) {
     const buffer = Buffer.from(b64, "base64");
 
     await fs.mkdir(coversDir, { recursive: true });
-    await fs.writeFile(filePath, buffer);
+    await atomicWrite(filePath, buffer);
+
+    // 🔥 LRU cleanup (best-effort, не блокируем ответ)
+    enforceCacheLimits(coversDir).catch(() => {});
 
     return new NextResponse(buffer, {
       status: 200,
