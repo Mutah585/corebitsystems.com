@@ -75,13 +75,13 @@ const csp = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
-  "img-src 'self' data: https: blob:",
+  "img-src 'self' data: blob: https:",
   isDev
     ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
     : "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "connect-src 'self' https:",
+  "connect-src 'self' https: ws: wss:",
   ...(isDev ? [] : ["frame-ancestors 'none'"]),
 ].join("; ");
 
