@@ -7,6 +7,26 @@ import { usePathname } from "next/navigation";
 import type { PrivacyRequestSection } from "@/types/i18n";
 
 /* --------------------------------------------------------
+ * Cloudflare Turnstile global types
+ * ------------------------------------------------------ */
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          callback: (token: string) => void;
+          "expired-callback"?: () => void;
+          theme?: "light" | "dark";
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+    };
+  }
+}
+
+/* --------------------------------------------------------
  * GDPR request types (keys = dict.form.options)
  * ------------------------------------------------------ */
 export type PrivacyRequestType =
@@ -53,6 +73,18 @@ export function PrivacyRequestForm({
   const [open, setOpen] = useState(false);
   const selectRef = useRef<HTMLDivElement>(null);
 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  /* ---------------- Turnstile ---------------- */
+  const turnstileRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetId = useRef<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
+  /* --------------------------------------------------------
+   * Outside click for select
+   * ------------------------------------------------------ */
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (
@@ -73,6 +105,107 @@ export function PrivacyRequestForm({
     value: FormState[K]
   ) {
     setFormState((prev) => ({ ...prev, [key]: value }));
+  }
+
+  /* --------------------------------------------------------
+   * Turnstile load/render (как в Contact)
+   * ------------------------------------------------------ */
+  function loadTurnstile() {
+    if (window.turnstile || document.getElementById("cf-turnstile")) return;
+
+    const script = document.createElement("script");
+    script.id = "cf-turnstile";
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    script.async = true;
+    script.defer = true;
+    script.onload = renderTurnstile;
+    document.body.appendChild(script);
+  }
+
+  function renderTurnstile() {
+    if (!window.turnstile || !turnstileRef.current) return;
+
+    turnstileWidgetId.current = window.turnstile.render(
+      turnstileRef.current,
+      {
+        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
+        theme: "dark",
+        callback: (token: string) => {
+          setTurnstileToken(token);
+        },
+        "expired-callback": () => {
+          setTurnstileToken(null);
+        },
+      }
+    );
+  }
+
+  /* --------------------------------------------------------
+   * Submit
+   * ------------------------------------------------------ */
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!formState.consent) {
+      setError("You must provide consent to proceed.");
+      return;
+    }
+
+    if (!formState.requestType) {
+      setError("Please select a request type.");
+      return;
+    }
+
+    if (!turnstileToken) {
+      setError("Security check failed. Please try again.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/privacy-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: formState.fullName,
+          email: formState.email,
+          requestType: formState.requestType,
+          message: formState.message,
+          locale: resolvedLocale,
+          turnstileToken,
+          website: "", // honeypot
+        }),
+      });
+
+      const data = (await res.json()) as { ok: boolean };
+
+      if (!data.ok) {
+        setError("Something went wrong. Please try again later.");
+        return;
+      }
+
+      setSuccess(true);
+      setFormState({
+        fullName: "",
+        email: "",
+        requestType: null,
+        message: "",
+        consent: false,
+      });
+      setTurnstileToken(null);
+
+      if (window.turnstile && turnstileWidgetId.current) {
+        window.turnstile.reset(turnstileWidgetId.current);
+      }
+
+      setTimeout(() => setSuccess(false), 4000);
+    } catch {
+      setError("Something went wrong. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   const requestOptions: {
@@ -101,18 +234,28 @@ export function PrivacyRequestForm({
         backdrop-blur
       "
       data-testid="privacy-request-form"
+      onMouseEnter={loadTurnstile}
     >
       <h2 className="text-2xl font-semibold text-[#00E2E2] mb-6">
         {form.title}
       </h2>
 
-      <form className="space-y-6">
+      {success && (
+        <div className="mb-6 text-sm text-[#00E2E2]">
+          Your request has been submitted successfully.
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-6 text-sm text-red-400">
+          {error}
+        </div>
+      )}
+
+      <form className="space-y-6" onSubmit={handleSubmit}>
         {/* Full name */}
         <div className="space-y-2">
-          <label
-            htmlFor="fullName"
-            className="text-sm text-[#cccccc]"
-          >
+          <label htmlFor="fullName" className="text-sm text-[#cccccc]">
             {form.fields.fullName}
           </label>
           <input
@@ -121,19 +264,14 @@ export function PrivacyRequestForm({
             required
             className="corebit-legal-input"
             value={formState.fullName}
-            onChange={(e) =>
-              update("fullName", e.target.value)
-            }
+            onChange={(e) => update("fullName", e.target.value)}
             placeholder={form.placeholders.fullName}
           />
         </div>
 
         {/* Email */}
         <div className="space-y-2">
-          <label
-            htmlFor="email"
-            className="text-sm text-[#cccccc]"
-          >
+          <label htmlFor="email" className="text-sm text-[#cccccc]">
             {form.fields.email}
           </label>
           <input
@@ -142,9 +280,7 @@ export function PrivacyRequestForm({
             required
             className="corebit-legal-input"
             value={formState.email}
-            onChange={(e) =>
-              update("email", e.target.value)
-            }
+            onChange={(e) => update("email", e.target.value)}
             placeholder={form.placeholders.email}
           />
         </div>
@@ -169,18 +305,11 @@ export function PrivacyRequestForm({
             >
               {selectedLabel}
             </span>
-            <span aria-hidden className="text-[#00E2E2]">
-              ▾
-            </span>
+            <span aria-hidden className="text-[#00E2E2]">▾</span>
           </button>
 
           {open && (
-            <ul
-              className="
-                mt-2 rounded-xl border border-white/15
-                bg-[#0b1414] shadow-xl overflow-hidden
-              "
-            >
+            <ul className="mt-2 rounded-xl border border-white/15 bg-[#0b1414] shadow-xl overflow-hidden">
               {requestOptions.map((opt) => (
                 <li key={opt.value}>
                   <button
@@ -189,11 +318,7 @@ export function PrivacyRequestForm({
                       update("requestType", opt.value);
                       setOpen(false);
                     }}
-                    className="
-                      w-full px-4 py-2 text-left text-sm
-                      text-[#e6e6e6]
-                      hover:bg-[#00E2E2]/10
-                    "
+                    className="w-full px-4 py-2 text-left text-sm text-[#e6e6e6] hover:bg-[#00E2E2]/10"
                   >
                     {opt.label}
                   </button>
@@ -205,10 +330,7 @@ export function PrivacyRequestForm({
 
         {/* Message */}
         <div className="space-y-2">
-          <label
-            htmlFor="message"
-            className="text-sm text-[#cccccc]"
-          >
+          <label htmlFor="message" className="text-sm text-[#cccccc]">
             {form.fields.message}
           </label>
           <textarea
@@ -216,9 +338,7 @@ export function PrivacyRequestForm({
             rows={4}
             className="corebit-legal-input resize-none"
             value={formState.message}
-            onChange={(e) =>
-              update("message", e.target.value)
-            }
+            onChange={(e) => update("message", e.target.value)}
             placeholder={form.placeholders.message}
           />
         </div>
@@ -229,15 +349,10 @@ export function PrivacyRequestForm({
             id="consent"
             type="checkbox"
             checked={formState.consent}
-            onChange={(e) =>
-              update("consent", e.target.checked)
-            }
+            onChange={(e) => update("consent", e.target.checked)}
             className="mt-1 accent-[#00E2E2]"
           />
-          <label
-            htmlFor="consent"
-            className="text-sm text-[#cccccc]"
-          >
+          <label htmlFor="consent" className="text-sm text-[#cccccc]">
             {form.consent}{" "}
             <Link
               href={`/${resolvedLocale}/privacy`}
@@ -249,11 +364,14 @@ export function PrivacyRequestForm({
           </label>
         </div>
 
+        {/* Turnstile */}
+        <div ref={turnstileRef} />
+
         {/* Submit */}
         <div className="pt-4">
           <button
             type="submit"
-            disabled={!formState.consent}
+            disabled={!formState.consent || loading || !turnstileToken}
             className="
               inline-flex items-center justify-center
               rounded-xl px-6 py-3 font-medium
