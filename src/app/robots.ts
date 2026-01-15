@@ -1,42 +1,33 @@
 // src/app/robots.ts
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next'
 import { SEO_BASE } from '@/seo/config'
 
 export default function robots(): MetadataRoute.Robots {
   const isProd = process.env.NODE_ENV === 'production'
 
-  // 🔒 Dev / Staging — полностью закрыто
+  // 🔒 Dev / Staging — полностью закрыто от индексации
   if (!isProd) {
     return {
-      rules: [
-        {
-          userAgent: '*',
-          disallow: '/',
-        },
-      ],
+      rules: [{ userAgent: '*', disallow: '/' }],
     }
   }
 
-  // 🚀 Production — открыто + явные поисковые боты
+  // 🚀 Production — открытая индексация + чистый crawl budget
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-      },
-      {
-        userAgent: 'Googlebot',
-        allow: '/',
-      },
-      {
-        userAgent: 'Bingbot',
-        allow: '/',
-      },
-      {
-        userAgent: 'Yandex',
-        allow: '/',
+        disallow: [
+          '/api/',       // Внутренние API
+          '/admin/',     // Админка
+          '/login/',     // Авторизация
+          '/private/',   // Личные кабинеты
+          '/*?*',        // Параметры URL (фильтры, поиск) — избегаем дублей
+        ],
       },
     ],
     sitemap: `${SEO_BASE.siteUrl}/sitemap.xml`,
+    host: SEO_BASE.siteUrl,
   }
 }
