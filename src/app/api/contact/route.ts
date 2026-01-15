@@ -22,6 +22,46 @@ function getClientIp(req: Request): string {
 }
 
 /* -------------------------------------------------------------
+   CLOUDFLARE TURNSTILE VERIFY
+------------------------------------------------------------- */
+async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY
+  if (!secret) {
+    console.warn("⚠️ Turnstile secret missing — soft allow")
+    return true // soft-fail
+  }
+
+  try {
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          secret,
+          response: token,
+          remoteip: ip,
+        }),
+      }
+    )
+
+    const data: {
+      success: boolean
+      "error-codes"?: string[]
+    } = await res.json()
+
+    if (!data.success) {
+      console.warn("⚠️ Turnstile failed:", data["error-codes"])
+    }
+
+    return data.success
+  } catch (err) {
+    console.error("⚠️ Turnstile network error — soft allow:", err)
+    return true // soft-fail (Cloudflare outage)
+  }
+}
+
+/* -------------------------------------------------------------
    POST /api/contact
 ------------------------------------------------------------- */
 export async function POST(req: Request) {
@@ -52,13 +92,34 @@ export async function POST(req: Request) {
       )
     }
 
-    const { name, email, message, formLocale, website } = body
-    // website — honeypot (должно быть пусто)
+    const {
+      name,
+      email,
+      message,
+      formLocale,
+      website,
+      turnstileToken,
+    } = body
 
     /* ---------------- HONEYPOT ---------------- */
     if (website && typeof website === "string" && website.trim() !== "") {
-      // Бот — притворяемся, что всё ок
       return NextResponse.json({ ok: true }, { status: 200 })
+    }
+
+    /* ---------------- TURNSTILE ---------------- */
+    if (!turnstileToken || typeof turnstileToken !== "string") {
+      return NextResponse.json(
+        { ok: false, reason: "turnstile_missing" },
+        { status: 400 }
+      )
+    }
+
+    const turnstileOk = await verifyTurnstile(turnstileToken, ip)
+    if (!turnstileOk) {
+      return NextResponse.json(
+        { ok: false, reason: "turnstile_invalid" },
+        { status: 403 }
+      )
     }
 
     /* ---------------- VALIDATION ---------------- */
@@ -113,7 +174,6 @@ export async function POST(req: Request) {
     ]
 
     if (spamPatterns.some((p) => p.test(message))) {
-      // Тихо проглатываем спам
       return NextResponse.json({ ok: true }, { status: 200 })
     }
 
