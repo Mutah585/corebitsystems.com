@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
+  /* -----------------------------------------
+     next/image — Strapi support
+  ----------------------------------------- */
   images: {
     remotePatterns: [
       // Local Strapi (dev)
@@ -49,6 +52,9 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  /* -----------------------------------------
+     Security Headers (STATIC CSP — WORKING)
+  ----------------------------------------- */
   async headers() {
     const securityHeaders = [
       {
@@ -69,21 +75,39 @@ const nextConfig: NextConfig = {
       },
     ];
 
-    const isDev = process.env.NODE_ENV === "development";
+    /**
+     * ⚠️ ВАЖНО
+     * Next.js App Router требует inline-скрипты
+     * для гидратации и RSC.
+     *
+     * Поэтому в PROD мы ОСОЗНАННО
+     * оставляем 'unsafe-inline'
+     */
+    const csp = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
 
-const csp = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "object-src 'none'",
-  "img-src 'self' data: blob: https:",
-  isDev
-    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-    : "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "connect-src 'self' https: ws: wss:",
-  ...(isDev ? [] : ["frame-ancestors 'none'"]),
-].join("; ");
+      // Images
+      "img-src 'self' data: blob: https:",
+
+      // Scripts — ключевой момент
+      isDev
+        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+        : "script-src 'self' 'unsafe-inline'",
+
+      // Styles
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+
+      // Fonts
+      "font-src 'self' https://fonts.gstatic.com",
+
+      // API / Strapi / Edge / WS
+      "connect-src 'self' https: ws: wss:",
+
+      // Extra hardening (prod only)
+      ...(isDev ? [] : ["frame-ancestors 'none'"]),
+    ].join("; ");
 
     return [
       {

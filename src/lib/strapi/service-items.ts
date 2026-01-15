@@ -48,12 +48,15 @@ export async function fetchServiceItemFromCms(
       `/service-items?${query}`
     );
 
-    return res.data.length > 0 ? res.data[0] : null;
+    const data = res?.data ?? [];
+
+    return data.length > 0 ? data[0] : null;
   } catch (error) {
     if (isNotFoundError(error)) {
       return null;
     }
 
-    throw error;
+    // ❗ CMS умер / сеть / 500 — UI должен жить
+    return null;
   }
 }

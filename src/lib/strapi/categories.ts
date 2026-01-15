@@ -4,10 +4,6 @@ import "server-only";
 import { strapiFetch } from "./client";
 import type { BlogCategory } from "@/types/blog-taxonomy";
 
-/**
- * Strapi v5 — FLAT
- * Получаем категории + связанные посты → считаем количество
- */
 type StrapiCategory = {
   id: number;
   name: string;
@@ -20,15 +16,15 @@ export async function fetchCategoriesWithCounts(): Promise<BlogCategory[]> {
 
   params.set("sort[0]", "name:asc");
   params.set("pagination[pageSize]", "100");
-
-  // 🔥 ВАЖНО: подтягиваем только ID постов (дёшево)
   params.set("populate[posts][fields][0]", "id");
 
-  const res: { data: StrapiCategory[] } = await strapiFetch(
+  const res = await strapiFetch<{ data: StrapiCategory[] }>(
     `/categories?${params.toString()}`
   );
 
-  return res.data.map((c) => ({
+  const categories = res?.data ?? [];
+
+  return categories.map((c) => ({
     id: c.id,
     name: c.name,
     slug: c.slug,

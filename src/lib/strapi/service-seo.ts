@@ -28,7 +28,7 @@ export async function fetchServiceSeoBySlug(
       `/service-seos?${params.toString()}`
     );
 
-    const item = res.data?.[0];
+    const item = res?.data?.[0];
     if (!item || !item.attributes) return null;
 
     return adaptServiceSeo(item);
