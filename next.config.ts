@@ -69,12 +69,16 @@ const nextConfig: NextConfig = {
       },
     ];
 
-    const csp = [
+    const isDev = process.env.NODE_ENV === "development";
+
+const csp = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
-  `img-src 'self' data: https: blob:${isDev ? " http://localhost:1337" : ""}`,
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "img-src 'self' data: https: blob:",
+  isDev
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    : "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "connect-src 'self' https:",

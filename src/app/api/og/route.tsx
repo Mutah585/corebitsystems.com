@@ -1,60 +1,59 @@
 import { ImageResponse } from "next/og";
+import { checkRateLimit } from "@/lib/security/rateLimit";
 
 export const runtime = "edge";
 
 /* -------------------------------------------------------------
    SECURITY LIMITS (CRITICAL)
 ------------------------------------------------------------- */
-const RATE_LIMIT_WINDOW = 60_000; // 1 минута
-const RATE_LIMIT_MAX = 3; // 3 OG в минуту с IP
 const MAX_TITLE_LENGTH = 80;
 const MAX_SUBTITLE_LENGTH = 160;
-
-const ipStore = new Map<string, { count: number; ts: number }>();
-
-/* -------------------------------------------------------------
-   RATE LIMIT + TTL PRUNE
-------------------------------------------------------------- */
-function pruneIpStore(now: number) {
-  for (const [ip, entry] of ipStore) {
-    if (now - entry.ts > RATE_LIMIT_WINDOW) {
-      ipStore.delete(ip);
-    }
-  }
-}
-
-function rateLimit(ip: string): boolean {
-  const now = Date.now();
-
-  // TTL cleanup (lazy, edge-safe)
-  pruneIpStore(now);
-
-  const entry = ipStore.get(ip);
-
-  if (!entry) {
-    ipStore.set(ip, { count: 1, ts: now });
-    return true;
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) return false;
-
-  entry.count++;
-  return true;
-}
-
-/* -------------------------------------------------------------
-   IP HELPER (EDGE SAFE)
-------------------------------------------------------------- */
-function getClientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return "unknown";
-}
 
 /* -------------------------------------------------------------
    TYPES
 ------------------------------------------------------------- */
 type Lang = "en" | "ru" | "bg";
+
+/* -------------------------------------------------------------
+   IP HELPER (EDGE SAFE)
+   Priority:
+   - Cloudflare: cf-connecting-ip
+   - Vercel/others: x-real-ip
+   - Standard: x-forwarded-for
+------------------------------------------------------------- */
+function getClientIp(req: Request): string {
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
+
+  const realIp = req.headers.get("x-real-ip");
+  if (realIp) return realIp.trim();
+
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",")[0].trim();
+
+  return "unknown";
+}
+
+/* -------------------------------------------------------------
+   OPTIONAL INTERNAL TOKEN (DoS/cost control)
+   If env is set -> require token.
+   If env is NOT set -> allow public access (current behavior).
+------------------------------------------------------------- */
+function isAuthorized(req: Request, searchParams: URLSearchParams): boolean {
+  const required =
+    process.env.OG_INTERNAL_TOKEN || process.env.INTERNAL_API_SECRET || "";
+
+  // If you didn’t set a secret, we keep it public (dev-friendly).
+  if (!required) return true;
+
+  const token =
+    searchParams.get("token") ||
+    req.headers.get("x-og-token") ||
+    req.headers.get("x-internal-token") ||
+    "";
+
+  return token === required;
+}
 
 /* -------------------------------------------------------------
    HELPERS
@@ -192,17 +191,30 @@ const createStyles = (
    HANDLER
 ------------------------------------------------------------- */
 export async function GET(req: Request) {
-  /* RATE LIMIT */
-  const ip = getClientIp(req);
-  if (!rateLimit(ip)) {
-    return new Response("Too Many Requests", { status: 429 });
-  }
-
   const { searchParams } = new URL(req.url);
 
+  /* ---------------- OPTIONAL AUTH ---------------- */
+  if (!isAuthorized(req, searchParams)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  /* ---------------- RATE LIMIT (Upstash) ---------------- */
+  const ip = getClientIp(req);
+  const rate = await checkRateLimit("og", ip);
+
+  if (!rate.success) {
+    return new Response("Too Many Requests", {
+      status: 429,
+      headers: {
+        "Retry-After": String(rate.reset ?? 60),
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  /* ---------------- PARAMS ---------------- */
   const title =
-    safeText(searchParams.get("title"), MAX_TITLE_LENGTH) ||
-    "Corebit Systems";
+    safeText(searchParams.get("title"), MAX_TITLE_LENGTH) || "Corebit Systems";
 
   const subtitle =
     safeText(searchParams.get("subtitle"), MAX_SUBTITLE_LENGTH) ||
@@ -214,6 +226,10 @@ export async function GET(req: Request) {
 
   const styles = createStyles(accent, title, subtitle, lang, tagLabel);
 
+  /* ---------------- RESPONSE (CDN cache) ----------------
+     OG is deterministic by query -> safe to cache.
+     If you use token + internal only, you can increase TTL.
+  ------------------------------------------------------- */
   return new ImageResponse(
     (
       <div style={styles.wrapper}>
@@ -226,6 +242,12 @@ export async function GET(req: Request) {
         </div>
       </div>
     ),
-    { width: 1200, height: 630 }
+    {
+      width: 1200,
+      height: 630,
+      headers: {
+        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+      },
+    }
   );
 }

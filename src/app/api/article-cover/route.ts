@@ -2,61 +2,38 @@ import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
 import OpenAI from "openai";
+
 import { buildArticleCoverPrompt } from "@/lib/blog/coverPrompt";
+import { checkRateLimit } from "@/lib/security/rateLimit";
 
 export const runtime = "nodejs"; // нужен fs
 
 /* -------------------------------------------------------------
    SECURITY CONFIG
 ------------------------------------------------------------- */
-const RATE_LIMIT_WINDOW = 60_000; // 1 минута
-const RATE_LIMIT_MAX = 2;         // 2 генерации / минута / IP
-const MAX_SLUG_LENGTH = 80;
-const MAX_TITLE_LENGTH = 120;
-
 const INTERNAL_SECRET_HEADER = "x-internal-secret";
 const INTERNAL_SECRET = process.env.INTERNAL_API_SECRET;
 
-/* -------------------------------------------------------------
-   RATE LIMIT (in-memory + TTL)
-------------------------------------------------------------- */
-const ipStore = new Map<string, { count: number; ts: number }>();
-
-function pruneIpStore(now: number) {
-  for (const [ip, entry] of ipStore) {
-    if (now - entry.ts > RATE_LIMIT_WINDOW) {
-      ipStore.delete(ip);
-    }
-  }
-}
-
-function rateLimit(ip: string): boolean {
-  const now = Date.now();
-
-  // TTL cleanup (lazy, node-safe)
-  pruneIpStore(now);
-
-  const entry = ipStore.get(ip);
-
-  if (!entry) {
-    ipStore.set(ip, { count: 1, ts: now });
-    return true;
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) return false;
-
-  entry.count++;
-  return true;
-}
+const MAX_URL_LENGTH = 2048;
+const MAX_SLUG_LENGTH = 80;
+const MAX_TITLE_LENGTH = 120;
 
 /* -------------------------------------------------------------
    HELPERS
 ------------------------------------------------------------- */
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return "unknown";
+}
+
 function getCoversDir() {
   return path.join(process.cwd(), "public", "blog", "auto-covers");
 }
 
 function safeSlug(raw: string): string | null {
+  if (!/^[a-z0-9-_]+$/i.test(raw)) return null;
+
   const slug = raw
     .toLowerCase()
     .replace(/[^a-z0-9-_]/g, "-")
@@ -74,12 +51,6 @@ function safeText(input: string, max: number): string {
     .trim();
 }
 
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return "unknown";
-}
-
 /* -------------------------------------------------------------
    OPENAI CLIENT
 ------------------------------------------------------------- */
@@ -92,20 +63,29 @@ const openai = new OpenAI({
 ------------------------------------------------------------- */
 export async function GET(req: NextRequest) {
   /* ---------------------------------------------------------
-     INTERNAL ACCESS CHECK (CRITICAL)
+     BASIC HARD GUARDS
   --------------------------------------------------------- */
+  if (req.url.length > MAX_URL_LENGTH) {
+    return new NextResponse("Request too large", { status: 414 });
+  }
+
+  const secret = req.headers.get(INTERNAL_SECRET_HEADER);
   if (
     !INTERNAL_SECRET ||
-    req.headers.get(INTERNAL_SECRET_HEADER) !== INTERNAL_SECRET
+    !secret ||
+    secret.length < 32 ||
+    secret !== INTERNAL_SECRET
   ) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 
   /* ---------------------------------------------------------
-     RATE LIMIT
+     RATE LIMIT (GLOBAL, REDIS)
   --------------------------------------------------------- */
   const ip = getClientIp(req);
-  if (!rateLimit(ip)) {
+  const rate = await checkRateLimit("og", ip);
+
+  if (!rate.success) {
     return new NextResponse("Too Many Requests", { status: 429 });
   }
 
@@ -116,12 +96,13 @@ export async function GET(req: NextRequest) {
 
   const rawSlug = url.searchParams.get("slug");
   if (!rawSlug) {
-    return new NextResponse("Missing slug", { status: 400 });
+    return new NextResponse("Not found", { status: 404 });
   }
 
   const slug = safeSlug(rawSlug);
   if (!slug) {
-    return new NextResponse("Invalid slug", { status: 400 });
+    // тихая защита от перебора
+    return new NextResponse("Not found", { status: 404 });
   }
 
   const title =
@@ -141,7 +122,7 @@ export async function GET(req: NextRequest) {
   const filePath = path.join(coversDir, fileName);
 
   /* ---------------------------------------------------------
-     1) RETURN EXISTING FILE
+     1) RETURN EXISTING FILE (CACHE HIT)
   --------------------------------------------------------- */
   try {
     const file = await fs.readFile(filePath);
@@ -160,9 +141,8 @@ export async function GET(req: NextRequest) {
      OPENAI KEY CHECK
   --------------------------------------------------------- */
   if (!process.env.OPENAI_API_KEY) {
-    return new NextResponse("OPENAI_API_KEY is not configured", {
-      status: 500,
-    });
+    console.error("❌ OPENAI_API_KEY missing");
+    return new NextResponse("Service unavailable", { status: 503 });
   }
 
   /* ---------------------------------------------------------
@@ -188,7 +168,8 @@ export async function GET(req: NextRequest) {
 
     const b64 = img.data?.[0]?.b64_json;
     if (!b64) {
-      return new NextResponse("Image generation failed", { status: 500 });
+      console.error("❌ OpenAI returned empty image");
+      return new NextResponse("Generation failed", { status: 500 });
     }
 
     const buffer = Buffer.from(b64, "base64");
@@ -204,7 +185,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (err) {
-    console.error("article-cover generation error:", err);
+    console.error("🔥 article-cover generation error:", err);
     return new NextResponse("Image generation error", { status: 500 });
   }
 }

@@ -1,63 +1,30 @@
-import { ImageResponse } from "next/og";
-import type { NextRequest } from "next/server";
-import { getDictionary } from "@/lib/dictionary";
-import { locales, defaultLocale, type Locale } from "@/lib/i18n";
+import { ImageResponse } from "next/og"
+import type { NextRequest } from "next/server"
+import { getDictionary } from "@/lib/dictionary"
+import { locales, defaultLocale, type Locale } from "@/lib/i18n"
+import { checkRateLimit } from "@/lib/security/rateLimit"
 
-export const runtime = "edge";
-
-/* -------------------------------------------------------------
-   SECURITY LIMITS
-------------------------------------------------------------- */
-const RATE_LIMIT_WINDOW = 60_000; // 1 минута
-const RATE_LIMIT_MAX = 3; // 3 OG / минута / IP
-
-const ipStore = new Map<string, { count: number; ts: number }>();
-
-/* -------------------------------------------------------------
-   RATE LIMIT + TTL PRUNE
-------------------------------------------------------------- */
-function pruneIpStore(now: number) {
-  for (const [ip, entry] of ipStore) {
-    if (now - entry.ts > RATE_LIMIT_WINDOW) {
-      ipStore.delete(ip);
-    }
-  }
-}
-
-function rateLimit(ip: string): boolean {
-  const now = Date.now();
-
-  // TTL cleanup (lazy, edge-safe)
-  pruneIpStore(now);
-
-  const entry = ipStore.get(ip);
-
-  if (!entry) {
-    ipStore.set(ip, { count: 1, ts: now });
-    return true;
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) return false;
-
-  entry.count++;
-  return true;
-}
+export const runtime = "edge"
 
 /* -------------------------------------------------------------
    SAFE HELPERS
 ------------------------------------------------------------- */
 function isLocale(x: string): x is Locale {
-  return locales.includes(x as Locale);
+  return locales.includes(x as Locale)
 }
 
 function safeYear(input: string): string | null {
-  return /^\d{4}$/.test(input) ? input : null;
+  return /^\d{4}$/.test(input) ? input : null
 }
 
 function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return "unknown";
+  const forwarded = req.headers.get("x-forwarded-for")
+  if (forwarded) return forwarded.split(",")[0].trim()
+
+  const realIp = req.headers.get("x-real-ip")
+  if (realIp) return realIp
+
+  return "unknown"
 }
 
 /* -------------------------------------------------------------
@@ -67,41 +34,47 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ year: string }> }
 ) {
-  /* RATE LIMIT */
-  const ip = getClientIp(request);
-  if (!rateLimit(ip)) {
-    return new Response("Too many requests", { status: 429 });
+  /* ---------------- INTERNAL TOKEN ---------------- */
+  const token = request.nextUrl.searchParams.get("token")
+  if (token !== process.env.INTERNAL_API_SECRET) {
+    return new Response("Forbidden", { status: 403 })
   }
 
-  const { year: rawYear } = await context.params;
+  /* ---------------- RATE LIMIT ---------------- */
+  const ip = getClientIp(request)
+  const rate = await checkRateLimit("og", ip)
+  if (!rate.success) {
+    return new Response("Too Many Requests", { status: 429 })
+  }
 
-  const year = safeYear(rawYear);
+  /* ---------------- PARAMS ---------------- */
+  const { year: rawYear } = await context.params
+  const year = safeYear(rawYear)
   if (!year) {
-    return new Response("Invalid year", { status: 400 });
+    return new Response("Invalid year", { status: 400 })
   }
 
-  const queryLang = request.nextUrl.searchParams.get("lang") ?? defaultLocale;
-  const locale: Locale = isLocale(queryLang) ? queryLang : defaultLocale;
+  const queryLang = request.nextUrl.searchParams.get("lang") ?? defaultLocale
+  const locale: Locale = isLocale(queryLang) ? queryLang : defaultLocale
 
-  // Прогреваем словарь (и одновременно валидируем locale)
-  await getDictionary(locale);
+  await getDictionary(locale)
 
-  /* TEXT */
+  /* ---------------- TEXT ---------------- */
   const title =
     locale === "en"
       ? `Archive ${year}`
       : locale === "bg"
       ? `Архив ${year}`
-      : `Архив ${year}`;
+      : `Архив ${year}`
 
   const subtitle =
     locale === "ru"
       ? "Архив блога Corebit Systems"
       : locale === "bg"
       ? "Архив на блога Corebit Systems"
-      : "Corebit Systems Blog Archive";
+      : "Corebit Systems Blog Archive"
 
-  /* IMAGE */
+  /* ---------------- IMAGE ---------------- */
   return new ImageResponse(
     (
       <div
@@ -119,7 +92,6 @@ export async function GET(
           position: "relative",
         }}
       >
-        {/* Glow */}
         <div
           style={{
             position: "absolute",
@@ -131,31 +103,12 @@ export async function GET(
           }}
         />
 
-        {/* Title */}
-        <div
-          style={{
-            fontSize: 92,
-            fontWeight: 300,
-            marginBottom: 20,
-            letterSpacing: -1,
-          }}
-        >
+        <div style={{ fontSize: 92, fontWeight: 300, marginBottom: 20 }}>
           {title}
         </div>
 
-        {/* Subtitle */}
-        <div
-          style={{
-            fontSize: 32,
-            opacity: 0.8,
-            marginTop: 10,
-            letterSpacing: 0.5,
-          }}
-        >
-          {subtitle}
-        </div>
+        <div style={{ fontSize: 32, opacity: 0.8 }}>{subtitle}</div>
 
-        {/* Logo */}
         <div
           style={{
             position: "absolute",
@@ -169,6 +122,13 @@ export async function GET(
         </div>
       </div>
     ),
-    { width: 1200, height: 630 }
-  );
+    {
+      width: 1200,
+      height: 630,
+      headers: {
+        "Cache-Control":
+          "public, max-age=86400, s-maxage=31536000, immutable",
+      },
+    }
+  )
 }

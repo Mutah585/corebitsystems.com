@@ -1,53 +1,23 @@
 import { NextResponse } from "next/server"
+import { checkRateLimit } from "@/lib/security/rateLimit"
 
 /* -------------------------------------------------------------
    SECURITY CONFIG
 ------------------------------------------------------------- */
-const RATE_LIMIT_WINDOW = 60_000 // 1 минута
-const RATE_LIMIT_MAX = 5         // 5 сообщений / мин / IP
-
 const MAX_NAME_LENGTH = 80
 const MAX_EMAIL_LENGTH = 120
 const MAX_MESSAGE_LENGTH = 2000
 
 /* -------------------------------------------------------------
-   RATE LIMIT (in-memory + TTL)
-------------------------------------------------------------- */
-const ipStore = new Map<string, { count: number; ts: number }>()
-
-function pruneIpStore(now: number) {
-  for (const [ip, entry] of ipStore) {
-    if (now - entry.ts > RATE_LIMIT_WINDOW) {
-      ipStore.delete(ip)
-    }
-  }
-}
-
-function rateLimit(ip: string): boolean {
-  const now = Date.now()
-
-  // Lazy TTL cleanup (safe for serverless)
-  pruneIpStore(now)
-
-  const entry = ipStore.get(ip)
-
-  if (!entry) {
-    ipStore.set(ip, { count: 1, ts: now })
-    return true
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) return false
-
-  entry.count++
-  return true
-}
-
-/* -------------------------------------------------------------
-   IP HELPER
+   IP HELPER (Cloudflare / Vercel safe)
 ------------------------------------------------------------- */
 function getClientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for")
-  if (forwarded) return forwarded.split(",")[0].trim()
+  const xff = req.headers.get("x-forwarded-for")
+  if (xff) return xff.split(",")[0].trim()
+
+  const realIp = req.headers.get("x-real-ip")
+  if (realIp) return realIp
+
   return "unknown"
 }
 
@@ -59,10 +29,16 @@ export async function POST(req: Request) {
     /* ---------------- IP + RATE LIMIT ---------------- */
     const ip = getClientIp(req)
 
-    if (!rateLimit(ip)) {
+    const rate = await checkRateLimit("contact", ip)
+    if (!rate.success) {
       return NextResponse.json(
         { ok: false, reason: "rate_limit" },
-        { status: 429 }
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rate.reset ?? 60),
+          },
+        }
       )
     }
 
@@ -158,48 +134,43 @@ export async function POST(req: Request) {
       : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`
 
     /* ---------------- SEND TO STRAPI ---------------- */
-    let strapiResponse: Response
-
     try {
-      strapiResponse = await fetch(
-        `${STRAPI_API_URL}/contact-requests`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${STRAPI_TOKEN}`,
+      const res = await fetch(`${STRAPI_API_URL}/contact-requests`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${STRAPI_TOKEN}`,
+        },
+        body: JSON.stringify({
+          data: {
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            message: message.trim(),
+            formLocale,
+            ip,
           },
-          body: JSON.stringify({
-            data: {
-              name: name.trim(),
-              email: email.trim().toLowerCase(),
-              message: message.trim(),
-              formLocale,
-              ip,
-            },
-          }),
-        }
-      )
-    } catch (networkError) {
-      console.error("❌ Strapi offline:", networkError)
+        }),
+      })
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => "NO_DETAILS")
+        console.error("❌ Strapi error:", text)
+
+        return NextResponse.json(
+          { ok: false, reason: "strapi_error" },
+          { status: 200 }
+        )
+      }
+    } catch (err) {
+      console.error("❌ Strapi network error:", err)
       return NextResponse.json(
         { ok: false, reason: "network_error" },
         { status: 200 }
       )
     }
 
-    if (!strapiResponse.ok) {
-      const errorText = await strapiResponse.text().catch(() => "NO_DETAILS")
-      console.error("❌ Strapi error:", errorText)
-      return NextResponse.json(
-        { ok: false, reason: "strapi_error" },
-        { status: 200 }
-      )
-    }
-
     /* ---------------- SUCCESS ---------------- */
     return NextResponse.json({ ok: true }, { status: 200 })
-
   } catch (err) {
     console.error("🔥 Contact API fatal error:", err)
     return NextResponse.json(
