@@ -23,13 +23,17 @@ export interface CorebitCrumb {
  * ------------------------------------------------------ */
 
 interface BlogBreadcrumbOptions {
+  // Blog
   blogPostTitle?: string;
   blogCategoryTitle?: string;
   blogTagTitle?: string;
   blogTagsTitle?: string;
 
-  /** Project page title (from CMS) */
+  // Projects
   projectTitle?: string;
+
+  // Services
+  serviceItemTitle?: string;
 }
 
 /* --------------------------------------------------------
@@ -55,6 +59,18 @@ function formatSegment(s: string): string {
     .split("-")
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
     .join(" ");
+}
+
+/**
+ * Normalize SEO item slugs to internal service item keys
+ * Example:
+ * corporate-site-up-to-5-pages → corporate-site
+ */
+function normalizeServiceItemSlug(slug: string): string {
+  return slug
+    .replace(/-up-to-\d+-pages$/, "")
+    .replace(/-package$/, "")
+    .replace(/-service$/, "");
 }
 
 function getMonthLabel(locale: string, month: string): string {
@@ -137,7 +153,6 @@ function buildBlogCrumbs(
   const allTagsLabel = dict.blog.allTags || "All tags";
   const categoriesLabel = dict.blog.categories || "Categories";
 
-  /* BLOG: CATEGORIES INDEX */
   if (second === "categories" && !third) {
     crumbs.push({
       label: categoriesLabel,
@@ -146,7 +161,6 @@ function buildBlogCrumbs(
     return crumbs;
   }
 
-  /* BLOG: CATEGORY PAGE */
   if (second === "category" && third) {
     crumbs.push({
       label: categoriesLabel,
@@ -161,7 +175,6 @@ function buildBlogCrumbs(
     return crumbs;
   }
 
-  /* BLOG: TAGS INDEX */
   if (second === "tags" && !third) {
     crumbs.push({
       label: options?.blogTagsTitle ?? allTagsLabel,
@@ -170,59 +183,49 @@ function buildBlogCrumbs(
     return crumbs;
   }
 
-  /* BLOG: TAG PAGE */
   if (second === "tag" && third) {
     crumbs.push({
       label: allTagsLabel,
       href: `/${lang}/blog/tags`,
     });
 
-    const tagLabel =
-      options?.blogTagTitle != null && options.blogTagTitle.trim().length > 0
-        ? `#${options.blogTagTitle}`
-        : `#${formatSegment(third)}`;
-
     crumbs.push({
-      label: tagLabel,
+      label: options?.blogTagTitle?.trim()
+        ? `#${options.blogTagTitle}`
+        : `#${formatSegment(third)}`,
       href: `/${lang}/blog/tag/${third}`,
     });
 
     return crumbs;
   }
 
-  /* BLOG: ARCHIVE */
   if (second === "archive") {
-    const year = third;
-    const month = fourth;
-
     crumbs.push({
       label: archiveLabel,
       href: `/${lang}/blog/archive`,
     });
 
-    if (!year) return crumbs;
+    if (!third) return crumbs;
 
     crumbs.push({
-      label: year,
-      href: `/${lang}/blog/archive/${year}`,
+      label: third,
+      href: `/${lang}/blog/archive/${third}`,
     });
 
-    if (month) {
+    if (fourth) {
       crumbs.push({
-        label: getMonthLabel(locale, month),
+        label: getMonthLabel(locale, fourth),
       });
     }
 
     return crumbs;
   }
 
-  /* BLOG: ARTICLE (blog/[slug]) */
   if (options?.blogPostTitle) {
     crumbs.push({ label: options.blogPostTitle });
     return crumbs;
   }
 
-  // Fallback: unknown blog segment — keep deterministic
   crumbs.push({ label: formatSegment(second) });
   return crumbs;
 }
@@ -261,20 +264,20 @@ export async function buildBreadcrumbs(
 
   /* ---------------- PROJECTS ---------------- */
   if (section === "projects") {
-  crumbs.push({
-    label: dict.nav.projects,
-    href: `/${lang}/projects`,
-  });
-
-  const projectSlug = parts[2];
-  if (projectSlug) {
     crumbs.push({
-      label: options?.projectTitle ?? formatSegment(projectSlug),
+      label: dict.nav.projects,
+      href: `/${lang}/projects`,
     });
-  }
 
-  return crumbs;
-}
+    const projectSlug = parts[2];
+    if (projectSlug) {
+      crumbs.push({
+        label: options?.projectTitle ?? formatSegment(projectSlug),
+      });
+    }
+
+    return crumbs;
+  }
 
   /* ---------------- SERVICES ---------------- */
   if (section === "services") {
@@ -295,11 +298,16 @@ export async function buildBreadcrumbs(
       });
 
       const itemSlug = parts[3];
-      if (itemSlug && isServiceSlug(serviceSlug) && isServiceItem(serviceSlug, itemSlug)) {
-        const itemTitle =
-          dict.services.serviceItems[itemSlug] ?? formatSegment(itemSlug);
-
-        crumbs.push({ label: itemTitle });
+      if (itemSlug && isServiceSlug(serviceSlug)) {
+        // Prefer explicit page-level title (CMS / SEO / H1)
+        if (options?.serviceItemTitle) {
+          crumbs.push({ label: options.serviceItemTitle });
+        } else if (isServiceItem(serviceSlug, itemSlug)) {
+          // Fallback only if options not provided
+          const itemTitle =
+            dict.services.serviceItems[itemSlug] ?? formatSegment(itemSlug);
+          crumbs.push({ label: itemTitle });
+        }
       }
     }
 
@@ -307,12 +315,12 @@ export async function buildBreadcrumbs(
   }
 
   /* ---------------- NAV PAGES ---------------- */
-if (section in dict.nav) {
-  crumbs.push({
-    label: dict.nav[section as keyof typeof dict.nav],
-  });
-  return crumbs;
-}
+  if (section in dict.nav) {
+    crumbs.push({
+      label: dict.nav[section as keyof typeof dict.nav],
+    });
+    return crumbs;
+  }
 
   /* ---------------- GENERIC FALLBACK ---------------- */
   crumbs.push({ label: formatSegment(section) });
