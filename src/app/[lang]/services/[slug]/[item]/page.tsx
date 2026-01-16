@@ -377,12 +377,14 @@ export default async function ServiceItemPage({
             ) : null}
 
             {price && (
-              <div className="mt-8 flex items-center justify-center gap-2 text-white/55">
-                <span className="text-[12px] uppercase tracking-[0.22em]">
+              <div className="mt-8 flex items-baseline justify-center gap-2 text-white/55">
+                <span className="text-[12px] uppercase tracking-[0.22em] text-white/45">
                   {section.labels.price}
                 </span>
-                <span className="h-1 w-1 rounded-full bg-white/25" />
-                <span className="text-[16px] md:text-[18px] text-[#00C2C2] font-medium">
+
+                <span className="h-1 w-1 rounded-full bg-white/25 relative top-[-0.1em]" />
+
+                <span className="text-[16px] md:text-[18px] text-[#00C2C2] font-medium leading-none">
                   {dict.pricingUi.from} €{price.amount.toLocaleString()}
                   {price.period === "month" && ` ${dict.pricingUi.perMonth}`}
                 </span>
@@ -671,20 +673,16 @@ export default async function ServiceItemPage({
                     <div
                       className="
                         mt-2
-                        flex items-end justify-end gap-2
+                        flex items-baseline justify-end gap-2
                         tracking-[-0.02em]
                       "
                     >
-                      <span className="text-[12px] leading-[1] font-medium text-white/45">
-                        {dict.pricingUi.from}
-                      </span>
-
-                      <span className="text-[20px] leading-[1] font-semibold text-[#00C2C2]/90">
+                      <span className="text-[20px] leading-none font-semibold text-[#00C2C2]/90">
                         €{price.amount.toLocaleString()}
                       </span>
 
                       {price.period === "month" && (
-                        <span className="text-[12px] leading-[1] text-white/45">
+                        <span className="text-[12px] leading-none text-white/45">
                           {dict.pricingUi.perMonth}
                         </span>
                       )}
