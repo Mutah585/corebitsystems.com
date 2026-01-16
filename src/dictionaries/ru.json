@@ -8,10 +8,12 @@
   "nav": {
     "home": "Главная",
     "services": "Услуги",
-    "projects": "Проекты",
     "blog": "Блог",
     "about": "О нас",
-    "contact": "Контакты"
+    "contact": "Контакты",
+    "privacy": "Политика конфиденциальности",
+    "cookie-policy": "Политика cookies",
+    "terms": "Условия использования"
   },
 
   "stats": {

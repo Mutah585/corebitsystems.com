@@ -1,22 +1,22 @@
 // src/app/[lang]/terms/page.tsx
 import Link from "next/link";
 
-import { StructuredData } from "@/seo/SeoHead";
-import { buildAllJsonLd, type BreadcrumbItem } from "@/seo/jsonld/all";
-
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 
 import { generateSeo } from "@/seo/generateSeo";
+import { StructuredData } from "@/seo/SeoHead";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
 
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 import type { TermsSection } from "@/types/i18n";
 import type { Metadata } from "next";
 
 /* --------------------------------------------------------
- * Locale Normalizer
+ * Locale resolver
  * ------------------------------------------------------ */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
@@ -27,7 +27,7 @@ interface PageProps {
 }
 
 /* --------------------------------------------------------
- * Metadata (SEO V8)
+ * SEO metadata
  * ------------------------------------------------------ */
 export async function generateMetadata({
   params,
@@ -46,46 +46,54 @@ export async function generateMetadata({
 }
 
 /* --------------------------------------------------------
- * Page
+ * TERMS PAGE
  * ------------------------------------------------------ */
 export default async function TermsPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
 
-  const relativePath = `/${locale}/terms`;
-  const pageUrl = `${SEO_BASE.siteUrl}${relativePath}`;
-
   /* Localized date */
-  const localeDate =
+  const localeForDate =
     locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
 
-  const lastUpdated = new Date().toLocaleDateString(localeDate, {
+  const lastUpdated = new Date().toLocaleDateString(localeForDate, {
     year: "numeric",
     month: "long",
     day: "numeric",
   });
 
+  const pagePath = `/${locale}/terms`;
+  const pageUrl = `${SEO_BASE.siteUrl}${pagePath}`;
+
   const sections = Object.values(dict.terms.sections) as TermsSection[];
 
   /* --------------------------------------------------------
-   * Breadcrumbs V10
+   * Breadcrumbs
    * ------------------------------------------------------ */
-  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
+  const rawCrumbs = await buildBreadcrumbs(locale, pagePath, dict);
 
-  const jsonCrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
-    name: c.label,
-    url: c.href ?? pageUrl,
+  // UI breadcrumbs (label / href)
+  const uiBreadcrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href ?? pagePath,
   }));
 
+  // JSON-LD breadcrumbs (name / url)
+  const jsonLdBreadcrumbs = rawCrumbs
+    .filter((c) => c.href)
+    .map((c) => ({
+      name: c.label,
+      url: `${SEO_BASE.siteUrl}${c.href}`,
+    }));
+
   /* --------------------------------------------------------
-   * JSON-LD — Legal Page (TermsOfService)
+   * JSON-LD
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-    breadcrumbs: jsonCrumbs,
-
+    breadcrumbs: jsonLdBreadcrumbs.length ? jsonLdBreadcrumbs : undefined,
     specific: {
       kind: "WebPage",
       data: {
@@ -96,31 +104,32 @@ export default async function TermsPage({ params }: PageProps) {
         inLanguage: locale,
         dateModified: new Date().toISOString(),
         primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
-
+        isPartOf: {
+          "@type": "WebSite",
+          name: SEO_BASE.siteName,
+          url: SEO_BASE.siteUrl,
+        },
         mainEntity: {
           "@type": "TermsOfService",
           name: dict.terms.title,
           description: dict.terms.description,
-          url: pageUrl,
-          publisher: {
-            "@type": "Organization",
-            name: SEO_BASE.siteName,
-            url: SEO_BASE.siteUrl,
-          },
+          inLanguage: locale,
         },
       },
     },
   });
 
-  /* --------------------------------------------------------
-   * Render
-   * ------------------------------------------------------ */
   return (
-    <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12">
+    <main
+      className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-24 pb-12"
+      data-testid="terms-page"
+    >
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-4xl mx-auto">
-        {/* TITLE */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-12">
+        {/* Breadcrumbs */}
+        <Breadcrumbs crumbs={uiBreadcrumbs} className="mb-8" />
+
         <h1 className="text-3xl sm:text-4xl font-bold text-[#00C2C2] mb-6 text-center">
           {dict.terms.title}
         </h1>
@@ -130,11 +139,10 @@ export default async function TermsPage({ params }: PageProps) {
           {dict.terms.acceptance}
         </p>
 
-        {/* CONTENT */}
         <div className="space-y-8 text-base sm:text-lg leading-relaxed text-[#cccccc]">
           {sections.map((section, i) => (
-            <section key={i}>
-              <h2 className="text-[#00C2C2] text-xl font-semibold mb-4">
+            <section key={i} className="space-y-4">
+              <h2 className="text-[#00C2C2] text-xl font-semibold">
                 {section.title}
               </h2>
 

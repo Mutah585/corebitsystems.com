@@ -1,4 +1,3 @@
-// src/app/[lang]/cookie-policy/page.tsx
 import Link from "next/link";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -8,8 +7,13 @@ import { StructuredData } from "@/seo/SeoHead";
 import { generateSeo } from "@/seo/generateSeo";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
 import { SEO_BASE } from "@/seo/config";
-import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
+import { buildBreadcrumbs } from "@/lib/breadcrumbs";
+import Breadcrumbs from "@/components/Breadcrumbs";
+
+/* --------------------------------------------------------
+ * Locale resolver
+ * ------------------------------------------------------ */
 function resolveLocale(lang: string): Locale {
   return locales.includes(lang as Locale) ? (lang as Locale) : defaultLocale;
 }
@@ -18,6 +22,9 @@ interface PageProps {
   params: Promise<{ lang: string }>;
 }
 
+/* --------------------------------------------------------
+ * SEO metadata
+ * ------------------------------------------------------ */
 export async function generateMetadata({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
@@ -31,6 +38,9 @@ export async function generateMetadata({ params }: PageProps) {
   });
 }
 
+/* --------------------------------------------------------
+ * COOKIE POLICY PAGE
+ * ------------------------------------------------------ */
 export default async function CookiePolicyPage({ params }: PageProps) {
   const { lang } = await params;
   const locale = resolveLocale(lang);
@@ -46,18 +56,36 @@ export default async function CookiePolicyPage({ params }: PageProps) {
   });
 
   const pagePath = `/${locale}/cookie-policy`;
-  const pageUrl = `${SEO_BASE.siteUrl}/${locale}/cookie-policy`;
+  const pageUrl = `${SEO_BASE.siteUrl}${pagePath}`;
 
+  /* --------------------------------------------------------
+   * Breadcrumbs
+   * ------------------------------------------------------ */
   const rawCrumbs = await buildBreadcrumbs(locale, pagePath, dict);
-  const breadcrumbs = rawCrumbs.map((c) => ({
-    name: c.label,
-    url: c.href ?? pagePath,
+
+  // UI breadcrumbs
+  const uiBreadcrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href ?? pagePath,
   }));
 
+  // JSON-LD breadcrumbs
+  const jsonLdBreadcrumbs = rawCrumbs
+    .filter((c) => c.href)
+    .map((c) => ({
+      name: c.label,
+      url: `${SEO_BASE.siteUrl}${c.href}`,
+    }));
+
+  /* --------------------------------------------------------
+   * JSON-LD
+   * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-    breadcrumbs: breadcrumbs.length ? breadcrumbs : undefined,
+    breadcrumbs: jsonLdBreadcrumbs.length
+      ? jsonLdBreadcrumbs
+      : undefined,
     specific: {
       kind: "WebPage",
       data: {
@@ -77,7 +105,8 @@ export default async function CookiePolicyPage({ params }: PageProps) {
         mainEntity: {
           "@type": "PrivacyPolicy",
           name: dict.cookiePolicy.title,
-          description: "Information about cookies and similar technologies",
+          description:
+            "Information about cookies and similar technologies",
           inLanguage: locale,
         },
       },
@@ -90,7 +119,10 @@ export default async function CookiePolicyPage({ params }: PageProps) {
     <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-28 pb-16">
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-12">
+        {/* Breadcrumbs */}
+        <Breadcrumbs crumbs={uiBreadcrumbs} className="mb-8" />
+
         {/* Header */}
         <header className="mb-12 text-center">
           <h1 className="text-3xl sm:text-4xl font-bold text-[#00E2E2] mb-4">
@@ -99,7 +131,9 @@ export default async function CookiePolicyPage({ params }: PageProps) {
 
           <div className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm text-[#9fbaba]">
             <span>{cp.meta.lastUpdatedLabel}:</span>
-            <span className="text-[#cfeaea]">{lastUpdatedFormatted}</span>
+            <span className="text-[#cfeaea]">
+              {lastUpdatedFormatted}
+            </span>
           </div>
         </header>
 
@@ -112,7 +146,6 @@ export default async function CookiePolicyPage({ params }: PageProps) {
 
         {/* Content */}
         <div className="space-y-12 text-base sm:text-lg leading-relaxed text-[#cccccc]">
-          {/* 1. What are cookies */}
           <Section title={cp.sections.whatAreCookies.title}>
             <p>{cp.sections.whatAreCookies.text}</p>
 
@@ -122,12 +155,11 @@ export default async function CookiePolicyPage({ params }: PageProps) {
             </ul>
           </Section>
 
-          {/* 2. Who we are */}
           <Section title={cp.sections.whoWeAre.title}>
             <p>{cp.sections.whoWeAre.text}</p>
             <p className="mt-4">
               <Link
-                href={`/${locale}/privacy-policy`}
+                href={`/${locale}/privacy`}
                 className="text-[#00E2E2] underline underline-offset-4"
               >
                 {cp.sections.whoWeAre.privacyPolicyLinkLabel}
@@ -135,7 +167,6 @@ export default async function CookiePolicyPage({ params }: PageProps) {
             </p>
           </Section>
 
-          {/* 3. Types */}
           <Section title={cp.sections.types.title}>
             <div className="grid gap-4">
               <CookieTypeCard
@@ -168,22 +199,21 @@ export default async function CookiePolicyPage({ params }: PageProps) {
             </div>
           </Section>
 
-          {/* 4. Third-party */}
           <Section title={cp.sections.thirdParty.title}>
             <p>{cp.sections.thirdParty.text}</p>
           </Section>
 
-          {/* 5. Duration */}
           <Section title={cp.sections.duration.title}>
             <p>{cp.sections.duration.text}</p>
             <ul className="mt-4 space-y-2 list-disc list-inside text-[#cfcfcf]">
               <li>{cp.sections.duration.bullets.session}</li>
               <li>{cp.sections.duration.bullets.persistent}</li>
             </ul>
-            <p className="mt-4 text-[#aebbbb]">{cp.sections.duration.note}</p>
+            <p className="mt-4 text-[#aebbbb]">
+              {cp.sections.duration.note}
+            </p>
           </Section>
 
-          {/* 6. Managing */}
           <Section title={cp.sections.managing.title}>
             <p>{cp.sections.managing.text}</p>
             <ul className="mt-4 space-y-2 list-disc list-inside text-[#cfcfcf]">
@@ -191,10 +221,11 @@ export default async function CookiePolicyPage({ params }: PageProps) {
                 <li key={x}>{x}</li>
               ))}
             </ul>
-            <p className="mt-4 text-[#aebbbb]">{cp.sections.managing.note}</p>
+            <p className="mt-4 text-[#aebbbb]">
+              {cp.sections.managing.note}
+            </p>
           </Section>
 
-          {/* 7. Rights */}
           <Section title={cp.sections.rights.title}>
             <p>{cp.sections.rights.text}</p>
             <ul className="mt-4 space-y-2 list-disc list-inside text-[#cfcfcf]">
@@ -202,20 +233,20 @@ export default async function CookiePolicyPage({ params }: PageProps) {
                 <li key={x}>{x}</li>
               ))}
             </ul>
-            <p className="mt-4 text-[#aebbbb]">{cp.sections.rights.note}</p>
+            <p className="mt-4 text-[#aebbbb]">
+              {cp.sections.rights.note}
+            </p>
           </Section>
 
-          {/* 8. Updates */}
           <Section title={cp.sections.updates.title}>
             <p>{cp.sections.updates.text}</p>
           </Section>
 
-          {/* 9. Contact */}
           <Section title={cp.sections.contact.title}>
             <p>{cp.sections.contact.text}</p>
             <p className="mt-4">
               <Link
-                href={`/${locale}/privacy-policy`}
+                href={`/${locale}/privacy`}
                 className="text-[#00E2E2] underline underline-offset-4"
               >
                 {cp.sections.contact.privacyPolicyLinkLabel}
@@ -228,7 +259,16 @@ export default async function CookiePolicyPage({ params }: PageProps) {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/* --------------------------------------------------------
+ * Section helper
+ * ------------------------------------------------------ */
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="space-y-4">
       <h2 className="text-xl sm:text-2xl font-semibold text-[#00E2E2]">
@@ -255,7 +295,9 @@ function CookieTypeCard({
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-5 transition-colors hover:border-[#00C2C2]/40">
       <div className="flex items-start justify-between gap-6">
-        <h3 className="text-lg font-semibold text-[#00E2E2]">{title}</h3>
+        <h3 className="text-lg font-semibold text-[#00E2E2]">
+          {title}
+        </h3>
         <span className="shrink-0 rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-[#9fbaba]">
           {legalBasis}
         </span>
@@ -265,7 +307,9 @@ function CookieTypeCard({
 
       {examples && examples.length ? (
         <div className="mt-4">
-          <p className="text-sm text-[#9fbaba]">{examplesTitle}</p>
+          <p className="text-sm text-[#9fbaba]">
+            {examplesTitle}
+          </p>
           <ul className="mt-2 space-y-1 list-disc list-inside text-[#cfcfcf]">
             {examples.map((x) => (
               <li key={x}>{x}</li>

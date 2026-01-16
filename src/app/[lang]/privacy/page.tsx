@@ -119,7 +119,7 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
     >
       <StructuredData jsonLd={jsonLd} />
 
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-12">
         {/* Breadcrumbs */}
         <Breadcrumbs crumbs={uiBreadcrumbs} className="mb-8" />
 

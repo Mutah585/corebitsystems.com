@@ -899,12 +899,17 @@ export interface Dictionary {
   };
 
   nav: Record<string, string> & {
-    home: string;
-    services: string;
-    blog: string;
-    about: string;
-    contact: string;
-  };
+  home: string;
+  services: string;
+  blog: string;
+  about: string;
+  contact: string;
+
+  // Legal
+  privacy: string;
+  "cookie-policy": string;
+  terms: string;
+};
 
   stats: {
   engineering: string;

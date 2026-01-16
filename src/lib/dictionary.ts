@@ -72,6 +72,9 @@ export function createDictionaryTemplate(): Dictionary {
       blog: "",
       about: "",
       contact: "",
+      privacy: "",
+      "cookie-policy": "",
+      terms: ""
     },
 
     /* =========================

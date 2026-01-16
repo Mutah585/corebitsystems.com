@@ -6,13 +6,15 @@
   },
 
   "nav": {
-    "home": "Home",
-    "services": "Services",
-    "projects": "Projects",
-    "blog": "Blog",
-    "about": "About",
-    "contact": "Contact"
-  },
+  "home": "Home",
+  "services": "Services",
+  "blog": "Blog",
+  "about": "About",
+  "contact": "Contact",
+  "privacy": "Privacy Policy",
+  "cookie-policy": "Cookie Policy",
+  "terms": "Terms of Service"
+},
 
   "stats": {
     "engineering": "Engineering-first mindset",
