@@ -18,20 +18,24 @@ export default function BlogSection({
   locale,
   query,
 }: BlogSectionProps) {
-  const [isMobile, setIsMobile] = useState(false);
+  // 👇 SSR-safe: совпадает на сервере и первом client render
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   /* -----------------------------------------------------
    * Detect mobile (client-only enhancement)
    * --------------------------------------------------- */
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   /* -----------------------------------------------------
-   * Empty state
+   * Empty state (SSR-safe)
    * --------------------------------------------------- */
   if (!posts.length) {
     return (
@@ -77,7 +81,7 @@ export default function BlogSection({
               post={post}
               locale={locale}
               index={i}
-              isMobile={isMobile}
+              isMobile={isMobile ?? false} // 👈 ключевой момент
               highlightQuery={query}
             />
           </div>
