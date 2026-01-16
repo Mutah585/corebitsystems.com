@@ -93,7 +93,14 @@ export default async function ServicesPage({ params }: PageProps) {
 
       <main className="relative max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-44">
         <header className="mb-14 space-y-4">
-          <h1 className="text-5xl md:text-6xl font-light text-[#00C2C2]">
+          <h1
+            className="
+              font-light tracking-tight
+              text-[clamp(2.1rem,6vw,3.75rem)]
+              leading-[1.15]
+              text-[#00C2C2]
+            "
+          >
             {dict.services.title}
           </h1>
           <p className="text-neutral-300 text-lg md:text-xl max-w-3xl">
@@ -103,7 +110,11 @@ export default async function ServicesPage({ params }: PageProps) {
 
         <ServicesIntro t={dict.services} />
         <Services t={dict.services} lang={locale} />
-        <ServicesFaq faq={dict.services.faq} ui={dict.servicesUi.faq} footerNote={dict.servicesUi.faq.footerNote} />
+        <ServicesFaq
+          faq={dict.services.faq}
+          ui={dict.servicesUi.faq}
+          footerNote={dict.servicesUi.faq.footerNote}
+        />
       </main>
     </>
   );

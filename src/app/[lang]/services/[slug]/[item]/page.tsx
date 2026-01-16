@@ -69,13 +69,22 @@ function Kicker({
   return (
     <div
       className={[
-        "inline-flex items-center gap-2",
+        "inline-flex items-start gap-2",
         "text-[11px] uppercase tracking-[0.22em]",
         "text-white/55",
         className,
       ].join(" ")}
     >
-      <span className="h-[6px] w-[6px] rounded-full bg-[#00C2C2]/80 shadow-[0_0_18px_rgba(0,194,194,0.25)]" />
+      <span
+        className="
+          mt-[0.55em]
+          h-[6px] w-[6px]
+          rounded-full
+          bg-[#00C2C2]/80
+          shadow-[0_0_18px_rgba(0,194,194,0.25)]
+          shrink-0
+        "
+      />
       <span>{children}</span>
     </div>
   );
@@ -216,53 +225,44 @@ export default async function ServiceItemPage({
   const itemKey = item as ServiceItemKey;
 
   const staticData = getServiceItem(serviceSlug, itemKey);
-if (!staticData) notFound();
+  if (!staticData) notFound();
 
-const cmsItem = await fetchServiceItemFromCms(
-  serviceSlug,
-  itemKey,
-  locale
-);
+  const cmsItem = await fetchServiceItemFromCms(serviceSlug, itemKey, locale);
 
-const cmsData = cmsItem ? adaptServiceItemCms(cmsItem) : null;
-
-
+  const cmsData = cmsItem ? adaptServiceItemCms(cmsItem) : null;
 
   const seoItem = seoItems?.[serviceSlug]?.[itemKey];
 
   const title =
-  cmsData?.h1 ??
-  seoItem?.h1 ??
-  section.serviceItems[itemKey] ??
-  staticData.title;
+    cmsData?.h1 ??
+    seoItem?.h1 ??
+    section.serviceItems[itemKey] ??
+    staticData.title;
 
   const intro =
-  cmsData?.intro ??
-  seoItem?.intro ??
-  section.serviceDetails?.[itemKey]?.description ??
-  staticData.description ??
-  "";
+    cmsData?.intro ??
+    seoItem?.intro ??
+    section.serviceDetails?.[itemKey]?.description ??
+    staticData.description ??
+    "";
 
   const problems = cmsData?.problems ?? seoItem?.problems ?? [];
-const process = cmsData?.process ?? seoItem?.process ?? [];
-const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
+  const process = cmsData?.process ?? seoItem?.process ?? [];
+  const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
 
   const outcomes =
-  cmsData?.outcomes ??
-  seoItem?.outcomes ??
-  section.serviceDetails?.[itemKey]?.benefits ??
-  staticData.benefits ??
-  [];
+    cmsData?.outcomes ??
+    seoItem?.outcomes ??
+    section.serviceDetails?.[itemKey]?.benefits ??
+    staticData.benefits ??
+    [];
 
   const deliverables =
-  section.serviceDetails?.[itemKey]?.deliverables ??
-  staticData.deliverables ??
-  [];
+    section.serviceDetails?.[itemKey]?.deliverables ??
+    staticData.deliverables ??
+    [];
 
-  const whyChoose =
-  cmsData?.whyChoose ??
-  seoItem?.whyChoose ??
-  [];
+  const whyChoose = cmsData?.whyChoose ?? seoItem?.whyChoose ?? [];
 
   const notIncluded = String(itemKey).includes("support")
     ? ui?.details.notIncluded.variants?.support ??
@@ -328,10 +328,7 @@ const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
     0.2
   );
 
-  const faq =
-  cmsData?.faq ??
-  seoItem?.faq ??
-  [];
+  const faq = cmsData?.faq ?? seoItem?.faq ?? [];
   return (
     <main className="min-h-screen relative pt-14 md:pt-16 pb-28 md:pb-32">
       <StructuredData jsonLd={jsonLd} />
@@ -361,10 +358,11 @@ const useCases = cmsData?.useCases ?? seoItem?.useCases ?? [];
             <h1
               className="
                 mt-5
-                text-[34px] leading-[1.08]
-                md:text-[48px] md:leading-[1.06]
                 font-normal
                 tracking-[-0.03em]
+                text-[clamp(1.95rem,5.2vw,3rem)]
+                leading-[1.15]
+                md:leading-[1.08]
                 text-white/90
                 max-w-4xl mx-auto
               "

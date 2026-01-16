@@ -234,7 +234,7 @@ export default async function ServicePage({
   const brand = dict.services;
 
   const cmsSeo = await fetchServiceSeoBySlug(slug, locale);
-const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
+  const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
 
   const service = servicesData[slug];
   const itemsMap = getServiceItemsMap(slug);
@@ -245,8 +245,7 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
 
   const relativePath = `/${locale}/services/${slug}`;
   const canonicalUrl = getCanonical(relativePath);
-  const faqItems =
-  seo?.faq?.length
+  const faqItems = seo?.faq?.length
     ? seo.faq.map((f) => ({
         question: f.question,
         answer: f.answer,
@@ -268,19 +267,19 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
 
   /* ---------------- JSON-LD ---------------- */
   const jsonLd = buildAllJsonLd({
-  includeOrganization: false,
-  includeWebsite: false,
-  breadcrumbs,
-  faq: faqItems,
-  specific: {
-    kind: "service",
-    data: {
-      name: seo?.h1 ?? title,
-      description: seo?.intro ?? description,
-      url: canonicalUrl,
+    includeOrganization: false,
+    includeWebsite: false,
+    breadcrumbs,
+    faq: faqItems,
+    specific: {
+      kind: "service",
+      data: {
+        name: seo?.h1 ?? title,
+        description: seo?.intro ?? description,
+        url: canonicalUrl,
+      },
     },
-  },
-});
+  });
 
   const trustChips = dict.servicesUi.hero.trustChips;
 
@@ -306,7 +305,14 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
             </div>
 
             <h1
-              className="mt-4 text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.05] font-semibold tracking-[-0.03em] text-white"
+              className="
+                mt-4
+                font-semibold tracking-[-0.03em]
+                text-[clamp(2rem,5.5vw,3.25rem)]
+                leading-[1.15]
+                md:leading-[1.08]
+                text-white
+              "
               data-reveal-delay="80"
             >
               {seo?.h1 ?? title}
@@ -667,7 +673,7 @@ const seo = resolveServiceSeo(cmsSeo, dict.servicesSeo?.[slug]);
               <Divider />
             </div>
           </section>
-        ): null}
+        ) : null}
 
         {/* ------------------------------------------------------
          * WHY CHOOSE
