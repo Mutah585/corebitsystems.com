@@ -8,9 +8,7 @@ const isDev = process.env.NODE_ENV === "development";
  * (STRAPI_URL или NEXT_PUBLIC_STRAPI_URL)
  */
 function resolveStrapiRemotePattern() {
-  const raw =
-    process.env.STRAPI_URL ||
-    process.env.NEXT_PUBLIC_STRAPI_URL;
+  const raw = process.env.STRAPI_URL || process.env.NEXT_PUBLIC_STRAPI_URL;
 
   if (!raw) return null;
 
@@ -93,8 +91,8 @@ const nextConfig: NextConfig = {
 
       // Scripts — ключевой момент
       isDev
-        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-        : "script-src 'self' 'unsafe-inline'",
+        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
+        : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
 
       // Styles
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
