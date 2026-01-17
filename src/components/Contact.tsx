@@ -1,4 +1,3 @@
-// src/components/Contact.tsx
 "use client";
 
 import { useRef, useState } from "react";
@@ -65,6 +64,7 @@ export default function Contact({ t, lang }: ContactProps) {
   const [error, setError] = useState<string | null>(null);
 
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileError, setTurnstileError] = useState(false);
 
   const safeLocale =
     lang === "en" || lang === "ru" || lang === "bg" ? lang : "en";
@@ -90,25 +90,31 @@ export default function Contact({ t, lang }: ContactProps) {
     script.async = true;
     script.defer = true;
     script.onload = renderTurnstile;
+    script.onerror = () => setTurnstileError(true);
     document.body.appendChild(script);
   }
 
   function renderTurnstile() {
     if (!window.turnstile || !turnstileRef.current) return;
 
-    turnstileWidgetId.current = window.turnstile.render(
-      turnstileRef.current,
-      {
-        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
-        theme: "dark",
-        callback: (token: string) => {
-          setTurnstileToken(token);
-        },
-        "expired-callback": () => {
-          setTurnstileToken(null);
-        },
-      }
-    );
+    try {
+      turnstileWidgetId.current = window.turnstile.render(
+        turnstileRef.current,
+        {
+          sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
+          theme: "dark",
+          callback: (token: string) => {
+            setTurnstileToken(token);
+            setTurnstileError(false);
+          },
+          "expired-callback": () => {
+            setTurnstileToken(null);
+          },
+        }
+      );
+    } catch {
+      setTurnstileError(true);
+    }
   }
 
   /* --------------------------------------------------------
@@ -288,7 +294,18 @@ export default function Contact({ t, lang }: ContactProps) {
             />
 
             {/* Turnstile */}
-            <div ref={turnstileRef} className="mb-4" />
+            <div className="mb-4">
+              {turnstileError ? (
+                <div className="text-sm text-red-400 text-center">
+                  Security check unavailable. Please reload the page or try again
+                  later.
+                </div>
+              ) : (
+                <div className="cf-container">
+                  <div ref={turnstileRef} />
+                </div>
+              )}
+            </div>
 
             <button
               disabled={loading}

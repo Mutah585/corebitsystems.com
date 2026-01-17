@@ -1,3 +1,4 @@
+// src/app/[lang]/privacy-request/PrivacyRequestForm.tsx
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -51,14 +52,10 @@ interface PrivacyRequestFormProps {
   locale?: string;
 }
 
-export function PrivacyRequestForm({
-  dict,
-  locale,
-}: PrivacyRequestFormProps) {
+export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
   const pathname = usePathname();
 
-  const resolvedLocale =
-    locale ?? (pathname?.split("/")[1] as string) ?? "en";
+  const resolvedLocale = locale ?? (pathname?.split("/")[1] as string) ?? "en";
 
   const { form } = dict;
 
@@ -81,29 +78,23 @@ export function PrivacyRequestForm({
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetId = useRef<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileError, setTurnstileError] = useState(false);
 
   /* --------------------------------------------------------
    * Outside click for select
    * ------------------------------------------------------ */
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (
-        selectRef.current &&
-        !selectRef.current.contains(e.target as Node)
-      ) {
+      if (selectRef.current && !selectRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () =>
-      document.removeEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  function update<K extends keyof FormState>(
-    key: K,
-    value: FormState[K]
-  ) {
+  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setFormState((prev) => ({ ...prev, [key]: value }));
   }
 
@@ -119,25 +110,31 @@ export function PrivacyRequestForm({
     script.async = true;
     script.defer = true;
     script.onload = renderTurnstile;
+    script.onerror = () => setTurnstileError(true);
     document.body.appendChild(script);
   }
 
   function renderTurnstile() {
     if (!window.turnstile || !turnstileRef.current) return;
 
-    turnstileWidgetId.current = window.turnstile.render(
-      turnstileRef.current,
-      {
-        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
-        theme: "dark",
-        callback: (token: string) => {
-          setTurnstileToken(token);
-        },
-        "expired-callback": () => {
-          setTurnstileToken(null);
-        },
-      }
-    );
+    try {
+      turnstileWidgetId.current = window.turnstile.render(
+        turnstileRef.current,
+        {
+          sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
+          theme: "dark",
+          callback: (token: string) => {
+            setTurnstileToken(token);
+            setTurnstileError(false);
+          },
+          "expired-callback": () => {
+            setTurnstileToken(null);
+          },
+        }
+      );
+    } catch {
+      setTurnstileError(true);
+    }
   }
 
   /* --------------------------------------------------------
@@ -222,9 +219,8 @@ export function PrivacyRequestForm({
   ];
 
   const selectedLabel =
-    requestOptions.find(
-      (o) => o.value === formState.requestType
-    )?.label ?? form.placeholders.requestType;
+    requestOptions.find((o) => o.value === formState.requestType)?.label ??
+    form.placeholders.requestType;
 
   return (
     <section
@@ -246,11 +242,7 @@ export function PrivacyRequestForm({
         </div>
       )}
 
-      {error && (
-        <div className="mb-6 text-sm text-red-400">
-          {error}
-        </div>
-      )}
+      {error && <div className="mb-6 text-sm text-red-400">{error}</div>}
 
       <form className="space-y-6" onSubmit={handleSubmit}>
         {/* Full name */}
@@ -298,14 +290,14 @@ export function PrivacyRequestForm({
           >
             <span
               className={
-                formState.requestType
-                  ? "text-[#f1f1f1]"
-                  : "text-[#9aa3a3]"
+                formState.requestType ? "text-[#f1f1f1]" : "text-[#9aa3a3]"
               }
             >
               {selectedLabel}
             </span>
-            <span aria-hidden className="text-[#00E2E2]">▾</span>
+            <span aria-hidden className="text-[#00E2E2]">
+              ▾
+            </span>
           </button>
 
           {open && (
@@ -365,7 +357,18 @@ export function PrivacyRequestForm({
         </div>
 
         {/* Turnstile */}
-        <div ref={turnstileRef} />
+        <div className="pt-2">
+          {turnstileError ? (
+            <div className="text-sm text-red-400">
+              Security check unavailable. Please reload the page or try again
+              later.
+            </div>
+          ) : (
+            <div className="cf-container">
+              <div ref={turnstileRef} />
+            </div>
+          )}
+        </div>
 
         {/* Submit */}
         <div className="pt-4">

@@ -228,3 +228,15 @@ textarea.corebit-legal-input {
     transition: none !important;
   }
 }
+
+/* Cloudflare Turnstile — safe container */
+.cf-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cf-container iframe {
+  max-width: 100% !important;
+}
