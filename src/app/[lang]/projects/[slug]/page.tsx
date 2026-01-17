@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps) {
 
   return generateSeo({
     lang: locale,
-    path: `/projects/${project.slug}`,
+    path: `/${locale}/projects/${project.slug}`,
     title: project.title,
     description: project.excerpt,
     ogAccent: "projects",
