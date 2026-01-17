@@ -1,4 +1,3 @@
-// src/components/Projects.tsx
 "use client";
 
 import Link from "next/link";
@@ -13,17 +12,19 @@ import PackageIcon from "@/components/icons/PackageIcon";
 import type { ProjectsSection } from "@/types/i18n";
 import type { ProjectPreview } from "@/types/project";
 
-import ProjectsGrid from "@/components/projects/ProjectsGrid";
-
 interface ProjectsProps {
   lang: string;
   t: ProjectsSection;
   projects?: ProjectPreview[];
 }
 
-function SoftDivider() {
+/* ------------------------------------------------------------
+ * Helpers
+ * ---------------------------------------------------------- */
+
+function Divider() {
   return (
-    <div className="my-16 h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    <div className="my-20 h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
   );
 }
 
@@ -43,347 +44,224 @@ function BulletList({ items }: { items: string[] }) {
   );
 }
 
+/* ------------------------------------------------------------
+ * Component
+ * ---------------------------------------------------------- */
+
 export default function Projects({ t, lang, projects }: ProjectsProps) {
-  const hasProjects = Boolean(projects?.length);
+  const hasProjects = Array.isArray(projects) && projects.length > 0;
 
   return (
-    <SectionWrapper className="text-[#ededed] pt-12 pb-24">
+    <SectionWrapper className="text-[#ededed] pt-16 pb-28">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* -------------------------------------------------------------
-           HERO
-        ------------------------------------------------------------- */}
-        <div data-reveal data-reveal-delay="0" className="relative mb-8">
-          <div
-            className="
-              absolute inset-0 -z-10
-              rounded-[32px]
-              bg-gradient-to-b
-              from-[#00C2C2]/18
-              via-black/14
-              to-black/25
-              backdrop-blur-[1px]
-            "
-          />
 
-          <header className="relative z-10 text-center px-6 py-10">
-            <p className="text-xs uppercase tracking-[0.26em] text-white/60 mb-4">
-              {t.projectsUi.heroKicker}
-            </p>
+        {/* =========================================================
+           HERO — БЕЗ REVEAL (ВАЖНО)
+        ========================================================= */}
+        <header className="relative mb-24 text-center">
+          <p className="text-xs uppercase tracking-[0.28em] text-white/60 mb-6">
+            {t.projectsUi.heroKicker}
+          </p>
 
-            <h1
-              id="projects-heading"
-              className="
-                text-4xl sm:text-5xl md:text-6xl
-                font-semibold tracking-tight
-                text-white
-                drop-shadow-[0_4px_32px_rgba(0,0,0,0.65)]
-              "
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-white">
+            {t.title}
+          </h1>
+
+          <p className="mt-8 text-base sm:text-lg text-[#d8d8d8] max-w-3xl mx-auto leading-relaxed">
+            {t.subtitle}
+          </p>
+
+          <div className="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
+            <Link
+              href={`/${lang}/services`}
+              className="rounded-2xl px-6 py-3 bg-white/5 border border-white/10 backdrop-blur-md text-sm transition hover:bg-white/10"
             >
-              {t.title}
-            </h1>
+              {t.labels.exploreServices}
+            </Link>
 
-            <p className="mt-6 text-base sm:text-lg text-[#d8d8d8] max-w-3xl mx-auto leading-relaxed">
-              {t.subtitle}
-            </p>
+            <Link
+              href={`/${lang}/services#pricing`}
+              className="rounded-2xl px-6 py-3 border border-[#00C2C2]/30 text-[#00C2C2] text-sm transition hover:bg-white/5"
+            >
+              {t.labels.viewPricing}
+            </Link>
+          </div>
+        </header>
 
-            <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
-              <Link
-                href={`/${lang}/services`}
-                className="
-                  inline-flex items-center justify-center
-                  rounded-2xl px-6 py-3
-                  bg-white/5 border border-white/10 backdrop-blur-md
-                  text-[#ededed] text-sm font-medium
-                  transition-all duration-300
-                  hover:bg-white/10 hover:border-[#00C2C2]/35 hover:shadow-[0_0_24px_#00C2C230]
-                "
-              >
-                {t.labels.exploreServices}
-              </Link>
-
-              <Link
-                href={`/${lang}/services#pricing`}
-                className="
-                  inline-flex items-center justify-center
-                  rounded-2xl px-6 py-3
-                  bg-transparent border border-[#00C2C2]/25
-                  text-[#00C2C2] text-sm font-medium
-                  transition-all duration-300
-                  hover:border-[#00C2C2]/45 hover:bg-white/5 hover:shadow-[0_0_24px_#00C2C220]
-                "
-              >
-                {t.labels.viewPricing}
-              </Link>
-            </div>
-          </header>
-        </div>
-
-        {/* -------------------------------------------------------------
-           REAL PROJECTS (CMS SLOT)
-        ------------------------------------------------------------- */}
+        {/* =========================================================
+           REAL PROJECTS — EDITORIAL FLOW
+        ========================================================= */}
         {hasProjects && (
           <>
-            <ProjectsGrid projects={projects!} lang={lang} />
-            <SoftDivider />
+            <section
+              data-reveal
+              data-reveal-delay="40"
+              className="space-y-16"
+            >
+              {projects!.map((p, i) => {
+                if (!p?.slug || !p?.title) return null;
+
+                return (
+                  <Link
+                    key={p.slug}
+                    href={`/${lang}/projects/${p.slug}`}
+                    className="group block"
+                  >
+                    <div className="grid md:grid-cols-[80px_1fr] gap-8 items-start">
+                      <div className="text-xs text-white/40 tracking-widest pt-2">
+                        {String(i + 1).padStart(2, "0")}
+                      </div>
+
+                      <div>
+                        <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight transition group-hover:text-[#00C2C2]">
+                          {p.title}
+                        </h3>
+
+                        {typeof p.excerpt === "string" && p.excerpt.length > 0 && (
+                          <p className="mt-4 text-sm sm:text-base text-[#cfcfcf] max-w-3xl leading-relaxed">
+                            {p.excerpt}
+                          </p>
+                        )}
+
+                        <div className="mt-6 inline-flex items-center gap-2 text-sm text-[#00C2C2]">
+                          View case
+                          <span aria-hidden>→</span>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </section>
+
+            <Divider />
           </>
         )}
 
-        {/* -------------------------------------------------------------
-           CAPABILITY ESSAYS
-        ------------------------------------------------------------- */}
-        <div className="space-y-20">
-          {/* WEB */}
-          <section data-reveal data-reveal-delay="40" className="grid lg:grid-cols-[120px_1fr] gap-8">
-            <div className="flex lg:justify-center">
-              <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex items-center justify-center text-[#00C2C2]">
-                <WebDevIcon className="w-8 h-8" />
-              </div>
-            </div>
+        {/* =========================================================
+           CAPABILITIES — LINEAR / ARCHITECTURAL
+        ========================================================= */}
+        <section className="space-y-28">
 
+          {/* WEB */}
+          <div data-reveal data-reveal-delay="80" className="grid md:grid-cols-[120px_1fr] gap-10">
+            <WebDevIcon className="w-10 h-10 text-[#00C2C2]" />
             <div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#ededed]">
+              <h2 className="text-2xl sm:text-3xl font-semibold">
                 {t.essays.web.title}
               </h2>
-
-              <p className="mt-5 text-sm sm:text-base text-[#cfcfcf] leading-relaxed max-w-3xl">
+              <p className="mt-6 text-[#cfcfcf] max-w-3xl">
                 {t.essays.web.body}
               </p>
-
               <BulletList items={t.essays.web.bullets} />
-
-              <div className="mt-8">
-                <Link
-                  href={`/${lang}/services/web-development`}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
-                >
-                  {t.essays.web.cta}
-                  <span aria-hidden className="translate-y-[1px]">→</span>
-                </Link>
-              </div>
+              <Link
+                href={`/${lang}/services/web-development`}
+                className="mt-6 inline-block text-sm text-[#00C2C2]"
+              >
+                {t.essays.web.cta} →
+              </Link>
             </div>
-          </section>
+          </div>
 
           {/* MOBILE */}
-          <section data-reveal data-reveal-delay="80" className="relative">
-            <div className="absolute inset-0 rounded-[28px] bg-white/3 border border-white/10 backdrop-blur-md" />
-            <div className="relative p-8 sm:p-10">
-              <div className="flex items-start gap-6">
-                <div className="h-14 w-14 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-center text-[#00C2C2] shrink-0">
-                  <MobileIcon className="w-8 h-8" />
-                </div>
-
-                <div className="min-w-0">
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#ededed]">
-                    {t.essays.mobile.title}
-                  </h2>
-
-                  <p className="mt-5 text-sm sm:text-base text-[#cfcfcf] leading-relaxed max-w-3xl">
-                    {t.essays.mobile.body}
-                  </p>
-
-                  <BulletList items={t.essays.mobile.bullets} />
-
-                  <div className="mt-8">
-                    <Link
-                      href={`/${lang}/services/mobile-apps`}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
-                    >
-                      {t.essays.mobile.cta}
-                      <span aria-hidden className="translate-y-[1px]">→</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
+          <div data-reveal data-reveal-delay="120" className="grid md:grid-cols-[120px_1fr] gap-10">
+            <MobileIcon className="w-10 h-10 text-[#00C2C2]" />
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-semibold">
+                {t.essays.mobile.title}
+              </h2>
+              <p className="mt-6 text-[#cfcfcf] max-w-3xl">
+                {t.essays.mobile.body}
+              </p>
+              <BulletList items={t.essays.mobile.bullets} />
+              <Link
+                href={`/${lang}/services/mobile-apps`}
+                className="mt-6 inline-block text-sm text-[#00C2C2]"
+              >
+                {t.essays.mobile.cta} →
+              </Link>
             </div>
-          </section>
+          </div>
 
           {/* INTEGRATIONS */}
-          <section data-reveal data-reveal-delay="120" className="grid lg:grid-cols-2 gap-10 items-start">
-            <div className="flex gap-6">
-              <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex items-center justify-center text-[#00C2C2] shrink-0">
-                <IntegrationIcon className="w-8 h-8" />
-              </div>
-
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#ededed]">
-                  {t.essays.integrations.title}
-                </h2>
-
-                <p className="mt-5 text-sm sm:text-base text-[#cfcfcf] leading-relaxed">
-                  {t.essays.integrations.body}
-                </p>
-
-                <div className="mt-7 h-px w-full bg-white/10" />
-
-                <div className="mt-7">
-                  <Link
-                    href={`/${lang}/services/it-integrations`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
-                  >
-                    {t.essays.integrations.cta}
-                    <span aria-hidden className="translate-y-[1px]">→</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-[28px] bg-white/5 border border-white/10 backdrop-blur-md p-8">
-              <p className="text-xs uppercase tracking-[0.22em] text-white/55">
-                {t.projectsUi.integrations.outcomesTitle}
+          <div data-reveal data-reveal-delay="160" className="grid md:grid-cols-[120px_1fr] gap-10">
+            <IntegrationIcon className="w-10 h-10 text-[#00C2C2]" />
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-semibold">
+                {t.essays.integrations.title}
+              </h2>
+              <p className="mt-6 text-[#cfcfcf] max-w-3xl">
+                {t.essays.integrations.body}
               </p>
               <BulletList items={t.essays.integrations.bullets} />
+              <Link
+                href={`/${lang}/services/it-integrations`}
+                className="mt-6 inline-block text-sm text-[#00C2C2]"
+              >
+                {t.essays.integrations.cta} →
+              </Link>
             </div>
-          </section>
+          </div>
 
           {/* SUPPORT */}
-          <section data-reveal data-reveal-delay="160" className="relative">
-            <div className="flex items-center gap-6 mb-6">
-              <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md flex items-center justify-center text-[#00C2C2]">
-                <SupportIcon className="w-8 h-8" />
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#ededed]">
+          <div data-reveal data-reveal-delay="200" className="grid md:grid-cols-[120px_1fr] gap-10">
+            <SupportIcon className="w-10 h-10 text-[#00C2C2]" />
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-semibold">
                 {t.essays.support.title}
               </h2>
+              <p className="mt-6 text-[#cfcfcf] max-w-3xl">
+                {t.essays.support.body}
+              </p>
+              <BulletList items={t.essays.support.bullets} />
+              <Link
+                href={`/${lang}/services/support-maintenance`}
+                className="mt-6 inline-block text-sm text-[#00C2C2]"
+              >
+                {t.essays.support.cta} →
+              </Link>
             </div>
-
-            <div className="grid lg:grid-cols-[1fr_360px] gap-10 items-start">
-              <div>
-                <p className="text-sm sm:text-base text-[#cfcfcf] leading-relaxed max-w-3xl">
-                  {t.essays.support.body}
-                </p>
-
-                <BulletList items={t.essays.support.bullets} />
-
-                <div className="mt-8">
-                  <Link
-                    href={`/${lang}/services/support-maintenance`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
-                  >
-                    {t.essays.support.cta}
-                    <span aria-hidden className="translate-y-[1px]">→</span>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="rounded-[28px] bg-black/20 border border-white/10 p-7">
-                <p className="text-sm text-white/80 leading-relaxed">
-                  {t.projectsUi.support.quote}
-                </p>
-                <div className="mt-6 h-px w-full bg-white/10" />
-                <p className="mt-6 text-xs uppercase tracking-[0.22em] text-white/55">
-                  {t.projectsUi.support.focusTitle}
-                </p>
-                <p className="mt-3 text-sm text-[#b9b9b9] leading-relaxed">
-                  {t.projectsUi.support.focusList}
-                </p>
-              </div>
-            </div>
-          </section>
+          </div>
 
           {/* PACKAGES */}
-          <section data-reveal data-reveal-delay="200" className="rounded-[28px] bg-white/5 border border-white/10 backdrop-blur-md p-8 sm:p-10">
-            <div className="flex items-start gap-6">
-              <div className="h-14 w-14 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-center text-[#00C2C2] shrink-0">
-                <PackageIcon className="w-8 h-8" />
-              </div>
-
-              <div className="min-w-0">
-                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#ededed]">
-                  {t.essays.packages.title}
-                </h2>
-
-                <p className="mt-5 text-sm sm:text-base text-[#cfcfcf] leading-relaxed max-w-3xl">
-                  {t.essays.packages.body}
-                </p>
-
-                <div className="mt-7 grid lg:grid-cols-2 gap-8">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.22em] text-white/55">
-                      {t.projectsUi.packages.whyTitle}
-                    </p>
-                    <BulletList items={t.essays.packages.bullets} />
-                  </div>
-
-                  <div className="rounded-[24px] bg-black/20 border border-white/10 p-7">
-                    <p className="text-sm text-white/80 leading-relaxed">
-                      {t.projectsUi.packages.quote}
-                    </p>
-
-                    <div className="mt-6">
-                      <Link
-                        href={`/${lang}/services/packages`}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-[#00C2C2] hover:opacity-90 transition"
-                      >
-                        {t.essays.packages.cta}
-                        <span aria-hidden className="translate-y-[1px]">→</span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div data-reveal data-reveal-delay="240" className="grid md:grid-cols-[120px_1fr] gap-10">
+            <PackageIcon className="w-10 h-10 text-[#00C2C2]" />
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-semibold">
+                {t.essays.packages.title}
+              </h2>
+              <p className="mt-6 text-[#cfcfcf] max-w-3xl">
+                {t.essays.packages.body}
+              </p>
+              <BulletList items={t.essays.packages.bullets} />
+              <Link
+                href={`/${lang}/services/packages`}
+                className="mt-6 inline-block text-sm text-[#00C2C2]"
+              >
+                {t.essays.packages.cta} →
+              </Link>
             </div>
-          </section>
-        </div>
-
-        <SoftDivider />
-
-        {/* SYSTEM THINKING */}
-        <section data-reveal data-reveal-delay="240" className="rounded-[32px] bg-black/22 border border-white/10 backdrop-blur-md p-8 sm:p-10">
-          <p className="text-xs uppercase tracking-[0.26em] text-white/55">
-            {t.systemThinking.kicker}
-          </p>
-
-          <h2 className="mt-4 text-2xl sm:text-3xl font-semibold tracking-tight text-[#ededed]">
-            {t.systemThinking.title}
-          </h2>
-
-          <p className="mt-5 text-sm sm:text-base text-[#cfcfcf] leading-relaxed max-w-4xl">
-            {t.systemThinking.body}
-          </p>
-
-          <div className="mt-10 grid md:grid-cols-2 gap-6">
-            {t.systemThinking.principles.map((p, i) => (
-              <div key={`${p.title}-${i}`} className="rounded-[24px] bg-white/5 border border-white/10 p-6">
-                <h3 className="text-sm font-semibold text-[#ededed] tracking-tight">
-                  {p.title}
-                </h3>
-                <p className="mt-2 text-sm text-[#b9b9b9] leading-relaxed">
-                  {p.description}
-                </p>
-              </div>
-            ))}
           </div>
+
         </section>
 
-        {/* FUTURE CASES */}
-        {!hasProjects && (
-          <div className="mt-16 rounded-[28px] bg-white/3 border border-white/10 p-8">
-            <p className="text-sm font-semibold text-[#ededed]">
-              {t.labels.futureCases}
-            </p>
-            <p className="mt-2 text-sm text-[#b9b9b9] leading-relaxed">
-              {t.labels.futureCasesNote}
-            </p>
-          </div>
-        )}
+        <Divider />
 
-        {/* FINAL CTA */}
-        <div className="mt-14 text-center">
+        {/* =========================================================
+           FINAL CTA
+        ========================================================= */}
+        <div data-reveal data-reveal-delay="280" className="text-center">
           <Link
             href={`/${lang}/contact`}
-            className="
-              inline-flex items-center justify-center
-              rounded-2xl px-7 py-3.5
-              bg-white/5 border border-white/10 backdrop-blur-md
-              text-[#ededed] text-sm font-medium
-              transition-all duration-300
-              hover:bg-white/10 hover:border-[#00C2C2]/35 hover:shadow-[0_0_24px_#00C2C230]
-            "
+            className="inline-flex items-center justify-center rounded-2xl px-8 py-4 bg-white/5 border border-white/10 backdrop-blur-md text-sm transition hover:bg-white/10"
           >
             {t.labels.contact}
           </Link>
-          <p className="mt-3 text-xs text-white/55">{t.labels.contactNote}</p>
+          <p className="mt-4 text-xs text-white/55">
+            {t.labels.contactNote}
+          </p>
         </div>
+
       </div>
     </SectionWrapper>
   );

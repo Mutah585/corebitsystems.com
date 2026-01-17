@@ -904,7 +904,7 @@ export interface Dictionary {
   blog: string;
   about: string;
   contact: string;
-
+  projects: string;
   // Legal
   privacy: string;
   "cookie-policy": string;

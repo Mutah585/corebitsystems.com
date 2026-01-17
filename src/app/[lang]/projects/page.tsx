@@ -52,23 +52,22 @@ export default async function ProjectsPage({ params }: PageProps) {
   ]);
 
   const relativePath = `/${locale}/projects`;
-  const pageUrl = getCanonical(relativePath);
+const pageUrl = getCanonical(`/${locale}/projects`);
 
-  /* --------------------------------------------------------
-   * Breadcrumbs — V10
-   * ------------------------------------------------------ */
-  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
+/* --------------------------------------------------------
+ * Breadcrumbs — V10
+ * ------------------------------------------------------ */
+const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
-  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
-    name: c.label,
-    url: getCanonical(c.href ?? relativePath),
-  }));
+const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+  name: c.label,
+  url: getCanonical(c.href ?? relativePath),
+}));
 
-  const uiCrumbs = rawCrumbs.map((c) => ({
-    label: c.label,
-    href: c.href ?? relativePath,
-  }));
-
+const uiCrumbs = rawCrumbs.map((c) => ({
+  label: c.label,
+  href: c.href ?? relativePath,
+}));
   /* --------------------------------------------------------
    * JSON-LD — WebPage (authority)
    * ------------------------------------------------------ */
