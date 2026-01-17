@@ -51,7 +51,7 @@ const nextConfig: NextConfig = {
   },
 
   /* -----------------------------------------
-     Security Headers (STATIC CSP — WORKING)
+     Security Headers (STATIC CSP — Turnstile-safe)
   ----------------------------------------- */
   async headers() {
     const securityHeaders = [
@@ -61,7 +61,7 @@ const nextConfig: NextConfig = {
       },
       {
         key: "X-Frame-Options",
-        value: "DENY",
+        value: "DENY", // ⬅️ сайт нельзя фреймить, iframe наружу — разрешены через CSP
       },
       {
         key: "Referrer-Policy",
@@ -78,10 +78,10 @@ const nextConfig: NextConfig = {
      * Next.js App Router требует inline-скрипты
      * для гидратации и RSC.
      *
-     * Поэтому в PROD мы ОСОЗНАННО
-     * оставляем 'unsafe-inline'
+     * Поэтому unsafe-inline — ОСОЗНАННО.
      */
     const csp = [
+      // Base
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
@@ -89,10 +89,18 @@ const nextConfig: NextConfig = {
       // Images
       "img-src 'self' data: blob: https:",
 
-      // Scripts — ключевой момент
+      // Scripts (⬅️ FIX #1)
       isDev
         ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
         : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+
+      // ⬅️ КРИТИЧНО: для <script src="...">
+      isDev
+        ? "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
+        : "script-src-elem 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+
+      // ⬅️ iframe Turnstile
+      "frame-src https://challenges.cloudflare.com",
 
       // Styles
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -100,10 +108,10 @@ const nextConfig: NextConfig = {
       // Fonts
       "font-src 'self' https://fonts.gstatic.com",
 
-      // API / Strapi / Edge / WS
-      "connect-src 'self' https: ws: wss:",
+      // ⬅️ FIX #2: явное разрешение Turnstile API
+      "connect-src 'self' https://challenges.cloudflare.com https: ws: wss:",
 
-      // Extra hardening (prod only)
+      // Запрет фрейминга сайта (не мешает Turnstile)
       ...(isDev ? [] : ["frame-ancestors 'none'"]),
     ].join("; ");
 
