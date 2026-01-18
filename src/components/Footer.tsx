@@ -10,7 +10,6 @@ import { acceptTerms, hasAcceptedTerms } from "@/lib/terms-acceptance";
 import EmailIcon from "@/components/icons/EmailIcon";
 import PhoneIcon from "@/components/icons/PhoneIcon";
 import TwitterIcon from "@/components/icons/TwitterIcon";
-import InstagramIcon from "@/components/icons/InstagramIcon";
 import FacebookIcon from "@/components/icons/FacebookIcon";
 import LinkedInIcon from "@/components/icons/LinkedInIcon";
 
@@ -67,11 +66,6 @@ export default function Footer({ dict, lang }: FooterProps) {
                   href: "https://twitter.com/corebitsystems",
                   Icon: TwitterIcon,
                   label: "Twitter",
-                },
-                {
-                  href: "https://instagram.com/corebitsystems",
-                  Icon: InstagramIcon,
-                  label: "Instagram",
                 },
                 {
                   href: "https://facebook.com/corebitsystems",
