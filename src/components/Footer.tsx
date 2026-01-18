@@ -63,17 +63,17 @@ export default function Footer({ dict, lang }: FooterProps) {
                   label: "Phone",
                 },
                 {
-                  href: "https://twitter.com/corebitsystems",
+                  href: "https://twitter.com/CorebitSystems",
                   Icon: TwitterIcon,
                   label: "Twitter",
                 },
                 {
-                  href: "https://facebook.com/corebitsystems",
+                  href: "https://www.facebook.com/corebitsystems",
                   Icon: FacebookIcon,
                   label: "Facebook",
                 },
                 {
-                  href: "https://linkedin.com/company/corebitsystems",
+                  href: "#",
                   Icon: LinkedInIcon,
                   label: "LinkedIn",
                 },
