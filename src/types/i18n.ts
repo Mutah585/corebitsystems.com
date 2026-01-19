@@ -116,8 +116,6 @@ export interface ServicesSection {
     >
   >;
 
-  /** Item prices */
-  servicePrices: Partial<Record<ServiceItemKey, string>>;
 
   /** 🔥 Layer 1 FAQ (authority + SEO) */
   faq?: ServicesFaqItem[];

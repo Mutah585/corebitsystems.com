@@ -156,7 +156,6 @@ export function createDictionaryTemplate(): Dictionary {
       serviceItems: {} as Record<ServiceItemKey, string>,
 
       serviceDetails: {},
-      servicePrices: {},
 
       faq: [],
 
