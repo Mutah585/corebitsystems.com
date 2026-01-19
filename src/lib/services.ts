@@ -34,7 +34,6 @@ export type ServiceItemKey =
 
 export interface ServiceItem {
   name: ServiceItemKey;
-  price: PriceValue;
   details?: string[];
 }
 
@@ -82,18 +81,10 @@ export const servicesData: Record<ServiceSlug, ServiceData> = {
         items: [
           {
             name: "landing-1-page",
-            price: {
-              amount: 1500,
-              currency: "EUR",
-            },
             details: ["1 page", "Fast turnaround", "Basic SEO setup"],
           },
           {
             name: "corporate-site-up-to-5-pages",
-            price: {
-              amount: 3500,
-              currency: "EUR",
-            },
             details: [
               "Up to 5 pages",
               "Brand-aligned design",
@@ -102,10 +93,6 @@ export const servicesData: Record<ServiceSlug, ServiceData> = {
           },
           {
             name: "online-store",
-            price: {
-              amount: 6500,
-              currency: "EUR",
-            },
             details: [
               "Product catalog",
               "Payments & shipping",
@@ -127,18 +114,10 @@ export const servicesData: Record<ServiceSlug, ServiceData> = {
         items: [
           {
             name: "mvp-app",
-            price: {
-              amount: 6000,
-              currency: "EUR",
-            },
             details: ["MVP build", "Rapid release", "Essential screens"],
           },
           {
             name: "corporate-app",
-            price: {
-              amount: 12000,
-              currency: "EUR",
-            },
             details: [
               "Roles & permissions",
               "Dashboards",
@@ -147,18 +126,10 @@ export const servicesData: Record<ServiceSlug, ServiceData> = {
           },
           {
             name: "ecommerce-service-app",
-            price: {
-              amount: 18000,
-              currency: "EUR",
-            },
             details: ["Catalog & search", "Orders & payments", "Notifications"],
           },
           {
             name: "custom-solution",
-            price: {
-              amount: 25000,
-              currency: "EUR",
-            },
             details: [
               "Custom architecture",
               "Special integrations",
@@ -180,29 +151,14 @@ export const servicesData: Record<ServiceSlug, ServiceData> = {
         items: [
           {
             name: "site-technical-support",
-            price: {
-              amount: 400,
-              currency: "EUR",
-              period: "month",
-            },
             details: ["Monitoring", "Bug fixes", "Performance optimization"],
           },
           {
             name: "hosting-administration",
-            price: {
-              amount: 300,
-              currency: "EUR",
-              period: "month",
-            },
             details: ["Server setup", "Backups", "Security updates"],
           },
           {
             name: "sla-support-priority",
-            price: {
-              amount: 800,
-              currency: "EUR",
-              period: "month",
-            },
             details: [
               "SLA agreement",
               "Priority queue",
@@ -224,26 +180,14 @@ export const servicesData: Record<ServiceSlug, ServiceData> = {
         items: [
           {
             name: "crm-integration",
-            price: {
-              amount: 2500,
-              currency: "EUR",
-            },
             details: ["CRM sync", "Pipeline setup", "Reports & analytics"],
           },
           {
             name: "api-integration",
-            price: {
-              amount: 3000,
-              currency: "EUR",
-            },
             details: ["External services", "Payment systems", "Logging"],
           },
           {
             name: "process-automation",
-            price: {
-              amount: 3500,
-              currency: "EUR",
-            },
             details: ["Automation flows", "Webhooks", "Schedulers"],
           },
         ],
@@ -261,34 +205,18 @@ export const servicesData: Record<ServiceSlug, ServiceData> = {
         items: [
           {
             name: "start",
-            price: {
-              amount: 2500,
-              currency: "EUR",
-            },
             details: ["Fast launch", "Basic website", "Light support"],
           },
           {
             name: "business",
-            price: {
-              amount: 6500,
-              currency: "EUR",
-            },
             details: ["Corporate site", "Integrations", "Continuous support"],
           },
           {
             name: "enterprise",
-            price: {
-              amount: 15000,
-              currency: "EUR",
-            },
             details: ["Complex architecture", "Advanced security", "SLA"],
           },
           {
             name: "mobile",
-            price: {
-              amount: 9000,
-              currency: "EUR",
-            },
             details: ["App launch", "Store publishing", "Analytics"],
           },
         ],
@@ -309,7 +237,7 @@ export const serviceItemsData: Record<
       description:
         "A fast, conversion-driven landing page designed to validate your idea or promote a product.",
       price: {
-        amount: 1500,
+        amount: 2400,
         currency: "EUR",
       },
       benefits: ["Quick launch", "High conversion focus", "Easy maintenance"],
@@ -325,7 +253,7 @@ export const serviceItemsData: Record<
       description:
         "A structured, professional website conveying trust, clarity and brand identity.",
       price: {
-        amount: 3500,
+        amount: 5800,
         currency: "EUR",
       },
       benefits: ["Brand authority", "Clear navigation", "Future scalability"],
@@ -339,9 +267,9 @@ export const serviceItemsData: Record<
     "online-store": {
       title: "Online Store",
       description:
-        "A full e-commerce solution with product catalog, checkout and integrated payments.",
+        "A scalable e-commerce solution with product catalog, checkout and integrated payments.",
       price: {
-        amount: 6500,
+        amount: 10500,
         currency: "EUR",
       },
       benefits: ["Online sales", "Optimized customer flow", "Integrations"],
@@ -357,25 +285,25 @@ export const serviceItemsData: Record<
     "mvp-app": {
       title: "MVP App",
       description:
-        "A minimum viable product designed to test your idea fast and cost-efficiently.",
+        "A minimum viable product designed to validate an idea with controlled scope.",
       price: {
-        amount: 6500,
+        amount: 11500,
         currency: "EUR",
       },
-      benefits: ["Fast release", "Hypothesis testing", "Lower costs"],
+      benefits: ["Fast validation", "Controlled scope", "Lower risk"],
       deliverables: [
         "Core screens",
         "Base architecture",
-        "App store publishing",
+        "Analytics readiness",
       ],
     },
 
     "corporate-app": {
       title: "Corporate App",
       description:
-        "A tailored app for internal processes, employee workflows and reporting.",
+        "A tailored mobile app supporting internal processes and secure workflows.",
       price: {
-        amount: 12000,
+        amount: 14000,
         currency: "EUR",
       },
       benefits: ["Roles & access", "Analytics", "Integrations"],
@@ -389,9 +317,9 @@ export const serviceItemsData: Record<
     "ecommerce-service-app": {
       title: "E-commerce / Service App",
       description:
-        "A mobile solution for commerce, service booking or catalog-based businesses.",
+        "A mobile application for commerce, bookings or service-based business models.",
       price: {
-        amount: 18000,
+        amount: 20000,
         currency: "EUR",
       },
       benefits: ["Catalog", "Orders & payments", "Push notifications"],
@@ -401,12 +329,12 @@ export const serviceItemsData: Record<
     "custom-solution": {
       title: "Custom Mobile Solution",
       description:
-        "A fully custom-built mobile app designed for unique business needs and advanced scaling.",
+        "A fully custom-built mobile application designed for complex business logic and scale.",
       price: {
-        amount: 25000,
+        amount: 28000,
         currency: "EUR",
       },
-      benefits: ["Flexibility", "Scalability", "Unique integrations"],
+      benefits: ["Flexibility", "Scalability", "Advanced integrations"],
       deliverables: [
         "Technical architecture",
         "Custom modules",
@@ -419,13 +347,13 @@ export const serviceItemsData: Record<
     "site-technical-support": {
       title: "Technical Website Support",
       description:
-        "Continuous monitoring, issue resolution and performance improvements.",
+        "Ongoing technical support ensuring stability, performance and predictable operation.",
       price: {
-        amount: 400,
+        amount: 500,
         currency: "EUR",
         period: "month",
       },
-      benefits: ["Stability", "Fast fixes", "Speed improvements"],
+      benefits: ["Stability", "Fast fixes", "Performance improvements"],
       deliverables: ["Monitoring", "Updates", "Performance tuning"],
     },
 
@@ -433,7 +361,7 @@ export const serviceItemsData: Record<
       title: "Hosting Administration",
       description: "Server management, backups and security upkeep.",
       price: {
-        amount: 300,
+        amount: 500,
         currency: "EUR",
         period: "month",
       },
@@ -448,13 +376,13 @@ export const serviceItemsData: Record<
     "sla-support-priority": {
       title: "SLA + Priority Support",
       description:
-        "Guaranteed response times and a dedicated communication channel for mission-critical operations.",
+        "Guaranteed response times and priority handling for mission-critical systems.",
       price: {
-        amount: 800,
+        amount: 900,
         currency: "EUR",
         period: "month",
       },
-      benefits: ["Priority queue", "SLA guarantees", "24/7 support"],
+      benefits: ["Priority queue", "SLA guarantees", "24/7 escalation"],
       deliverables: [
         "SLA contract",
         "Priority pipeline",
@@ -467,9 +395,9 @@ export const serviceItemsData: Record<
     "crm-integration": {
       title: "CRM Integration",
       description:
-        "A complete CRM connection enabling automation, pipeline visibility and insights.",
+        "CRM integration enabling automation, pipeline visibility and reporting.",
       price: {
-        amount: 2500,
+        amount: 4500,
         currency: "EUR",
       },
       benefits: ["Sync", "Automation", "Reporting"],
@@ -483,9 +411,9 @@ export const serviceItemsData: Record<
     "api-integration": {
       title: "API Integration",
       description:
-        "Integration with external APIs, payment providers or service platforms.",
+        "Stable integration with external APIs, payment providers or services.",
       price: {
-        amount: 3000,
+        amount: 5000,
         currency: "EUR",
       },
       benefits: ["Extensibility", "Stable data exchange", "Logging"],
@@ -495,13 +423,13 @@ export const serviceItemsData: Record<
     "process-automation": {
       title: "Process Automation",
       description:
-        "Automation workflows that reduce manual tasks and streamline internal operations.",
+        "Automation workflows designed to remove manual work and reduce operational risk.",
       price: {
-        amount: 3500,
+        amount: 5500,
         currency: "EUR",
       },
-      benefits: ["Speed", "Less manual work", "Transparency"],
-      deliverables: ["Scenarios", "Webhooks", "Task schedulers"],
+      benefits: ["Speed", "Lower human error", "Operational clarity"],
+      deliverables: ["Automation scenarios", "Webhooks", "Task schedulers"],
     },
   },
 
@@ -509,48 +437,48 @@ export const serviceItemsData: Record<
     start: {
       title: "Start Package",
       description:
-        "A fast and budget-friendly starter pack for launching your digital presence.",
+        "A controlled entry package for launching a digital presence safely.",
       price: {
         amount: 2500,
         currency: "EUR",
       },
-      benefits: ["Short timelines", "Cost-efficient", "Simple setup"],
-      deliverables: ["Basic website", "Content blocks", "Light support"],
+      benefits: ["Short timelines", "Controlled scope", "Clear ownership"],
+      deliverables: ["Basic website", "Core content", "Initial setup"],
     },
 
     business: {
       title: "Business Package",
       description:
-        "A complete toolkit for growing companies needing stability and integrations.",
+        "A stable foundation for growing companies with integrations and support.",
       price: {
         amount: 6500,
         currency: "EUR",
       },
-      benefits: ["Integrations", "Solid foundation", "Continuous support"],
+      benefits: ["Integrations", "Scalable base", "Predictable delivery"],
       deliverables: ["Corporate website", "Integrations", "Maintenance"],
     },
 
     enterprise: {
       title: "Enterprise Package",
       description:
-        "Advanced enterprise-grade solutions with security, scalability and SLA.",
+        "Enterprise-grade solutions with advanced security, scalability and SLA.",
       price: {
         amount: 15000,
         currency: "EUR",
       },
-      benefits: ["Scalable architecture", "Security focus", "SLA"],
-      deliverables: ["Architecture", "Security layers", "SLA support"],
+      benefits: ["Architecture", "Security", "Operational guarantees"],
+      deliverables: ["System design", "Security layers", "SLA support"],
     },
 
     mobile: {
       title: "Mobile Package",
       description:
-        "A complete solution for launching your mobile app with analytics and publishing.",
+        "A complete mobile delivery package with analytics and publishing support.",
       price: {
-        amount: 9000,
+        amount: 11500,
         currency: "EUR",
       },
-      benefits: ["Publishing", "Analytics", "Integrations"],
+      benefits: ["Publishing", "Analytics", "Operational readiness"],
       deliverables: ["Mobile app", "Store publishing", "Analytics setup"],
     },
   },

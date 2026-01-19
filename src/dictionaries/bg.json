@@ -446,26 +446,7 @@
       }
     },
 
-    "servicePrices": {
-      "landing-1-page": "от €1,500",
-      "corporate-site-up-to-5-pages": "от €3,500",
-      "online-store": "от €6,500",
-      "crm-integration": "от €2,500",
-      "api-integration": "от €3,000",
-      "process-automation": "от €3,500",
-      "site-technical-support": "от €400/мес",
-      "hosting-administration": "от €300/мес",
-      "sla-support-priority": "от €800/мес",
-      "mvp-app": "от €6,000",
-      "corporate-app": "от €12,000",
-      "ecommerce-service-app": "от €18,000",
-      "custom-solution": "от €25,000",
-      "start": "от €2,500",
-      "business": "от €6,500",
-      "enterprise": "от €15,000",
-      "mobile": "от €9,000"
-    },
-
+    
     "labels": {
       "price": "Цена",
       "whyItMatters": "Защо това е важно за бизнеса",

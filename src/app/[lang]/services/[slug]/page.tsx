@@ -12,6 +12,7 @@ import { locales, defaultLocale, type Locale } from "@/lib/i18n";
 import {
   servicesData,
   getServiceItemsMap,
+  getServiceItem,
   type ServiceSlug,
   type ServiceItemKey,
 } from "@/lib/services";
@@ -45,7 +46,7 @@ function clamp(n: number, min: number, max: number) {
 type PricingCategoryWithTitle = { title: string };
 
 function hasCategoryTitle(
-  category: unknown
+  category: unknown,
 ): category is PricingCategoryWithTitle {
   return (
     typeof category === "object" &&
@@ -742,14 +743,15 @@ export default async function ServicePage({
                 {service.pricing.map((category, catIndex) => {
                   const catTitle = hasCategoryTitle(category)
                     ? category.title
-                    : dict.servicesUi.pricing.fallbackCategoryTitles?.[
+                    : (dict.servicesUi.pricing.fallbackCategoryTitles?.[
                         catIndex
-                      ] ?? dict.servicesUi.pricing.fallbackCategoryTitleDefault;
+                      ] ??
+                      dict.servicesUi.pricing.fallbackCategoryTitleDefault);
 
                   const accentStrength = clamp(
                     0.12 + catIndex * 0.03,
                     0.12,
-                    0.2
+                    0.2,
                   );
 
                   return (
@@ -779,7 +781,12 @@ export default async function ServicePage({
                       <div className="mt-5 md:mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {category.items.map((item) => {
                           const key = item.name as ServiceItemKey;
-                          const price = item.price;
+
+                          const detail = getServiceItem(
+                            slug as ServiceSlug,
+                            key,
+                          );
+                          const price = detail?.price;
 
                           const details =
                             brand.serviceDetails?.[key]?.deliverables ??
@@ -856,14 +863,18 @@ export default async function ServicePage({
                                     {dict.pricingUi.from}
                                   </span>
 
-                                  <span className="text-[26px] font-semibold text-[#00C2C2]/90">
-                                    €{price.amount.toLocaleString()}
-                                  </span>
+                                  {price && (
+                                    <>
+                                      <span className="text-[26px] font-semibold text-[#00C2C2]/90">
+                                        €{price.amount.toLocaleString()}
+                                      </span>
 
-                                  {price.period === "month" && (
-                                    <span className="text-[13px] text-white/45">
-                                      {dict.pricingUi.perMonth}
-                                    </span>
+                                      {price.period === "month" && (
+                                        <span className="text-[13px] text-white/45">
+                                          {dict.pricingUi.perMonth}
+                                        </span>
+                                      )}
+                                    </>
                                   )}
                                 </div>
 

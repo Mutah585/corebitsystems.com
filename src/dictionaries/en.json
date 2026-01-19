@@ -441,25 +441,7 @@
         ]
       }
     },
-    "servicePrices": {
-      "landing-1-page": "from €1,500",
-      "corporate-site-up-to-5-pages": "from €3,500",
-      "online-store": "from €6,500",
-      "crm-integration": "from €2,500",
-      "api-integration": "from €3,000",
-      "process-automation": "from €3,500",
-      "site-technical-support": "from €400/mo",
-      "hosting-administration": "from €300/mo",
-      "sla-support-priority": "from €800/mo",
-      "mvp-app": "from €6,000",
-      "corporate-app": "from €12,000",
-      "ecommerce-service-app": "from €18,000",
-      "custom-solution": "from €25,000",
-      "start": "from €2,500",
-      "business": "from €6,500",
-      "enterprise": "from €15,000",
-      "mobile": "from €9,000"
-    },
+    
 
     "labels": {
       "price": "Price",
