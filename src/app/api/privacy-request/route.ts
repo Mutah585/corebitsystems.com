@@ -183,6 +183,21 @@ export async function POST(req: Request) {
       at: new Date().toISOString(),
     });
 
+/* ---------------- SEND TO CLOUDFLARE WORKER ---------------- */
+await fetch("gdpr-mailer-1.corebitsystems-office.workers.dev", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    fullName,
+    email: emailStr,
+    requestType: typeStr,
+    message: messageStr,
+    locale: lang,
+  }),
+});
+
     /* ---------------- SUCCESS ---------------- */
     return NextResponse.json({ ok: true, requestId });
   } catch (err) {
