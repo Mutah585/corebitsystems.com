@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import SectionWrapper from "@/components/layout/SectionWrapper";
 import { validationMessages } from "@/lib/validation";
@@ -46,14 +46,25 @@ declare global {
         }
       ) => string;
       reset: (widgetId?: string) => void;
+      remove?: (widgetId?: string) => void;
     };
   }
 }
 
 export default function Contact({ t, lang }: ContactProps) {
+  /* --------------------------------------------------------
+   * Refs
+   * ------------------------------------------------------ */
+
   const contactRef = useRef<HTMLDivElement | null>(null);
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetId = useRef<string | null>(null);
+
+  /* --------------------------------------------------------
+   * State
+   * ------------------------------------------------------ */
+
+  const [mounted, setMounted] = useState(false);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -66,9 +77,17 @@ export default function Contact({ t, lang }: ContactProps) {
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileError, setTurnstileError] = useState(false);
 
+  /* --------------------------------------------------------
+   * Locale
+   * ------------------------------------------------------ */
+
   const safeLocale =
     lang === "en" || lang === "ru" || lang === "bg" ? lang : "en";
   const errors = validationMessages[safeLocale];
+
+  /* --------------------------------------------------------
+   * Animations
+   * ------------------------------------------------------ */
 
   const { scrollYProgress } = useScroll({
     target: contactRef,
@@ -78,11 +97,22 @@ export default function Contact({ t, lang }: ContactProps) {
   const opacity = useTransform(scrollYProgress, [0, 0.3], [0, 1]);
 
   /* --------------------------------------------------------
-   * Load Turnstile script + render widget
+   * Mount flag (CRITICAL FIX)
+   * ------------------------------------------------------ */
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  /* --------------------------------------------------------
+   * Turnstile loader
    * ------------------------------------------------------ */
 
   function loadTurnstile() {
-    if (window.turnstile || document.getElementById("cf-turnstile")) return;
+    if (window.turnstile || document.getElementById("cf-turnstile")) {
+      renderTurnstile();
+      return;
+    }
 
     const script = document.createElement("script");
     script.id = "cf-turnstile";
@@ -95,7 +125,9 @@ export default function Contact({ t, lang }: ContactProps) {
   }
 
   function renderTurnstile() {
-    if (!window.turnstile || !turnstileRef.current) return;
+    if (!window.turnstile) return;
+    if (!turnstileRef.current) return;
+    if (turnstileWidgetId.current) return;
 
     try {
       turnstileWidgetId.current = window.turnstile.render(
@@ -116,6 +148,21 @@ export default function Contact({ t, lang }: ContactProps) {
       setTurnstileError(true);
     }
   }
+
+  /* --------------------------------------------------------
+   * Init Turnstile AFTER mount
+   * ------------------------------------------------------ */
+
+  useEffect(() => {
+    if (!mounted) return;
+    loadTurnstile();
+
+    return () => {
+      if (window.turnstile && turnstileWidgetId.current) {
+        window.turnstile.remove?.(turnstileWidgetId.current);
+      }
+    };
+  }, [mounted]);
 
   /* --------------------------------------------------------
    * Submit
@@ -156,7 +203,7 @@ export default function Contact({ t, lang }: ContactProps) {
           email,
           message,
           formLocale: lang,
-          website: "", // honeypot
+          website: "",
           turnstileToken,
         }),
       });
@@ -207,10 +254,9 @@ export default function Contact({ t, lang }: ContactProps) {
       <motion.div
         ref={contactRef}
         style={{ opacity }}
-        onViewportEnter={loadTurnstile}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-12"
       >
-        {/* LEFT — TEXT */}
+        {/* LEFT */}
         <motion.div
           className="md:w-1/2 flex flex-col justify-center"
           initial={{ opacity: 0, x: -48 }}
@@ -251,69 +297,55 @@ export default function Contact({ t, lang }: ContactProps) {
             shadow-[0_0_40px_rgba(0,194,194,0.14)]
           "
         >
-          <div
-            className="
-              pointer-events-none absolute -inset-px rounded-xl
-              bg-gradient-to-br from-[#00C2C2]/25 via-transparent to-transparent
-              opacity-40
-            "
-          />
+          <div className="pointer-events-none absolute -inset-px rounded-xl bg-gradient-to-br from-[#00C2C2]/25 via-transparent to-transparent opacity-40" />
 
           {success && (
-            <div className="mb-4 text-[#00C2C2] text-center font-medium relative z-10">
+            <div className="mb-4 text-[#00C2C2] text-center font-medium">
               {t.sent}
             </div>
           )}
 
           {error && (
-            <div className="mb-4 text-red-400 text-center relative z-10">
-              {error}
-            </div>
+            <div className="mb-4 text-red-400 text-center">{error}</div>
           )}
 
-          <div className="relative z-10">
-            <input
-              placeholder={t.name}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full p-3 mb-4 rounded-md bg-[#0a0a0a]/50 text-[#ededed] border border-white/10 focus:border-[#00C2C2]/60 focus:ring-2 focus:ring-[#00C2C2]/30 outline-none transition"
-            />
+          <input
+            placeholder={t.name}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full p-3 mb-4 rounded-md bg-[#0a0a0a]/50 text-[#ededed] border border-white/10 focus:border-[#00C2C2]/60 focus:ring-2 focus:ring-[#00C2C2]/30 outline-none transition"
+          />
 
-            <input
-              placeholder={t.email}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-3 mb-4 rounded-md bg-[#0a0a0a]/50 text-[#ededed] border border-white/10 focus:border-[#00C2C2]/60 focus:ring-2 focus:ring-[#00C2C2]/30 outline-none transition"
-            />
+          <input
+            placeholder={t.email}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full p-3 mb-4 rounded-md bg-[#0a0a0a]/50 text-[#ededed] border border-white/10 focus:border-[#00C2C2]/60 focus:ring-2 focus:ring-[#00C2C2]/30 outline-none transition"
+          />
 
-            <textarea
-              placeholder={t.message}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="w-full p-3 mb-4 h-32 rounded-md resize-none bg-[#0a0a0a]/50 text-[#ededed] border border-white/10 focus:border-[#00C2C2]/60 focus:ring-2 focus:ring-[#00C2C2]/30 outline-none transition"
-            />
+          <textarea
+            placeholder={t.message}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            className="w-full p-3 mb-4 h-32 rounded-md resize-none bg-[#0a0a0a]/50 text-[#ededed] border border-white/10 focus:border-[#00C2C2]/60 focus:ring-2 focus:ring-[#00C2C2]/30 outline-none transition"
+          />
 
-            {/* Turnstile */}
-            <div className="mb-4">
-              {turnstileError ? (
-                <div className="text-sm text-red-400 text-center">
-                  Security check unavailable. Please reload the page or try again
-                  later.
-                </div>
-              ) : (
-                <div className="cf-container">
-                  <div ref={turnstileRef} />
-                </div>
-              )}
-            </div>
-
-            <button
-              disabled={loading}
-              className="w-full bg-[#00C2C2] text-black p-3 rounded-md font-semibold hover:bg-[#00a0a0] transition disabled:opacity-70"
-            >
-              {loading ? t.sending : t.send}
-            </button>
+          <div className="mb-4">
+            {turnstileError ? (
+              <div className="text-sm text-red-400 text-center">
+                Security check unavailable. Please reload the page.
+              </div>
+            ) : (
+              <div ref={turnstileRef} />
+            )}
           </div>
+
+          <button
+            disabled={loading}
+            className="w-full bg-[#00C2C2] text-black p-3 rounded-md font-semibold hover:bg-[#00a0a0] transition disabled:opacity-70"
+          >
+            {loading ? t.sending : t.send}
+          </button>
         </motion.form>
       </motion.div>
     </SectionWrapper>
