@@ -22,7 +22,10 @@ declare global {
           theme?: "light" | "dark";
         }
       ) => string;
+
       reset: (widgetId?: string) => void;
+
+      remove?: (widgetId?: string) => void;
     };
   }
 }
@@ -102,11 +105,11 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
    * Turnstile load/render (как в Contact)
    * ------------------------------------------------------ */
   function loadTurnstile() {
-    if (window.turnstile || document.getElementById("cf-turnstile")) return;
+    if (turnstileWidgetId.current) return;
 
     const script = document.createElement("script");
     script.id = "cf-turnstile";
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
     script.defer = true;
     script.onload = renderTurnstile;
