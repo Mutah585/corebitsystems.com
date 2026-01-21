@@ -1,6 +1,7 @@
 // src/lib/blog/types.ts
+
 /* =========================================================
-   COVER TYPES
+   COVER TYPES (UI CONTRACT)
    ========================================================= */
 
 export interface CoverResult {
@@ -9,8 +10,9 @@ export interface CoverResult {
 }
 
 /**
- * Обложка поста.
- * Используется в BlogCard, ArticlePage, Archive, OG.
+ * Унифицированный контракт обложки для UI.
+ * ❗ ВСЕ источники (Strapi, mock, preview, AI)
+ * ❗ ДОЛЖНЫ быть приведены к этому формату
  */
 export interface CoverPost {
   manualCover?: string | null;
@@ -23,11 +25,6 @@ export interface CoverPost {
    BLOG POST — BASE (archive / navigation)
    ========================================================= */
 
-/**
- * Базовый тип поста для навигации и архива.
- * ❗ НЕ требует content / localeData
- * ❗ Совместим с mockPosts
- */
 export interface BlogPostArchiveBase extends CoverPost {
   slug: string;
   date: string; // ISO
@@ -38,16 +35,13 @@ export interface BlogPostArchiveBase extends CoverPost {
    BLOG POST — ARCHIVE ITEM
    ========================================================= */
 
-/**
- * Элемент архива / prev-next.
- */
 export interface BlogPostArchiveItem extends BlogPostArchiveBase {
   id: number | string;
   title: string;
 }
 
 /* =========================================================
-   STRAPI SHAPES
+   STRAPI RAW SHAPES (CMS ONLY)
    ========================================================= */
 
 /**
@@ -59,11 +53,11 @@ export interface StrapiEntity<T> {
 }
 
 /**
- * Минимальный shape поста (v4 attributes ИЛИ v5 flat)
+ * Raw shape поста из Strapi.
+ * ❗ НЕ использовать напрямую в UI
+ * ❗ Только через адаптеры
  */
 export interface StrapiBlogPostLike {
-  id: number;
-
   slug?: string;
   title?: string;
   date?: string;
@@ -73,6 +67,7 @@ export interface StrapiBlogPostLike {
   manualCover?: string | null;
   coverOg?: string | null;
 
+  // Strapi v4 media
   coverImage?: {
     data?: {
       attributes?: {
@@ -81,6 +76,7 @@ export interface StrapiBlogPostLike {
     };
   };
 
+  // Strapi v5 media
   cover?: {
     url?: string;
   };
@@ -93,12 +89,10 @@ export interface StrapiBlogPostLike {
    ========================================================= */
 
 /**
- * Поддержка:
- * - Strapi v4 ({ id, attributes })
- * - Strapi v5 (flat)
+ * Нормализация Strapi v4 / v5 в единый raw-shape
  */
 function normalizeStrapiPost(
-  input: StrapiEntity<StrapiBlogPostLike> | StrapiBlogPostLike
+  input: StrapiEntity<StrapiBlogPostLike> | (StrapiBlogPostLike & { id: number })
 ): { id: number; data: StrapiBlogPostLike } {
   if ("attributes" in input) {
     return {
@@ -114,16 +108,17 @@ function normalizeStrapiPost(
 }
 
 /* =========================================================
-   STRAPI → ARCHIVE ADAPTER
+   STRAPI → ARCHIVE ADAPTER (UI SAFE)
    ========================================================= */
 
 /**
  * Универсальный адаптер Strapi → BlogPostArchiveItem
- * ✔ работает для v4 и v5
- * ✔ UI не меняется
+ * ✔ v4 / v5
+ * ✔ mock-safe
+ * ✔ UI получает ТОЛЬКО CoverPost shape
  */
 export function mapStrapiPostToArchiveItem(
-  input: StrapiEntity<StrapiBlogPostLike> | StrapiBlogPostLike
+  input: StrapiEntity<StrapiBlogPostLike> | (StrapiBlogPostLike & { id: number })
 ): BlogPostArchiveItem {
   const { id, data } = normalizeStrapiPost(input);
 
@@ -138,10 +133,8 @@ export function mapStrapiPostToArchiveItem(
     manualCover: data.manualCover ?? null,
     coverOg: data.coverOg ?? null,
 
-    // v4
     coverImage:
       data.coverImage?.data?.attributes?.url ??
-      // v5
       data.cover?.url ??
       null,
 
