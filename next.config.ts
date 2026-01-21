@@ -3,31 +3,6 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
-/**
- * Безопасно вытаскиваем хост Strapi из ENV
- * (STRAPI_URL или NEXT_PUBLIC_STRAPI_URL)
- */
-function resolveStrapiRemotePattern() {
-  const raw = process.env.STRAPI_URL || process.env.NEXT_PUBLIC_STRAPI_URL;
-
-  if (!raw) return null;
-
-  try {
-    const url = new URL(raw);
-
-    return {
-      protocol: url.protocol.replace(":", "") as "http" | "https",
-      hostname: url.hostname,
-      port: url.port || "",
-      pathname: "/uploads/**",
-    };
-  } catch {
-    return null;
-  }
-}
-
-const strapiRemotePattern = resolveStrapiRemotePattern();
-
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -36,72 +11,56 @@ const nextConfig: NextConfig = {
      next/image — Strapi support
   ----------------------------------------- */
   images: {
-  remotePatterns: [
-    // Local Strapi (dev)
-    {
-      protocol: "http",
-      hostname: "localhost",
-      port: "1337",
-    },
+    remotePatterns: [
+      // Local Strapi (dev)
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "1337",
+      },
 
-    // Prod Strapi (Cloudflare proxied)
-    {
-      protocol: "https",
-      hostname: "api.corebitsystems.io",
-    },
-  ],
-},
+      // Prod Strapi (Cloudflare proxied)
+      {
+        protocol: "https",
+        hostname: "api.corebitsystems.io",
+      },
+    ],
+  },
 
   /* -----------------------------------------
-     Security Headers (STATIC CSP — Turnstile-safe)
+     Security Headers (STATIC CSP — PROD SAFE)
   ----------------------------------------- */
   async headers() {
     const securityHeaders = [
-      {
-        key: "X-Content-Type-Options",
-        value: "nosniff",
-      },
-      {
-        key: "X-Frame-Options",
-        value: "DENY", // ⬅️ сайт нельзя фреймить, iframe наружу — разрешены через CSP
-      },
-      {
-        key: "Referrer-Policy",
-        value: "strict-origin-when-cross-origin",
-      },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       {
         key: "Permissions-Policy",
         value: "camera=(), microphone=(), geolocation=()",
       },
     ];
 
-    /**
-     * ⚠️ ВАЖНО
-     * Next.js App Router требует inline-скрипты
-     * для гидратации и RSC.
-     *
-     * Поэтому unsafe-inline — ОСОЗНАННО.
-     */
     const csp = [
       // Base
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
 
-      // Images
+      // Images — КРИТИЧНО для next/image
       "img-src 'self' data: blob: https:",
 
-      // Scripts (⬅️ FIX #1)
+      // Scripts
       isDev
-        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
-        : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com"
+        : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
 
-      // ⬅️ КРИТИЧНО: для <script src="...">
+      // Script elements (Next.js + Cloudflare)
       isDev
-        ? "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
-        : "script-src-elem 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+        ? "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com"
+        : "script-src-elem 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
 
-      // ⬅️ iframe Turnstile
+      // Turnstile iframe
       "frame-src https://challenges.cloudflare.com",
 
       // Styles
@@ -110,10 +69,10 @@ const nextConfig: NextConfig = {
       // Fonts
       "font-src 'self' https://fonts.gstatic.com",
 
-      // ⬅️ FIX #2: явное разрешение Turnstile API
-      "connect-src 'self' https://challenges.cloudflare.com https: ws: wss:",
+      // Network
+      "connect-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com https: ws: wss:",
 
-      // Запрет фрейминга сайта (не мешает Turnstile)
+      // Anti-framing
       ...(isDev ? [] : ["frame-ancestors 'none'"]),
     ].join("; ");
 
