@@ -296,14 +296,15 @@ export default async function ArticlePage(props: {
             <div className="max-w-[720px] mx-auto">
               <section
                 className="
-                  prose prose-base max-w-none mb-16
-                  prose-headings:text-white
-                  prose-h2:text-2xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:font-light
-                  prose-h3:text-xl prose-h3:mt-12 prose-h3:mb-4
-                  prose-p:text-neutral-200 prose-p:leading-[1.75] prose-p:my-6
-                  prose-ul:my-6
-                  prose-li:text-neutral-200 prose-li:my-2 prose-li:leading-relaxed
-                  prose-strong:text-white
+                  prose prose-base prose-invert max-w-none mb-16
+
+                  [&>p]:my-6
+                  [&>h2]:mt-16 [&>h2]:mb-6 [&>h2]:text-2xl [&>h2]:font-light
+                  [&>h3]:mt-12 [&>h3]:mb-4 [&>h3]:text-xl
+
+                  [&>ul]:my-6
+                  [&>ul>li]:my-2
+
                   prose-code:text-[#00E2E2]
                   prose-a:text-[#00C2C2] prose-a:hover:underline
                 "
