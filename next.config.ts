@@ -8,46 +8,52 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   /* -----------------------------------------
-     next/image — Strapi support
+     IMAGES
+     -----------------------------------------
+     ❗ ОТКЛЮЧАЕМ next/image optimizer
+     ❗ Cloudflare / CDN обрабатывает картинки
+     ❗ Убирает 400 / Cloudflare loop / Docker issues
   ----------------------------------------- */
   images: {
-    remotePatterns: [
-      // Local Strapi (dev)
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "1337",
-      },
-
-      // Prod Strapi (Cloudflare proxied)
-      {
-        protocol: "https",
-        hostname: "api.corebitsystems.io",
-      },
-    ],
+    unoptimized: true,
   },
 
   /* -----------------------------------------
-     Security Headers (STATIC CSP — PROD SAFE)
+     SECURITY HEADERS (CSP — PROD SAFE)
   ----------------------------------------- */
   async headers() {
     const securityHeaders = [
-      { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "X-Frame-Options", value: "DENY" },
-      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "X-Content-Type-Options",
+        value: "nosniff",
+      },
+      {
+        key: "X-Frame-Options",
+        value: "DENY",
+      },
+      {
+        key: "Referrer-Policy",
+        value: "strict-origin-when-cross-origin",
+      },
       {
         key: "Permissions-Policy",
         value: "camera=(), microphone=(), geolocation=()",
       },
     ];
 
+    /**
+     * ⚠️ ВАЖНО
+     * App Router требует inline-скрипты
+     * (hydration, RSC, Next internals)
+     */
     const csp = [
       // Base
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
 
-      // Images — КРИТИЧНО для next/image
+      // Images
+      // ❗ КРИТИЧНО: разрешаем https (Strapi + CDN)
       "img-src 'self' data: blob: https:",
 
       // Scripts
@@ -55,7 +61,7 @@ const nextConfig: NextConfig = {
         ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com"
         : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
 
-      // Script elements (Next.js + Cloudflare)
+      // Script elements
       isDev
         ? "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com"
         : "script-src-elem 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
