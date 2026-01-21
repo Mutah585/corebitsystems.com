@@ -342,8 +342,8 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       title: fullTitle,
       description: desc,
       images,
-      creator: "@corebit",
-      site: "@corebit",
+      creator: "@CorebitSystems",
+      site: "@CorebitSystems",
     },
 
     other: {
