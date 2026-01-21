@@ -293,20 +293,43 @@ export default async function ArticlePage(props: {
               </section>
             )}
 
-            <div className="max-w-[720px] mx-auto">
+            <div className="max-w-3xl md:max-w-[820px] lg:max-w-[900px] mx-auto px-4">
               <section
                 className="
-                  prose prose-base prose-invert max-w-none mb-16
+                  prose prose-base md:prose-lg prose-invert max-w-none mb-16
 
-                  [&>p]:my-6
-                  [&>h2]:mt-16 [&>h2]:mb-6 [&>h2]:text-2xl [&>h2]:font-light
-                  [&>h3]:mt-12 [&>h3]:mb-4 [&>h3]:text-xl
+                  text-white
+                  leading-[1.6]
+
+                  [&>p]:my-4
+                  [&>p]:text-gray-300
+
+                  [&>h2]:mt-8 md:[&>h2]:mt-14
+                  [&>h2]:mb-6
+                  [&>h2]:text-3xl
+                  [&>h2]:font-light
+                  [&>h2]:text-white
+
+                  [&>h3]:mt-6 md:[&>h3]:mt-10
+                  [&>h3]:mb-4
+                  [&>h3]:text-xl
+                  [&>h3]:text-white
 
                   [&>ul]:my-6
                   [&>ul>li]:my-2
-                  text-white
+
                   prose-code:text-[#00E2E2]
-                  prose-a:text-[#00C2C2] prose-a:hover:underline
+                  prose-code:bg-[#00E2E2]/10
+                  prose-code:px-1
+                  prose-code:rounded
+
+                  prose-a:text-[#00C2C2]
+                  prose-a:no-underline
+                  prose-a:border-b
+                  prose-a:border-[#00C2C2]/30
+                  hover:prose-a:border-[#00C2C2]
+                  prose-a:transition-colors
+                  prose-a:duration-200
                 "
                 dangerouslySetInnerHTML={{ __html: safeHtml }}
               />

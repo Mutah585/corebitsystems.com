@@ -37,16 +37,17 @@ const nextConfig: NextConfig = {
   ----------------------------------------- */
   images: {
   remotePatterns: [
+    // Local Strapi (dev)
     {
       protocol: "http",
       hostname: "localhost",
       port: "1337",
-      pathname: "/uploads/**",
     },
+
+    // Prod Strapi (Cloudflare proxied)
     {
       protocol: "https",
       hostname: "api.corebitsystems.io",
-      pathname: "/uploads/**",
     },
   ],
 },
