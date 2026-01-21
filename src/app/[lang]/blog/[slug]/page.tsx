@@ -259,13 +259,19 @@ export default async function ArticlePage(props: {
 
               <div className="text-neutral-400 text-sm flex flex-wrap items-center gap-3 mb-4">
                 <span>
-                  {new Date(post.date).toLocaleDateString(
+                  {new Intl.DateTimeFormat(
                     resolvedLang === "ru"
                       ? "ru-RU"
                       : resolvedLang === "bg"
                         ? "bg-BG"
                         : "en-US",
-                  )}
+                    {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                      timeZone: "UTC",
+                    },
+                  ).format(new Date(post.date))}
                 </span>
                 <span className="opacity-50">•</span>
                 <span>
