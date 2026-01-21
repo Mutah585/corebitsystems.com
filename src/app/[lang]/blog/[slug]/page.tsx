@@ -301,6 +301,7 @@ export default async function ArticlePage(props: {
 
             <div className="max-w-3xl md:max-w-[820px] lg:max-w-[900px] mx-auto px-4">
               <section
+                suppressHydrationWarning
                 className="
                   prose prose-base md:prose-lg prose-invert max-w-none mb-16
 
@@ -309,20 +310,37 @@ export default async function ArticlePage(props: {
 
                   [&>p]:my-4
                   [&>p]:text-gray-300
+                  [&>p]:text-left
 
-                  [&>h2]:mt-8 md:[&>h2]:mt-14
-                  [&>h2]:mb-6
+                  /* ---------- H2 (journal style) ---------- */
+                  [&>h2]:mt-10 md:[&>h2]:mt-16
+                  [&>h2]:mb-8
                   [&>h2]:text-3xl
                   [&>h2]:font-light
                   [&>h2]:text-white
+                  [&>h2]:text-center
+                  [&>h2]:max-w-sm
+                  [&>h2]:mx-auto
+                  [&>h2]:relative
 
-                  [&>h3]:mt-6 md:[&>h3]:mt-10
+                  [&>h2::after]:content-['']
+                  [&>h2::after]:block
+                  [&>h2::after]:w-16
+                  [&>h2::after]:h-px
+                  [&>h2::after]:bg-[#00C2C2]/40
+                  [&>h2::after]:mx-auto
+                  [&>h2::after]:mt-4
+
+                  /* ---------- H3 ---------- */
+                  [&>h3]:mt-8 md:[&>h3]:mt-12
                   [&>h3]:mb-4
                   [&>h3]:text-xl
                   [&>h3]:text-white
+                  [&>h3]:text-center
 
                   [&>ul]:my-6
                   [&>ul>li]:my-2
+                  [&>ul]:text-left
 
                   prose-code:text-[#00E2E2]
                   prose-code:bg-[#00E2E2]/10
