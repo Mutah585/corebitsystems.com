@@ -304,7 +304,7 @@ export default async function ArticlePage(props: {
 
                   [&>ul]:my-6
                   [&>ul>li]:my-2
-
+                  text-white
                   prose-code:text-[#00E2E2]
                   prose-a:text-[#00C2C2] prose-a:hover:underline
                 "

@@ -36,19 +36,20 @@ const nextConfig: NextConfig = {
      next/image — Strapi support
   ----------------------------------------- */
   images: {
-    remotePatterns: [
-      // Local Strapi (dev)
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "1337",
-        pathname: "/uploads/**",
-      },
-
-      // Prod / staging Strapi (from ENV)
-      ...(strapiRemotePattern ? [strapiRemotePattern] : []),
-    ],
-  },
+  remotePatterns: [
+    {
+      protocol: "http",
+      hostname: "localhost",
+      port: "1337",
+      pathname: "/uploads/**",
+    },
+    {
+      protocol: "https",
+      hostname: "api.corebitsystems.io",
+      pathname: "/uploads/**",
+    },
+  ],
+},
 
   /* -----------------------------------------
      Security Headers (STATIC CSP — Turnstile-safe)
