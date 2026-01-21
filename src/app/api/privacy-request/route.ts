@@ -184,7 +184,7 @@ export async function POST(req: Request) {
     });
 
 /* ---------------- SEND TO CLOUDFLARE WORKER ---------------- */
-await fetch("gdpr-mailer-1.corebitsystems-office.workers.dev", {
+await fetch("https://gdpr-mailer-1.corebitsystems-office.workers.dev", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
