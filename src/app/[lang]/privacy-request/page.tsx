@@ -142,7 +142,7 @@ export default async function PrivacyRequestPage({ params }: PageProps) {
           <Section title={S.contact.title} id="contact">
             <p>
               {S.contact.text}{" "}
-              <span className="text-[#00C2C2] font-medium">
+              <span className="text-[#00C2C2] font-medium whitespace-nowrap">
                 {obfuscateEmail(SEO_BASE.contacts.email)}
               </span>
             </p>
