@@ -32,5 +32,6 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${SEO_BASE.siteUrl}/sitemap.xml`,
+    host: SEO_BASE.siteUrl,
   };
 }

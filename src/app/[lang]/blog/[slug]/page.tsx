@@ -167,7 +167,7 @@ export default async function ArticlePage(props: {
     dict,
     {
       blogPostTitle: localized.title,
-    }
+    },
   );
 
   /* --------------------------------------------------------
@@ -263,8 +263,8 @@ export default async function ArticlePage(props: {
                     resolvedLang === "ru"
                       ? "ru-RU"
                       : resolvedLang === "bg"
-                      ? "bg-BG"
-                      : "en-US"
+                        ? "bg-BG"
+                        : "en-US",
                   )}
                 </span>
                 <span className="opacity-50">•</span>
@@ -293,14 +293,23 @@ export default async function ArticlePage(props: {
               </section>
             )}
 
-            <section
-              className="prose prose-lg max-w-none mb-16 text-white
-              prose-headings:text-white prose-p:text-white
-              prose-li:text-white prose-strong:text-white
-              prose-code:text-[#00E2E2]
-              prose-a:text-[#00C2C2] prose-a:hover:underline"
-              dangerouslySetInnerHTML={{ __html: safeHtml }}
-            />
+            <div className="max-w-[720px] mx-auto">
+              <section
+                className="
+                  prose prose-base max-w-none mb-16
+                  prose-headings:text-white
+                  prose-h2:text-2xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:font-light
+                  prose-h3:text-xl prose-h3:mt-12 prose-h3:mb-4
+                  prose-p:text-neutral-200 prose-p:leading-[1.75] prose-p:my-6
+                  prose-ul:my-6
+                  prose-li:text-neutral-200 prose-li:my-2 prose-li:leading-relaxed
+                  prose-strong:text-white
+                  prose-code:text-[#00E2E2]
+                  prose-a:text-[#00C2C2] prose-a:hover:underline
+                "
+                dangerouslySetInnerHTML={{ __html: safeHtml }}
+              />
+            </div>
 
             <section className="flex gap-3 flex-wrap mb-4">
               {post.tags.map((tag) => (
