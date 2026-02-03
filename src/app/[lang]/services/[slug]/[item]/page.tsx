@@ -1,5 +1,6 @@
 // src/app/[lang]/services/[slug]/[item]/page.tsx
-
+import type { Metadata } from "next";
+import { generateSeo } from "@/seo/generateSeo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -199,7 +200,64 @@ function FaqBlock({ items, label }: { items: FaqLike[]; label: string }) {
     </SoftPanel>
   );
 }
+/* --------------------------------------------------------
+ * SEO
+ * ------------------------------------------------------ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string; item: string }>;
+}): Promise<Metadata> {
+  const { lang, slug, item } = await params;
+  const locale = resolveLocale(lang);
 
+  const dict = await getDictionary(locale);
+
+  if (!isValidServiceSlug(slug) || !isValidItemKey(slug as ServiceSlug, item)) {
+    return {
+      title: `${dict.notFound.title} | Corebit Systems`,
+      description: dict.notFound.descriptionMeta,
+    };
+  }
+
+  const serviceSlug = slug as ServiceSlug;
+  const itemKey = item as ServiceItemKey;
+
+  const staticData = getServiceItem(serviceSlug, itemKey);
+  if (!staticData) {
+    return {
+      title: `${dict.notFound.title} | Corebit Systems`,
+      description: dict.notFound.descriptionMeta,
+    };
+  }
+
+  const cmsItem = await fetchServiceItemFromCms(serviceSlug, itemKey, locale);
+  const cmsData = cmsItem ? adaptServiceItemCms(cmsItem) : null;
+
+  const section = dict.services;
+  const seoItem = dict.servicesItemsSeo?.[serviceSlug]?.[itemKey];
+
+  const title =
+    cmsData?.h1 ??
+    seoItem?.h1 ??
+    section.serviceItems[itemKey] ??
+    staticData.title;
+
+  const description =
+    cmsData?.intro ??
+    seoItem?.intro ??
+    section.serviceDetails?.[itemKey]?.description ??
+    staticData.description ??
+    title;
+
+  return generateSeo({
+    lang: locale,
+    path: `/${locale}/services/${serviceSlug}/${itemKey}`,
+    title,
+    description,
+    ogAccent: "serviceDetail",
+  });
+}
 /* --------------------------------------------------------
  * PAGE
  * ------------------------------------------------------ */
@@ -265,14 +323,14 @@ export default async function ServiceItemPage({
   const whyChoose = cmsData?.whyChoose ?? seoItem?.whyChoose ?? [];
 
   const notIncluded = String(itemKey).includes("support")
-    ? ui?.details.notIncluded.variants?.support ??
+    ? (ui?.details.notIncluded.variants?.support ??
       ui?.details.notIncluded.defaultItems ??
-      []
+      [])
     : String(itemKey).includes("hosting")
-    ? ui?.details.notIncluded.variants?.hosting ??
-      ui?.details.notIncluded.defaultItems ??
-      []
-    : ui?.details.notIncluded.defaultItems ?? [];
+      ? (ui?.details.notIncluded.variants?.hosting ??
+        ui?.details.notIncluded.defaultItems ??
+        [])
+      : (ui?.details.notIncluded.defaultItems ?? []);
 
   const delivery = {
     timeline:
@@ -297,10 +355,6 @@ export default async function ServiceItemPage({
   const options = {
     serviceItemTitle: breadcrumbTitle,
   };
-
-  
-
-  
 
   const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict, options);
 
@@ -329,15 +383,15 @@ export default async function ServiceItemPage({
   });
 
   const commitments = String(itemKey).includes("sla")
-    ? ui?.commitments.variants?.sla ?? ui?.commitments.defaultItems
+    ? (ui?.commitments.variants?.sla ?? ui?.commitments.defaultItems)
     : String(itemKey).includes("hosting")
-    ? ui?.commitments.variants?.hosting ?? ui?.commitments.defaultItems
-    : ui?.commitments.defaultItems;
+      ? (ui?.commitments.variants?.hosting ?? ui?.commitments.defaultItems)
+      : ui?.commitments.defaultItems;
 
   const accentStrength = clamp(
     0.14 + (String(itemKey).length % 4) * 0.02,
     0.14,
-    0.2
+    0.2,
   );
 
   const faq = cmsData?.faq ?? seoItem?.faq ?? [];

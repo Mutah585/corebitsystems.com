@@ -28,6 +28,7 @@ export default function robots(): MetadataRoute.Robots {
           "/admin/",     // Админка
           "/login/",     // Авторизация
           "/private/",   // Личные кабинеты
+          "/cdn-cgi/", // Cloudflare internal (email-protection, etc.)
         ],
       },
     ],

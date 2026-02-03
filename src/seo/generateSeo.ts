@@ -1,3 +1,4 @@
+// src/seo/generateSeo.ts
 import type { Metadata } from "next";
 
 import {
@@ -67,7 +68,7 @@ const validatePath = (v: unknown): v is string => {
  * Robots resolver
  * ------------------------------------------------------ */
 const resolveRobots = (
-  override?: RobotsConfig
+  override?: RobotsConfig,
 ): Metadata["robots"] | undefined => {
   const base = SEO_BASE.robots ?? { index: true, follow: true };
 
@@ -186,7 +187,10 @@ const OG_SUBTITLE_FALLBACK: Record<SEOLang, string> = {
  * normalize helper
  * ------------------------------------------------------ */
 const normalize = (s: string) =>
-  s.toLowerCase().replace(/[^a-zа-я0-9]+/gi, " ").trim();
+  s
+    .toLowerCase()
+    .replace(/[^a-zа-я0-9]+/gi, " ")
+    .trim();
 
 /* --------------------------------------------------------
  * generateSeo — Corebit SEO V8.6+
@@ -217,10 +221,27 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
    * ------------------------------------------------------ */
   const baseTitle = title?.trim() || SEO_BASE.siteName;
 
-  const fullTitle =
-    baseTitle === SEO_BASE.siteName
-      ? SEO_BASE.siteName
-      : `${baseTitle} | ${SEO_BASE.siteName}`;
+  const suffix =
+    baseTitle === SEO_BASE.siteName ? "" : ` | ${SEO_BASE.siteName}`;
+
+  const maxTitleLen = 70; // под Bing/SEO best practice
+  const maxBaseLen = Math.max(1, maxTitleLen - suffix.length);
+
+  const clampTitle = (s: string) => {
+    if (s.length <= maxBaseLen) return s;
+
+    // режем по слову, не по живому 🙂
+    const cut = s.slice(0, maxBaseLen - 1);
+    const lastSpace = cut.lastIndexOf(" ");
+    const safe = lastSpace > 40 ? cut.slice(0, lastSpace) : cut;
+
+    return `${safe}…`;
+  };
+
+  const finalBase =
+    baseTitle === SEO_BASE.siteName ? SEO_BASE.siteName : clampTitle(baseTitle);
+
+  const fullTitle = suffix ? `${finalBase}${suffix}` : finalBase;
 
   /* --------------------------------------------------------
    * Description
