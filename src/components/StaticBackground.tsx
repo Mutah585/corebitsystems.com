@@ -1,6 +1,7 @@
-'use client';
+// src/components/StaticBackground.tsx
+"use client";
 
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from "react";
 
 export default function StaticBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -9,20 +10,20 @@ export default function StaticBackground() {
   const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mq = window.matchMedia("(min-width: 768px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const update = () => {
       setIsDesktop(mq.matches && !reducedMotion.matches);
     };
 
     update();
-    mq.addEventListener('change', update);
-    reducedMotion.addEventListener('change', update);
+    mq.addEventListener("change", update);
+    reducedMotion.addEventListener("change", update);
 
     return () => {
-      mq.removeEventListener('change', update);
-      reducedMotion.removeEventListener('change', update);
+      mq.removeEventListener("change", update);
+      reducedMotion.removeEventListener("change", update);
     };
   }, []);
 
@@ -44,7 +45,10 @@ export default function StaticBackground() {
           poster="/hero-bg.jpg"
           className="absolute inset-0 w-full h-full object-cover"
         >
-          <source src="/videos/background.mp4" type="video/mp4" />
+          <source
+            src="https://corebitsystems-com.pages.dev/videos/background.mp4"
+            type="video/mp4"
+          />
         </video>
       ) : (
         <div
