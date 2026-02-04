@@ -7,45 +7,18 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
-  /* -----------------------------------------
-     IMAGES
-     -----------------------------------------
-     ❗ ОТКЛЮЧАЕМ next/image optimizer
-     ❗ Cloudflare / CDN обрабатывает картинки
-     ❗ Убирает 400 / Cloudflare loop / Docker issues
-  ----------------------------------------- */
   images: {
     unoptimized: true,
   },
 
-  /* -----------------------------------------
-     SECURITY HEADERS (CSP — PROD SAFE)
-  ----------------------------------------- */
   async headers() {
     const securityHeaders = [
-      {
-        key: "X-Content-Type-Options",
-        value: "nosniff",
-      },
-      {
-        key: "X-Frame-Options",
-        value: "DENY",
-      },
-      {
-        key: "Referrer-Policy",
-        value: "strict-origin-when-cross-origin",
-      },
-      {
-        key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=()",
-      },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ];
 
-    /**
-     * ⚠️ ВАЖНО
-     * App Router требует inline-скрипты
-     * (hydration, RSC, Next internals)
-     */
     const csp = [
       // Base
       "default-src 'self'",
@@ -53,8 +26,10 @@ const nextConfig: NextConfig = {
       "object-src 'none'",
 
       // Images
-      // ❗ КРИТИЧНО: разрешаем https (Strapi + CDN)
       "img-src 'self' data: blob: https:",
+
+      // ✅ Media (video/audio)
+      "media-src 'self' https://corebitsystems-com.pages.dev",
 
       // Scripts
       isDev
@@ -87,10 +62,7 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: [
           ...securityHeaders,
-          {
-            key: "Content-Security-Policy",
-            value: csp,
-          },
+          { key: "Content-Security-Policy", value: csp },
         ],
       },
     ];
