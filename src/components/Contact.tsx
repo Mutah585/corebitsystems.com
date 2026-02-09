@@ -29,10 +29,6 @@ interface ContactProps {
   lang: "en" | "ru" | "bg";
 }
 
-/* --------------------------------------------------------
- * Cloudflare Turnstile types
- * ------------------------------------------------------ */
-
 declare global {
   interface Window {
     turnstile?: {
@@ -43,6 +39,7 @@ declare global {
           callback: (token: string) => void;
           "expired-callback"?: () => void;
           theme?: "light" | "dark";
+          size?: "normal" | "compact" | "flexible"; // Добавлено свойство size
         }
       ) => string;
       reset: (widgetId?: string) => void;
@@ -52,42 +49,22 @@ declare global {
 }
 
 export default function Contact({ t, lang }: ContactProps) {
-  /* --------------------------------------------------------
-   * Refs
-   * ------------------------------------------------------ */
-
   const contactRef = useRef<HTMLDivElement | null>(null);
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetId = useRef<string | null>(null);
 
-  /* --------------------------------------------------------
-   * State
-   * ------------------------------------------------------ */
-
   const [mounted, setMounted] = useState(false);
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileError, setTurnstileError] = useState(false);
 
-  /* --------------------------------------------------------
-   * Locale
-   * ------------------------------------------------------ */
-
-  const safeLocale =
-    lang === "en" || lang === "ru" || lang === "bg" ? lang : "en";
+  const safeLocale = lang === "en" || lang === "ru" || lang === "bg" ? lang : "en";
   const errors = validationMessages[safeLocale];
-
-  /* --------------------------------------------------------
-   * Animations
-   * ------------------------------------------------------ */
 
   const { scrollYProgress } = useScroll({
     target: contactRef,
@@ -96,17 +73,9 @@ export default function Contact({ t, lang }: ContactProps) {
 
   const opacity = useTransform(scrollYProgress, [0, 0.3], [0, 1]);
 
-  /* --------------------------------------------------------
-   * Mount flag (CRITICAL FIX)
-   * ------------------------------------------------------ */
-
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  /* --------------------------------------------------------
-   * Turnstile loader
-   * ------------------------------------------------------ */
 
   function loadTurnstile() {
     if (window.turnstile || document.getElementById("cf-turnstile")) {
@@ -125,9 +94,7 @@ export default function Contact({ t, lang }: ContactProps) {
   }
 
   function renderTurnstile() {
-    if (!window.turnstile) return;
-    if (!turnstileRef.current) return;
-    if (turnstileWidgetId.current) return;
+    if (!window.turnstile || !turnstileRef.current || turnstileWidgetId.current) return;
 
     try {
       turnstileWidgetId.current = window.turnstile.render(
@@ -135,6 +102,7 @@ export default function Contact({ t, lang }: ContactProps) {
         {
           sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
           theme: "dark",
+          size: "flexible", // ФИКС: Позволяет виджету адаптироваться под ширину
           callback: (token: string) => {
             setTurnstileToken(token);
             setTurnstileError(false);
@@ -149,10 +117,6 @@ export default function Contact({ t, lang }: ContactProps) {
     }
   }
 
-  /* --------------------------------------------------------
-   * Init Turnstile AFTER mount
-   * ------------------------------------------------------ */
-
   useEffect(() => {
     if (!mounted) return;
     loadTurnstile();
@@ -164,33 +128,14 @@ export default function Contact({ t, lang }: ContactProps) {
     };
   }, [mounted]);
 
-  /* --------------------------------------------------------
-   * Submit
-   * ------------------------------------------------------ */
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (name.trim().length < 2) {
-      setError(errors.nameRequired);
-      return;
-    }
-
-    if (!email.includes("@")) {
-      setError(errors.emailInvalid);
-      return;
-    }
-
-    if (message.trim().length < 10) {
-      setError(errors.messageShort);
-      return;
-    }
-
-    if (!turnstileToken) {
-      setError("Security check failed. Please try again.");
-      return;
-    }
+    if (name.trim().length < 2) { setError(errors.nameRequired); return; }
+    if (!email.includes("@")) { setError(errors.emailInvalid); return; }
+    if (message.trim().length < 10) { setError(errors.messageShort); return; }
+    if (!turnstileToken) { setError("Security check failed. Please try again."); return; }
 
     setLoading(true);
 
@@ -199,9 +144,7 @@ export default function Contact({ t, lang }: ContactProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
-          email,
-          message,
+          name, email, message,
           formLocale: lang,
           website: "",
           turnstileToken,
@@ -212,12 +155,9 @@ export default function Contact({ t, lang }: ContactProps) {
 
       if (!data.ok) {
         if (data.reason === "cms_disabled") {
-          setError(
-            "The contact form is temporarily unavailable. Please email us at info@corebitsystems.io."
-          );
+          setError("The contact form is temporarily unavailable. Please email us at info@corebitsystems.io.");
           return;
         }
-
         setError(t.error);
         return;
       }
@@ -239,10 +179,6 @@ export default function Contact({ t, lang }: ContactProps) {
       setLoading(false);
     }
   }
-
-  /* --------------------------------------------------------
-   * Render
-   * ------------------------------------------------------ */
 
   return (
     <SectionWrapper
@@ -267,11 +203,9 @@ export default function Contact({ t, lang }: ContactProps) {
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#00C2C2] mb-6">
             {t.title}
           </h2>
-
           <p className="text-[#cccccc] text-base sm:text-lg mb-6">
             {t.subtitle}
           </p>
-
           <div className="space-y-2 text-sm">
             <p>Email: info@corebitsystems.io</p>
             <p>Phone: +359 88 290 5657</p>
@@ -292,9 +226,11 @@ export default function Contact({ t, lang }: ContactProps) {
           className="
             relative md:w-1/2 w-full
             bg-[#1a1a1a]/70 backdrop-blur-md
-            p-6 rounded-xl
+            p-4 sm:p-6 /* ФИКС: Меньше отступов на мобилках */
+            rounded-xl
             border border-[#00C2C2]/20
             shadow-[0_0_40px_rgba(0,194,194,0.14)]
+            overflow-hidden /* Гарантия отсутствия вылетов */
           "
         >
           <div className="pointer-events-none absolute -inset-px rounded-xl bg-gradient-to-br from-[#00C2C2]/25 via-transparent to-transparent opacity-40" />
@@ -330,13 +266,14 @@ export default function Contact({ t, lang }: ContactProps) {
             className="w-full p-3 mb-4 h-32 rounded-md resize-none bg-[#0a0a0a]/50 text-[#ededed] border border-white/10 focus:border-[#00C2C2]/60 focus:ring-2 focus:ring-[#00C2C2]/30 outline-none transition"
           />
 
-          <div className="mb-4">
+          {/* КОНТЕЙНЕР ДЛЯ TURNSTILE */}
+          <div className="mb-4 w-full flex justify-center min-h-[65px]">
             {turnstileError ? (
               <div className="text-sm text-red-400 text-center">
                 Security check unavailable. Please reload the page.
               </div>
             ) : (
-              <div ref={turnstileRef} />
+              <div ref={turnstileRef} className="max-w-full" />
             )}
           </div>
 
