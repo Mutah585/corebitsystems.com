@@ -8,29 +8,6 @@ import { usePathname } from "next/navigation";
 import type { PrivacyRequestSection } from "@/types/i18n";
 
 /* --------------------------------------------------------
- * Cloudflare Turnstile global types
- * ------------------------------------------------------ */
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: {
-          sitekey: string;
-          callback: (token: string) => void;
-          "expired-callback"?: () => void;
-          theme?: "light" | "dark";
-        }
-      ) => string;
-
-      reset: (widgetId?: string) => void;
-
-      remove?: (widgetId?: string) => void;
-    };
-  }
-}
-
-/* --------------------------------------------------------
  * GDPR request types (keys = dict.form.options)
  * ------------------------------------------------------ */
 export type PrivacyRequestType =
@@ -57,7 +34,6 @@ interface PrivacyRequestFormProps {
 
 export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
   const pathname = usePathname();
-
   const resolvedLocale = locale ?? (pathname?.split("/")[1] as string) ?? "en";
 
   const { form } = dict;
@@ -78,8 +54,11 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
   const [success, setSuccess] = useState(false);
 
   /* ---------------- Turnstile ---------------- */
+  const [mounted, setMounted] = useState(false);
+
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetId = useRef<string | null>(null);
+
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileError, setTurnstileError] = useState(false);
 
@@ -102,10 +81,31 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
   }
 
   /* --------------------------------------------------------
-   * Turnstile load/render (как в Contact)
+   * Mount flag (same pattern as Contact)
+   * ------------------------------------------------------ */
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  /* --------------------------------------------------------
+   * Turnstile loader / renderer
    * ------------------------------------------------------ */
   function loadTurnstile() {
+    // if already rendered, do nothing
     if (turnstileWidgetId.current) return;
+
+    // if script already exists (e.g. Contact page loaded it), reuse it
+    const existing = document.getElementById("cf-turnstile");
+    if (existing) {
+      renderTurnstile();
+      return;
+    }
+
+    // if window.turnstile is already present, just render
+    if (window.turnstile) {
+      renderTurnstile();
+      return;
+    }
 
     const script = document.createElement("script");
     script.id = "cf-turnstile";
@@ -118,27 +118,45 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
   }
 
   function renderTurnstile() {
-    if (!window.turnstile || !turnstileRef.current) return;
+    if (!window.turnstile) return;
+    if (!turnstileRef.current) return;
+    if (turnstileWidgetId.current) return;
 
     try {
-      turnstileWidgetId.current = window.turnstile.render(
-        turnstileRef.current,
-        {
-          sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
-          theme: "dark",
-          callback: (token: string) => {
-            setTurnstileToken(token);
-            setTurnstileError(false);
-          },
-          "expired-callback": () => {
-            setTurnstileToken(null);
-          },
-        }
-      );
+      turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
+        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
+        theme: "dark",
+        size: "flexible", // ✅ same fix as in Contact
+        callback: (token: string) => {
+          setTurnstileToken(token);
+          setTurnstileError(false);
+        },
+        "expired-callback": () => {
+          setTurnstileToken(null);
+        },
+      });
     } catch {
       setTurnstileError(true);
     }
   }
+
+  /* --------------------------------------------------------
+   * Init Turnstile AFTER mount
+   * ------------------------------------------------------ */
+  useEffect(() => {
+    if (!mounted) return;
+
+    // do not auto-load immediately, we still keep your "load on hover" behaviour
+    // but if you want guaranteed load, uncomment next line:
+    // loadTurnstile();
+
+    return () => {
+      if (window.turnstile && turnstileWidgetId.current) {
+        window.turnstile.remove?.(turnstileWidgetId.current);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted]);
 
   /* --------------------------------------------------------
    * Submit
@@ -208,10 +226,7 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
     }
   }
 
-  const requestOptions: {
-    value: PrivacyRequestType;
-    label: string;
-  }[] = [
+  const requestOptions: { value: PrivacyRequestType; label: string }[] = [
     { value: "access", label: form.options.access },
     { value: "rectification", label: form.options.rectification },
     { value: "erasure", label: form.options.erasure },
@@ -233,7 +248,11 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
         backdrop-blur
       "
       data-testid="privacy-request-form"
-      onMouseEnter={loadTurnstile}
+      // keep your lazy load trigger
+      onMouseEnter={() => {
+        if (!mounted) return;
+        loadTurnstile();
+      }}
     >
       <h2 className="text-2xl font-semibold text-[#00E2E2] mb-6">
         {form.title}
@@ -367,8 +386,8 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
               later.
             </div>
           ) : (
-            <div className="cf-container">
-              <div ref={turnstileRef} />
+            <div className="mb-2 w-full flex justify-center min-h-[65px]">
+              <div ref={turnstileRef} className="max-w-full" />
             </div>
           )}
         </div>
