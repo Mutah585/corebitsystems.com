@@ -273,7 +273,15 @@ export default function Contact({ t, lang }: ContactProps) {
                 Security check unavailable. Please reload the page.
               </div>
             ) : (
-              <div ref={turnstileRef} className="max-w-full" />
+              /* ФИКС: 
+                 1. -mx-4: Игнорируем padding формы, давая виджету больше места по ширине.
+                 2. scale-[0.85]: Уменьшаем виджет до 85% размера.
+                 3. sm:scale-100: На планшетах и ПК возвращаем 100%.
+                 4. origin-center: Масштабируем от центра.
+              */
+              <div className="transform scale-[0.85] sm:scale-100 origin-center -mx-4 sm:mx-0">
+                 <div ref={turnstileRef} />
+              </div>
             )}
           </div>
 
