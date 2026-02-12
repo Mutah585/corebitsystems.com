@@ -82,6 +82,7 @@ export const SEO_BASE = {
   social: {
   x: "https://twitter.com/CorebitSystems",
   facebook: "https://www.facebook.com/corebitsystems",
+  linkedin: "https://www.linkedin.com/company/corebit-systems/",
 },
 
   robots: { index: true, follow: true },
