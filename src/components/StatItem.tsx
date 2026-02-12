@@ -20,8 +20,21 @@ export function StatItem({ label, index }: StatItemProps) {
   const head = words[0];
   const tail = words.slice(1).join(" ");
 
-  // Base delay per card (stagger across 4 items)
   const d = index * 0.14;
+
+  // Dividers:
+  // - mobile: horizontal dividers (stack)
+  // - tablet (sm): NO horizontal dividers, only vertical divider on left column (0,2)
+  // - desktop (lg): vertical dividers for 0/1/2 (4 in a row)
+  const dividerClasses = `
+    ${index < 3 ? "border-b" : ""}
+
+    sm:border-b-0
+
+    ${(index === 0 || index === 2) ? "sm:border-r" : "sm:border-r-0"}
+
+    ${index < 3 ? "lg:border-r" : "lg:border-r-0"}
+  `;
 
   return (
     <motion.div
@@ -39,7 +52,7 @@ export function StatItem({ label, index }: StatItemProps) {
         py-16
         border-[#2a2a2a]
         text-center
-        ${index < 3 ? "border-b md:border-b-0 md:border-r" : ""}
+        ${dividerClasses}
       `}
     >
       <div className="flex flex-col items-center">
@@ -71,12 +84,12 @@ export function StatItem({ label, index }: StatItemProps) {
               ease: [0.16, 1, 0.3, 1],
             }}
             className="
-    uppercase
-    text-sm sm:text-base
-    font-semibold
-    tracking-[0.32em]
-    will-change-transform
-  "
+              uppercase
+              text-sm sm:text-base
+              font-semibold
+              tracking-[0.32em]
+              will-change-transform
+            "
           >
             {head}
           </motion.div>
