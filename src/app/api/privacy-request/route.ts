@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/security/rateLimit";
 import crypto from "crypto";
+import { Resend } from "resend";
 
 /* -------------------------------------------------------------
    SECURITY CONFIG
@@ -9,6 +10,11 @@ const MAX_TEXT_LENGTH = 2000;
 const MAX_EMAIL_LENGTH = 120;
 const MAX_TYPE_LENGTH = 40;
 
+function getResendClient() {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return null;
+  return new Resend(key);
+}
 /* -------------------------------------------------------------
    LOGGING HELPERS (GDPR-safe)
 ------------------------------------------------------------- */
@@ -51,10 +57,7 @@ function getClientIp(req: Request): string {
 /* -------------------------------------------------------------
    CLOUDFLARE TURNSTILE VERIFY (soft-fail)
 ------------------------------------------------------------- */
-async function verifyTurnstile(
-  token: string,
-  ip: string
-): Promise<boolean> {
+async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
 
   if (!secret) {
@@ -75,7 +78,7 @@ async function verifyTurnstile(
           response: token,
           remoteip: ip,
         }),
-      }
+      },
     );
 
     const data: {
@@ -183,20 +186,64 @@ export async function POST(req: Request) {
       at: new Date().toISOString(),
     });
 
-/* ---------------- SEND TO CLOUDFLARE WORKER ---------------- */
-await fetch("https://gdpr-mailer-1.corebitsystems-office.workers.dev", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    fullName,
-    email: emailStr,
-    requestType: typeStr,
-    message: messageStr,
-    locale: lang,
-  }),
-});
+    /* ---------------- SEND TO CLOUDFLARE WORKER ---------------- */
+    let workerOk = false;
+
+    try {
+      const w = await fetch(
+        "https://gdpr-mailer-1.corebitsystems-office.workers.dev",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName: String(fullName ?? "").trim(),
+            email: emailStr,
+            requestType: typeStr,
+            message: messageStr,
+            locale: lang,
+          }),
+        },
+      );
+
+      workerOk = w.ok;
+    } catch {
+      workerOk = false;
+    }
+
+    /* ---------------- RESEND FALLBACK (if worker failed) ---------------- */
+    if (!workerOk) {
+      try {
+        const resend = getResendClient();
+        const TO = process.env.PRIVACY_EMAIL_TO;
+        const FROM = process.env.PRIVACY_EMAIL_FROM;
+
+        if (resend && TO && FROM) {
+          const subject = `GDPR request — ${typeStr} (${lang})`;
+
+          await resend.emails.send({
+            from: FROM, // "Corebit Systems <privacy@corebitsystems.io>" или noreply@...
+            to: TO, // "privacy@corebitsystems.io"
+            replyTo: emailStr.toLowerCase(),
+            subject,
+            text: [
+              `Request ID: ${requestId}`,
+              `Full name: ${String(fullName ?? "").trim()}`,
+              `Email: ${emailStr.toLowerCase()}`,
+              `Type: ${typeStr}`,
+              `Locale: ${lang}`,
+              "",
+              "Message:",
+              messageStr,
+            ].join("\n"),
+          });
+        }
+      } catch (err) {
+        console.error("⚠️ Privacy Resend fallback failed", {
+          requestId,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
 
     /* ---------------- SUCCESS ---------------- */
     return NextResponse.json({ ok: true, requestId });

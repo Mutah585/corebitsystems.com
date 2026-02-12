@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { checkRateLimit } from "@/lib/security/rateLimit"
-
+import { Resend } from "resend"
 /* -------------------------------------------------------------
    SECURITY CONFIG
 ------------------------------------------------------------- */
@@ -8,6 +8,11 @@ const MAX_NAME_LENGTH = 80
 const MAX_EMAIL_LENGTH = 120
 const MAX_MESSAGE_LENGTH = 2000
 
+function getResendClient() {
+  const key = process.env.RESEND_API_KEY
+  if (!key) return null
+  return new Resend(key)
+}
 /* -------------------------------------------------------------
    IP HELPER (Cloudflare / Vercel safe)
 ------------------------------------------------------------- */
@@ -81,7 +86,7 @@ export async function POST(req: Request) {
         }
       )
     }
-
+ 
     /* ---------------- PARSE BODY ---------------- */
     const body = await req.json().catch(() => null)
 
@@ -227,6 +232,38 @@ export async function POST(req: Request) {
         { ok: false, reason: "network_error" },
         { status: 200 }
       )
+    }
+
+     /* ---------------- SEND EMAIL (RESEND) ---------------- */
+    try {
+      const resend = getResendClient()
+      const TO = process.env.CONTACT_EMAIL_TO
+      const FROM = process.env.CONTACT_EMAIL_FROM
+
+      if (resend && TO && FROM) {
+        const subject = `New contact request — ${name.trim()} (${formLocale})`
+
+        await resend.emails.send({
+          from: FROM, // например: "Corebit Systems <noreply@corebitsystems.io>"
+          to: TO,     // например: "hello@corebitsystems.io"
+          replyTo: email.trim().toLowerCase(),
+          subject,
+          text: [
+            `Name: ${name.trim()}`,
+            `Email: ${email.trim().toLowerCase()}`,
+            `Locale: ${formLocale}`,
+            `IP: ${ip}`,
+            "",
+            "Message:",
+            message.trim(),
+          ].join("\n"),
+        })
+      } else {
+        // Resend не настроен — тихо пропускаем
+      }
+    } catch (err) {
+      console.error("⚠️ Resend email error:", err)
+      // email fail не должен ломать лид
     }
 
     /* ---------------- SUCCESS ---------------- */
