@@ -1,31 +1,31 @@
 /* src/app/globals.css */
+
 @import "tailwindcss";
 @import "./prism-theme.css";
-/* -------------------------------------------
-   BASE RESETS
-------------------------------------------- */
+
+/* =========================================================
+   BASE RESETS (Fixed mobile bottom white line issue)
+========================================================= */
+
 html,
 body {
   margin: 0;
   padding: 0;
-  min-height: 100vh;
   height: 100%;
+  background: #000; /* базовый фон сайта */
 }
 
 body {
+  min-height: 100dvh; /* правильная высота для мобильных */
   font-family: 'Inter', Arial, Helvetica, sans-serif;
-  background: transparent !important;
-  min-height: 100vh;
   position: relative;
 }
 
-/* Remove background from root elements */
+/* Root containers */
 #__next,
 #root,
-html,
-body {
-  background: transparent !important;
-  background-color: transparent !important;
+main {
+  min-height: 100dvh;
 }
 
 /* Smooth scrolling */
@@ -33,9 +33,14 @@ html {
   scroll-behavior: smooth;
 }
 
-/* -------------------------------------------
-   ANIMATIONS — CLEAN & STRUCTURED
-------------------------------------------- */
+/* iOS safe-area fix */
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
 
 /* Bounce */
 @keyframes bounce {
@@ -55,7 +60,7 @@ html {
   animation: fadeIn 0.8s ease-out;
 }
 
-/* Slide-up (UI elements) */
+/* Slide-up soft */
 @keyframes slideUpSoft {
   from { transform: translateY(30px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
@@ -64,13 +69,13 @@ html {
   animation: slideUpSoft 0.8s ease-out;
 }
 
-/* Slide-up (dialog/modals) */
+/* Slide-up strong (dialogs) */
 @keyframes slideUpStrong {
   from { transform: translateY(100%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Scroll indicator dot */
+/* Scroll dot */
 @keyframes scrollDot {
   0%, 100% { transform: translateY(0); opacity: 1; }
   50% { transform: translateY(8px); opacity: 0.5; }
@@ -79,7 +84,7 @@ html {
   animation: scrollDot 2s ease-in-out infinite;
 }
 
-/* Glow for visited services/projects */
+/* Glow visited */
 @keyframes visitedGlow {
   0%, 100% {
     box-shadow: 0 0 10px #00C2C2, 0 0 20px #00C2C2;
@@ -91,7 +96,7 @@ html {
   }
 }
 
-/* Corebit pulse glow */
+/* Corebit pulse */
 @keyframes pulseCorebit {
   0% { box-shadow: 0 0 0px #00C2C2; }
   50% { box-shadow: 0 0 12px #00C2C2; }
@@ -101,13 +106,16 @@ html {
   animation: pulseCorebit 2.2s infinite ease-in-out;
 }
 
-/* Slight neon pulse effect */
+/* Neon pulse */
 @keyframes pulseGlow {
   0%, 100% { opacity: .65; filter: drop-shadow(0 0 6px #00C2C2); }
   50% { opacity: 1; filter: drop-shadow(0 0 12px #00C2C2); }
 }
 
-/* Content always above background */
+/* =========================================================
+   UTILITIES
+========================================================= */
+
 .content-overlay {
   position: relative;
   z-index: 10;
@@ -153,14 +161,11 @@ html {
 .corebit-legal-input {
   width: 100%;
   padding: 0.8rem 1rem;
-
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 0.85rem;
-
   color: #f1f1f1;
   font-size: 0.95rem;
-
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
@@ -198,9 +203,9 @@ textarea.corebit-legal-input {
   min-height: 120px;
 }
 
-/* ---------------------------------------------
-   Reveal animation (premium, calm)
----------------------------------------------- */
+/* =========================================================
+   Reveal animation
+========================================================= */
 
 [data-reveal] {
   opacity: 0;
@@ -219,7 +224,6 @@ textarea.corebit-legal-input {
   filter: blur(0);
 }
 
-/* reduced motion */
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] {
     opacity: 1 !important;
@@ -229,7 +233,10 @@ textarea.corebit-legal-input {
   }
 }
 
-/* Cloudflare Turnstile — safe container */
+/* =========================================================
+   Cloudflare Turnstile
+========================================================= */
+
 .cf-container {
   width: 100%;
   display: flex;
@@ -240,7 +247,3 @@ textarea.corebit-legal-input {
 .cf-container iframe {
   max-width: 100% !important;
 }
-
-html { background: magenta !important; }
-body { background: lime !important; }
-#__next, main, .app, .layout { background: #000 !important; } /* подстрой селектор под твой корневой wrapper */
