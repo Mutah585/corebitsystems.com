@@ -1,131 +1,133 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import Image from "next/image"
-import {
-  useState,
-  useEffect,
-  useRef,
-  useCallback,
-  useMemo,
-} from "react"
-import { usePathname } from "next/navigation"
-import { useScrollLock } from "@/hooks/useScrollLock"
+import Link from "next/link";
+import Image from "next/image";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { usePathname } from "next/navigation";
+import { useScrollLock } from "@/hooks/useScrollLock";
 
 interface HeaderProps {
   dict: {
     nav: {
-      home: string
-      services: string
-      blog: string
-      about: string
-      contact: string
-    }
+      home: string;
+      services: string;
+      blog: string;
+      about: string;
+      contact: string;
+    };
     home: {
-      cta: string
-    }
-  }
-  lang: string
+      cta: string;
+    };
+  };
+  lang: string;
 }
 
 interface NavItem {
-  name: string
-  path: string
+  name: string;
+  path: string;
 }
 
 export default function Header({ dict, lang }: HeaderProps) {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const panelRef = useRef<HTMLDivElement>(null)
-  const startX = useRef<number | null>(null)
+  const panelRef = useRef<HTMLDivElement>(null);
+  const startX = useRef<number | null>(null);
 
   /* ---------------- SCROLL LOCK ---------------- */
-  useScrollLock(menuOpen)
+  useScrollLock(menuOpen);
 
   /* ---------------- NAV ---------------- */
+  const withLang = useCallback(
+    (path: string) => (path === "/" ? `/${lang}` : `/${lang}${path}`),
+    [lang]
+  );
 
   // ❌ Desktop — БЕЗ Home
   const desktopNavItems: NavItem[] = useMemo(
     () => [
-      { name: dict.nav.services, path: "/services" },
-      { name: dict.nav.blog, path: "/blog" },
-      { name: dict.nav.about, path: "/about" },
-      { name: dict.nav.contact, path: "/contact" },
+      { name: dict.nav.services, path: withLang("/services") },
+      { name: dict.nav.blog, path: withLang("/blog") },
+      { name: dict.nav.about, path: withLang("/about") },
+      { name: dict.nav.contact, path: withLang("/contact") },
     ],
-    [dict.nav]
-  )
+    [dict.nav, withLang]
+  );
 
   // ✅ Mobile — С Home
   const mobileNavItems: NavItem[] = useMemo(
     () => [
-      { name: dict.nav.home, path: "/" },
-      { name: dict.nav.services, path: "/services" },
-      { name: dict.nav.blog, path: "/blog" },
-      { name: dict.nav.about, path: "/about" },
-      { name: dict.nav.contact, path: "/contact" },
+      { name: dict.nav.home, path: withLang("/") },
+      { name: dict.nav.services, path: withLang("/services") },
+      { name: dict.nav.blog, path: withLang("/blog") },
+      { name: dict.nav.about, path: withLang("/about") },
+      { name: dict.nav.contact, path: withLang("/contact") },
     ],
-    [dict.nav]
-  )
+    [dict.nav, withLang]
+  );
 
   const isActive = useCallback(
     (path: string) => {
-      if (!pathname) return false
-      if (path === "/") {
-        return pathname === `/${lang}` || pathname === `/${lang}/`
+      if (!pathname) return false;
+
+      // Home: /en или /en/
+      if (path === `/${lang}`) {
+        return pathname === `/${lang}` || pathname === `/${lang}/`;
       }
-      return pathname.startsWith(`/${lang}${path}`)
+
+      // Остальные: начинается с /en/...
+      return pathname.startsWith(path);
     },
     [pathname, lang]
-  )
+  );
 
   /* ---------------- SCROLL STATE ---------------- */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   /* ---------------- DRAG CLOSE (mobile) ---------------- */
   useEffect(() => {
-    const el = panelRef.current
-    if (!el) return
+    const el = panelRef.current;
+    if (!el) return;
 
     const onStart = (e: TouchEvent) => {
-      startX.current = e.touches[0].clientX
-    }
+      startX.current = e.touches[0].clientX;
+    };
 
     const onMove = (e: TouchEvent) => {
-      if (startX.current === null) return
-      const delta = startX.current - e.touches[0].clientX
-      if (delta > 60) setMenuOpen(false)
-    }
+      if (startX.current === null) return;
+      const delta = startX.current - e.touches[0].clientX;
+      if (delta > 60) setMenuOpen(false);
+    };
 
     const onEnd = () => {
-      startX.current = null
-    }
+      startX.current = null;
+    };
 
-    el.addEventListener("touchstart", onStart, { passive: true })
-    el.addEventListener("touchmove", onMove, { passive: true })
-    el.addEventListener("touchend", onEnd)
+    el.addEventListener("touchstart", onStart, { passive: true });
+    el.addEventListener("touchmove", onMove, { passive: true });
+    el.addEventListener("touchend", onEnd);
 
     return () => {
-      el.removeEventListener("touchstart", onStart)
-      el.removeEventListener("touchmove", onMove)
-      el.removeEventListener("touchend", onEnd)
-    }
-  }, [])
+      el.removeEventListener("touchstart", onStart);
+      el.removeEventListener("touchmove", onMove);
+      el.removeEventListener("touchend", onEnd);
+    };
+  }, []);
 
-  const closeMenu = useCallback(() => setMenuOpen(false), [])
-  const toggleMenu = useCallback(() => setMenuOpen(v => !v), [])
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const toggleMenu = useCallback(() => setMenuOpen((v) => !v), []);
 
   const handleGetQuote = useCallback(() => {
-    window.location.href = `/${lang}/contact`
-    setMenuOpen(false)
-  }, [lang])
+    window.location.href = `/${lang}/contact`;
+    setMenuOpen(false);
+  }, [lang]);
 
   /* ============================================================
      RENDER
@@ -176,12 +178,12 @@ export default function Header({ dict, lang }: HeaderProps) {
           {/* DESKTOP NAV + CTA */}
           <div className="hidden md:flex items-center gap-10">
             <nav className="flex gap-10 text-sm">
-              {desktopNavItems.map(item => {
-                const active = isActive(item.path)
+              {desktopNavItems.map((item) => {
+                const active = isActive(item.path);
                 return (
                   <Link
                     key={item.path}
-                    href={`/${lang}${item.path}`}
+                    href={item.path}
                     className={`relative transition ${
                       active
                         ? "text-white"
@@ -195,7 +197,7 @@ export default function Header({ dict, lang }: HeaderProps) {
                       }`}
                     />
                   </Link>
-                )
+                );
               })}
             </nav>
 
@@ -256,9 +258,7 @@ export default function Header({ dict, lang }: HeaderProps) {
                 strokeLinejoin="round"
                 strokeWidth={2.5}
                 d={
-                  menuOpen
-                    ? "M6 18L18 6M6 6l12 12"
-                    : "M4 6h16M4 12h16M4 18h16"
+                  menuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"
                 }
               />
             </svg>
@@ -287,10 +287,10 @@ export default function Header({ dict, lang }: HeaderProps) {
       >
         <div className="relative pt-28 px-8 flex flex-col h-full">
           <nav className="space-y-10 text-[18px] tracking-wide">
-            {mobileNavItems.map(item => (
+            {mobileNavItems.map((item) => (
               <Link
                 key={item.path}
-                href={`/${lang}${item.path}`}
+                href={item.path}
                 onClick={closeMenu}
                 className="group relative block text-[#d6d6d6] hover:text-white transition"
               >
@@ -319,5 +319,5 @@ export default function Header({ dict, lang }: HeaderProps) {
         </div>
       </div>
     </>
-  )
+  );
 }

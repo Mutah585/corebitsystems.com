@@ -32,7 +32,8 @@ export async function generateMetadata({ params }: PageProps) {
 
   return generateSeo({
     lang: locale,
-    path: "/projects", // ✅ без локали
+    // ✅ ВАЖНО: передаём путь С локалью, чтобы canonical/hreflang были 100% консистентны
+    path: `/${locale}/projects`,
     title: dict.projects.title,
     description: dict.projects.subtitle,
     ogAccent: "projects",
@@ -52,22 +53,23 @@ export default async function ProjectsPage({ params }: PageProps) {
   ]);
 
   const relativePath = `/${locale}/projects`;
-const pageUrl = getCanonical(`/${locale}/projects`);
+  const pageUrl = getCanonical(relativePath);
 
-/* --------------------------------------------------------
- * Breadcrumbs — V10
- * ------------------------------------------------------ */
-const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
+  /* --------------------------------------------------------
+   * Breadcrumbs — V10
+   * ------------------------------------------------------ */
+  const rawCrumbs = await buildBreadcrumbs(locale, relativePath, dict);
 
-const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
-  name: c.label,
-  url: getCanonical(c.href ?? relativePath),
-}));
+  const breadcrumbs: BreadcrumbItem[] = rawCrumbs.map((c) => ({
+    name: c.label,
+    url: getCanonical(c.href ?? relativePath),
+  }));
 
-const uiCrumbs = rawCrumbs.map((c) => ({
-  label: c.label,
-  href: c.href ?? relativePath,
-}));
+  const uiCrumbs = rawCrumbs.map((c) => ({
+    label: c.label,
+    href: c.href ?? relativePath,
+  }));
+
   /* --------------------------------------------------------
    * JSON-LD — WebPage (authority)
    * ------------------------------------------------------ */
@@ -119,11 +121,7 @@ const uiCrumbs = rawCrumbs.map((c) => ({
       </div>
 
       {/* Projects */}
-      <Projects
-        t={dict.projects}
-        lang={locale}
-        projects={projects}
-      />
+      <Projects t={dict.projects} lang={locale} projects={projects} />
     </main>
   );
 }
