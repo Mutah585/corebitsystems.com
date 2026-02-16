@@ -15,6 +15,12 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import type { TermsSection } from "@/types/i18n";
 import type { Metadata } from "next";
 
+/**
+ * Update this ONLY when you materially change the Terms page content.
+ * Format: YYYY-MM-DD
+ */
+const TERMS_LAST_UPDATED = "2026-02-16";
+
 /* --------------------------------------------------------
  * Locale resolver
  * ------------------------------------------------------ */
@@ -57,7 +63,9 @@ export default async function TermsPage({ params }: PageProps) {
   const localeForDate =
     locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
 
-  const lastUpdated = new Date().toLocaleDateString(localeForDate, {
+  const lastUpdated = new Date(
+    `${TERMS_LAST_UPDATED}T00:00:00Z`,
+  ).toLocaleDateString(localeForDate, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -102,7 +110,7 @@ export default async function TermsPage({ params }: PageProps) {
         description: dict.terms.description,
         url: pageUrl,
         inLanguage: locale,
-        dateModified: new Date().toISOString(),
+        dateModified: `${TERMS_LAST_UPDATED}T00:00:00Z`,
         primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
         isPartOf: {
           "@type": "WebSite",
@@ -146,9 +154,7 @@ export default async function TermsPage({ params }: PageProps) {
                 {section.title}
               </h2>
 
-              {"text" in section && section.text && (
-                <p>{section.text}</p>
-              )}
+              {"text" in section && section.text && <p>{section.text}</p>}
 
               {"list" in section && Array.isArray(section.list) && (
                 <ul className="list-disc list-inside space-y-2">

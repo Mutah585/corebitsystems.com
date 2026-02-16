@@ -1,3 +1,4 @@
+// src/app/[lang]/cookie-policy/page.tsx
 import Link from "next/link";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -10,6 +11,21 @@ import { SEO_BASE } from "@/seo/config";
 
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import Breadcrumbs from "@/components/Breadcrumbs";
+
+/**
+ * Update this ONLY when you materially change the Cookie Policy content.
+ * Format: YYYY-MM-DD
+ */
+const COOKIE_POLICY_LAST_UPDATED = "2026-02-16";
+
+/**
+ * If you have a canonical published date in your SEO config, it should be used here.
+ * Prefer adding `cookiePolicyPublishedDate` to SEO_BASE in `src/seo/config.ts`.
+ *
+ * For now, we keep the old hardcoded published date as a safe fallback (no behavior loss).
+ */
+const COOKIE_POLICY_PUBLISHED_DATE =
+  "2023-01-01" as const;
 
 /* --------------------------------------------------------
  * Locale resolver
@@ -49,7 +65,9 @@ export default async function CookiePolicyPage({ params }: PageProps) {
   const localeForDate =
     locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
 
-  const lastUpdatedFormatted = new Date().toLocaleDateString(localeForDate, {
+  const lastUpdatedFormatted = new Date(
+    `${COOKIE_POLICY_LAST_UPDATED}T00:00:00Z`,
+  ).toLocaleDateString(localeForDate, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -77,43 +95,41 @@ export default async function CookiePolicyPage({ params }: PageProps) {
       url: `${SEO_BASE.siteUrl}${c.href}`,
     }));
 
+  const cp = dict.cookiePolicy;
+
   /* --------------------------------------------------------
    * JSON-LD
    * ------------------------------------------------------ */
   const jsonLd = buildAllJsonLd({
     includeOrganization: false,
     includeWebsite: false,
-    breadcrumbs: jsonLdBreadcrumbs.length
-      ? jsonLdBreadcrumbs
-      : undefined,
+    breadcrumbs: jsonLdBreadcrumbs.length ? jsonLdBreadcrumbs : undefined,
     specific: {
       kind: "WebPage",
       data: {
         "@type": "WebPage",
-        name: dict.cookiePolicy.title,
-        description: dict.cookiePolicy.sections.intro.text,
+        name: cp.title,
+        description: cp.sections.intro.text,
         url: pageUrl,
         inLanguage: locale,
-        dateModified: new Date().toISOString(),
-        datePublished: "2023-01-01",
+        dateModified: `${COOKIE_POLICY_LAST_UPDATED}T00:00:00Z`,
+        datePublished: COOKIE_POLICY_PUBLISHED_DATE,
         primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
         isPartOf: {
           "@type": "WebSite",
           name: SEO_BASE.siteName,
           url: SEO_BASE.siteUrl,
         },
+        // Cookie Policy is commonly modeled as PrivacyPolicy in schema.org usage.
         mainEntity: {
           "@type": "PrivacyPolicy",
-          name: dict.cookiePolicy.title,
-          description:
-            "Information about cookies and similar technologies",
+          name: cp.title,
+          description: "Information about cookies and similar technologies",
           inLanguage: locale,
         },
       },
     },
   });
-
-  const cp = dict.cookiePolicy;
 
   return (
     <main className="min-h-screen bg-corebit-dark text-corebit-light px-4 sm:px-6 lg:px-8 pt-28 pb-16">
@@ -131,9 +147,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
 
           <div className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm text-[#9fbaba]">
             <span>{cp.meta.lastUpdatedLabel}:</span>
-            <span className="text-[#cfeaea]">
-              {lastUpdatedFormatted}
-            </span>
+            <span className="text-[#cfeaea]">{lastUpdatedFormatted}</span>
           </div>
         </header>
 
@@ -209,9 +223,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
               <li>{cp.sections.duration.bullets.session}</li>
               <li>{cp.sections.duration.bullets.persistent}</li>
             </ul>
-            <p className="mt-4 text-[#aebbbb]">
-              {cp.sections.duration.note}
-            </p>
+            <p className="mt-4 text-[#aebbbb]">{cp.sections.duration.note}</p>
           </Section>
 
           <Section title={cp.sections.managing.title}>
@@ -221,9 +233,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
                 <li key={x}>{x}</li>
               ))}
             </ul>
-            <p className="mt-4 text-[#aebbbb]">
-              {cp.sections.managing.note}
-            </p>
+            <p className="mt-4 text-[#aebbbb]">{cp.sections.managing.note}</p>
           </Section>
 
           <Section title={cp.sections.rights.title}>
@@ -233,9 +243,7 @@ export default async function CookiePolicyPage({ params }: PageProps) {
                 <li key={x}>{x}</li>
               ))}
             </ul>
-            <p className="mt-4 text-[#aebbbb]">
-              {cp.sections.rights.note}
-            </p>
+            <p className="mt-4 text-[#aebbbb]">{cp.sections.rights.note}</p>
           </Section>
 
           <Section title={cp.sections.updates.title}>
@@ -295,9 +303,7 @@ function CookieTypeCard({
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-5 transition-colors hover:border-[#00C2C2]/40">
       <div className="flex items-start justify-between gap-6">
-        <h3 className="text-lg font-semibold text-[#00E2E2]">
-          {title}
-        </h3>
+        <h3 className="text-lg font-semibold text-[#00E2E2]">{title}</h3>
         <span className="shrink-0 rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-[#9fbaba]">
           {legalBasis}
         </span>
@@ -307,9 +313,7 @@ function CookieTypeCard({
 
       {examples && examples.length ? (
         <div className="mt-4">
-          <p className="text-sm text-[#9fbaba]">
-            {examplesTitle}
-          </p>
+          <p className="text-sm text-[#9fbaba]">{examplesTitle}</p>
           <ul className="mt-2 space-y-1 list-disc list-inside text-[#cfcfcf]">
             {examples.map((x) => (
               <li key={x}>{x}</li>

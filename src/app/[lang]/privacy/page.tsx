@@ -1,3 +1,4 @@
+// src/app/[lang]/privacy/page.tsx
 import Link from "next/link";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -10,6 +11,12 @@ import { SEO_BASE } from "@/seo/config";
 
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 import Breadcrumbs from "@/components/Breadcrumbs";
+
+/**
+ * Update this ONLY when you materially change the Privacy Policy content.
+ * Format: YYYY-MM-DD
+ */
+const PRIVACY_LAST_UPDATED = "2026-02-16";
 
 /* --------------------------------------------------------
  * Locale resolver
@@ -51,7 +58,9 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
   const localeForDate =
     locale === "bg" ? "bg-BG" : locale === "ru" ? "ru-RU" : "en-GB";
 
-  const lastUpdated = new Date().toLocaleDateString(localeForDate, {
+  const lastUpdated = new Date(
+    `${PRIVACY_LAST_UPDATED}T00:00:00Z`,
+  ).toLocaleDateString(localeForDate, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -95,7 +104,7 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
         url: pageUrl,
         inLanguage: locale,
         datePublished: SEO_BASE.privacyPublishedDate,
-        dateModified: new Date().toISOString(),
+        dateModified: `${PRIVACY_LAST_UPDATED}T00:00:00Z`,
         primaryImageOfPage: `${SEO_BASE.siteUrl}/og-corebit.jpg`,
         isPartOf: {
           "@type": "WebSite",
@@ -192,18 +201,17 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
           </Section>
 
           <Section id="rights" title={S.rights.title}>
-  <p>
-    {S.rights.text}{" "}
-    {S.rights.linkText}{" "}
-    <Link
-      href={`/${locale}/privacy-request`}
-      className="text-[#00C2C2] underline underline-offset-4"
-    >
-      {S.rights.linkLabel}
-    </Link>
-    .
-  </p>
-</Section>
+            <p>
+              {S.rights.text} {S.rights.linkText}{" "}
+              <Link
+                href={`/${locale}/privacy-request`}
+                className="text-[#00C2C2] underline underline-offset-4"
+              >
+                {S.rights.linkLabel}
+              </Link>
+              .
+            </p>
+          </Section>
 
           <Section id="children" title={S.children.title}>
             <p>{S.children.text}</p>
