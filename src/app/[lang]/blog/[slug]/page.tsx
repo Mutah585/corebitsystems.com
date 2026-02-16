@@ -1,5 +1,6 @@
 // src/app/[lang]/blog/[slug]/page.tsx
 import Link from "next/link";
+import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -225,9 +226,10 @@ export default async function ArticlePage(props: {
                             border border-white/10 bg-black/40
                             shadow-[0_30px_120px_rgba(0,0,0,0.9)]"
               >
-                <img
+                <Image
                   src={coverData.value}
                   alt={localized.title}
+                  fill
                   className="w-full h-full object-cover object-center 
                              saturate-[1.15] contrast-[1.08]"
                 />
@@ -354,6 +356,13 @@ export default async function ArticlePage(props: {
                   hover:prose-a:border-[#00C2C2]
                   prose-a:transition-colors
                   prose-a:duration-200
+
+                  prose-ul:list-disc
+                  prose-ol:list-decimal
+                  prose-ul:pl-6
+                  prose-ol:pl-6
+                  prose-li:my-2
+                  prose-li:text-left
                 "
                 dangerouslySetInnerHTML={{ __html: safeHtml }}
               />
