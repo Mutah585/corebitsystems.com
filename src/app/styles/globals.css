@@ -240,3 +240,7 @@ textarea.corebit-legal-input {
 .cf-container iframe {
   max-width: 100% !important;
 }
+
+html { background: magenta !important; }
+body { background: lime !important; }
+#__next, main, .app, .layout { background: #000 !important; } /* подстрой селектор под твой корневой wrapper */
