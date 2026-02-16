@@ -4,7 +4,7 @@
 @import "./prism-theme.css";
 
 /* =========================================================
-   BASE RESETS (Fixed mobile bottom white line issue)
+   BASE RESETS (mobile-safe + keeps background layers visible)
 ========================================================= */
 
 html,
@@ -12,13 +12,23 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: #000; /* базовый фон сайта */
+}
+
+/* ВАЖНО:
+   фон задаём на html (чтобы не было белой линии на мобилке),
+   а body оставляем прозрачным, чтобы ваши fixed background layers
+   (звёзды/видео) не перекрывались чёрным прямоугольником. */
+html {
+  background: #000; /* базовый фон сайта (fallback) */
+  scroll-behavior: smooth;
 }
 
 body {
-  min-height: 100dvh; /* правильная высота для мобильных */
+  background: transparent; /* не перекрываем фоновые слои */
+  min-height: 100dvh;      /* правильная высота для мобильных */
   font-family: 'Inter', Arial, Helvetica, sans-serif;
   position: relative;
+  padding-bottom: env(safe-area-inset-bottom); /* iOS safe-area */
 }
 
 /* Root containers */
@@ -26,16 +36,6 @@ body {
 #root,
 main {
   min-height: 100dvh;
-}
-
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
-}
-
-/* iOS safe-area fix */
-body {
-  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* =========================================================
