@@ -1,8 +1,9 @@
 // src/lib/strapi/resolveMediaUrl.ts
 
 const RAW_STRAPI_URL =
-  process.env.NEXT_PUBLIC_STRAPI_URL || 
-  process.env.STRAPI_URL || 
+  process.env.NEXT_PUBLIC_STRAPI_PUBLIC_URL ||
+  process.env.NEXT_PUBLIC_STRAPI_URL ||
+  process.env.STRAPI_URL ||
   "";
 
 // Очищаем базовый URL от лишнего слэша в конце раз и навсегда
