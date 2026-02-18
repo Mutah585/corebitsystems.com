@@ -1,3 +1,4 @@
+// src/app/api/og/route.ts
 import { ImageResponse } from "next/og";
 import { checkRateLimit } from "@/lib/security/rateLimit";
 
@@ -9,6 +10,14 @@ export const runtime = "edge";
 const MAX_TITLE_LENGTH = 80;
 const MAX_SUBTITLE_LENGTH = 160;
 
+/**
+ * Optional "hard" protection:
+ * If you set OG_INTERNAL_TOKEN in env, we will require it for non-social bots.
+ * Social crawlers (X/Twitter, Facebook, Slack, Discord, etc.) are allowed
+ * WITHOUT token so link previews always work.
+ */
+const OG_TOKEN = process.env.OG_INTERNAL_TOKEN || "";
+
 /* -------------------------------------------------------------
    TYPES
 ------------------------------------------------------------- */
@@ -16,10 +25,6 @@ type Lang = "en" | "ru" | "bg";
 
 /* -------------------------------------------------------------
    IP HELPER (EDGE SAFE)
-   Priority:
-   - Cloudflare: cf-connecting-ip
-   - Vercel/others: x-real-ip
-   - Standard: x-forwarded-for
 ------------------------------------------------------------- */
 function getClientIp(req: Request): string {
   const cf = req.headers.get("cf-connecting-ip");
@@ -35,16 +40,49 @@ function getClientIp(req: Request): string {
 }
 
 /* -------------------------------------------------------------
-   OPTIONAL INTERNAL TOKEN (DoS/cost control)
-   If env is set -> require token.
-   If env is NOT set -> allow public access (current behavior).
+   SOCIAL BOT DETECTION (for link previews)
+------------------------------------------------------------- */
+function isSocialBot(req: Request): boolean {
+  const ua = (req.headers.get("user-agent") || "").toLowerCase();
+
+  // X / Twitter
+  if (ua.includes("twitterbot")) return true;
+
+  // Meta / Facebook / Instagram
+  if (ua.includes("facebookexternalhit") || ua.includes("facebot")) return true;
+
+  // LinkedIn
+  if (ua.includes("linkedinbot")) return true;
+
+  // Slack
+  if (ua.includes("slackbot") || ua.includes("slack-imgproxy")) return true;
+
+  // Discord
+  if (ua.includes("discordbot")) return true;
+
+  // Telegram (link preview)
+  if (ua.includes("telegrambot")) return true;
+
+  // WhatsApp (sometimes)
+  if (ua.includes("whatsapp")) return true;
+
+  // Generic previewers
+  if (ua.includes("embedly") || ua.includes("quora link preview")) return true;
+
+  return false;
+}
+
+/* -------------------------------------------------------------
+   AUTH (SAFE DEFAULT)
+   - If OG_TOKEN is NOT set -> public (still rate-limited)
+   - If OG_TOKEN IS set -> require token for normal clients
+     but allow known social bots without token (previews must work)
 ------------------------------------------------------------- */
 function isAuthorized(req: Request, searchParams: URLSearchParams): boolean {
-  const required =
-    process.env.OG_INTERNAL_TOKEN || process.env.INTERNAL_API_SECRET || "";
+  if (!OG_TOKEN) return true;
 
-  // If you didn’t set a secret, we keep it public (dev-friendly).
-  if (!required) return true;
+  // Social bots must work even if token exists
+  if (isSocialBot(req)) return true;
 
   const token =
     searchParams.get("token") ||
@@ -52,7 +90,7 @@ function isAuthorized(req: Request, searchParams: URLSearchParams): boolean {
     req.headers.get("x-internal-token") ||
     "";
 
-  return token === required;
+  return token === OG_TOKEN;
 }
 
 /* -------------------------------------------------------------
@@ -193,9 +231,12 @@ const createStyles = (
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
 
-  /* ---------------- OPTIONAL AUTH ---------------- */
+  /* ---------------- AUTH (safe) ---------------- */
   if (!isAuthorized(req, searchParams)) {
-    return new Response("Unauthorized", { status: 401 });
+    return new Response("Unauthorized", {
+      status: 401,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   /* ---------------- RATE LIMIT (Upstash) ---------------- */
@@ -228,7 +269,7 @@ export async function GET(req: Request) {
 
   /* ---------------- RESPONSE (CDN cache) ----------------
      OG is deterministic by query -> safe to cache.
-     If you use token + internal only, you can increase TTL.
+     Rate-limit protects generation cost.
   ------------------------------------------------------- */
   return new ImageResponse(
     (
