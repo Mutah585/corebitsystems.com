@@ -127,12 +127,7 @@ function sanitizeAccent(accent: string | null): string {
 function autoFontSize(title: string, lang: Lang) {
   const len = title.length;
 
-  let base =
-    len < 14 ? 92 :
-    len < 22 ? 82 :
-    len < 32 ? 70 :
-    len < 42 ? 58 :
-    48;
+  let base = len < 14 ? 92 : len < 22 ? 82 : len < 32 ? 70 : len < 42 ? 58 : 48;
 
   if ((lang === "ru" || lang === "bg") && base >= 82) {
     base -= 4;
@@ -149,12 +144,11 @@ const createStyles = (
   title: string,
   subtitle: string,
   lang: Lang,
-  tagLabel: string | null
+  tagLabel: string | null,
 ) => {
   const titleFontSize = autoFontSize(title, lang);
 
-  const contentMaxWidth =
-    lang === "en" ? "72%" : lang === "ru" ? "66%" : "68%";
+  const contentMaxWidth = lang === "en" ? "72%" : lang === "ru" ? "66%" : "68%";
 
   const subtitleMaxWidth =
     lang === "en" ? "80%" : lang === "ru" ? "78%" : "80%";
@@ -195,7 +189,8 @@ const createStyles = (
     },
 
     chip: {
-      display: tagLabel ? "inline-flex" : "none",
+      display: tagLabel ? "flex" : "none",
+      alignSelf: "flex-start",
       padding: "7px 22px",
       borderRadius: "999px",
       border: `1px solid ${accent}55`,
@@ -272,23 +267,22 @@ export async function GET(req: Request) {
      Rate-limit protects generation cost.
   ------------------------------------------------------- */
   return new ImageResponse(
-    (
-      <div style={styles.wrapper}>
-        <div style={styles.glow} />
+    <div style={styles.wrapper}>
+      <div style={styles.glow} />
 
-        <div style={styles.content}>
-          {tagLabel && <div style={styles.chip}>{tagLabel}</div>}
-          <div style={styles.title}>{title}</div>
-          <div style={styles.subtitle}>{subtitle}</div>
-        </div>
+      <div style={styles.content}>
+        {tagLabel && <div style={styles.chip}>{tagLabel}</div>}
+        <div style={styles.title}>{title}</div>
+        <div style={styles.subtitle}>{subtitle}</div>
       </div>
-    ),
+    </div>,
     {
       width: 1200,
       height: 630,
       headers: {
-        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+        "Cache-Control":
+          "public, s-maxage=86400, stale-while-revalidate=604800",
       },
-    }
+    },
   );
 }
