@@ -5,7 +5,7 @@ import { SEO_BASE } from "@/seo/config";
 export default function robots(): MetadataRoute.Robots {
   const isProd = process.env.NODE_ENV === "production";
 
-  // 🔒 Dev / Staging — полностью закрыто от индексации
+  // 🔒 Dev / Staging — полностью закрываем
   if (!isProd) {
     return {
       rules: [
@@ -17,18 +17,21 @@ export default function robots(): MetadataRoute.Robots {
     };
   }
 
-  // 🚀 Production — открытая индексация + чистый crawl budget
+  // 🚀 Production
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: [
+          "/",        // Разрешаем всё
+          "/api/og",  // 🔥 ВАЖНО: разрешаем OG-картинки
+        ],
         disallow: [
-          "/api/",       // Внутренние API
-          "/admin/",     // Админка
-          "/login/",     // Авторизация
-          "/private/",   // Личные кабинеты
-          "/cdn-cgi/", // Cloudflare internal (email-protection, etc.)
+          "/api/",      // Закрываем остальное API
+          "/admin/",
+          "/login/",
+          "/private/",
+          "/cdn-cgi/",
         ],
       },
     ],
