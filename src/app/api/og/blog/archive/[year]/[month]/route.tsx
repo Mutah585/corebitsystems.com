@@ -10,11 +10,14 @@ export const runtime = "edge";
    SAFE HELPERS
 ------------------------------------------------------------- */
 function getClientIp(req: NextRequest): string {
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
+
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0].trim();
 
   const realIp = req.headers.get("x-real-ip");
-  if (realIp) return realIp;
+  if (realIp) return realIp.trim();
 
   return "unknown";
 }
@@ -34,19 +37,88 @@ function safeMonth(input: string): number | null {
   return n;
 }
 
+/* -------------------------------------------------------------
+   SOCIAL BOT DETECTION (for link previews)
+------------------------------------------------------------- */
+function isSocialBot(req: NextRequest): boolean {
+  const ua = (req.headers.get("user-agent") || "").toLowerCase();
+  return (
+    ua.includes("twitterbot") ||
+    ua.includes("facebookexternalhit") ||
+    ua.includes("facebot") ||
+    ua.includes("linkedinbot") ||
+    ua.includes("slackbot") ||
+    ua.includes("discordbot") ||
+    ua.includes("telegrambot") ||
+    ua.includes("whatsapp")
+  );
+}
+
+/**
+ * Auth policy:
+ * - If INTERNAL_API_SECRET is NOT set -> public (still rate-limited)
+ * - If INTERNAL_API_SECRET IS set:
+ *    - social bots are allowed without token (previews must work)
+ *    - normal clients must provide token
+ */
+function isAuthorized(req: NextRequest): boolean {
+  const required = process.env.INTERNAL_API_SECRET || "";
+  if (!required) return true;
+
+  if (isSocialBot(req)) return true;
+
+  const token =
+    req.nextUrl.searchParams.get("token") ||
+    req.headers.get("x-internal-token") ||
+    req.headers.get("x-og-token") ||
+    "";
+
+  return token === required;
+}
+
 /* MONTH NAMES */
 const monthNames: Record<Locale, string[]> = {
   ru: [
-    "Январь","Февраль","Март","Апрель","Май","Июнь",
-    "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+    "Январь",
+    "Февраль",
+    "Март",
+    "Апрель",
+    "Май",
+    "Июнь",
+    "Июль",
+    "Август",
+    "Сентябрь",
+    "Октябрь",
+    "Ноябрь",
+    "Декабрь",
   ],
   bg: [
-    "Януари","Февруари","Март","Април","Май","Юни",
-    "Юли","Август","Септември","Октомври","Ноември","Декември"
+    "Януари",
+    "Февруари",
+    "Март",
+    "Април",
+    "Май",
+    "Юни",
+    "Юли",
+    "Август",
+    "Септември",
+    "Октомври",
+    "Ноември",
+    "Декември",
   ],
   en: [
-    "January","February","March","April","May","June",
-    "July","August","September","October","November","December"
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
   ],
 };
 
@@ -57,17 +129,25 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ year: string; month: string }> }
 ) {
-  /* ---------------- INTERNAL TOKEN ---------------- */
-  const token = request.nextUrl.searchParams.get("token");
-  if (token !== process.env.INTERNAL_API_SECRET) {
-    return new Response("Forbidden", { status: 403 });
+  /* ---------------- AUTH ---------------- */
+  if (!isAuthorized(request)) {
+    return new Response("Forbidden", {
+      status: 403,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   /* ---------------- RATE LIMIT (Upstash if available) ---------------- */
   const ip = getClientIp(request);
   const rate = await checkRateLimit("og", ip);
   if (!rate.success) {
-    return new Response("Too Many Requests", { status: 429 });
+    return new Response("Too Many Requests", {
+      status: 429,
+      headers: {
+        "Retry-After": String(rate.reset ?? 60),
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   /* ---------------- PARAMS ---------------- */

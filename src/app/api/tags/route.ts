@@ -12,11 +12,14 @@ function resolveLocale(v: string | null): Locale {
 }
 
 function getClientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
 
   const realIp = req.headers.get("x-real-ip");
-  if (realIp) return realIp;
+  if (realIp) return realIp.trim();
+
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
 
   return "unknown";
 }
