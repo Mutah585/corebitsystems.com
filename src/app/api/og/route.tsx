@@ -262,11 +262,11 @@ export async function GET(req: Request) {
 
   const styles = createStyles(accent, title, subtitle, lang, tagLabel);
 
-  /* ---------------- RESPONSE (CDN cache) ----------------
-     OG is deterministic by query -> safe to cache.
-     Rate-limit protects generation cost.
-  ------------------------------------------------------- */
-  return new ImageResponse(
+  /* ---------------- IMAGE GENERATION ----------------
+     Create ImageResponse first, then convert to bytes.
+     This avoids some crawlers failing on streamed/chunked responses.
+  --------------------------------------------------- */
+  const img = new ImageResponse(
     <div style={styles.wrapper}>
       <div style={styles.glow} />
 
@@ -279,10 +279,25 @@ export async function GET(req: Request) {
     {
       width: 1200,
       height: 630,
+      // headers тут можно оставить, но ниже мы вернём свой Response с Content-Length
       headers: {
-        "Cache-Control":
-          "public, s-maxage=86400, stale-while-revalidate=604800",
+        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
       },
     },
   );
+
+  // ✅ Convert to concrete bytes (Edge-safe)
+  const ab = await img.arrayBuffer();
+  const bytes = new Uint8Array(ab);
+
+  // ✅ Return a normal Response with explicit Content-Length
+  // Meta/Facebook is much happier with this than a streamed ImageResponse.
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/png",
+      "Content-Length": String(bytes.byteLength),
+      "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+    },
+  });
 }
