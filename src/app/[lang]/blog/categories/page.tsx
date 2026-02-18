@@ -74,7 +74,7 @@ export default async function CategoriesPage({
   /* --------------------------------------------------------
    * DATA (Strapi)
    * ------------------------------------------------------ */
-  const categories = await fetchCategoriesWithCounts();
+  const categories = await fetchCategoriesWithCounts(lang);
 
   if (!categories.length) return notFound();
 

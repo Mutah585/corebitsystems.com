@@ -14,12 +14,25 @@ type StrapiTag = {
   locale: string;
 };
 
+/**
+ * Next.js locales:  en | ru | bg
+ * Strapi locales:    en | ru | bg-BG
+ */
+function toStrapiLocale(locale: Locale): string {
+  return locale === "bg" ? "bg-BG" : locale;
+}
+
 /* --------------------------------------------------------
- * 1. Базовый fetch — SAFE
+ * 1. Базовый fetch — SAFE (locale-aware)
  * ------------------------------------------------------ */
 
-export async function fetchTags(): Promise<BlogTag[]> {
+export async function fetchTags(locale: Locale): Promise<BlogTag[]> {
   const params = new URLSearchParams();
+
+  // IMPORTANT: pass locale so Tag names are localized
+  if (locale !== "en") {
+    params.set("locale", toStrapiLocale(locale));
+  }
 
   params.set("sort[0]", "name:asc");
   params.set("pagination[pageSize]", "100");
@@ -44,7 +57,7 @@ export async function fetchTags(): Promise<BlogTag[]> {
 export async function fetchTagsWithCount(
   locale: Locale
 ): Promise<Array<BlogTag & { count: number }>> {
-  const tags = await fetchTags();
+  const tags = await fetchTags(locale);
 
   if (tags.length === 0) return [];
 
