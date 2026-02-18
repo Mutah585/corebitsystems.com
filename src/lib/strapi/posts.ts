@@ -174,10 +174,13 @@ export async function fetchPosts({
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 60,
-  });
+  const json = await safeFetchFromStrapi<StrapiPost>(
+    `/api/posts?${params.toString()}`,
+    {
+      kind: "static",
+      revalidate: 60,
+    }
+  );
 
   if (!json) {
     return {
@@ -210,10 +213,13 @@ export async function fetchPostsByTag(
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 60,
-  });
+  const json = await safeFetchFromStrapi<StrapiPost>(
+    `/api/posts?${params.toString()}`,
+    {
+      kind: "static",
+      revalidate: 60,
+    }
+  );
 
   if (!json) {
     return {
@@ -246,10 +252,13 @@ export async function fetchPostsByCategory(
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 60,
-  });
+  const json = await safeFetchFromStrapi<StrapiPost>(
+    `/api/posts?${params.toString()}`,
+    {
+      kind: "static",
+      revalidate: 60,
+    }
+  );
 
   if (!json) {
     return {
@@ -280,10 +289,13 @@ export async function fetchPostBySlug({
   params.set("pagination[pageSize]", "1");
   params.set("populate[localizations]", "true");
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 300,
-  });
+  const json = await safeFetchFromStrapi<StrapiPost>(
+    `/api/posts?${params.toString()}`,
+    {
+      kind: "static",
+      revalidate: 300,
+    }
+  );
 
   return json?.data?.[0] ?? null;
 }
@@ -316,10 +328,13 @@ export async function fetchPostByAnySlug({
   params.set("populate[cover]", "true");
   params.set("populate[localizations]", "true");
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 300,
-  });
+  const json = await safeFetchFromStrapi<StrapiPost>(
+    `/api/posts?${params.toString()}`,
+    {
+      kind: "static",
+      revalidate: 300,
+    }
+  );
 
   const base = json?.data?.[0] ?? null;
   if (!base) return null;
@@ -327,12 +342,31 @@ export async function fetchPostByAnySlug({
   // If the base is already in the requested locale, use it.
   if (base.locale === wantLocale) return base;
 
-  // Otherwise, return the localization that matches the requested locale.
-  const localized = base.localizations?.find((p) => p.locale === wantLocale) ?? null;
+  // Otherwise, find the localization that matches the requested locale.
+  const localized =
+    base.localizations?.find((p) => p.locale === wantLocale) ?? null;
 
   // IMPORTANT: do not fall back to a different locale silently.
   // If requested locale doesn't exist, return null so the caller can 404 or redirect.
-  return localized;
+  if (!localized) return null;
+
+  // ✅ FIX: Strapi often returns localizations as "light" entities without full populate.
+  // To prevent bg pages from inheriting en category/tags/cover, re-fetch by id in the target locale
+  // using the same populate strategy as normal listing/single.
+  const fullParams = buildBaseParams(locale);
+  fullParams.set("filters[id][$eq]", String(localized.id));
+  fullParams.set("pagination[pageSize]", "1");
+  fullParams.set("populate[localizations]", "true");
+
+  const full = await safeFetchFromStrapi<StrapiPost>(
+    `/api/posts?${fullParams.toString()}`,
+    {
+      kind: "static",
+      revalidate: 300,
+    }
+  );
+
+  return full?.data?.[0] ?? null;
 }
 
 /* ------------------------------------------------------------
@@ -356,9 +390,14 @@ export async function fetchPostsBySearch(
   params.set("pagination[pageSize]", String(pageSize));
 
   const fetchMode: FetchMode =
-    mode === "no-store" ? { kind: "no-store" } : { kind: "dynamic", revalidate: 5 };
+    mode === "no-store"
+      ? { kind: "no-store" }
+      : { kind: "dynamic", revalidate: 5 };
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, fetchMode);
+  const json = await safeFetchFromStrapi<StrapiPost>(
+    `/api/posts?${params.toString()}`,
+    fetchMode
+  );
 
   if (!json) {
     return {
