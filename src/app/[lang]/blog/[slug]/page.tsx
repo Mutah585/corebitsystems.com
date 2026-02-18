@@ -363,6 +363,14 @@ export default async function ArticlePage(props: {
                   prose-ol:pl-6
                   prose-li:my-2
                   prose-li:text-left
+
+                  /* ---------- FORCE LIST MARKERS (fix reset) ---------- */
+                  [&_ul]:list-disc
+                  [&_ol]:list-decimal
+                  [&_ul]:pl-6
+                  [&_ol]:pl-6
+                  [&_li]:list-item
+                  [&_li::marker]:text-[#00C2C2]
                 "
                 dangerouslySetInnerHTML={{ __html: safeHtml }}
               />
