@@ -8,21 +8,34 @@ import { SEO_BASE } from "@/seo/config";
 import { buildSitemapTree } from "@/seo/sitemap/buildSitemapTree";
 import type { UiLink } from "@/seo/sitemap/types";
 
+import { getBlogSitemapEntries } from "@/seo/sitemap/strapi/getBlogSitemapEntries";
+
 /**
  * lastmod:
- * Используем формат YYYY-MM-DD.
- * Это рекомендованный и «чистый» формат для статических страниц.
+ * - Для статики лучше фиксировать дату (через env), чтобы не шуметь в индексе.
+ * - Для блога берём max(updatedAt) из Strapi (см. getBlogSitemapEntries).
+ *
+ * Env:
+ *   SITEMAP_STATIC_LASTMOD=2026-02-18
  */
-const lastmod = new Date().toISOString().split("T")[0];
+const staticLastmod =
+  process.env.SITEMAP_STATIC_LASTMOD || new Date().toISOString().split("T")[0];
+
 const IS_DEV = process.env.NODE_ENV !== "production";
+
+/* -----------------------------------------
+ * Types
+ * --------------------------------------- */
+
+type UrlMapRecord = {
+  variants: Partial<Record<Locale, string>>;
+  lastmod?: string;
+};
 
 /* -----------------------------------------
  * Helpers
  * --------------------------------------- */
 
-/**
- * Преобразует древовидную структуру sitemap в плоский список URL
- */
 function flattenTree(nodes: UiLink[]): UiLink[] {
   const out: UiLink[] = [];
 
@@ -38,9 +51,6 @@ function flattenTree(nodes: UiLink[]): UiLink[] {
   return out;
 }
 
-/**
- * Экранирование XML-символов
- */
 function escapeXml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -50,9 +60,6 @@ function escapeXml(value: string): string {
     .replaceAll("'", "&apos;");
 }
 
-/**
- * Убирает языковой префикс (/en, /ru, /bg) для получения canonicalPath
- */
 function stripLangPrefix(url: string, lang: Locale): string {
   if (url === `/${lang}`) return "/";
   return url.startsWith(`/${lang}/`) ? url.slice(lang.length + 1) : url;
@@ -62,19 +69,16 @@ function stripLangPrefix(url: string, lang: Locale): string {
  * GET
  * --------------------------------------- */
 export async function GET() {
-  /**
-   * canonicalPath -> { lang: absoluteUrl }
-   */
-  const urlMap = new Map<string, Record<Locale, string>>();
+  const urlMap = new Map<string, UrlMapRecord>();
   const seen = new Set<string>();
 
+  // 1) STATIC PAGES (tree)
   for (const lang of locales) {
     const dict = await getDictionary(lang);
     const tree = buildSitemapTree(dict, lang);
     const flat = flattenTree(tree);
 
     for (const node of flat) {
-      // Контроль соответствия языка
       if (!node.url.startsWith(`/${lang}`)) {
         if (IS_DEV) {
           console.warn(
@@ -87,7 +91,6 @@ export async function GET() {
       const canonicalPath = stripLangPrefix(node.url, lang) || "/";
       const absoluteUrl = `${SEO_BASE.siteUrl}${node.url}`;
 
-      // Дедупликация
       const dedupeKey = `${lang}:${canonicalPath}`;
       if (seen.has(dedupeKey)) {
         if (IS_DEV) {
@@ -97,30 +100,58 @@ export async function GET() {
       }
       seen.add(dedupeKey);
 
-      const record = urlMap.get(canonicalPath) ?? ({} as Record<Locale, string>);
-      record[lang] = absoluteUrl;
+      const record: UrlMapRecord = urlMap.get(canonicalPath) ?? { variants: {} };
+      record.variants[lang] = absoluteUrl;
+
+      // lastmod для статики — фикс/сегодня
+      if (!record.lastmod) record.lastmod = staticLastmod;
+
       urlMap.set(canonicalPath, record);
     }
   }
 
+  // 2) BLOG (posts + categories + tags via Strapi documentId)
+  const blogEntries = await getBlogSitemapEntries();
+
+  for (const entry of blogEntries) {
+    const canonicalPath = entry.canonicalPath || "/";
+    const record: UrlMapRecord = urlMap.get(canonicalPath) ?? { variants: {} };
+
+    // если такое уже было (например, /blog есть в static tree) — не беда, но в dev логнем
+    if (IS_DEV && urlMap.has(canonicalPath)) {
+      // не спамим, только если реально есть пересечение и мы добавляем что-то новое
+      // (тут достаточно самого факта, если хочешь — можно усложнить)
+      // console.warn(`[sitemap] Merging blog into existing path: ${canonicalPath}`);
+    }
+
+    for (const lang of locales) {
+      const v = entry.variants[lang];
+      if (v) record.variants[lang] = v;
+    }
+
+    // lastmod: приоритет у Strapi (если есть)
+    if (entry.lastmod) record.lastmod = entry.lastmod;
+
+    urlMap.set(canonicalPath, record);
+  }
+
   // Контроль лимита sitemap
   if (IS_DEV && urlMap.size > 50_000) {
-    console.warn(
-      `[sitemap] URL count ${urlMap.size} exceeds Google limit (50k)`
-    );
+    console.warn(`[sitemap] URL count ${urlMap.size} exceeds Google limit (50k)`);
   }
+
+  // 3) Стабильный порядок URL (предсказуемые diff/кэш)
+  const entries = [...urlMap.entries()].sort(([a], [b]) => a.localeCompare(b));
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
-${[...urlMap.entries()]
-  .map(([_, variants]) => {
-    /**
-     * Порядок языков:
-     * defaultLocale → остальные
-     */
+${entries
+  .map(([canonicalPath, record]) => {
+    const { variants, lastmod } = record;
+
     const langs = [
       defaultLocale,
       ...locales.filter((l) => l !== defaultLocale),
@@ -129,23 +160,39 @@ ${[...urlMap.entries()]
     if (!langs.length) return "";
 
     const loc = variants[langs[0]];
+    if (!loc) return "";
+
     const safeLoc = escapeXml(loc);
 
     const alternates = langs
-      .map(
-        (l) =>
-          `    <xhtml:link rel="alternate" hreflang="${escapeXml(
-            l
-          )}" href="${escapeXml(variants[l])}" />`
-      )
+      .map((l) => {
+        const href = variants[l];
+        if (!href) return "";
+        return `    <xhtml:link rel="alternate" hreflang="${escapeXml(
+          l
+        )}" href="${escapeXml(href)}" />`;
+      })
+      .filter(Boolean)
       .join("\n");
+
+    /**
+     * x-default:
+     * - если есть defaultLocale — укажем её
+     * - если это главная "/" — укажем root без языкового префикса
+     * - иначе fallback на loc
+     */
+    const xDefault =
+      variants[defaultLocale] ??
+      (canonicalPath === "/" ? `${SEO_BASE.siteUrl}/` : loc);
 
     return `
   <url>
     <loc>${safeLoc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${escapeXml(lastmod ?? staticLastmod)}</lastmod>
 ${alternates}
-    <xhtml:link rel="alternate" hreflang="x-default" href="${safeLoc}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(
+      xDefault
+    )}" />
   </url>`;
   })
   .filter(Boolean)
@@ -156,7 +203,7 @@ ${alternates}
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
       "Cache-Control":
-        "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800",
+        "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800, stale-if-error=604800",
     },
   });
 }
