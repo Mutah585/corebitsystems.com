@@ -89,8 +89,9 @@ function toStrapiLocale(locale: Locale): string {
 function buildBaseParams(locale?: Locale): URLSearchParams {
   const params = new URLSearchParams();
 
-  if (locale && locale !== "en") {
+  if (locale) {
     // FIX: map Next locale to Strapi locale (bg -> bg-BG)
+    // Also: always set locale to avoid Strapi default-locale fallbacks.
     params.set("locale", toStrapiLocale(locale));
   }
 
@@ -291,7 +292,21 @@ export async function fetchPostBySlug({
  * 5. Fetch post by ANY slug (fallback)
  * ---------------------------------------------------------- */
 
-export async function fetchPostByAnySlug({ slug }: { slug: string }): Promise<StrapiPost | null> {
+export async function fetchPostByAnySlug({
+  slug,
+  locale,
+}: {
+  slug: string;
+  locale: Locale;
+}): Promise<StrapiPost | null> {
+  // 1) Try strict locale match first (prevents "bg page showing en content")
+  const direct = await fetchPostBySlug({ slug, locale });
+  if (direct) return direct;
+
+  // 2) Find the "base" document by any slug (either main or in localizations),
+  // then pick the requested locale from the localizations list.
+  const wantLocale = toStrapiLocale(locale);
+
   const params = new URLSearchParams();
   params.set("filters[$or][0][slug][$eq]", slug);
   params.set("filters[$or][1][localizations][slug][$eq]", slug);
@@ -306,7 +321,18 @@ export async function fetchPostByAnySlug({ slug }: { slug: string }): Promise<St
     revalidate: 300,
   });
 
-  return json?.data?.[0] ?? null;
+  const base = json?.data?.[0] ?? null;
+  if (!base) return null;
+
+  // If the base is already in the requested locale, use it.
+  if (base.locale === wantLocale) return base;
+
+  // Otherwise, return the localization that matches the requested locale.
+  const localized = base.localizations?.find((p) => p.locale === wantLocale) ?? null;
+
+  // IMPORTANT: do not fall back to a different locale silently.
+  // If requested locale doesn't exist, return null so the caller can 404 or redirect.
+  return localized;
 }
 
 /* ------------------------------------------------------------

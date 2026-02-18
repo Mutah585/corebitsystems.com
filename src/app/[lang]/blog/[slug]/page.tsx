@@ -51,9 +51,12 @@ export async function generateMetadata(props: {
   const raw = await fetchPostBySlug({ slug, locale: resolved });
 
   if (!raw) {
-    const global = await fetchPostByAnySlug({ slug });
+    // FIX: pass correct locale variable (resolved), not undefined `locale`
+    const global = await fetchPostByAnySlug({ slug, locale: resolved });
     if (!global) return {};
 
+    // fetchPostByAnySlug (fixed) already returns the requested locale or null.
+    // Keep old logic, but make it safe and correct.
     const localized =
       global.locale === resolved
         ? global
@@ -105,7 +108,8 @@ export default async function ArticlePage(props: {
    * FETCH (STEP 2: any-locale fallback + redirect)
    * ------------------------------------------------------ */
   if (!raw) {
-    const global = await fetchPostByAnySlug({ slug });
+    // FIX: pass correct locale variable (resolvedLang), not undefined `locale`
+    const global = await fetchPostByAnySlug({ slug, locale: resolvedLang });
     if (!global) return notFound();
 
     const target =
