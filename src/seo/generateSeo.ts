@@ -310,15 +310,15 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
 
   const absoluteOg = absoluteOgUrl(ogUrl);
 
-  const images = [
-    {
-      url: absoluteOg,
-      secure_url: absoluteOg,
-      width: 1200,
-      height: 630,
-      alt: baseTitle,
-    },
-  ];
+  // ✅ Next Metadata expects:
+  // - openGraph.images: array of OG image objects (url/width/height/alt)
+  // - twitter.images: array of string URLs
+  const ogImage = {
+    url: absoluteOg,
+    width: 1200,
+    height: 630,
+    alt: baseTitle,
+  };
 
   /* --------------------------------------------------------
    * OG type
@@ -355,14 +355,14 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       siteName: SEO_BASE.siteName,
       type: ogType,
       locale: SEO_LANG_TO_LOCALE[lang],
-      images,
+      images: [ogImage],
     },
 
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: desc,
-      images,
+      images: [absoluteOg],
       creator: "@CorebitSystems",
       site: "@CorebitSystems",
     },
