@@ -1,7 +1,9 @@
 // src/lib/strapi/taxonomy.ts
 import "server-only";
 
+import type { Locale } from "@/lib/i18n";
 import type { BlogCategory, BlogTag } from "@/types/blog-taxonomy";
+import { toStrapiLocale } from "@/lib/strapi/strapiLocale";
 
 /* --------------------------------------------------------
  * Strapi FLAT response types
@@ -44,11 +46,7 @@ async function safeFetchJson<T>(url: string): Promise<T | null> {
 
     if (!res.ok) {
       if (process.env.NODE_ENV === "development") {
-        console.info(
-          "[Strapi response error]",
-          res.status,
-          await res.text()
-        );
+        console.info("[Strapi response error]", res.status, await res.text());
       }
       return null;
     }
@@ -68,9 +66,7 @@ async function safeFetchJson<T>(url: string): Promise<T | null> {
  * TAGS — /api/tags (FLAT)
  * ====================================================== */
 
-export async function fetchAllTags(
-  lang?: string
-): Promise<BlogTag[]> {
+export async function fetchAllTags(lang?: Locale): Promise<BlogTag[]> {
   const STRAPI_API_URL = getApiUrl();
   if (!STRAPI_API_URL) return [];
 
@@ -79,7 +75,7 @@ export async function fetchAllTags(
     "sort[0]": "name:asc",
   });
 
-  if (lang) qs.set("locale", lang);
+  if (lang) qs.set("locale", toStrapiLocale(lang));
 
   const url = `${STRAPI_API_URL}/tags?${qs.toString()}`;
 
@@ -102,9 +98,7 @@ export async function fetchAllTags(
  * CATEGORIES — /api/categories (FLAT)
  * ====================================================== */
 
-export async function fetchAllCategories(
-  lang?: string
-): Promise<BlogCategory[]> {
+export async function fetchAllCategories(lang?: Locale): Promise<BlogCategory[]> {
   const STRAPI_API_URL = getApiUrl();
   if (!STRAPI_API_URL) return [];
 
@@ -114,12 +108,11 @@ export async function fetchAllCategories(
     "populate[posts][count]": "true",
   });
 
-  if (lang) qs.set("locale", lang);
+  if (lang) qs.set("locale", toStrapiLocale(lang));
 
   const url = `${STRAPI_API_URL}/categories?${qs.toString()}`;
 
-  const json =
-    await safeFetchJson<StrapiListResponse<StrapiCategory>>(url);
+  const json = await safeFetchJson<StrapiListResponse<StrapiCategory>>(url);
 
   if (!json || !Array.isArray(json.data)) {
     return [];
