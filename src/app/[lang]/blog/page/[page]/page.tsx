@@ -1,6 +1,6 @@
 // src/app/[lang]/blog/page/[page]/page.tsx
 
-import BlogPage from "../../page";
+import BlogPage, { generateMetadata as generateBlogMetadata } from "../../page";
 
 type PageProps = {
   params: Promise<{
@@ -21,4 +21,16 @@ export default async function BlogPageWrapped({ params }: PageProps) {
       searchParams={Promise.resolve({ page: numericPage })}
     />
   );
+}
+
+export async function generateMetadata({ params }: PageProps) {
+  const { lang, page } = await params;
+
+  const numericPage =
+    Number.isFinite(Number(page)) && Number(page) > 0 ? page : "1";
+
+  return generateBlogMetadata({
+    params: Promise.resolve({ lang }),
+    searchParams: Promise.resolve({ page: numericPage }),
+  });
 }
