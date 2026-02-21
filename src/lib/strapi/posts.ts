@@ -96,9 +96,16 @@ function buildBaseParams(locale?: Locale): URLSearchParams {
   }
 
   params.set("sort[0]", "createdAt:desc");
+
+  // базовые populate
   params.set("populate[category]", "true");
   params.set("populate[tags]", "true");
   params.set("populate[cover]", "true");
+
+  // ✅ ВАЖНО: подтянуть localizations у category/tags,
+  // чтобы можно было на фронте выбрать имя/slug по locale.
+  params.set("populate[category][populate][localizations]", "true");
+  params.set("populate[tags][populate][localizations]", "true");
 
   return params;
 }
@@ -327,6 +334,10 @@ export async function fetchPostByAnySlug({
   params.set("populate[tags]", "true");
   params.set("populate[cover]", "true");
   params.set("populate[localizations]", "true");
+
+  // ✅ тоже подтянем localizations у taxonomy здесь
+  params.set("populate[category][populate][localizations]", "true");
+  params.set("populate[tags][populate][localizations]", "true");
 
   const json = await safeFetchFromStrapi<StrapiPost>(
     `/api/posts?${params.toString()}`,

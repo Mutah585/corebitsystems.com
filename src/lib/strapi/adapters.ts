@@ -1,3 +1,4 @@
+// src/lib/strapi/adapters.ts
 import { locales, type Locale } from "@/lib/i18n";
 import type { BlogPost, BlogPostPreview } from "@/types/blog";
 import type { BlogCategory, BlogTag } from "@/types/blog-taxonomy";
@@ -8,6 +9,26 @@ import { resolveMediaUrl } from "@/lib/strapi/resolveMediaUrl";
 /* ============================================================
    Runtime helpers
 ============================================================ */
+
+type FlatStrapiTaxonomyLocalization = {
+  locale?: string;
+  name?: string;
+  slug?: string;
+};
+
+type FlatStrapiCategory = {
+  id: number;
+  name?: string;
+  slug?: string;
+  localizations?: FlatStrapiTaxonomyLocalization[];
+} | null;
+
+type FlatStrapiTag = {
+  id: number;
+  name?: string;
+  slug?: string;
+  localizations?: FlatStrapiTaxonomyLocalization[];
+};
 
 type FlatStrapiPost = {
   id: number;
@@ -28,17 +49,9 @@ type FlatStrapiPost = {
     url?: string;
   };
 
-  category?: {
-    id: number;
-    name?: string;
-    slug?: string;
-  } | null;
+  category?: FlatStrapiCategory;
 
-  tags?: {
-    id: number;
-    name?: string;
-    slug?: string;
-  }[];
+  tags?: FlatStrapiTag[];
 };
 
 function normalizePost(input: unknown): FlatStrapiPost {
@@ -100,24 +113,57 @@ function pickPostForLocale(post: FlatStrapiPost, locale: Locale): FlatStrapiPost
 }
 
 /* ============================================================
+   Taxonomy helpers (LOCALIZED)
+============================================================ */
+
+function pickTaxonomyForLocale<
+  T extends {
+    localizations?: FlatStrapiTaxonomyLocalization[];
+    name?: string;
+    slug?: string;
+  }
+>(tax: T, locale: Locale): T {
+  const want = nextLocaleToStrapiLocale(locale);
+
+  const loc = Array.isArray(tax.localizations)
+    ? tax.localizations.find((l) => l?.locale === want)
+    : undefined;
+
+  if (!loc) return tax;
+
+  return {
+    ...tax,
+    name: loc.name ?? tax.name,
+    slug: loc.slug ?? tax.slug,
+  };
+}
+
+/* ============================================================
    Taxonomy adapters (STRICT & SAFE)
 ============================================================ */
 
-function adaptCategory(raw?: FlatStrapiPost["category"]): BlogCategory | null {
-  if (!raw || !raw.slug || !raw.name) return null;
+function adaptCategory(
+  raw: FlatStrapiPost["category"],
+  locale: Locale
+): BlogCategory | null {
+  if (!raw) return null;
+
+  const localized = pickTaxonomyForLocale(raw, locale);
+  if (!localized.slug || !localized.name) return null;
 
   return {
-    id: raw.id,
-    slug: raw.slug,
-    name: raw.name,
+    id: localized.id,
+    slug: localized.slug,
+    name: localized.name,
     count: 0, // ✅ агрегируется отдельно
   };
 }
 
-function adaptTags(raw?: FlatStrapiPost["tags"]): BlogTag[] {
+function adaptTags(raw: FlatStrapiPost["tags"], locale: Locale): BlogTag[] {
   if (!raw) return [];
 
   return raw
+    .map((t) => pickTaxonomyForLocale(t, locale))
     .filter(
       (t): t is { id: number; slug: string; name: string } =>
         typeof t?.id === "number" &&
@@ -174,7 +220,10 @@ function buildLocaleData(post: FlatStrapiPost): BlogPost["localeData"] {
    PREVIEW ADAPTER
 ============================================================ */
 
-export function mapStrapiPostToPreview(input: unknown, locale: Locale): BlogPostPreview {
+export function mapStrapiPostToPreview(
+  input: unknown,
+  locale: Locale
+): BlogPostPreview {
   const raw = normalizePost(input);
   const post = pickPostForLocale(raw, locale);
 
@@ -188,9 +237,9 @@ export function mapStrapiPostToPreview(input: unknown, locale: Locale): BlogPost
     // ✅ НОРМАЛИЗОВАННЫЙ URL
     cover: resolveMediaUrl(post.cover?.url),
 
-    // ✅ category/tags строго из requested locale
-    category: adaptCategory(post.category),
-    tags: adaptTags(post.tags),
+    // ✅ category/tags строго из requested locale (с учётом локализаций таксономии)
+    category: adaptCategory(post.category ?? null, locale),
+    tags: adaptTags(post.tags, locale),
   };
 }
 
@@ -202,12 +251,23 @@ export function mapStrapiPostToFull(input: unknown, locale: Locale): BlogPost {
   const raw = normalizePost(input);
   const post = pickPostForLocale(raw, locale);
 
+  const categoryData = post.category ? adaptCategory(post.category, locale) : null;
+  const tagsData = adaptTags(post.tags, locale);
+
   return {
     slug: post.slug ?? String(post.id),
 
-    // ✅ category/tags строго из requested locale
-    category: post.category?.slug ?? null,
-    tags: adaptTags(post.tags).map((t) => t.slug),
+    // ✅ href строим по slug
+    category: categoryData?.slug ?? null,
+
+    // ✅ label — для UI
+    categoryLabel: categoryData?.name ?? null,
+
+    // ✅ теги для роутинга
+    tags: tagsData.map((t) => t.slug),
+
+    // ✅ теги для UI (локализованные)
+    tagsData,
 
     date: post.publishedAt ?? "",
     readingTimeMinutes: post.readingTimeMinutes ?? 1,

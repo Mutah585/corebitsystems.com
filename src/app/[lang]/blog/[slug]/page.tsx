@@ -39,6 +39,10 @@ function resolveLocale(l: string): Locale {
   return locales.includes(short) ? short : defaultLocale;
 }
 
+function toStrapiLocaleLike(locale: Locale): string {
+  return locale === "bg" ? "bg-BG" : locale;
+}
+
 /* --------------------------------------------------------
  * SEO
  * ------------------------------------------------------ */
@@ -51,16 +55,16 @@ export async function generateMetadata(props: {
   const raw = await fetchPostBySlug({ slug, locale: resolved });
 
   if (!raw) {
-    // FIX: pass correct locale variable (resolved), not undefined `locale`
     const global = await fetchPostByAnySlug({ slug, locale: resolved });
     if (!global) return {};
 
-    // fetchPostByAnySlug (fixed) already returns the requested locale or null.
-    // Keep old logic, but make it safe and correct.
+    // ✅ FIX: сравниваем с strapi-locale, чтобы bg работал корректно
+    const want = toStrapiLocaleLike(resolved);
+
     const localized =
-      global.locale === resolved
+      global.locale === want
         ? global
-        : global.localizations?.find((l) => l.locale === resolved);
+        : global.localizations?.find((l) => l.locale === want);
 
     if (!localized?.slug) return {};
 
@@ -108,14 +112,16 @@ export default async function ArticlePage(props: {
    * FETCH (STEP 2: any-locale fallback + redirect)
    * ------------------------------------------------------ */
   if (!raw) {
-    // FIX: pass correct locale variable (resolvedLang), not undefined `locale`
     const global = await fetchPostByAnySlug({ slug, locale: resolvedLang });
     if (!global) return notFound();
 
+    // ✅ FIX: сравниваем с strapi-locale, чтобы bg работал корректно
+    const want = toStrapiLocaleLike(resolvedLang);
+
     const target =
-      global.locale === resolvedLang
+      global.locale === want
         ? global
-        : global.localizations?.find((l) => l.locale === resolvedLang);
+        : global.localizations?.find((l) => l.locale === want);
 
     if (!target?.slug) return notFound();
 
@@ -172,7 +178,7 @@ export default async function ArticlePage(props: {
     dict,
     {
       blogPostTitle: localized.title,
-    },
+    }
   );
 
   /* --------------------------------------------------------
@@ -251,12 +257,12 @@ export default async function ArticlePage(props: {
           >
             <header className="mb-10">
               <Link
-                href={`/${resolvedLang}/blog/category/${post.category}`}
+                href={`/${resolvedLang}/blog/category/${post.category ?? ""}`}
                 className="inline-block mb-6 text-[12px] uppercase tracking-wide
                            text-[#00C2C2]/90 border border-[#00C2C2]/40 rounded-full
                            px-3 py-1 bg-[#00C2C2]/10"
               >
-                {post.category}
+                {post.categoryLabel ?? post.category ?? ""}
               </Link>
 
               <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white drop-shadow-xl mb-4">
@@ -276,7 +282,7 @@ export default async function ArticlePage(props: {
                       month: "long",
                       day: "numeric",
                       timeZone: "UTC",
-                    },
+                    }
                   ).format(new Date(post.date))}
                 </span>
                 <span className="opacity-50">•</span>
@@ -381,16 +387,27 @@ export default async function ArticlePage(props: {
             </div>
 
             <section className="flex gap-3 flex-wrap mb-4">
-              {post.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/${resolvedLang}/blog/tag/${tag}`}
-                  className="px-3 py-1 rounded-full border border-neutral-700/80
+              {(post.tagsData ?? []).length > 0
+                ? post.tagsData!.map((tag) => (
+                    <Link
+                      key={tag.slug}
+                      href={`/${resolvedLang}/blog/tag/${tag.slug}`}
+                      className="px-3 py-1 rounded-full border border-neutral-700/80
                              text-neutral-300 text-xs uppercase"
-                >
-                  #{tag}
-                </Link>
-              ))}
+                    >
+                      #{tag.name}
+                    </Link>
+                  ))
+                : post.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/${resolvedLang}/blog/tag/${tag}`}
+                      className="px-3 py-1 rounded-full border border-neutral-700/80
+                             text-neutral-300 text-xs uppercase"
+                    >
+                      #{tag}
+                    </Link>
+                  ))}
             </section>
           </div>
 
