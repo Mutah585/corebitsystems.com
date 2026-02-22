@@ -38,7 +38,7 @@ function highlightText(text: string, query?: string): React.ReactNode {
                      shadow-[0_0_10px_rgba(0,226,226,0.35)]"
         >
           {matches[i]}
-        </span>
+        </span>,
       );
     }
   });
@@ -90,7 +90,7 @@ export default function BlogCard({
 
   const formattedDate = new Date(published).toLocaleDateString(
     locale === "ru" ? "ru-RU" : locale === "bg" ? "bg-BG" : "en-US",
-    { year: "numeric", month: "short", day: "numeric" }
+    { year: "numeric", month: "short", day: "numeric" },
   );
 
   const coverSource = getCoverV3({
@@ -129,7 +129,7 @@ export default function BlogCard({
           rounded-3xl overflow-hidden
           bg-white/[0.03] border border-white/10
           backdrop-blur-2xl
-          flex flex-col h-full
+          flex flex-col h-[560px] sm:h-[580px]
           transition-transform transition-colors duration-300 ease-out
           hover:border-[#00C2C2]/40
           hover:scale-[1.03]
