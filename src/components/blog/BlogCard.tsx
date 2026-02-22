@@ -129,14 +129,15 @@ export default function BlogCard({
           rounded-3xl overflow-hidden
           bg-white/[0.03] border border-white/10
           backdrop-blur-2xl
-          flex flex-col h-[560px] sm:h-[580px]
+          flex flex-col
+          h-[584px] sm:h-[600px] md:h-[616px]
           transition-transform transition-colors duration-300 ease-out
           hover:border-[#00C2C2]/40
           hover:scale-[1.03]
         "
       >
         {/* COVER */}
-        <div className="relative w-full h-40 sm:h-48 md:h-52 overflow-hidden rounded-t-3xl">
+        <div className="relative w-full h-[200px] sm:h-[216px] md:h-[232px] overflow-hidden rounded-t-3xl">
           {!isMobile && (
             <div
               className="
@@ -189,54 +190,69 @@ export default function BlogCard({
             border-t border-white/5
           "
         >
-          <span className="text-xs text-neutral-500 mb-3">
+          {/* DATE + READING TIME (fixed slot) */}
+          <span className="text-xs text-neutral-500 mb-3 h-[16px] leading-4">
             {formattedDate} · {readingTime} {ui.article.minutes}
           </span>
 
-          {category && (
-            <Link
-              href={categoryHref}
-              className="
-                mb-3 inline-block text-[11px] uppercase tracking-wider
-                text-[#00C2C2]/90 border border-[#00C2C2]/40 rounded-full
-                px-2 py-[2px] bg-[#00C2C2]/5
-              "
-            >
-              {categoryName}
-            </Link>
-          )}
+          {/* CATEGORY (fixed slot, keeps alignment even if absent) */}
+          <div className="mb-3 h-[22px]">
+            {category ? (
+              <Link
+                href={categoryHref}
+                className="
+                  inline-flex h-[22px] items-center
+                  text-[11px] uppercase tracking-wider
+                  text-[#00C2C2]/90 border border-[#00C2C2]/40 rounded-full
+                  px-2 bg-[#00C2C2]/5
+                "
+              >
+                {categoryName}
+              </Link>
+            ) : (
+              <span className="inline-block h-[22px]" />
+            )}
+          </div>
 
+          {/* TITLE (fixed height, 3 lines max) */}
           <Link
             href={postHref}
             className="
-              block text-xl font-semibold text-white leading-snug mb-4
-              line-clamp-3 min-h-[4.5em]
+              block text-xl font-semibold text-white
+              leading-[1.25] mb-4
+              line-clamp-3
+              h-[72px]
             "
           >
             {highlightText(title, highlightQuery)}
           </Link>
 
-          <p className="text-neutral-400 text-sm leading-relaxed mb-5 min-h-[60px] line-clamp-3">
+          {/* EXCERPT (fixed height, 3 lines max) */}
+          <p className="text-neutral-400 text-sm leading-[1.5] mb-5 line-clamp-3 h-[63px]">
             {highlightText(description, highlightQuery)}
           </p>
 
-          <div className="flex flex-wrap gap-2 mb-6">
-            {tags.slice(0, 3).map((tag, index) => (
-              <Link
-                key={`${tag.slug}-${index}`}
-                href={`/${locale}/blog/tag/${tag.slug}`}
-                className="
-                  h-[26px] px-3 rounded-full flex items-center
-                  text-[11px] uppercase tracking-wide
-                  border border-neutral-700/60 bg-neutral-900/70 text-neutral-400
-                "
-              >
-                #{tag.name}
-              </Link>
-            ))}
+          {/* TAGS (fixed height, single row, no wrap) */}
+          <div className="mb-6 h-[26px] overflow-hidden">
+            <div className="flex flex-nowrap gap-2 overflow-hidden">
+              {tags.slice(0, 3).map((tag, index) => (
+                <Link
+                  key={`${tag.slug}-${index}`}
+                  href={`/${locale}/blog/tag/${tag.slug}`}
+                  className="
+                    h-[26px] shrink-0 px-3 rounded-full flex items-center
+                    text-[11px] uppercase tracking-wide
+                    border border-neutral-700/60 bg-neutral-900/70 text-neutral-400
+                  "
+                >
+                  #{tag.name}
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-auto flex items-center justify-between">
+          {/* FOOTER (fixed height) */}
+          <div className="mt-auto flex items-center justify-between h-[32px]">
             <Link
               href={postHref}
               className="
