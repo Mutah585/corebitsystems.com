@@ -90,6 +90,6 @@ export default function robots(): MetadataRoute.Robots {
 
     // Canonical sitemap + host
     sitemap: `${SEO_BASE.siteUrl}/sitemap.xml`,
-    host: SEO_BASE.siteUrl,
+    host: new URL(SEO_BASE.siteUrl).hostname,
   };
 }
