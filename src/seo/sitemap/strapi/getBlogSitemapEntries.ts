@@ -151,7 +151,7 @@ function parseStrapiPagination(json: unknown): { pageCount: number } {
  * --------------------------------------- */
 
 async function fetchCollectionPage(params: {
-  endpoint: string; // "posts" | "post-categories" | "post-tags"
+  endpoint: string; // "posts" | "categories" | "tags"
   lang: Locale;
   page: number;
   pageSize: number;
@@ -308,8 +308,10 @@ export async function getBlogSitemapEntries(): Promise<SitemapEntry[]> {
   // Можно было бы Promise.all, но тут меньше шанс “прибить” Strapi резким параллелизмом.
   for (const lang of locales) {
     postsByLang[lang] = await fetchCollectionAll("posts", lang);
-    categoriesByLang[lang] = await fetchCollectionAll("post-categories", lang);
-    tagsByLang[lang] = await fetchCollectionAll("post-tags", lang);
+
+    // FIX: реальные эндпоинты Strapi у тебя /api/categories и /api/tags (а не post-categories/post-tags)
+    categoriesByLang[lang] = await fetchCollectionAll("categories", lang);
+    tagsByLang[lang] = await fetchCollectionAll("tags", lang);
   }
 
   const postEntries = buildEntriesByDocumentId({
