@@ -29,6 +29,7 @@ export type SitemapEntry = {
  * --------------------------------------- */
 
 function toStrapiLocale(locale: string): string {
+  // у тебя Locale = "bg", а в Strapi = "bg-BG"
   return locale === "bg" ? "bg-BG" : locale;
 }
 
@@ -46,7 +47,14 @@ function toYmd(iso?: string | null): string | undefined {
 function pickMaxIso(a?: string | null, b?: string | null): string | undefined {
   if (!a) return b ?? undefined;
   if (!b) return a ?? undefined;
-  return new Date(a).getTime() >= new Date(b).getTime() ? a : b;
+
+  const ta = new Date(a).getTime();
+  const tb = new Date(b).getTime();
+
+  if (Number.isNaN(ta)) return b ?? undefined;
+  if (Number.isNaN(tb)) return a ?? undefined;
+
+  return ta >= tb ? a : b;
 }
 
 /* -----------------------------------------
@@ -123,40 +131,84 @@ function parseStrapiResponseData(json: unknown): unknown[] {
   return getArray(data) ?? [];
 }
 
+function parseStrapiPagination(json: unknown): { pageCount: number } {
+  if (!isObject(json)) return { pageCount: 1 };
+
+  const meta = getProp(json, "meta");
+  if (!isObject(meta)) return { pageCount: 1 };
+
+  const pagination = getProp(meta, "pagination");
+  if (!isObject(pagination)) return { pageCount: 1 };
+
+  const pageCountRaw = getProp(pagination, "pageCount");
+  const pageCount = typeof pageCountRaw === "number" && pageCountRaw >= 1 ? pageCountRaw : 1;
+
+  return { pageCount };
+}
+
 /* -----------------------------------------
- * Fetch collections
+ * Fetch collections (with pagination)
  * --------------------------------------- */
 
-async function fetchCollection(
-  endpoint: string, // "posts" | "post-categories" | "post-tags"
-  lang: Locale
-): Promise<StrapiItem[]> {
+async function fetchCollectionPage(params: {
+  endpoint: string; // "posts" | "post-categories" | "post-tags"
+  lang: Locale;
+  page: number;
+  pageSize: number;
+}): Promise<{ items: StrapiItem[]; pageCount: number }> {
+  const { endpoint, lang, page, pageSize } = params;
+
   const base = strapiBaseUrl();
   const strapiLang = toStrapiLocale(lang);
 
   const url =
     `${base}/api/${endpoint}?locale=${encodeURIComponent(strapiLang)}` +
     `&fields[0]=documentId&fields[1]=slug&fields[2]=updatedAt` +
-    `&pagination[pageSize]=1000&publicationState=live`;
+    `&pagination[page]=${page}&pagination[pageSize]=${pageSize}` +
+    `&publicationState=live`;
 
-  try {
-    const res = await fetch(url, { next: { revalidate: 86400 } });
+  const res = await fetch(url, {
+    // ВАЖНО: кэшируем ТОЛЬКО sitemap route (revalidate=3600),
+    // а тут всегда берём актуальные данные.
+    cache: "no-store",
+  });
 
-    if (!res.ok) {
-      console.error(
-        `[sitemap] Error fetching ${endpoint} for ${lang}: ${res.status} ${res.statusText}`
-      );
-      return [];
-    }
-
-    const json: unknown = await res.json();
-    const data = parseStrapiResponseData(json);
-
-    return data.map(parseStrapiItem).filter((x): x is StrapiItem => Boolean(x));
-  } catch (err: unknown) {
-    console.error(`[sitemap] Fetch failed for ${endpoint} ${lang}`, err);
-    return [];
+  if (!res.ok) {
+    console.error(
+      `[sitemap] Error fetching ${endpoint} for ${lang}: ${res.status} ${res.statusText}`
+    );
+    return { items: [], pageCount: 1 };
   }
+
+  const json: unknown = await res.json();
+  const data = parseStrapiResponseData(json);
+  const { pageCount } = parseStrapiPagination(json);
+
+  const items = data.map(parseStrapiItem).filter((x): x is StrapiItem => Boolean(x));
+
+  return { items, pageCount };
+}
+
+async function fetchCollectionAll(endpoint: string, lang: Locale): Promise<StrapiItem[]> {
+  const pageSize = 250; // безопаснее, чем 1000; и не упираемся в лимиты/прокси
+  let page = 1;
+
+  const out: StrapiItem[] = [];
+
+  // первая страница — чтобы узнать pageCount
+  const first = await fetchCollectionPage({ endpoint, lang, page, pageSize });
+  out.push(...first.items);
+
+  const pageCount = first.pageCount || 1;
+  if (pageCount <= 1) return out;
+
+  // остальные страницы
+  for (page = 2; page <= pageCount; page++) {
+    const next = await fetchCollectionPage({ endpoint, lang, page, pageSize });
+    out.push(...next.items);
+  }
+
+  return out;
 }
 
 /* -----------------------------------------
@@ -195,11 +247,11 @@ function buildEntriesByDocumentId(params: {
 
       acc.variants[lang] = absoluteUrl;
       acc.slugByLang[lang] = it.slug;
-      acc.maxUpdatedAt = pickMaxIso(acc.maxUpdatedAt, it.updatedAt) ?? acc.maxUpdatedAt;
 
-      if (lang === defaultLocale) {
-        acc.baseSlug = it.slug;
-      }
+      const nextMax = pickMaxIso(acc.maxUpdatedAt, it.updatedAt);
+      if (nextMax) acc.maxUpdatedAt = nextMax;
+
+      if (lang === defaultLocale) acc.baseSlug = it.slug;
 
       byDoc.set(it.documentId, acc);
     }
@@ -216,8 +268,12 @@ function buildEntriesByDocumentId(params: {
 
     if (!locUrl) continue;
 
-    const locLang =
-      (locUrl.replace(`${SEO_BASE.siteUrl}/`, "").slice(0, 2) as Locale) || defaultLocale;
+    // Вычислим язык из URL: https://site/{lang}/...
+    const afterBase = locUrl.startsWith(`${SEO_BASE.siteUrl}/`)
+      ? locUrl.slice(`${SEO_BASE.siteUrl}/`.length)
+      : locUrl;
+
+    const locLang = (afterBase.slice(0, 2) as Locale) || defaultLocale;
 
     const canonicalSlug =
       acc.baseSlug || acc.slugByLang[locLang] || locUrl.split("/").pop() || "item";
@@ -249,10 +305,11 @@ export async function getBlogSitemapEntries(): Promise<SitemapEntry[]> {
   const categoriesByLang = {} as Record<Locale, StrapiItem[]>;
   const tagsByLang = {} as Record<Locale, StrapiItem[]>;
 
+  // Можно было бы Promise.all, но тут меньше шанс “прибить” Strapi резким параллелизмом.
   for (const lang of locales) {
-    postsByLang[lang] = await fetchCollection("posts", lang);
-    categoriesByLang[lang] = await fetchCollection("post-categories", lang);
-    tagsByLang[lang] = await fetchCollection("post-tags", lang);
+    postsByLang[lang] = await fetchCollectionAll("posts", lang);
+    categoriesByLang[lang] = await fetchCollectionAll("post-categories", lang);
+    tagsByLang[lang] = await fetchCollectionAll("post-tags", lang);
   }
 
   const postEntries = buildEntriesByDocumentId({
