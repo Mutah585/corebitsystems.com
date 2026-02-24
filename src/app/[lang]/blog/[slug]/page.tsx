@@ -485,5 +485,5 @@ export default async function ArticlePage(props: {
         </div>
       </article>
     </>
-  );
+  ); 
 }

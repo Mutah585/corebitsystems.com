@@ -62,6 +62,22 @@ function normalizePost(input: unknown): FlatStrapiPost {
 }
 
 /* ============================================================
+   Reading time helper (HTML -> minutes)
+============================================================ */
+
+function estimateReadingTimeMinutesFromHtml(html: string): number {
+  const text = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!text) return 1;
+
+  const words = text.split(" ").length;
+  return Math.max(1, Math.ceil(words / 200)); // 200 wpm
+}
+
+/* ============================================================
    Locale mapping (Strapi v5 <-> Next)
 ============================================================ */
 
@@ -227,12 +243,16 @@ export function mapStrapiPostToPreview(
   const raw = normalizePost(input);
   const post = pickPostForLocale(raw, locale);
 
+  // ✅ compute reading time from content if Strapi field missing
+  const contentHtml = richTextToHtml(post.content);
+  const computedReading = estimateReadingTimeMinutesFromHtml(contentHtml);
+
   return {
     slug: post.slug ?? String(post.id),
     title: post.title ?? "",
     description: post.excerpt ?? "",
     date: post.publishedAt ?? post.date ?? "",
-    readingTimeMinutes: post.readingTimeMinutes ?? 1,
+    readingTimeMinutes: post.readingTimeMinutes ?? computedReading,
 
     // ✅ НОРМАЛИЗОВАННЫЙ URL
     cover: resolveMediaUrl(post.cover?.url),
@@ -250,6 +270,10 @@ export function mapStrapiPostToPreview(
 export function mapStrapiPostToFull(input: unknown, locale: Locale): BlogPost {
   const raw = normalizePost(input);
   const post = pickPostForLocale(raw, locale);
+
+  // ✅ compute reading time from content if Strapi field missing
+  const contentHtml = richTextToHtml(post.content);
+  const computedReading = estimateReadingTimeMinutesFromHtml(contentHtml);
 
   const categoryData = post.category ? adaptCategory(post.category, locale) : null;
   const tagsData = adaptTags(post.tags, locale);
@@ -270,7 +294,7 @@ export function mapStrapiPostToFull(input: unknown, locale: Locale): BlogPost {
     tagsData,
 
     date: post.publishedAt ?? "",
-    readingTimeMinutes: post.readingTimeMinutes ?? 1,
+    readingTimeMinutes: post.readingTimeMinutes ?? computedReading,
 
     manualCover: null,
 

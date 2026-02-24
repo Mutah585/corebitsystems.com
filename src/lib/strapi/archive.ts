@@ -2,6 +2,7 @@
 import "server-only";
 
 import type { Locale } from "@/lib/i18n";
+import { toStrapiLocale } from "@/lib/strapi/strapiLocale";
 
 interface StrapiPostDate {
   publishedAt?: string;
@@ -26,12 +27,14 @@ export async function fetchArchiveYears(
     ? RAW_STRAPI_URL
     : `${RAW_STRAPI_URL.replace(/\/$/, "")}/api`;
 
+  const strapiLocale = toStrapiLocale(locale);
+
   let res: Response;
 
   try {
     res = await fetch(
       `${STRAPI_API_URL}/posts` +
-        `?locale=${locale}` +
+        `?locale=${strapiLocale}` +
         `&fields[0]=publishedAt` +
         `&sort[0]=publishedAt:desc`,
       {
@@ -50,11 +53,7 @@ export async function fetchArchiveYears(
 
   if (!res.ok) {
     if (process.env.NODE_ENV === "development") {
-      console.info(
-        "[Strapi response error]",
-        res.status,
-        await res.text()
-      );
+      console.info("[Strapi response error]", res.status, await res.text());
     }
     return [];
   }
@@ -76,9 +75,7 @@ export async function fetchArchiveYears(
   for (const post of json.data) {
     if (!post.publishedAt) continue;
 
-    const year = new Date(post.publishedAt)
-      .getFullYear()
-      .toString();
+    const year = new Date(post.publishedAt).getFullYear().toString();
 
     years.set(year, (years.get(year) ?? 0) + 1);
   }
