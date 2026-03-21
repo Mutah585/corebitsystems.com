@@ -4,19 +4,81 @@
  * LANG DEFINITIONS
  * ------------------------------------------------------ */
 export interface SEOLanguageEntry {
-  code: "en" | "ru" | "bg";
-  hrefLang: "en-US" | "ru-RU" | "bg-BG";
-  isDefault?: boolean;
+  code: string;
+  hrefLang: string;
+  ogLocale: string;
+  accent: string;
+  isDefault: boolean;
 }
 
-export const SEO_LANGUAGES: readonly SEOLanguageEntry[] = [
-  { code: "en", hrefLang: "en-US", isDefault: true },
-  { code: "ru", hrefLang: "ru-RU" },
-  { code: "bg", hrefLang: "bg-BG" },
-] as const;
+export const SEO_LANGUAGES = [
+  {
+    code: "en",
+    hrefLang: "en-US",
+    ogLocale: "en_US",
+    accent: "#00C2C2",
+    isDefault: true,
+  },
+  {
+    code: "ru",
+    hrefLang: "ru-RU",
+    ogLocale: "ru_RU",
+    accent: "#00B8B8",
+    isDefault: false,
+  },
+  {
+    code: "bg",
+    hrefLang: "bg-BG",
+    ogLocale: "bg_BG",
+    accent: "#00AAAA",
+    isDefault: false,
+  },
+] as const satisfies readonly SEOLanguageEntry[];
 
 export type SEOLang = (typeof SEO_LANGUAGES)[number]["code"];
-export type SEOHrefLang = SEOLanguageEntry["hrefLang"] | "x-default";
+export type SEOHrefLang =
+  | (typeof SEO_LANGUAGES)[number]["hrefLang"]
+  | "x-default";
+
+/* --------------------------------------------------------
+ * LANGUAGE REGISTRY HELPERS
+ * ------------------------------------------------------ */
+const DEFAULT_LANGUAGE =
+  SEO_LANGUAGES.find((lang) => lang.isDefault) ?? SEO_LANGUAGES[0];
+
+export const DEFAULT_SEO_LANG = DEFAULT_LANGUAGE.code as SEOLang;
+
+export const SEO_LANGUAGE_CODES = SEO_LANGUAGES.map(
+  (lang) => lang.code,
+) as readonly SEOLang[];
+
+export const SEO_HREFLANG_MAP = Object.fromEntries(
+  SEO_LANGUAGES.map((lang) => [lang.code, lang.hrefLang]),
+) as Record<SEOLang, (typeof SEO_LANGUAGES)[number]["hrefLang"]>;
+
+export const SEO_OG_LOCALE_MAP = Object.fromEntries(
+  SEO_LANGUAGES.map((lang) => [lang.code, lang.ogLocale]),
+) as Record<SEOLang, string>;
+
+export const SEO_LOCALE_ACCENT_MAP = Object.fromEntries(
+  SEO_LANGUAGES.map((lang) => [lang.code, lang.accent]),
+) as Record<SEOLang, string>;
+
+export const isSEOLang = (value: string): value is SEOLang => {
+  return SEO_LANGUAGE_CODES.includes(value as SEOLang);
+};
+
+export const getHrefLangByCode = (code: string): string | undefined => {
+  return SEO_LANGUAGES.find((lang) => lang.code === code)?.hrefLang;
+};
+
+export const getOgLocaleByCode = (code: string): string | undefined => {
+  return SEO_LANGUAGES.find((lang) => lang.code === code)?.ogLocale;
+};
+
+export const getAccentByCode = (code: string): string | undefined => {
+  return SEO_LANGUAGES.find((lang) => lang.code === code)?.accent;
+};
 
 /* --------------------------------------------------------
  * BASE CONFIG
@@ -29,13 +91,13 @@ export const SEO_BASE = {
     en: "Corebit Systems",
     ru: "Corebit Systems",
     bg: "Corebit Systems",
-  },
+  } satisfies Partial<Record<SEOLang, string>>,
 
   siteDescription: {
     en: "Premium web development & mobile apps. Corebit Systems builds digital products your clients actually use.",
     ru: "Премиальная веб-разработка и мобильные приложения. Corebit Systems создаёт цифровые продукты, которыми действительно пользуются.",
     bg: "Премиум уеб разработка и мобилни приложения. Corebit Systems създава дигитални продукти, които клиентите ви наистина използват.",
-  },
+  } satisfies Partial<Record<SEOLang, string>>,
 
   siteName: "Corebit Systems",
 
@@ -60,7 +122,7 @@ export const SEO_BASE = {
       en: "Commission for Personal Data Protection (Bulgaria)",
       ru: "Комиссия по защите персональных данных Болгарии",
       bg: "Комисия за защита на личните данни",
-    },
+    } satisfies Partial<Record<SEOLang, string>>,
     url: "https://www.cpdp.bg/",
   } as const,
 
@@ -75,23 +137,18 @@ export const SEO_BASE = {
     x: "https://twitter.com/CorebitSystems",
     facebook: "https://www.facebook.com/corebitsystems",
     linkedin: "https://www.linkedin.com/company/corebit-systems/",
-  },
+  } as const,
 
   robots: { index: true, follow: true },
 
   ogImages: ["/og-corebit.jpg"],
 
-  localeAccentMap: {
-    en: "#00C2C2",
-    ru: "#00B8B8",
-    bg: "#00AAAA",
-  } as const,
-
-  hlToOgLocale: {
-    en: "en_US",
-    ru: "ru_RU",
-    bg: "bg_BG",
-  } as const,
+  /**
+   * Backward-compatible derived maps
+   */
+  localeAccentMap: SEO_LOCALE_ACCENT_MAP,
+  hlToOgLocale: SEO_OG_LOCALE_MAP,
+  defaultLang: DEFAULT_SEO_LANG,
 } as const;
 
 /* --------------------------------------------------------
@@ -115,7 +172,10 @@ const collapseSlashes = (path: string): string => {
   return path.replace(/\/{2,}/g, "/");
 };
 
-export const isLangRoot = (path: string): path is `/${SEOLang}` => {
+/* --------------------------------------------------------
+ * PATH HELPERS
+ * ------------------------------------------------------ */
+export const isLangRoot = (path: string): path is `/${string}` => {
   const norm = normalizePath(path);
   return SEO_LANGUAGES.some((lang) => norm === `/${lang.code}`);
 };
@@ -124,8 +184,8 @@ export const extractLangFromPath = (path: string): SEOLang | null => {
   const norm = normalizePath(path);
   const first = norm.split("/").filter(Boolean)[0];
 
-  if (SEO_LANGUAGES.some((l) => l.code === first)) {
-    return first as SEOLang;
+  if (first && isSEOLang(first)) {
+    return first;
   }
 
   return null;
@@ -150,7 +210,7 @@ export const normalizePath = (input: string): string => {
       value = u.pathname || "/";
     }
   } catch {
-    // ignore bad absolute URL and continue with raw string
+    // ignore malformed absolute URL and continue with raw string
   }
 
   value = stripQueryAndHash(value);
@@ -182,7 +242,7 @@ export const stripLangFromPath = (path: string): string => {
 /* --------------------------------------------------------
  * BUILD LOCALIZED PATH
  * ------------------------------------------------------ */
-export const buildLocalizedPath = (lang: SEOLang, path: string): string => {
+export const buildLocalizedPath = (lang: string, path: string): string => {
   const basePath = stripLangFromPath(path);
 
   if (basePath === "/") return `/${lang}`;
