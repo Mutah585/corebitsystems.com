@@ -3,20 +3,31 @@ import type { MetadataRoute } from "next";
 import { SEO_BASE } from "@/seo/config";
 
 /**
- * Corebit-grade robots:
- * - Dev/Staging: hard block everything
- * - Prod: block sensitive/internal paths
- * - Explicitly allow /api/og for social crawlers (Twitter/X, FB, LinkedIn, Slack, Discord, etc.)
+ * Corebit-grade robots — premium edition
+ *
+ * Goals:
+ * - Dev / staging: block everything
+ * - Prod: allow indexing of public pages only
+ * - Keep sensitive / noisy paths closed
+ * - Explicitly allow OG image endpoint for social unfurlers
  * - Keep sitemap + host
  *
  * Notes:
- * - We intentionally DO NOT add `Allow: /` (default is allow-all unless disallowed).
- * - We keep `/api/` blocked, but carve out a clean exception for `/api/og`.
+ * - We intentionally do NOT add `Allow: /` globally.
+ *   By default, everything is crawlable unless explicitly disallowed.
+ *
+ * - We block `/api/` broadly, but carve out `/api/og`
+ *   because social crawlers need it for previews.
+ *
+ * - Separate rule groups are kept on purpose:
+ *   this makes crawler intent explicit and easier to extend later.
  */
 export default function robots(): MetadataRoute.Robots {
   const isProd = process.env.NODE_ENV === "production";
 
-  // 🔒 Dev / Staging — fully closed
+  /* -----------------------------------------
+     DEV / STAGING — fully closed
+  ----------------------------------------- */
   if (!isProd) {
     return {
       rules: [
@@ -28,67 +39,86 @@ export default function robots(): MetadataRoute.Robots {
     };
   }
 
-  // ✅ Production — secure + social-preview friendly
+  /* -----------------------------------------
+     Shared path policy
+  ----------------------------------------- */
+  const SOCIAL_OG_ALLOW = ["/api/og", "/api/og/"];
+
+  const SENSITIVE_DISALLOW = [
+    "/api/",
+    "/admin/",
+    "/login/",
+    "/private/",
+    "/cdn-cgi/",
+
+    // Future-safe reserved/internal areas
+    "/_next/webpack-hmr",
+    "/_vercel/",
+  ];
+
+  /* -----------------------------------------
+     Known social / unfurl bots
+     These bots often fetch OG assets for rich previews.
+  ----------------------------------------- */
+  const SOCIAL_BOTS = [
+    // X / Twitter
+    "Twitterbot",
+
+    // Meta
+    "facebookexternalhit",
+    "Facebot",
+
+    // LinkedIn
+    "LinkedInBot",
+
+    // Slack
+    "Slackbot-LinkExpanding",
+    "Slackbot",
+
+    // Discord
+    "Discordbot",
+
+    // Telegram / WhatsApp
+    "TelegramBot",
+    "WhatsApp",
+
+    // Pinterest
+    "Pinterest",
+  ];
+
   return {
     rules: [
       /**
-       * 1) Social / link preview bots
-       * We explicitly allow OG image endpoint even if /api/ is blocked globally.
-       * (Some bots are extra strict and appreciate a dedicated group.)
+       * 1) Social / preview crawlers
+       * Allow OG endpoint explicitly, while keeping internal paths closed.
        */
       {
-        userAgent: [
-          // Twitter / X
-          "Twitterbot",
-          // Facebook
-          "facebookexternalhit",
-          "Facebot",
-          // LinkedIn
-          "LinkedInBot",
-          // Slack / Discord / other chat unfurlers
-          "Slackbot-LinkExpanding",
-          "Slackbot",
-          "Discordbot",
-          // Telegram / WhatsApp / others (best-effort)
-          "TelegramBot",
-          "WhatsApp",
-          // Pinterest / misc
-          "Pinterest",
-        ],
-        allow: ["/api/og", "/api/og/"],
-        disallow: [
-          "/api/",
-          "/admin/",
-          "/login/",
-          "/private/",
-          "/cdn-cgi/",
-        ],
+        userAgent: SOCIAL_BOTS,
+        allow: SOCIAL_OG_ALLOW,
+        disallow: SENSITIVE_DISALLOW,
       },
 
       /**
-       * 2) Default rule for everyone else (including Google/Bing)
-       * Block sensitive paths; keep everything else indexable.
+       * 2) Main search crawlers
+       * Explicitly define policy for major engines.
+       * This is not strictly required, but keeps intent premium and explicit.
+       */
+      {
+        userAgent: ["Googlebot", "Bingbot", "Yandex", "DuckDuckBot"],
+        allow: SOCIAL_OG_ALLOW,
+        disallow: SENSITIVE_DISALLOW,
+      },
+
+      /**
+       * 3) Default fallback for everyone else
        */
       {
         userAgent: "*",
-
-        // Carve-out exception: OG images must remain fetchable
-        allow: ["/api/og", "/api/og/"],
-
-        // Block sensitive / noisy areas
-        disallow: [
-          "/api/",
-          "/admin/",
-          "/login/",
-          "/private/",
-          "/cdn-cgi/",
-          // Optional hardening (uncomment if you ever introduce these)
-          // "/_next/webpack-hmr",
-        ],
+        allow: SOCIAL_OG_ALLOW,
+        disallow: SENSITIVE_DISALLOW,
       },
     ],
 
-    // Canonical sitemap + host
     sitemap: `${SEO_BASE.siteUrl}/sitemap.xml`,
     host: new URL(SEO_BASE.siteUrl).hostname,
   };
