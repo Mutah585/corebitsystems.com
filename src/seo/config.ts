@@ -1,4 +1,5 @@
-// seo/config.ts
+// src/seo/config.ts
+
 /* --------------------------------------------------------
  * LANG DEFINITIONS
  * ------------------------------------------------------ */
@@ -18,21 +19,18 @@ export type SEOLang = (typeof SEO_LANGUAGES)[number]["code"];
 export type SEOHrefLang = SEOLanguageEntry["hrefLang"] | "x-default";
 
 /* --------------------------------------------------------
- * BASE CONFIG (V8.1)
+ * BASE CONFIG
  * ------------------------------------------------------ */
 export const SEO_BASE = {
-  /* Host */
   siteUrl: "https://corebitsystems.io",
   domain: "https://corebitsystems.io",
 
-  /* Multi-language Titles */
   defaultTitle: {
     en: "Corebit Systems",
     ru: "Corebit Systems",
     bg: "Corebit Systems",
   },
 
-  /* Multi-language Descriptions */
   siteDescription: {
     en: "Premium web development & mobile apps. Corebit Systems builds digital products your clients actually use.",
     ru: "Премиальная веб-разработка и мобильные приложения. Corebit Systems создаёт цифровые продукты, которыми действительно пользуются.",
@@ -41,16 +39,12 @@ export const SEO_BASE = {
 
   siteName: "Corebit Systems",
 
-  /* Branding */
   logo: "/logo.png",
   ogImage: "/og-corebit.jpg",
 
   favicon: "/favicon.ico",
   appleTouchIcon: "/apple-touch-icon.png",
 
-  /* ----------------------------------------------------
-   * Legal / Data Protection
-   * ---------------------------------------------------- */
   dataController: {
     legalName: "VIP TRANSFERS LTD",
     country: "BG",
@@ -70,44 +64,72 @@ export const SEO_BASE = {
     url: "https://www.cpdp.bg/",
   } as const,
 
-  /* Contact */
   contacts: {
     email: "info@corebitsystems.io",
     phone: "+359 88 290 5657",
-    address: "Bulgaria, Burgas", // можно обновить при переезде
+    address: "Bulgaria, Burgas",
     country: "BG",
   } as const,
 
-  /* Social */
   social: {
-  x: "https://twitter.com/CorebitSystems",
-  facebook: "https://www.facebook.com/corebitsystems",
-  linkedin: "https://www.linkedin.com/company/corebit-systems/",
-},
+    x: "https://twitter.com/CorebitSystems",
+    facebook: "https://www.facebook.com/corebitsystems",
+    linkedin: "https://www.linkedin.com/company/corebit-systems/",
+  },
 
   robots: { index: true, follow: true },
 
-  /* Default OG Images */
   ogImages: ["/og-corebit.jpg"],
 
-  /* ----------------------------------------------------
-   * NEW V8.1 — Dynamic Accent per Locale
-   * ---------------------------------------------------- */
   localeAccentMap: {
     en: "#00C2C2",
     ru: "#00B8B8",
     bg: "#00AAAA",
   } as const,
 
-  /* ----------------------------------------------------
-   * OG Locales (for OpenGraph)
-   * ---------------------------------------------------- */
   hlToOgLocale: {
     en: "en_US",
     ru: "ru_RU",
     bg: "bg_BG",
   } as const,
 } as const;
+
+/* --------------------------------------------------------
+ * HELPERS
+ * ------------------------------------------------------ */
+const stripQueryAndHash = (input: string): string => {
+  return input.split("#")[0].split("?")[0] || "/";
+};
+
+const removeTrailingSlash = (path: string): string => {
+  if (path === "/") return "/";
+  return path.replace(/\/+$/, "") || "/";
+};
+
+const ensureLeadingSlash = (path: string): string => {
+  if (!path) return "/";
+  return path.startsWith("/") ? path : `/${path}`;
+};
+
+const collapseSlashes = (path: string): string => {
+  return path.replace(/\/{2,}/g, "/");
+};
+
+export const isLangRoot = (path: string): path is `/${SEOLang}` => {
+  const norm = normalizePath(path);
+  return SEO_LANGUAGES.some((lang) => norm === `/${lang.code}`);
+};
+
+export const extractLangFromPath = (path: string): SEOLang | null => {
+  const norm = normalizePath(path);
+  const first = norm.split("/").filter(Boolean)[0];
+
+  if (SEO_LANGUAGES.some((l) => l.code === first)) {
+    return first as SEOLang;
+  }
+
+  return null;
+};
 
 /* --------------------------------------------------------
  * PATH NORMALIZER
@@ -117,43 +139,54 @@ export const normalizePath = (input: string): string => {
 
   if (/^(mailto:|tel:|file:)/i.test(input)) return "/";
 
-  if (input.startsWith("./")) input = input.slice(1);
-  if (input.startsWith("../")) input = input.replace(/^\.\.\//, "/");
+  let value = input.trim();
+
+  if (value.startsWith("./")) value = value.slice(1);
+  if (value.startsWith("../")) value = value.replace(/^(\.\.\/)+/, "/");
 
   try {
-    if (input.startsWith("http://") || input.startsWith("https://")) {
-      const u = new URL(input);
-      const path = u.pathname || "/";
-      return path === "" ? "/" : path;
+    if (value.startsWith("http://") || value.startsWith("https://")) {
+      const u = new URL(value);
+      value = u.pathname || "/";
     }
-  } catch {}
+  } catch {
+    // ignore bad absolute URL and continue with raw string
+  }
 
-  const collapsed = input.replace(/\/+/g, "/");
-  return collapsed.startsWith("/") ? collapsed : `/${collapsed}`;
+  value = stripQueryAndHash(value);
+  value = ensureLeadingSlash(value);
+  value = collapseSlashes(value);
+  value = removeTrailingSlash(value);
+
+  return value || "/";
 };
 
 /* --------------------------------------------------------
  * STRIP LANG FROM PATH
  * ------------------------------------------------------ */
 export const stripLangFromPath = (path: string): string => {
-  let norm = normalizePath(path);
-  let changed = true;
+  const norm = normalizePath(path);
 
-  while (changed) {
-    changed = false;
-    for (const lang of SEO_LANGUAGES) {
-      const prefix = `/${lang.code}`;
-      if (norm === prefix) {
-        norm = "/";
-        changed = true;
-      } else if (norm.startsWith(`${prefix}/`)) {
-        norm = norm.slice(prefix.length);
-        changed = true;
-      }
+  for (const lang of SEO_LANGUAGES) {
+    const prefix = `/${lang.code}`;
+
+    if (norm === prefix) return "/";
+    if (norm.startsWith(`${prefix}/`)) {
+      return normalizePath(norm.slice(prefix.length));
     }
   }
 
-  return normalizePath(norm || "/");
+  return norm;
+};
+
+/* --------------------------------------------------------
+ * BUILD LOCALIZED PATH
+ * ------------------------------------------------------ */
+export const buildLocalizedPath = (lang: SEOLang, path: string): string => {
+  const basePath = stripLangFromPath(path);
+
+  if (basePath === "/") return `/${lang}`;
+  return `/${lang}${basePath}`;
 };
 
 /* --------------------------------------------------------
@@ -161,7 +194,7 @@ export const stripLangFromPath = (path: string): string => {
  * ------------------------------------------------------ */
 export const getCanonical = (path: string): string => {
   const norm = normalizePath(path);
-  return `${SEO_BASE.domain}${norm === "" ? "/" : norm}`;
+  return `${SEO_BASE.domain}${norm}`;
 };
 
 /* --------------------------------------------------------
@@ -172,13 +205,13 @@ export const getAlternateLinks = (path: string) => {
 
   const links = SEO_LANGUAGES.map((lang) => ({
     rel: "alternate" as const,
-    href: `${SEO_BASE.domain}/${lang.code}${basePath}`,
+    href: `${SEO_BASE.domain}${buildLocalizedPath(lang.code, basePath)}`,
     hrefLang: lang.hrefLang as SEOHrefLang,
   }));
 
   links.push({
-    rel: "alternate",
-    href: `${SEO_BASE.domain}${basePath}`,
+    rel: "alternate" as const,
+    href: `${SEO_BASE.domain}${basePath === "/" ? "/" : basePath}`,
     hrefLang: "x-default" as const,
   });
 
