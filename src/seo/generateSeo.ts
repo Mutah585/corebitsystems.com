@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import {
   SEO_BASE,
   SEO_LANGUAGES,
+  SEO_OG_LOCALE_MAP,
   type SEOLang,
   normalizePath,
   getCanonical,
@@ -97,15 +98,6 @@ const buildAlternates = (path: string): Metadata["alternates"] => {
 };
 
 /* --------------------------------------------------------
- * SEO_LANG_TO_LOCALE
- * ------------------------------------------------------ */
-const SEO_LANG_TO_LOCALE: Record<SEOLang, string> = {
-  en: "en_US",
-  ru: "ru_RU",
-  bg: "bg_BG",
-};
-
-/* --------------------------------------------------------
  * absoluteOgUrl
  * ------------------------------------------------------ */
 const absoluteOgUrl = (url: string): string => {
@@ -193,7 +185,7 @@ const normalize = (s: string) =>
     .trim();
 
 /* --------------------------------------------------------
- * generateSeo — Corebit SEO V8.6+
+ * generateSeo
  * ------------------------------------------------------ */
 export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const {
@@ -224,13 +216,12 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   const suffix =
     baseTitle === SEO_BASE.siteName ? "" : ` | ${SEO_BASE.siteName}`;
 
-  const maxTitleLen = 70; // под Bing/SEO best practice
+  const maxTitleLen = 70;
   const maxBaseLen = Math.max(1, maxTitleLen - suffix.length);
 
   const clampTitle = (s: string) => {
     if (s.length <= maxBaseLen) return s;
 
-    // режем по слову, не по живому 🙂
     const cut = s.slice(0, maxBaseLen - 1);
     const lastSpace = cut.lastIndexOf(" ");
     const safe = lastSpace > 40 ? cut.slice(0, lastSpace) : cut;
@@ -249,7 +240,8 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   let desc =
     description?.trim() ||
     SEO_BASE.siteDescription[lang] ||
-    SEO_BASE.siteDescription.en;
+    SEO_BASE.siteDescription[SEO_BASE.defaultLang] ||
+    SEO_BASE.siteName;
 
   if (autoDescriptionFromContent) {
     desc = generateSmartSubtitle(autoDescriptionFromContent, undefined, {
@@ -258,7 +250,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
   }
 
   /* --------------------------------------------------------
-   * Subtitle Engine V9 (safe)
+   * Subtitle Engine
    * ------------------------------------------------------ */
   const subtitleTone: ToneProfile = tone ?? inferToneByPath(cleanPath);
 
@@ -268,14 +260,12 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
     includeCta: includeCtaInSubtitle ?? false,
   }).slice(0, 100);
 
-  // language guard
   if (detectLang(aiSubtitleRaw) !== lang) {
     aiSubtitleRaw = translateSubtitle(lang, aiSubtitleRaw);
   }
 
   let subtitle = aiSubtitleRaw;
 
-  // remove leading title duplication
   if (subtitle.toLowerCase().startsWith(baseTitle.toLowerCase())) {
     subtitle = subtitle
       .slice(baseTitle.length)
@@ -283,7 +273,6 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       .trim();
   }
 
-  // semantic overlap guard
   const titleWords = normalize(baseTitle).split(" ").filter(Boolean);
   const subtitleWords = normalize(subtitle).split(" ").filter(Boolean);
 
@@ -310,9 +299,6 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
 
   const absoluteOg = absoluteOgUrl(ogUrl);
 
-  // ✅ Next Metadata expects:
-  // - openGraph.images: array of OG image objects (url/width/height/alt)
-  // - twitter.images: array of string URLs
   const ogImage = {
     url: absoluteOg,
     width: 1200,
@@ -354,7 +340,7 @@ export const generateSeo = (options: GenerateSeoOptions): Metadata => {
       url: canonical,
       siteName: SEO_BASE.siteName,
       type: ogType,
-      locale: SEO_LANG_TO_LOCALE[lang],
+      locale: SEO_OG_LOCALE_MAP[lang],
       images: [ogImage],
     },
 
