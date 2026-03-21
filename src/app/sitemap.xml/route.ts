@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { locales, type Locale, defaultLocale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
-import { SEO_BASE } from "@/seo/config";
+import { SEO_BASE, SEO_LANGUAGES } from "@/seo/config";
 
 import { buildSitemapTree } from "@/seo/sitemap/buildSitemapTree";
 import type { UiLink } from "@/seo/sitemap/types";
@@ -11,14 +11,14 @@ import { getBlogSitemapEntries } from "@/seo/sitemap/strapi/getBlogSitemapEntrie
 
 /**
  * Пересборка sitemap раз в час.
- * (Индексаторам достаточно, Strapi не страдает.)
+ * Индексаторам достаточно, Strapi не страдает.
  */
 export const revalidate = 3600;
 
 /**
  * lastmod:
- * - Для статики лучше фиксировать дату (через env), чтобы не шуметь в индексе.
- * - Если env не задан — lastmod для статики НЕ проставляем (и это нормально).
+ * - Для статики лучше фиксировать дату через env, чтобы не шуметь в индексе.
+ * - Если env не задан — lastmod для статики не выводим.
  *
  * Env:
  *   SITEMAP_STATIC_LASTMOD=2026-02-18
@@ -36,6 +36,13 @@ type UrlMapRecord = {
 };
 
 /* -----------------------------------------
+ * hreflang map from SEO config
+ * --------------------------------------- */
+const HREFLANG_MAP: Partial<Record<string, string>> = Object.fromEntries(
+  SEO_LANGUAGES.map((lang) => [lang.code, lang.hrefLang]),
+);
+
+/* -----------------------------------------
  * Helpers
  * --------------------------------------- */
 function flattenTree(nodes: UiLink[]): UiLink[] {
@@ -45,7 +52,10 @@ function flattenTree(nodes: UiLink[]): UiLink[] {
     for (const item of items) {
       if (!item.url) continue;
       out.push({ name: item.name, url: item.url });
-      if (item.children?.length) walk(item.children);
+
+      if (item.children?.length) {
+        walk(item.children);
+      }
     }
   };
 
@@ -69,11 +79,34 @@ function stripLangPrefix(url: string, lang: Locale): string {
 
 function normalizeYmd(value?: string): string | undefined {
   if (!value) return undefined;
-  // ожидаем YYYY-MM-DD
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return value;
+  }
+
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return undefined;
+  if (Number.isNaN(d.getTime())) {
+    return undefined;
+  }
+
   return d.toISOString().split("T")[0];
+}
+
+function getOrderedLocales(variants: Partial<Record<Locale, string>>): Locale[] {
+  return [defaultLocale, ...locales.filter((l) => l !== defaultLocale)].filter(
+    (l): l is Locale => Boolean(variants[l]),
+  );
+}
+
+function getPrimaryLoc(
+  variants: Partial<Record<Locale, string>>,
+  orderedLocales: Locale[],
+): string | undefined {
+  return variants[defaultLocale] ?? variants[orderedLocales[0]];
+}
+
+function getHrefLang(locale: Locale): string {
+  return HREFLANG_MAP[locale] ?? locale;
 }
 
 /* -----------------------------------------
@@ -84,7 +117,9 @@ export async function GET() {
     const urlMap = new Map<string, UrlMapRecord>();
     const seen = new Set<string>();
 
-    // 1) STATIC PAGES (tree)
+    /* -------------------------------------
+     * 1) STATIC PAGES (tree)
+     * ----------------------------------- */
     for (const lang of locales) {
       const dict = await getDictionary(lang);
       const tree = buildSitemapTree(dict, lang);
@@ -95,7 +130,9 @@ export async function GET() {
 
         if (!node.url.startsWith(`/${lang}`)) {
           if (IS_DEV) {
-            console.warn(`[sitemap] URL does not match locale "${lang}": ${node.url}`);
+            console.warn(
+              `[sitemap] URL does not match locale "${lang}": ${node.url}`,
+            );
           }
           continue;
         }
@@ -105,47 +142,64 @@ export async function GET() {
 
         const dedupeKey = `${lang}:${canonicalPath}`;
         if (seen.has(dedupeKey)) {
-          if (IS_DEV) console.warn(`[sitemap] Duplicate URL ignored: ${absoluteUrl}`);
+          if (IS_DEV) {
+            console.warn(`[sitemap] Duplicate URL ignored: ${absoluteUrl}`);
+          }
           continue;
         }
+
         seen.add(dedupeKey);
 
-        const record: UrlMapRecord = urlMap.get(canonicalPath) ?? { variants: {} };
+        const record: UrlMapRecord =
+          urlMap.get(canonicalPath) ?? { variants: {} };
+
         record.variants[lang] = absoluteUrl;
 
-        // lastmod для статики — только если явно задано через env
-        if (!record.lastmod && staticLastmod) record.lastmod = staticLastmod;
+        if (!record.lastmod && staticLastmod) {
+          record.lastmod = staticLastmod;
+        }
 
         urlMap.set(canonicalPath, record);
       }
     }
 
-    // 2) BLOG (posts + categories + tags via Strapi documentId)
+    /* -------------------------------------
+     * 2) BLOG (posts + categories + tags via Strapi)
+     * ----------------------------------- */
     const blogEntries = await getBlogSitemapEntries();
 
     for (const entry of blogEntries) {
       const canonicalPath = entry.canonicalPath || "/";
-      const record: UrlMapRecord = urlMap.get(canonicalPath) ?? { variants: {} };
+      const record: UrlMapRecord =
+        urlMap.get(canonicalPath) ?? { variants: {} };
 
       for (const lang of locales) {
-        const v = entry.variants[lang];
-        if (v) record.variants[lang] = v;
+        const variantUrl = entry.variants[lang];
+        if (variantUrl) {
+          record.variants[lang] = variantUrl;
+        }
       }
 
-      // lastmod: приоритет у Strapi (если есть)
       const blogLastmod = normalizeYmd(entry.lastmod);
-      if (blogLastmod) record.lastmod = blogLastmod;
+      if (blogLastmod) {
+        record.lastmod = blogLastmod;
+      }
 
       urlMap.set(canonicalPath, record);
     }
 
-    // Контроль лимита sitemap
     if (IS_DEV && urlMap.size > 50_000) {
-      console.warn(`[sitemap] URL count ${urlMap.size} exceeds Google limit (50k)`);
+      console.warn(
+        `[sitemap] URL count ${urlMap.size} exceeds Google sitemap limit (50k)`,
+      );
     }
 
-    // 3) Стабильный порядок URL (предсказуемые diff/кэш)
-    const entries = [...urlMap.entries()].sort(([a], [b]) => a.localeCompare(b));
+    /* -------------------------------------
+     * 3) Stable order
+     * ----------------------------------- */
+    const entries = [...urlMap.entries()].sort(([a], [b]) =>
+      a.localeCompare(b),
+    );
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
@@ -156,24 +210,21 @@ ${entries
   .map(([canonicalPath, record]) => {
     const { variants, lastmod } = record;
 
-    const langs = [
-      defaultLocale,
-      ...locales.filter((l) => l !== defaultLocale),
-    ].filter((l) => Boolean(variants[l]));
+    const orderedLocales = getOrderedLocales(variants);
+    if (!orderedLocales.length) return "";
 
-    if (!langs.length) return "";
-
-    const loc = variants[langs[0]];
+    const loc = getPrimaryLoc(variants, orderedLocales);
     if (!loc) return "";
 
     const safeLoc = escapeXml(loc);
 
-    const alternates = langs
-      .map((l) => {
-        const href = variants[l];
+    const alternates = orderedLocales
+      .map((locale) => {
+        const href = variants[locale];
         if (!href) return "";
+
         return `    <xhtml:link rel="alternate" hreflang="${escapeXml(
-          l
+          getHrefLang(locale),
         )}" href="${escapeXml(href)}" />`;
       })
       .filter(Boolean)
@@ -181,17 +232,16 @@ ${entries
 
     /**
      * x-default:
-     * - если есть defaultLocale — укажем её
-     * - если это главная "/" — укажем root без языкового префикса
-     * - иначе fallback на loc
+     * - Для главной "/" → root
+     * - Для всех остальных страниц → default locale variant
+     * - Если default locale variant отсутствует, fallback на loc
      */
     const xDefault =
-      variants[defaultLocale] ??
-      (canonicalPath === "/" ? `${SEO_BASE.siteUrl}/` : loc);
+      canonicalPath === "/"
+        ? `${SEO_BASE.siteUrl}/`
+        : (variants[defaultLocale] ?? loc);
 
     const lastmodValue = lastmod ?? staticLastmod;
-
-    // Если lastmod нет вообще — лучше не выводить тег (чем выводить мусор).
     const lastmodLine = lastmodValue
       ? `    <lastmod>${escapeXml(lastmodValue)}</lastmod>\n`
       : "";
@@ -200,7 +250,7 @@ ${entries
   <url>
     <loc>${safeLoc}</loc>
 ${lastmodLine}${alternates ? `${alternates}\n` : ""}    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(
-      xDefault
+      xDefault,
     )}" />
   </url>`;
   })
@@ -211,12 +261,13 @@ ${lastmodLine}${alternates ? `${alternates}\n` : ""}    <xhtml:link rel="alterna
     return new NextResponse(xml, {
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
-        // Cache-Control НЕ задаём вручную — Next/ISR + CDN справятся сами.
       },
     });
   } catch (error) {
     console.error("[sitemap] Failed to generate sitemap:", error);
-    // 500 — чтобы поисковик не “принял” пустой sitemap как валидный
-    return new NextResponse("Internal Server Error", { status: 500 });
+
+    return new NextResponse("Internal Server Error", {
+      status: 500,
+    });
   }
 }
