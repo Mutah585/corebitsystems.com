@@ -178,7 +178,7 @@ export default async function ArticlePage(props: {
     dict,
     {
       blogPostTitle: localized.title,
-    }
+    },
   );
 
   /* --------------------------------------------------------
@@ -240,8 +240,9 @@ export default async function ArticlePage(props: {
                   src={coverData.value}
                   alt={localized.title}
                   fill
-                  className="w-full h-full object-cover object-center 
-                             saturate-[1.15] contrast-[1.08]"
+                  priority
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1200px"
+                  className="w-full h-full object-cover object-center saturate-[1.15] contrast-[1.08]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-black/60" />
                 <div className="absolute -inset-px rounded-[34px] border border-[#00C2C2]/35 opacity-70 mix-blend-screen" />
@@ -282,7 +283,7 @@ export default async function ArticlePage(props: {
                       month: "long",
                       day: "numeric",
                       timeZone: "UTC",
-                    }
+                    },
                   ).format(new Date(post.date))}
                 </span>
                 <span className="opacity-50">•</span>
@@ -485,5 +486,5 @@ export default async function ArticlePage(props: {
         </div>
       </article>
     </>
-  ); 
+  );
 }
