@@ -14,6 +14,7 @@ import { getBlogSitemapEntries } from "@/seo/sitemap/strapi/getBlogSitemapEntrie
  * Индексаторам достаточно, Strapi не страдает.
  */
 export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 /**
  * lastmod:

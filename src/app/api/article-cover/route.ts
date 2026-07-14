@@ -8,6 +8,7 @@ import { buildArticleCoverPrompt } from "@/lib/blog/coverPrompt";
 import { checkRateLimit } from "@/lib/security/rateLimit";
 
 export const runtime = "nodejs"; // нужен fs
+export const dynamic = "force-dynamic";
 
 /* -------------------------------------------------------------
    SECURITY CONFIG
