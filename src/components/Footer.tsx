@@ -193,7 +193,7 @@ export default function Footer({ dict, lang }: FooterProps) {
             {dict.termsAcceptance}{" "}
             <Link
               href={`/${lang}/terms`}
-              className="text-[#00C2C2] hover:underline"
+              className="text-[#00E5E5] hover:underline"
             >
               {dict.termsOfService}
             </Link>
@@ -201,19 +201,19 @@ export default function Footer({ dict, lang }: FooterProps) {
           </p>
 
           <div className="flex flex-wrap gap-4 pt-1">
-            <Link href={`/${lang}/privacy`} className="hover:text-[#00C2C2]">
+            <Link href={`/${lang}/privacy`} className="hover:text-[#00E5E5]">
               {dict.privacyPolicy}
             </Link>
-            <Link href={`/${lang}/terms`} className="hover:text-[#00C2C2]">
+            <Link href={`/${lang}/terms`} className="hover:text-[#00E5E5]">
               {dict.termsOfService}
             </Link>
             <Link
               href={`/${lang}/cookie-policy`}
-              className="hover:text-[#00C2C2]"
+              className="hover:text-[#00E5E5]"
             >
               {dict.cookiePolicy}
             </Link>
-            <Link href={`/${lang}/sitemap`} className="hover:text-[#00C2C2]">
+            <Link href={`/${lang}/sitemap`} className="hover:text-[#00E5E5]">
               {dict.sitemap}
             </Link>
           </div>

@@ -2,6 +2,7 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
+import Image from "next/image";
 
 export default function StaticBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -42,7 +43,7 @@ export default function StaticBackground() {
           loop
           playsInline
           preload="none"
-          poster="/hero-bg.jpg"
+          poster="/hero-bg.webp"
           className="absolute inset-0 w-full h-full object-cover"
         >
           <source
@@ -51,10 +52,16 @@ export default function StaticBackground() {
           />
         </video>
       ) : (
-        <div
-          className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/hero-bg.jpg')" }}
-        />
+        <div className="absolute inset-0 w-full h-full">
+          <Image
+            src="/hero-bg.webp"
+            alt="Hero background"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+        </div>
       )}
 
       {/* ТЁМНЫЙ ОВЕРЛЕЙ */}

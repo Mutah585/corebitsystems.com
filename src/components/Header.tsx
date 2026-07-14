@@ -162,7 +162,7 @@ export default function Header({ dict, lang }: HeaderProps) {
           >
             <div className="transition-transform duration-300 group-hover:scale-105">
               <Image
-                src="/logo-dark.png"
+                src="/logo-dark.webp"
                 alt="Corebit Systems"
                 width={44}
                 height={44}

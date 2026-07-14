@@ -120,7 +120,7 @@ export default function About({ t, lang }: AboutPreviewProps) {
           <div className="absolute inset-0 rounded-2xl border border-white/10 pointer-events-none" />
 
           <Image
-            src="/team-photo.jpg"
+            src="/team-photo.webp"
             alt="Corebit Systems team"
             width={960}
             height={640}

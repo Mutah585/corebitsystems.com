@@ -39,8 +39,9 @@ export function StatItem({ label, index }: StatItemProps) {
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
-      animate={isInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined}
+      initial={{ opacity: 0, y: 28 }}
+      animate={isInView ? { opacity: 1, y: 0 } : undefined}
+      style={{ willChange: "transform, opacity" }}
       transition={{
         delay: d,
         duration: 0.65,
@@ -59,25 +60,13 @@ export function StatItem({ label, index }: StatItemProps) {
         {/* HEAD — fixed height slot + reveal */}
         <div className="min-h-[2.5em] flex items-end justify-center">
           <motion.div
-            initial={{
-              opacity: 0,
-              y: 10,
-              filter: "blur(6px)",
+            initial={{ opacity: 0, y: 10 }}
+            animate={isInView ? { opacity: 1, y: 0 } : undefined}
+            style={{
               color: "rgb(0,194,194)",
-              textShadow: "0 0 0 rgba(0,194,194,0), 0 0 0 rgba(0,194,194,0)",
+              textShadow: "0 0 12px rgba(0,194,194,0.55), 0 0 28px rgba(0,194,194,0.35)",
+              willChange: "transform, opacity",
             }}
-            animate={
-              isInView
-                ? {
-                    opacity: 1,
-                    y: 0,
-                    filter: "blur(0px)",
-                    color: "rgb(0,194,194)",
-                    textShadow:
-                      "0 0 12px rgba(0,194,194,0.55), 0 0 28px rgba(0,194,194,0.35)",
-                  }
-                : undefined
-            }
             transition={{
               delay: d + 0.08,
               duration: 0.6,
@@ -98,10 +87,11 @@ export function StatItem({ label, index }: StatItemProps) {
         {/* TAIL — fixed height slot + reveal */}
         <div className="mt-3 min-h-[4.5em] max-w-[22ch] mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 12, filter: "blur(8px)" }}
+            initial={{ opacity: 0, y: 12 }}
             animate={
-              isInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined
+              isInView ? { opacity: 1, y: 0 } : undefined
             }
+            style={{ willChange: "transform, opacity" }}
             transition={{
               delay: d + 0.18,
               duration: 0.6,

@@ -57,6 +57,13 @@ const nextConfig: NextConfig = {
       ...(isDev ? [] : ["frame-ancestors 'none'"]),
     ].join("; ");
 
+    const staticCacheHeaders = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=31536000, immutable",
+      },
+    ];
+
     return [
       {
         source: "/(.*)",
@@ -64,6 +71,46 @@ const nextConfig: NextConfig = {
           ...securityHeaders,
           { key: "Content-Security-Policy", value: csp },
         ],
+      },
+      {
+        source: "/hero-bg.webp",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/hero-bg.jpg",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/logo-dark.webp",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/logo-dark.png",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/team-photo.webp",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/team-photo.jpg",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/logo.svg",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/og-image.png",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/fonts/:path*",
+        headers: staticCacheHeaders,
+      },
+      {
+        source: "/videos/:path*",
+        headers: staticCacheHeaders,
       },
     ];
   },
