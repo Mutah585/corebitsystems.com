@@ -3,10 +3,14 @@ import type { JSONLD, JSONValue } from "./types";
 import { buildOrganizationJsonLd } from "./organization";
 import { buildWebsiteJsonLd } from "./website";
 import { buildBreadcrumbJsonLd } from "./breadcrumb";
-import { buildServiceJsonLd } from "./service";
 import { buildProductJsonLd } from "./product";
 import { buildArticleJsonLd } from "./article";
 import { buildFaqJsonLd } from "./faq";
+import { 
+  buildServiceJsonLd,
+  type ServiceAggregateRatingOptions,
+  type ServiceReviewOptions
+} from "./service";
 
 /* --------------------------------------------------------
  * Breadcrumb
@@ -23,6 +27,8 @@ export interface ServiceJsonLdOptions {
   name: string;
   description: string;
   url: string;
+  aggregateRating?: ServiceAggregateRatingOptions;
+  reviews?: ServiceReviewOptions[];
 }
 
 /* --------------------------------------------------------
