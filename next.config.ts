@@ -73,6 +73,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/_next/image",
+        headers: staticCacheHeaders,
+      },
+      {
         source: "/hero-bg.webp",
         headers: staticCacheHeaders,
       },

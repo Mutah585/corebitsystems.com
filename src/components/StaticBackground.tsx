@@ -52,7 +52,7 @@ export default function StaticBackground() {
           />
         </video>
       ) : (
-        <div className="absolute inset-0 w-full h-full">
+        <div className="relative w-full h-full">
           <Image
             src="/hero-bg.webp"
             alt="Hero background"
