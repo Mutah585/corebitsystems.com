@@ -33,7 +33,8 @@ export const blogUI = {
       read: "Read",
       minutes: "min read",
       back: "Back to blog",
-      related: "Related articles"
+      related: "Related articles",
+      readMoreAbout: "Read more about \"{title}\""
     }
   },
 
@@ -72,7 +73,8 @@ export const blogUI = {
       read: "Читать",
       minutes: "мин",
       back: "Назад к блогу",
-      related: "Похожие статьи"
+      related: "Похожие статьи",
+      readMoreAbout: "Читать подробнее о \"{title}\""
     }
   },
 
@@ -111,7 +113,8 @@ export const blogUI = {
       read: "Прочети",
       minutes: "мин",
       back: "Обратно към блога",
-      related: "Свързани статии"
+      related: "Свързани статии",
+      readMoreAbout: "Прочети повече за \"{title}\""
     }
   }
 };

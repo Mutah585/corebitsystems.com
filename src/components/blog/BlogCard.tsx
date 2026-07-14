@@ -383,13 +383,7 @@ export default function BlogCard({
           <div className="mt-auto flex items-center justify-between h-[32px]">
             <Link
               href={postHref}
-              aria-label={
-                locale === "ru"
-                  ? `Читать подробнее о "${title}"`
-                  : locale === "bg"
-                  ? `Прочети повече за "${title}"`
-                  : `Read more about "${title}"`
-              }
+              aria-label={ui.article.readMoreAbout.replace("{title}", title)}
               className="
                 text-[#00C2C2] text-sm
                 opacity-80 group-hover:opacity-100

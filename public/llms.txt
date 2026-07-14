@@ -1,22 +1,9 @@
 # Corebit Systems
+> Scalable web development and digital systems architecture.
 
-Corebit Systems is a high-end software development agency specializing in engineering-first web applications, mobile apps, systems integrations, and IT support. We build highly optimized, secure, and accessible products tailored to complex business requirements.
-
-## Key Sections
-
-* [Home](https://corebitsystems.io/) - Overview of our expertise, statistics, and main focus.
-* [Services](https://corebitsystems.io/services) - Our core software engineering services:
-  * [Web Development](https://corebitsystems.io/services/web-development) - Premium Next.js and frontend applications.
-  * [Mobile App Development](https://corebitsystems.io/services/mobile-apps) - Native and cross-platform mobile apps.
-  * [Support & Maintenance](https://corebitsystems.io/services/support-maintenance) - Continuous monitoring, SLA, and software updates.
-  * [IT Integrations](https://corebitsystems.io/services/it-integrations) - CRM, ERP, API connections, and cloud infrastructure.
-  * [Custom Packages](https://corebitsystems.io/services/packages) - Ready-to-go business bundles.
-* [Blog](https://corebitsystems.io/blog) - Technical articles, engineering insights, and design philosophies.
-* [About Us](https://corebitsystems.io/about) - Meet the Corebit Systems engineering team and learn about our culture.
-* [Contact Us](https://corebitsystems.io/contact) - Get a quote, book a call, or start a project with us.
-
-## Policies
-
-* [Terms of Service](https://corebitsystems.io/terms)
-* [Privacy Policy](https://corebitsystems.io/privacy)
-* [Cookie Policy](https://corebitsystems.io/cookie-policy)
+## Links
+- [Homepage](https://corebitsystems.io/en)
+- [Blog](https://corebitsystems.io/en/blog)
+- [Services](https://corebitsystems.io/en/services)
+- [About Us](https://corebitsystems.io/en/about)
+- [Contact](https://corebitsystems.io/en/contact)
