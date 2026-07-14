@@ -35,12 +35,15 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            # 1. Стягиваем код под обычным юзером
             cd /srv/corebit/frontend
             git pull origin main
-            docker build -t corebit-frontend:prod -f deploy/Dockerfile .
-            docker stop corebit_frontend || true
-            docker rm corebit_frontend || true
-            docker run -d \
+
+            # 2. Собираем и перезапускаем докер под sudo (root-права)
+            sudo docker build -t corebit-frontend:prod -f deploy/Dockerfile .
+            sudo docker stop corebit_frontend || true
+            sudo docker rm corebit_frontend || true
+            sudo docker run -d \
               --name corebit_frontend \
               --restart always \
               --network corebit_net \
