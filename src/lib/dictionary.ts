@@ -7,9 +7,7 @@ import { defaultLocale } from "./i18n";
 import type {
   Dictionary,
   ServicesSeoSection,
-  ServicesUiSection,
   ServicesItemsSeo,
-  ServicesItemsUiSection,
 } from "@/types/i18n";
 
 import type { ServiceSlug, ServiceItemKey } from "@/lib/services";

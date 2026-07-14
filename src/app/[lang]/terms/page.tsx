@@ -1,5 +1,4 @@
 // src/app/[lang]/terms/page.tsx
-import Link from "next/link";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";

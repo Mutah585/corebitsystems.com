@@ -61,17 +61,6 @@ function formatSegment(s: string): string {
     .join(" ");
 }
 
-/**
- * Normalize SEO item slugs to internal service item keys
- * Example:
- * corporate-site-up-to-5-pages → corporate-site
- */
-function normalizeServiceItemSlug(slug: string): string {
-  return slug
-    .replace(/-up-to-\d+-pages$/, "")
-    .replace(/-package$/, "")
-    .replace(/-service$/, "");
-}
 
 function getMonthLabel(locale: string, month: string): string {
   const monthNum = Number(month);

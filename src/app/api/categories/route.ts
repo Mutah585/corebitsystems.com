@@ -48,7 +48,7 @@ export async function GET(req: Request) {
         "Cache-Control": "public, s-maxage=600, stale-while-revalidate=3600",
       },
     });
-  } catch (e) {
+  } catch {
     // справочники не должны ломать сайт
     return NextResponse.json([], { status: 200 });
   }

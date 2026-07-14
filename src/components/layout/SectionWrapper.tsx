@@ -15,7 +15,6 @@ interface SectionWrapperProps {
 export default function SectionWrapper({
   children,
   className = '',
-  overlayOpacity = 0.5,
   parallax = false,
   compact = false,
 }: SectionWrapperProps) {

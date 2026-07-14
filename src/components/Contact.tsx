@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import SectionWrapper from "@/components/layout/SectionWrapper";
 import { validationMessages } from "@/lib/validation";
@@ -77,23 +77,7 @@ export default function Contact({ t, lang }: ContactProps) {
     setMounted(true);
   }, []);
 
-  function loadTurnstile() {
-    if (window.turnstile || document.getElementById("cf-turnstile")) {
-      renderTurnstile();
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.id = "cf-turnstile";
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-    script.async = true;
-    script.defer = true;
-    script.onload = renderTurnstile;
-    script.onerror = () => setTurnstileError(true);
-    document.body.appendChild(script);
-  }
-
-  function renderTurnstile() {
+  const renderTurnstile = useCallback(() => {
     if (!window.turnstile || !turnstileRef.current || turnstileWidgetId.current) return;
 
     try {
@@ -115,7 +99,23 @@ export default function Contact({ t, lang }: ContactProps) {
     } catch {
       setTurnstileError(true);
     }
-  }
+  }, []);
+
+  const loadTurnstile = useCallback(() => {
+    if (window.turnstile || document.getElementById("cf-turnstile")) {
+      renderTurnstile();
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.id = "cf-turnstile";
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    script.async = true;
+    script.defer = true;
+    script.onload = renderTurnstile;
+    script.onerror = () => setTurnstileError(true);
+    document.body.appendChild(script);
+  }, [renderTurnstile]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -126,7 +126,7 @@ export default function Contact({ t, lang }: ContactProps) {
         window.turnstile.remove?.(turnstileWidgetId.current);
       }
     };
-  }, [mounted]);
+  }, [mounted, loadTurnstile]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

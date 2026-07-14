@@ -118,10 +118,7 @@ async function enforceCacheLimits(dir: string) {
 
 /* -------------------------------------------------------------
    OPENAI CLIENT
-------------------------------------------------------------- */
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+ ------------------------------------------------------------- */
 
 /* -------------------------------------------------------------
    GET /api/article-cover
@@ -208,6 +205,10 @@ export async function GET(req: NextRequest) {
     console.error("❌ OPENAI_API_KEY missing");
     return new NextResponse("Service unavailable", { status: 503 });
   }
+
+  const openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+  });
 
   /* ---------------------------------------------------------
      PROMPT

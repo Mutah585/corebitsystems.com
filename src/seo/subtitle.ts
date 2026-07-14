@@ -188,6 +188,7 @@ function defaultTone(pageType: string): ToneProfile {
 function getCta(
   lang: SubtitleLang,
   tone: ToneProfile,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   industry: IndustryProfile
 ): string {
   const EN = {

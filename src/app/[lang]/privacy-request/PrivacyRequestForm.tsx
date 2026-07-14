@@ -155,7 +155,6 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
         window.turnstile.remove?.(turnstileWidgetId.current);
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted]);
 
   /* --------------------------------------------------------

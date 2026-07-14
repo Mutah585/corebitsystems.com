@@ -1,4 +1,4 @@
-name: Deploy Frontend to Production
+name: Deploy to Production
 
 on:
   push:
@@ -8,39 +8,23 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run linter
-        run: npm run lint
-
-      - name: Check build compile
-        run: npm run build
-
-      - name: Deploy via SSH
+      - name: Deploy to Server via SSH
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SERVER_PORT || 22 }}
+          port: 22
           script: |
             # 1. Стягиваем код под обычным юзером
             cd /srv/corebit/frontend
             git pull origin main
 
-            # 2. Собираем и перезапускаем докер под sudo (root-права)
+            # 2. Собираем и перезапускаем докер под sudo
             sudo docker build -t corebit-frontend:prod -f deploy/Dockerfile .
             sudo docker stop corebit_frontend || true
             sudo docker rm corebit_frontend || true

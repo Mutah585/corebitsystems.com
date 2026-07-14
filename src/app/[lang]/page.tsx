@@ -131,7 +131,7 @@ try {
   });
 
   blogPosts = res.posts;
-} catch (err) {
+} catch {
   // ❗ HomePage НЕ должна падать из-за Strapi
   blogPosts = [];
 }

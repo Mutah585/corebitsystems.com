@@ -12,7 +12,6 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
 
 import BlogSection from "@/components/blog/BlogSection";
-import { blogUI } from "@/components/blog/blogUI";
 import { SEO_BASE } from "@/seo/config";
 
 import { fetchPostsByCategory } from "@/lib/strapi/posts";
@@ -81,7 +80,6 @@ export default async function CategoryPage(props: PageProps) {
 
   const locale = resolveLocale(lang);
   const dict = await getDictionary(locale);
-  const ui = blogUI[locale];
 
   /* --------------------------------------------------------
    * TAXONOMY (CMS-first)
