@@ -1,9 +1,22 @@
 # Corebit Systems
-> Scalable web development and digital systems architecture.
+> High-performance digital products, scalable web architectures, and elite engineering-first software development.
 
-## Links
-- [Homepage](https://corebitsystems.io/en)
-- [Blog](https://corebitsystems.io/en/blog)
-- [Services](https://corebitsystems.io/en/services)
-- [About Us](https://corebitsystems.io/en/about)
-- [Contact](https://corebitsystems.io/en/contact)
+We design, build, and audit high-load platforms, scalable web applications, and complex cloud-native architectures. Our focus is on absolute technical excellence, clean code, and solid system design.
+
+## Core Technical Stack & Expertise
+- **Frontend:** React, Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion
+- **Backend & CMS:** Strapi CMS, Node.js, REST & GraphQL APIs
+- **Hosting & Infrastructure:** Vercel, Cloudflare (CDN & Security), AWS
+- **Methodology:** Scalable web development, performance optimization, structural SEO, and clean architectural decisions.
+
+## Primary Navigation
+- [Homepage](https://corebitsystems.io/en) — Discover our mission, core philosophy, and engineering mindset.
+- [Services](https://corebitsystems.io/en/services) — Professional scalable web development, performance audits, and system architecture.
+- [About Us](https://corebitsystems.io/en/about) — Meet the Corebit Systems team and learn about our engineering-first culture.
+- [Contact](https://corebitsystems.io/en/contact) — Get in touch for high-performance software engineering and consultations.
+
+## Insights & Engineering Blog
+Our team regularly publishes deep-dives into modern web development and system design:
+- [Engineering Websites that Scale](https://corebitsystems.io/en/blog/engineering-websites-that-scale-architecture-decisions-that-define-success) — Deep architectural decisions that guarantee long-term system stability and performance.
+- [MVP vs. Corporate Website](https://corebitsystems.io/en/blog/mvp-vs-corporate-website-what-does-your-business-really-need) — Strategic comparison of web architectures depending on business maturity and scale.
+- [From Idea to Production](https://corebitsystems.io/en/blog/idea-to-production-scalable-web-architecture) — Step-by-step blueprint of setting up scalable cloud-ready production systems.
