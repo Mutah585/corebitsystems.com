@@ -193,7 +193,7 @@ export default function Footer({ dict, lang }: FooterProps) {
             {dict.termsAcceptance}{" "}
             <Link
               href={`/${lang}/terms`}
-              className="text-[#00E5E5] hover:underline"
+              className="text-gray-300 hover:text-[#00C2C2] hover:underline transition-colors"
             >
               {dict.termsOfService}
             </Link>

@@ -6,6 +6,9 @@ const isDev = process.env.NODE_ENV === "development";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    staticGenerationMaxConcurrency: 8,
+  },
 
   images: {
     unoptimized: true,

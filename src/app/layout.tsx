@@ -32,7 +32,7 @@ export default function RootLayout({
         data-scroll-behavior="smooth"
       >
         {/* LinkedIn Insight Tag */}
-        <Script id="linkedin-insight" strategy="afterInteractive">
+        <Script id="linkedin-insight" strategy="lazyOnload">
           {`
             _linkedin_partner_id = "9773073";
             window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
@@ -42,7 +42,7 @@ export default function RootLayout({
 
         <Script
           src="https://snap.licdn.com/li.lms-analytics/insight.min.js"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
 
         <SeoHead jsonLd={globalJsonLd} />
