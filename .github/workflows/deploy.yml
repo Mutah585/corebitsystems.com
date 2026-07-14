@@ -1,0 +1,41 @@
+name: Deploy Frontend to Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          script: |
+            # 1. Переходим в папку и стягиваем свежий код
+            cd /srv/corebit/frontend
+            git pull origin main
+
+            # 2. Собираем свежий образ (используя Dockerfile из подпапки deploy)
+            docker build -t corebit-frontend:prod -f deploy/Dockerfile .
+
+            # 3. Перезапускаем контейнер по нашей проверенной схеме
+            docker stop corebit_frontend || true
+            docker rm corebit_frontend || true
+
+            docker run -d \
+              --name corebit_frontend \
+              --restart always \
+              --network corebit_net \
+              --env-file /srv/corebit/frontend/.env.production \
+              -p 127.0.0.1:3000:3000 \
+              corebit-frontend:prod
