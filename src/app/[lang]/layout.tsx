@@ -1,5 +1,8 @@
 // src/app/[lang]/layout.tsx
 import type { ReactNode } from "react";
+import "@/app/styles/globals.css";
+import { GeistSans } from "geist/font/sans";
+import Script from "next/script";
 
 import RootClientWrapper from "@/components/RootClientWrapper";
 import Header from "@/components/Header";
@@ -7,6 +10,11 @@ import Footer from "@/components/Footer";
 import GlobalLanguageSwitcher from "@/components/GlobalLanguageSwitcher";
 import GDPRBanner from "@/components/GDPRBanner";
 import Reveal from "@/components/ui/Reveal";
+
+import StaticBackground from "@/components/StaticBackground";
+import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
+import { SeoHead } from "@/seo/SeoHead";
+import { buildAllJsonLd } from "@/seo/jsonld/all";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -23,7 +31,17 @@ export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export default async function LocaleLayout({
+export const metadata = {
+  metadataBase: new URL("https://corebitsystems.io"),
+};
+
+const globalJsonLd = buildAllJsonLd({
+  includeOrganization: true,
+  includeWebsite: true,
+  specific: { kind: "none" },
+});
+
+export default async function RootLayout({
   children,
   params,
 }: LayoutProps) {
@@ -33,18 +51,44 @@ export default async function LocaleLayout({
   const dict = await getDictionary(locale);
 
   return (
-    <RootClientWrapper>
-      <Reveal />
+    <html lang={locale} suppressHydrationWarning>
+      <body
+        className={`relative min-h-screen overflow-x-hidden bg-corebit-dark text-corebit-light antialiased ${GeistSans.className}`}
+        data-scroll-behavior="smooth"
+      >
+        {/* LinkedIn Insight Tag */}
+        <Script id="linkedin-insight" strategy="lazyOnload">
+          {`
+            _linkedin_partner_id = "9773073";
+            window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+            window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+          `}
+        </Script>
 
-      <Header dict={dict} lang={locale} />
-      <GlobalLanguageSwitcher currentLang={locale} />
+        <Script
+          src="https://snap.licdn.com/li.lms-analytics/insight.min.js"
+          strategy="lazyOnload"
+        />
 
-      <main className="relative z-10 min-h-screen pt-0">
-        {children}
-      </main>
+        <SeoHead jsonLd={globalJsonLd} />
+        <StaticBackground />
 
-      <Footer dict={dict.footer} lang={locale} />
-      <GDPRBanner t={dict.gdpr} lang={locale} />
-    </RootClientWrapper>
+        <RootClientWrapper>
+          <Reveal />
+
+          <Header dict={dict} lang={locale} />
+          <GlobalLanguageSwitcher currentLang={locale} />
+
+          <main className="relative z-10 min-h-screen pt-0">
+            {children}
+          </main>
+
+          <Footer dict={dict.footer} lang={locale} />
+          <GDPRBanner t={dict.gdpr} lang={locale} />
+        </RootClientWrapper>
+
+        <ScrollToTopButton />
+      </body>
+    </html>
   );
 }
