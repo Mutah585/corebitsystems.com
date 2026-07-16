@@ -121,6 +121,19 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.target = ["web", "es2022"];
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        "core-js/modules/es.array.at": false,
+        "core-js/modules/es.array.flat": false,
+        "core-js/modules/es.array.flat-map": false,
+        "core-js/modules/es.object.from-entries": false,
+      };
+    }
+    return config;
+  },
 };
 
 export default nextConfig;

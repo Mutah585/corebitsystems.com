@@ -2,7 +2,6 @@
 import type { ReactNode } from "react";
 import "@/app/styles/globals.css";
 import { GeistSans } from "geist/font/sans";
-import Script from "next/script";
 
 import RootClientWrapper from "@/components/RootClientWrapper";
 import Header from "@/components/Header";
@@ -15,6 +14,7 @@ import StaticBackground from "@/components/StaticBackground";
 import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
 import { SeoHead } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
+import DeferredAnalytics from "@/components/DeferredAnalytics";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -52,23 +52,43 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
+      <head>
+        {/* Connection hints to speed up DNS/TCP handshakes */}
+        <link rel="preconnect" href="https://snap.licdn.com" />
+        <link rel="preconnect" href="https://challenges.cloudflare.com" />
+        <link rel="dns-prefetch" href="https://snap.licdn.com" />
+        <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
+
+        {/* Inlined Layout Foundations (CLS = 0) */}
+        <style dangerouslySetInnerHTML={{ __html: `
+          html, body {
+            background-color: #0d0e12;
+            color: #fafafa;
+          }
+        `}} />
+
+        {/* Runtime style interceptor to load CSS stylesheets asynchronously */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function() {
+            const observer = new MutationObserver((mutations) => {
+              mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                  if (node.tagName === 'LINK' && node.rel === 'stylesheet' && !node.getAttribute('media')) {
+                    node.setAttribute('media', 'print');
+                    node.onload = function() { this.media = 'all'; };
+                  }
+                });
+              });
+            });
+            observer.observe(document.head || document.documentElement, { childList: true, subtree: true });
+          })();
+        `}} />
+      </head>
       <body
         className={`relative min-h-screen overflow-x-hidden bg-corebit-dark text-corebit-light antialiased ${GeistSans.className}`}
         data-scroll-behavior="smooth"
       >
-        {/* LinkedIn Insight Tag */}
-        <Script id="linkedin-insight" strategy="lazyOnload">
-          {`
-            _linkedin_partner_id = "9773073";
-            window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
-            window._linkedin_data_partner_ids.push(_linkedin_partner_id);
-          `}
-        </Script>
-
-        <Script
-          src="https://snap.licdn.com/li.lms-analytics/insight.min.js"
-          strategy="lazyOnload"
-        />
+        <DeferredAnalytics />
 
         <SeoHead jsonLd={globalJsonLd} />
         <StaticBackground />
