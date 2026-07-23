@@ -31,7 +31,7 @@ export default function StaticBackground() {
       </video>
 
       {/* Полупрозрачный оверлей */}
-      <div className="absolute inset-0 bg-black/50 pointer-events-none z-0" />
+      <div className="absolute inset-0 bg-black/20 pointer-events-none z-0" />
     </div>
   );
 }
