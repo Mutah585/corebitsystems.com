@@ -30,8 +30,8 @@ export default function StaticBackground() {
         />
       </video>
 
-      {/* Прозрачный оверлей */}
-      <div className="absolute inset-0 bg-transparent pointer-events-none z-0" />
+      {/* Мягкое затенение для отличной читаемости текста */}
+      <div className="absolute inset-0 bg-black/35 pointer-events-none z-0" />
     </div>
   );
 }
