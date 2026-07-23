@@ -24,6 +24,7 @@ export default function StaticBackground() {
         poster="/hero-bg.webp"
         className="absolute inset-0 w-full h-full object-cover -z-10"
       >
+        <source src="/videos/background.mp4" type="video/mp4" />
         <source
           src="https://corebitsystems-com.pages.dev/videos/background.mp4"
           type="video/mp4"
