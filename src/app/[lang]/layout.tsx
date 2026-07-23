@@ -55,9 +55,7 @@ export default async function RootLayout({
       <head>
         {/* Connection hints to speed up DNS/TCP handshakes */}
         <link rel="preconnect" href="https://snap.licdn.com" />
-        <link rel="preconnect" href="https://challenges.cloudflare.com" />
         <link rel="dns-prefetch" href="https://snap.licdn.com" />
-        <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
 
         {/* Inlined Layout Foundations (CLS = 0) */}
         <style dangerouslySetInnerHTML={{ __html: `
@@ -65,23 +63,6 @@ export default async function RootLayout({
             background-color: #0d0e12;
             color: #fafafa;
           }
-        `}} />
-
-        {/* Runtime style interceptor to load CSS stylesheets asynchronously */}
-        <script dangerouslySetInnerHTML={{ __html: `
-          (function() {
-            const observer = new MutationObserver((mutations) => {
-              mutations.forEach((mutation) => {
-                mutation.addedNodes.forEach((node) => {
-                  if (node.tagName === 'LINK' && node.rel === 'stylesheet' && !node.getAttribute('media')) {
-                    node.setAttribute('media', 'print');
-                    node.onload = function() { this.media = 'all'; };
-                  }
-                });
-              });
-            });
-            observer.observe(document.head || document.documentElement, { childList: true, subtree: true });
-          })();
         `}} />
       </head>
       <body

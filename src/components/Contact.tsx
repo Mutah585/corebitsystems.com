@@ -119,14 +119,13 @@ export default function Contact({ t, lang }: ContactProps) {
 
   useEffect(() => {
     if (!mounted) return;
-    loadTurnstile();
 
     return () => {
       if (window.turnstile && turnstileWidgetId.current) {
         window.turnstile.remove?.(turnstileWidgetId.current);
       }
     };
-  }, [mounted, loadTurnstile]);
+  }, [mounted]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -215,6 +214,9 @@ export default function Contact({ t, lang }: ContactProps) {
         {/* RIGHT — FORM */}
         <motion.form
           onSubmit={handleSubmit}
+          onMouseEnter={loadTurnstile}
+          onFocus={loadTurnstile}
+          onClick={loadTurnstile}
           initial={{ opacity: 0, x: 48 }}
           whileInView={{ opacity: 1, x: 0 }}
           whileHover={{
@@ -226,11 +228,11 @@ export default function Contact({ t, lang }: ContactProps) {
           className="
             relative md:w-1/2 w-full
             bg-[#1a1a1a]/70 backdrop-blur-md
-            p-4 sm:p-6 /* ФИКС: Меньше отступов на мобилках */
+            p-4 sm:p-6
             rounded-xl
             border border-[#00C2C2]/20
             shadow-[0_0_40px_rgba(0,194,194,0.14)]
-            overflow-hidden /* Гарантия отсутствия вылетов */
+            overflow-hidden
           "
         >
           <div className="pointer-events-none absolute -inset-px rounded-xl bg-gradient-to-br from-[#00C2C2]/25 via-transparent to-transparent opacity-40" />
@@ -246,6 +248,10 @@ export default function Contact({ t, lang }: ContactProps) {
           )}
 
           <input
+            id="contact-name"
+            name="name"
+            type="text"
+            autoComplete="name"
             placeholder={t.name}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -253,6 +259,10 @@ export default function Contact({ t, lang }: ContactProps) {
           />
 
           <input
+            id="contact-email"
+            name="email"
+            type="email"
+            autoComplete="email"
             placeholder={t.email}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -260,6 +270,9 @@ export default function Contact({ t, lang }: ContactProps) {
           />
 
           <textarea
+            id="contact-message"
+            name="message"
+            autoComplete="off"
             placeholder={t.message}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -273,12 +286,6 @@ export default function Contact({ t, lang }: ContactProps) {
                 Security check unavailable. Please reload the page.
               </div>
             ) : (
-              /* ФИКС: 
-                 1. -mx-4: Игнорируем padding формы, давая виджету больше места по ширине.
-                 2. scale-[0.85]: Уменьшаем виджет до 85% размера.
-                 3. sm:scale-100: На планшетах и ПК возвращаем 100%.
-                 4. origin-center: Масштабируем от центра.
-              */
               <div className="transform scale-[0.85] sm:scale-100 origin-center -mx-4 sm:mx-0">
                  <div ref={turnstileRef} />
               </div>

@@ -35,14 +35,10 @@ const nextConfig: NextConfig = {
       "media-src 'self' https://corebitsystems-com.pages.dev",
 
       // Scripts
-      isDev
-        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com"
-        : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com",
 
       // Script elements
-      isDev
-        ? "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com"
-        : "script-src-elem 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com",
+      "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com",
 
       // Turnstile iframe
       "frame-src https://challenges.cloudflare.com",
