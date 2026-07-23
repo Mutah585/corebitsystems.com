@@ -13,7 +13,7 @@ export default function StaticBackground() {
   }, []);
 
   return (
-    <div className="fixed inset-0 -z-50 overflow-hidden bg-[#0d0e12]">
+    <div className="fixed inset-0 -z-50 overflow-hidden bg-transparent">
       <video
         ref={videoRef}
         autoPlay

@@ -103,11 +103,11 @@ export default function Hero({ t, lang }: HeroProps) {
   }, [lang, fullTitle, fullSubtitle, isMobile]);
 
   return (
-    <div className="relative h-screen overflow-x-clip">
+    <div className="relative h-screen overflow-x-clip bg-transparent">
       <SectionWrapper
         parallax={isMobile === false}
         overlayOpacity={0.5}
-        className="h-full flex items-center justify-center"
+        className="h-full flex items-center justify-center bg-transparent"
       >
         <motion.div
           style={{ opacity, y }}
