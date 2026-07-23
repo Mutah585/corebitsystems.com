@@ -13,7 +13,7 @@ export default function StaticBackground() {
   }, []);
 
   return (
-    <div className="fixed inset-0 -z-50 overflow-hidden bg-transparent">
+    <div className="fixed inset-0 w-full h-screen -z-50 pointer-events-none overflow-hidden bg-transparent">
       <video
         ref={videoRef}
         autoPlay
@@ -30,8 +30,8 @@ export default function StaticBackground() {
         />
       </video>
 
-      {/* Полупрозрачный оверлей */}
-      <div className="absolute inset-0 bg-black/20 pointer-events-none z-0" />
+      {/* Прозрачный оверлей */}
+      <div className="absolute inset-0 bg-transparent pointer-events-none z-0" />
     </div>
   );
 }

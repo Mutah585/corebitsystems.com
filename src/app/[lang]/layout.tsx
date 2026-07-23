@@ -59,8 +59,11 @@ export default async function RootLayout({
 
         {/* Inlined Layout Foundations (CLS = 0) */}
         <style dangerouslySetInnerHTML={{ __html: `
-          html, body {
-            background-color: #0d0e12;
+          html {
+            background-color: #000000;
+          }
+          body {
+            background-color: transparent;
             color: #fafafa;
           }
         `}} />
