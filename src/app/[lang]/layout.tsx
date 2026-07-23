@@ -66,7 +66,7 @@ export default async function RootLayout({
         `}} />
       </head>
       <body
-        className={`relative min-h-screen overflow-x-hidden bg-corebit-dark text-corebit-light antialiased ${GeistSans.className}`}
+        className={`relative min-h-screen overflow-x-hidden bg-transparent text-corebit-light antialiased ${GeistSans.className}`}
         data-scroll-behavior="smooth"
       >
         <DeferredAnalytics />
