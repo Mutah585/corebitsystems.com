@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import "@/app/styles/globals.css";
 import { GeistSans } from "geist/font/sans";
+import Script from "next/script";
 
 import RootClientWrapper from "@/components/RootClientWrapper";
 import Header from "@/components/Header";
@@ -14,7 +15,6 @@ import StaticBackground from "@/components/StaticBackground";
 import { ScrollToTopButton } from "@/components/ui/ScrollToTopButton";
 import { SeoHead } from "@/seo/SeoHead";
 import { buildAllJsonLd } from "@/seo/jsonld/all";
-import DeferredAnalytics from "@/components/DeferredAnalytics";
 
 import { getDictionary } from "@/lib/dictionary";
 import { locales, defaultLocale, type Locale } from "@/lib/i18n";
@@ -52,27 +52,23 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <head>
-        {/* Connection hints to speed up DNS/TCP handshakes */}
-        <link rel="preconnect" href="https://snap.licdn.com" />
-        <link rel="dns-prefetch" href="https://snap.licdn.com" />
-
-        {/* Inlined Layout Foundations (CLS = 0) */}
-        <style dangerouslySetInnerHTML={{ __html: `
-          html {
-            background-color: #000000;
-          }
-          body {
-            background-color: transparent;
-            color: #fafafa;
-          }
-        `}} />
-      </head>
       <body
-        className={`relative min-h-screen overflow-x-hidden bg-transparent text-corebit-light antialiased ${GeistSans.className}`}
+        className={`relative min-h-screen overflow-x-hidden bg-corebit-dark text-corebit-light antialiased ${GeistSans.className}`}
         data-scroll-behavior="smooth"
       >
-        <DeferredAnalytics />
+        {/* LinkedIn Insight Tag */}
+        <Script id="linkedin-insight" strategy="lazyOnload">
+          {`
+            _linkedin_partner_id = "9773073";
+            window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+            window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+          `}
+        </Script>
+
+        <Script
+          src="https://snap.licdn.com/li.lms-analytics/insight.min.js"
+          strategy="lazyOnload"
+        />
 
         <SeoHead jsonLd={globalJsonLd} />
         <StaticBackground />

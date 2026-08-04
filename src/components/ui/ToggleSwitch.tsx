@@ -35,8 +35,6 @@ export default function ToggleSwitch({
     <label className="relative inline-flex items-center cursor-pointer select-none">
       {/* hidden checkbox */}
       <input
-        id="language-toggle-switch"
-        name="language-toggle"
         type="checkbox"
         role="switch"
         aria-label={label}

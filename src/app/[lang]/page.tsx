@@ -141,7 +141,7 @@ try {
    * ------------------------------------------- */
 
   return (
-    <main className="min-h-screen bg-transparent text-corebit-light relative overflow-x-clip">
+    <main className="min-h-screen bg-corebit-dark text-corebit-light relative overflow-x-clip">
       <StructuredData jsonLd={jsonLd} />
 
       <Hero t={heroT} lang={lang} />

@@ -35,10 +35,14 @@ const nextConfig: NextConfig = {
       "media-src 'self' https://corebitsystems-com.pages.dev",
 
       // Scripts
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com",
+      isDev
+        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com"
+        : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com",
 
       // Script elements
-      "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com",
+      isDev
+        ? "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com"
+        : "script-src-elem 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://snap.licdn.com",
 
       // Turnstile iframe
       "frame-src https://challenges.cloudflare.com",
@@ -116,19 +120,6 @@ const nextConfig: NextConfig = {
         headers: staticCacheHeaders,
       },
     ];
-  },
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.target = ["web", "es2022"];
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        "core-js/modules/es.array.at": false,
-        "core-js/modules/es.array.flat": false,
-        "core-js/modules/es.array.flat-map": false,
-        "core-js/modules/es.object.from-entries": false,
-      };
-    }
-    return config;
   },
 };
 

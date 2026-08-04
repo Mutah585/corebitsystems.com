@@ -93,10 +93,6 @@ export default function BlogSearchBar({ locale, initialQuery }: BlogSearchBarPro
 
       {/* INPUT */}
       <input
-        id="blog-search-input"
-        name="q"
-        type="search"
-        autoComplete="off"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => setFocused(true)}

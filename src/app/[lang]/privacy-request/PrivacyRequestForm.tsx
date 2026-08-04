@@ -273,9 +273,7 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
           </label>
           <input
             id="fullName"
-            name="fullName"
             type="text"
-            autoComplete="name"
             required
             className="corebit-legal-input"
             value={formState.fullName}
@@ -291,9 +289,7 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
           </label>
           <input
             id="email"
-            name="email"
             type="email"
-            autoComplete="email"
             required
             className="corebit-legal-input"
             value={formState.email}
@@ -352,8 +348,6 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
           </label>
           <textarea
             id="message"
-            name="message"
-            autoComplete="off"
             rows={4}
             className="corebit-legal-input resize-none"
             value={formState.message}
@@ -366,7 +360,6 @@ export function PrivacyRequestForm({ dict, locale }: PrivacyRequestFormProps) {
         <div className="flex items-start gap-3">
           <input
             id="consent"
-            name="consent"
             type="checkbox"
             checked={formState.consent}
             onChange={(e) => update("consent", e.target.checked)}

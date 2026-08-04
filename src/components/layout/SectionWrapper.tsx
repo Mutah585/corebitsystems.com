@@ -46,7 +46,6 @@ export default function SectionWrapper({
         ${paddingY}
         ${className}
         overflow-x-clip
-        bg-transparent
       `}
     >
       {/* ✅ SAFE CONTENT WRAPPER */}
