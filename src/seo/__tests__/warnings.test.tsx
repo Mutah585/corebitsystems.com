@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { SeoHead } from "../SeoHead";
+import type { JSONLD } from "../jsonld/types";
 
 // Вспомогательная функция для смены NODE_ENV без any
 function setNodeEnv(env: "development" | "production") {
@@ -22,7 +23,7 @@ afterEach(() => {
 // ТЕСТЫ WARNINGS
 // --------------------
 describe("SeoHead / warnings (dev vs prod)", () => {
-  const badArticle = {
+  const badArticle: JSONLD = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: "Invalid",
@@ -30,7 +31,7 @@ describe("SeoHead / warnings (dev vs prod)", () => {
     image: []
   };
 
-  const badArticle2 = {
+  const badArticle2: JSONLD = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: "Invalid 2",

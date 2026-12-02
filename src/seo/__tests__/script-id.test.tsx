@@ -4,7 +4,7 @@
 import React from "react"
 import { render } from "@testing-library/react"
 import { SeoHead } from "../SeoHead"
-import type { JSONLD } from "../config"
+import type { JSONLD } from "../jsonld/types"
 
 const schemaWithId: JSONLD = {
   "@context": "https://schema.org",

@@ -3,6 +3,7 @@ import "server-only";
 
 import type { Locale } from "@/lib/i18n";
 import type { BlogPostPreview } from "@/types/blog";
+import { fetchBlogCollection } from "./blogData";
 import { mapStrapiPostToPreview } from "./adapters";
 import { toStrapiLocale } from "@/lib/strapi/strapiLocale";
 
@@ -53,31 +54,6 @@ type StrapiPagination = {
   total: number;
 };
 
-type StrapiResponse<T> = {
-  data: T[];
-  meta?: {
-    pagination?: StrapiPagination;
-  };
-};
-
-/* ------------------------------------------------------------
- * Fetch mode (cache strategy)
- * ---------------------------------------------------------- */
-
-type FetchMode =
-  | { kind: "static"; revalidate: number }
-  | { kind: "dynamic"; revalidate: number }
-  | { kind: "no-store" };
-
-/* ------------------------------------------------------------
- * Constants
- * ---------------------------------------------------------- */
-
-const STRAPI_URL = process.env.STRAPI_URL;
-
-/* ------------------------------------------------------------
- * Helpers
- * ---------------------------------------------------------- */
 
 function buildBaseParams(locale?: Locale): URLSearchParams {
   const params = new URLSearchParams();
@@ -112,48 +88,6 @@ function emptyPagination(page: number, pageSize: number): StrapiPagination {
   };
 }
 
-function resolveFetchOptions(mode: FetchMode): RequestInit {
-  if (mode.kind === "no-store") {
-    return { cache: "no-store" };
-  }
-
-  return {
-    next: {
-      revalidate: mode.revalidate,
-    },
-  };
-}
-
-async function safeFetchFromStrapi<T>(
-  url: string,
-  mode: FetchMode
-): Promise<StrapiResponse<T> | null> {
-  if (!STRAPI_URL || process.env.STRAPI_ENABLED === "false") {
-    if (process.env.NODE_ENV === "development") {
-      console.info("[Strapi disabled/offline] Fallback");
-    }
-    return null;
-  }
-
-  try {
-    const res = await fetch(`${STRAPI_URL}${url}`, resolveFetchOptions(mode));
-
-    if (!res.ok) {
-      if (process.env.NODE_ENV === "development") {
-        console.error("[Strapi response error]", res.status, await res.text());
-      }
-      return null;
-    }
-
-    return (await res.json()) as StrapiResponse<T>;
-  } catch {
-    if (process.env.NODE_ENV === "development") {
-      console.info("[Strapi fetch failed] Fallback");
-    }
-    return null;
-  }
-}
-
 /* ------------------------------------------------------------
  * 1. Fetch posts (Listing)
  * ---------------------------------------------------------- */
@@ -174,17 +108,9 @@ export async function fetchPosts({
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 60,
+  const json = await fetchBlogCollection<StrapiPost>("posts", params, {
+    next: { revalidate: 60 },
   });
-
-  if (!json) {
-    return {
-      posts: [],
-      pagination: emptyPagination(page, pageSize),
-    };
-  }
 
   return {
     posts: json.data.map((p) => mapStrapiPostToPreview(p, locale)),
@@ -210,17 +136,9 @@ export async function fetchPostsByTag(
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 60,
+  const json = await fetchBlogCollection<StrapiPost>("posts", params, {
+    next: { revalidate: 60 },
   });
-
-  if (!json) {
-    return {
-      posts: [],
-      pagination: emptyPagination(page, pageSize),
-    };
-  }
 
   return {
     posts: json.data.map((p) => mapStrapiPostToPreview(p, locale)),
@@ -246,17 +164,9 @@ export async function fetchPostsByCategory(
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 60,
+  const json = await fetchBlogCollection<StrapiPost>("posts", params, {
+    next: { revalidate: 60 },
   });
-
-  if (!json) {
-    return {
-      posts: [],
-      pagination: emptyPagination(page, pageSize),
-    };
-  }
 
   return {
     posts: json.data.map((p) => mapStrapiPostToPreview(p, locale)),
@@ -280,9 +190,8 @@ export async function fetchPostBySlug({
   params.set("pagination[pageSize]", "1");
   params.set("populate[localizations]", "true");
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 300,
+  const json = await fetchBlogCollection<StrapiPost>("posts", params, {
+    next: { revalidate: 300 },
   });
 
   return json?.data?.[0] ?? null;
@@ -320,9 +229,8 @@ export async function fetchPostByAnySlug({
   //params.set("populate[category][populate][localizations]", "true");
   //params.set("populate[tags][populate][localizations]", "true");
 
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, {
-    kind: "static",
-    revalidate: 300,
+  const json = await fetchBlogCollection<StrapiPost>("posts", params, {
+    next: { revalidate: 300 },
   });
 
   const base = json?.data?.[0] ?? null;
@@ -346,9 +254,8 @@ export async function fetchPostByAnySlug({
   fullParams.set("pagination[pageSize]", "1");
   fullParams.set("populate[localizations]", "true");
 
-  const full = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${fullParams.toString()}`, {
-    kind: "static",
-    revalidate: 300,
+  const full = await fetchBlogCollection<StrapiPost>("posts", fullParams, {
+    next: { revalidate: 300 },
   });
 
   return full?.data?.[0] ?? null;
@@ -374,17 +281,11 @@ export async function fetchPostsBySearch(
   params.set("pagination[page]", String(page));
   params.set("pagination[pageSize]", String(pageSize));
 
-  const fetchMode: FetchMode =
-    mode === "no-store" ? { kind: "no-store" } : { kind: "dynamic", revalidate: 5 };
-
-  const json = await safeFetchFromStrapi<StrapiPost>(`/api/posts?${params.toString()}`, fetchMode);
-
-  if (!json) {
-    return {
-      posts: [],
-      pagination: emptyPagination(page, pageSize),
-    };
-  }
+  const json = await fetchBlogCollection<StrapiPost>(
+    "posts",
+    params,
+    mode === "no-store" ? { cache: "no-store" } : { next: { revalidate: 5 } },
+  );
 
   return {
     posts: json.data.map((p) => mapStrapiPostToPreview(p, locale)),

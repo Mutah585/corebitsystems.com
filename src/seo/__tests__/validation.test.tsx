@@ -23,17 +23,17 @@ const validArticle: JSONLD = {
 }
 
 // ---------- INVALID SCHEMAS ----------
-const invalidMissingContext: JSONLD = {
+const invalidMissingContext = {
   "@type": "Organization",
   name: "MissingContext"
 }
 
-const invalidMissingType: JSONLD = {
+const invalidMissingType = {
   "@context": "https://schema.org",
   name: "MissingType"
 }
 
-const invalidWrongContext: JSONLD = {
+const invalidWrongContext = {
   "@context": "http://example.com",
   "@type": "Organization"
 }
@@ -71,9 +71,9 @@ describe("SeoHead / validation only", () => {
       <SeoHead
         jsonLd={[
           validOrganization,
-          invalidMissingContext,
-          invalidMissingType,
-          invalidWrongContext,
+          invalidMissingContext as unknown as JSONLD,
+          invalidMissingType as unknown as JSONLD,
+          invalidWrongContext as unknown as JSONLD,
           invalidWrongType
         ]}
       />

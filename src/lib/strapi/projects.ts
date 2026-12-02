@@ -13,7 +13,7 @@ import type {
  * ---------------------------------------------------------- */
 function getApiUrl(): string | null {
   const RAW_STRAPI_URL = process.env.STRAPI_URL;
-  if (!RAW_STRAPI_URL) return null;
+  if (!RAW_STRAPI_URL || process.env.STRAPI_ENABLED === "false") return null;
 
   return RAW_STRAPI_URL.endsWith("/api")
     ? RAW_STRAPI_URL
@@ -27,7 +27,7 @@ function mediaUrl(
   if (m.url.startsWith("http")) return m.url;
 
   const RAW_STRAPI_URL = process.env.STRAPI_URL;
-  if (!RAW_STRAPI_URL) return null;
+  if (!RAW_STRAPI_URL || process.env.STRAPI_ENABLED === "false") return null;
 
   return `${RAW_STRAPI_URL}${m.url}`;
 }

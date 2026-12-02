@@ -3,7 +3,7 @@ import "server-only";
 
 import type { Locale } from "@/lib/i18n";
 import type { BlogCategory } from "@/types/blog-taxonomy";
-import { strapiFetch } from "./client";
+import { fetchBlogCollection } from "./blogData";
 
 type StrapiCategory = {
   id: number;
@@ -34,9 +34,7 @@ export async function fetchCategoriesWithCounts(
   params.set("pagination[pageSize]", "100");
   params.set("populate[posts][fields][0]", "id");
 
-  const res = await strapiFetch<{ data: StrapiCategory[] }>(
-    `/categories?${params.toString()}`
-  );
+  const res = await fetchBlogCollection<StrapiCategory>("categories", params);
 
   const categories = res?.data ?? [];
 

@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
+import { tmpdir } from "node:os";
 import OpenAI from "openai";
 
 import { buildArticleCoverPrompt } from "@/lib/blog/coverPrompt";
@@ -40,7 +41,9 @@ function getClientIp(req: NextRequest): string {
  * Локальный кеш, легко заменить на R2/S3
  */
 function getCoversDir() {
-  return path.join(process.cwd(), ".cache", "article-covers");
+  return process.env.VERCEL === "1"
+    ? path.join(tmpdir(), "corebit-article-covers")
+    : path.join(process.cwd(), ".cache", "article-covers");
 }
 
 function safeSlug(raw: string): string | null {

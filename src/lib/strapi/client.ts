@@ -8,7 +8,7 @@ export async function strapiFetch<T>(
   const STRAPI_URL = process.env.STRAPI_URL;
 
   // ❗ CMS optional — если нет URL, просто выходим
-  if (!STRAPI_URL) {
+  if (!STRAPI_URL || process.env.STRAPI_ENABLED === "false") {
     return null;
   }
 
@@ -23,6 +23,7 @@ export async function strapiFetch<T>(
   try {
     res = await fetch(`${STRAPI_URL}/api${path}`, {
       headers,
+      signal: AbortSignal.timeout(3500),
       next: { revalidate: 60 },
     });
   } catch {

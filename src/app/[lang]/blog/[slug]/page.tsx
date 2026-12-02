@@ -23,7 +23,7 @@ import CodeHighlightClient from "@/components/blog/CodeHighlightClient";
 
 import { addIdsToHeadings, generateToc } from "@/lib/blog/toc";
 import { blogUI } from "@/components/blog/blogUI";
-import { SEO_BASE } from "@/seo/config";
+import { getCanonical, SEO_BASE, SEO_HREFLANG_MAP } from "@/seo/config";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { buildBreadcrumbs } from "@/lib/breadcrumbs";
@@ -52,43 +52,35 @@ export async function generateMetadata(props: {
   const { lang, slug } = await props.params;
   const resolved = resolveLocale(lang);
 
-  const raw = await fetchPostBySlug({ slug, locale: resolved });
-
-  if (!raw) {
-    const global = await fetchPostByAnySlug({ slug, locale: resolved });
-    if (!global) return {};
-
-    // ✅ FIX: сравниваем с strapi-locale, чтобы bg работал корректно
-    const want = toStrapiLocaleLike(resolved);
-
-    const localized =
-      global.locale === want
-        ? global
-        : global.localizations?.find((l) => l.locale === want);
-
-    if (!localized?.slug) return {};
-
-    return generateSeo({
-      lang: resolved,
-      path: `/${resolved}/blog/${localized.slug}`,
-      title: localized.title ?? "",
-      description: localized.excerpt ?? "",
-      ogTag: global.category?.slug,
-    });
-  }
+  const raw = await fetchPostByAnySlug({ slug, locale: resolved });
+  if (!raw) return {};
 
   const post = mapStrapiPostToFull(raw, resolved);
-  const localized = post.localeData[resolved] ?? post.localeData[defaultLocale];
-
+  const localized = post.localeData[resolved];
   if (!localized?.slug) return {};
 
-  return generateSeo({
-    lang: resolved,
-    path: `/${resolved}/blog/${localized.slug}`,
-    title: localized.title,
-    description: localized.description,
-    ogTag: post.category ?? undefined,
-  });
+  const path = `/${resolved}/blog/${localized.slug}`;
+  const languages: Record<string, string> = {};
+  for (const locale of locales) {
+    const translatedSlug = post.localeData[locale]?.slug;
+    if (translatedSlug) {
+      languages[SEO_HREFLANG_MAP[locale]] = getCanonical(`/${locale}/blog/${translatedSlug}`);
+    }
+  }
+  if (languages[SEO_HREFLANG_MAP[defaultLocale]]) {
+    languages["x-default"] = languages[SEO_HREFLANG_MAP[defaultLocale]];
+  }
+
+  return {
+    ...generateSeo({
+      lang: resolved,
+      path,
+      title: localized.title,
+      description: localized.description,
+      ogTag: post.category ?? undefined,
+    }),
+    alternates: { canonical: getCanonical(path), languages },
+  };
 }
 
 /* --------------------------------------------------------

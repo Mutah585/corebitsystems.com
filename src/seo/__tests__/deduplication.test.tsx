@@ -121,7 +121,7 @@ describe("SeoHead / deduplication", () => {
   });
 
   test("skips cyclic JSONLD objects safely (does not throw)", () => {
-    type CyclicJSON = Record<string, unknown> & { self?: unknown };
+    type CyclicJSON = JSONLD & { self?: JSONLD };
 
     const cyclic: CyclicJSON = {
       "@context": "https://schema.org",

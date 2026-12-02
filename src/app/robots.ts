@@ -23,7 +23,8 @@ import { SEO_BASE } from "@/seo/config";
  *   this makes crawler intent explicit and easier to extend later.
  */
 export default function robots(): MetadataRoute.Robots {
-  const isProd = process.env.NODE_ENV === "production";
+  const isProd = process.env.NODE_ENV === "production" &&
+    (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
 
   /* -----------------------------------------
      DEV / STAGING — fully closed

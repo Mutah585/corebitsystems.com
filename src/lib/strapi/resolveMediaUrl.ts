@@ -11,6 +11,7 @@ const STRAPI_BASE_URL = RAW_STRAPI_URL.replace(/\/$/, "");
 
 export function resolveMediaUrl(url?: string | null): string | null {
   if (!url) return null;
+  if (url.startsWith("/blog/covers/")) return url;
 
   // 1. Проверка на абсолютные URL, Data-URLs и Blob
   if (

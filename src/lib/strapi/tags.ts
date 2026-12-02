@@ -1,7 +1,7 @@
 // src/lib/strapi/tags.ts
 import "server-only";
 
-import { strapiFetch } from "./client";
+import { fetchBlogCollection } from "./blogData";
 import type { BlogTag } from "@/types/blog-taxonomy";
 import type { BlogPostPreview } from "@/types/blog";
 import { fetchPosts } from "@/lib/strapi/posts";
@@ -37,9 +37,7 @@ export async function fetchTags(locale: Locale): Promise<BlogTag[]> {
   params.set("sort[0]", "name:asc");
   params.set("pagination[pageSize]", "100");
 
-  const res = await strapiFetch<{ data: StrapiTag[] }>(
-    `/tags?${params.toString()}`
-  );
+  const res = await fetchBlogCollection<StrapiTag>("tags", params);
 
   const tags = res?.data ?? [];
 

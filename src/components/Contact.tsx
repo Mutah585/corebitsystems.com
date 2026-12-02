@@ -153,11 +153,7 @@ export default function Contact({ t, lang }: ContactProps) {
 
       const data = (await res.json()) as ContactApiResponse;
 
-      if (!data.ok) {
-        if (data.reason === "cms_disabled") {
-          setError("The contact form is temporarily unavailable. Please email us at info@corebitsystems.io.");
-          return;
-        }
+      if (!res.ok || !data.ok) {
         setError(t.error);
         return;
       }
@@ -166,16 +162,14 @@ export default function Contact({ t, lang }: ContactProps) {
       setName("");
       setEmail("");
       setMessage("");
-      setTurnstileToken(null);
-
-      if (window.turnstile && turnstileWidgetId.current) {
-        window.turnstile.reset(turnstileWidgetId.current);
-      }
-
       setTimeout(() => setSuccess(false), 3000);
     } catch {
       setError(t.error);
     } finally {
+      setTurnstileToken(null);
+      if (window.turnstile && turnstileWidgetId.current) {
+        window.turnstile.reset(turnstileWidgetId.current);
+      }
       setLoading(false);
     }
   }
